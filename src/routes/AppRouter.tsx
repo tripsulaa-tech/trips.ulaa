@@ -124,6 +124,7 @@ const GamesPage = lazy(() => import('../pages/GamesPage'));
 const TruthOrDarePlayPage = lazy(() => import('../pages/TruthOrDarePlayPage'));
 const YaaruAvanJoinPage = lazy(() => import('../pages/YaaruAvanJoinPage'));
 const DumbCharadesPlayPage = lazy(() => import('../pages/DumbCharadesPlayPage'));
+const WhoAmIPlayPage = lazy(() => import('../pages/WhoAmIPlayPage'));
 const FindMyTwinJoinPage = lazy(() => import('../pages/FindMyTwinJoinPage'));
 
 // Admin Pages
@@ -140,8 +141,7 @@ const AdminReports = lazy(() => import('../admin/AdminReports'));
 const AdminAbout = lazy(() => import('../admin/AdminAbout'));
 const AdminHomePage = lazy(() => import('../admin/AdminHomePage'));
 const AdminTripLeaders = lazy(() => import('../admin/AdminTripLeaders'));
-const AdminCreatorRateCalculator = lazy(() => import('../admin/AdminCreatorRateCalculator'));
-const AdminInvoiceGenerator = lazy(() => import('../admin/AdminInvoiceGenerator'));
+const AdminJustJini = lazy(() => import('../admin/AdminJustJini'));
 const AdminTravelCards = lazy(() => import('../admin/AdminTravelCards'));
 const AdminLogoStudio = lazy(() => import('../admin/AdminLogoStudio'));
 const AdminGames = lazy(() => import('../admin/AdminGames'));
@@ -194,6 +194,7 @@ export default function AppRouter() {
             <Route path="/play/yaaru-avan" element={<YaaruAvanJoinPage />} />
             <Route path="/play/yaaru-avan/:code" element={<YaaruAvanJoinPage />} />
             <Route path="/play/dumb-charades" element={<DumbCharadesPlayPage />} />
+            <Route path="/play/who-am-i" element={<WhoAmIPlayPage />} />
             <Route path="/play/twin" element={<FindMyTwinJoinPage />} />
             <Route path="/play/twin/:code" element={<FindMyTwinJoinPage />} />
 
@@ -240,12 +241,12 @@ export default function AppRouter() {
             <Route path="/admin/trip-leaders" element={
               <ProtectedRoute><AdminTripLeaders /></ProtectedRoute>
             } />
-            <Route path="/admin/creator-rate-calculator" element={
-              <ProtectedRoute><AdminCreatorRateCalculator /></ProtectedRoute>
+            <Route path="/admin/just-jini" element={
+              <ProtectedRoute><AdminJustJini /></ProtectedRoute>
             } />
-            <Route path="/admin/invoice-generator" element={
-              <ProtectedRoute><AdminInvoiceGenerator /></ProtectedRoute>
-            } />
+            {/* Old standalone pages now live as tabs inside Just Jini. */}
+            <Route path="/admin/invoice-generator" element={<Navigate to="/admin/just-jini?tab=invoice" replace />} />
+            <Route path="/admin/creator-rate-calculator" element={<Navigate to="/admin/just-jini?tab=rate" replace />} />
             <Route path="/admin/travel-cards" element={
               <ProtectedRoute><AdminTravelCards /></ProtectedRoute>
             } />

@@ -42,6 +42,18 @@ Follow this when adding or changing a game, so every game looks, sounds and feel
 - The Games page is trip-agnostic. Games take `tripSlug=""` and `tripTitle="Ulaa"` there; copy must read naturally with no trip (see the `themed` checks in Pack the bag / Travel match).
 - Everything is front-end only, best scores and name stay on the device.
 
+## Who am I? (forehead mode)
+
+A party game on the public `/games` page. One player holds the phone to their forehead, screen facing their friends, who give clues without saying the word. A friend taps the **right half** of the screen for Correct and the **left half** to Pass. Front-end only.
+
+- Files: `WhoAmIGame.tsx` (tile, start screen, play area, result), `whoAmIWords.ts` (decks, cleaning, `wordsForDeck`). Listed in `TripGames.tsx` (three tiles across on the Games page).
+- Also hosted from Admin -> Games -> Play (`LinkGameHost`, like Dumb Charades): pick a trip, then Play on this phone or Copy link / WhatsApp. The link is `/play/who-am-i` (`pages/WhoAmIPlayPage.tsx`, opens on the start screen). No database setup.
+- Landscape: the word fills the screen. The play area (get ready, 3-2-1-Go, the round) is always landscape: if the phone is held upright it is turned 90 degrees with CSS, and when the phone is turned sideways it simply fills the screen. The game also asks the browser to lock landscape, which only works for installed apps and is ignored elsewhere.
+- Decks: Tamil Cinema, Famous People, Animals, Places & Food, Trip Life, plus Mixed (all together, no repeats). Round length 60, 90 or 120 seconds. Words are in English letters, mixing English and Tamil (Tanglish) names.
+- Scoring: 1 point per Correct. Best score is saved on the device per deck and round length (`ulaa:whoami:best:<deck>:<seconds>`). Result shows every word as guessed or passed, plus the usual score-card image and Share.
+- Pausing: Pause button, Space key, and automatic pause when the app goes to the background. Arrow keys mark words on a laptop (right = Correct, left = Pass).
+- Editing words: Admin -> Games -> Edit -> Who am I?. Saved in `site_content` under `game:who-am-i` (no migration). A deck with fewer than 8 words is ignored and its built-in list is used. "Restore built-in" removes the edits.
+
 ## Adding a new game checklist
 1. Create `XxxGame.tsx` modelled on an existing game (props: `tripId, tripSlug, tripTitle, className, compact, thumb`).
 2. Render `GameTile` (with `thumb={thumb}`, `accent="gold"`) and a `Modal ... flush fullScreen`.
@@ -58,6 +70,7 @@ These four are not on the public `/games` page. An admin hosts them from Admin -
     - Yaaru Avan? has no share link: online rooms are joined from the room's own link (`/play/yaaru-avan/:code`, with WhatsApp / Copy buttons in the lobby); the tile also plays pass and play on one phone with the ticked names. `add_yaaru_avan_share_links.sql` and its table are no longer used.
   - Dumb Charades and Find My Twin (`LinkGameHost.tsx`) need no player list, so they get a plain link: `/play/dumb-charades` (page `DumbCharadesPlayPage.tsx`) and `/play/twin` (join page; room invite links `/play/twin/:code` come from inside the game). No database setup.
 - The other tabs ("Edit ...") change the questions, dares and word lists.
+- Dumb Charades acts out Tamil movies, famous dialogues or songs (or a mix). Films are in `charadesTamilMovies.ts`, the starter dialogues and songs in `charadesExtras.ts`; all three are editable in Admin -> Games -> Edit Dumb Charades (Films / Dialogues / Songs). Dialogues and songs are stored in the same `game:charades-tamil` row as the films, so no migration is needed; content saved before they existed keeps the built-in dialogues and songs. Songs are titles only, never lyrics.
 - Props: `defaultOpen` (open on the setup screen) on Truth or Dare, Yaaru Avan? and Dumb Charades; `players` (names to pre-fill) on Truth or Dare and Yaaru Avan?.
 
 ## Online group games (Yaaru Avan?, Find My Twin)

@@ -13,7 +13,7 @@ export default function DumbCharadesPlayPage() {
 
   usePageMeta({
     title: pageTitle('Dumb Charades'),
-    description: 'Play Tamil movie dumb charades with your Ulaa trip group: act it out, guess it, score for your team.',
+    description: 'Play Tamil dumb charades with your Ulaa trip group: act out movies, dialogues and songs, guess them, score for your team.',
     path: '/play/dumb-charades',
   });
 
@@ -31,7 +31,7 @@ export default function DumbCharadesPlayPage() {
             <FilmSlate size={36} weight="duotone" />
           </motion.span>
           <h1 className="font-display text-4xl font-extrabold text-white">Dumb Charades</h1>
-          <p className="mt-3 mb-8 text-cream/70 text-sm">Tamil movies edition. Split into teams, act it out and score.</p>
+          <p className="mt-3 mb-8 text-cream/70 text-sm">Tamil movies, dialogues and songs. Split into teams, act it out and score.</p>
           {/* Opens on the setup screen; closing it leaves this tile to start again. */}
           <DumbCharadesGame defaultOpen />
         </div>

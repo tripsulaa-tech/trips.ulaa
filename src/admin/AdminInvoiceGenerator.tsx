@@ -43,7 +43,7 @@ import {
   X as Close,
   Eraser,
 } from '@phosphor-icons/react';
-import AdminLayout from './AdminLayout';
+import AdminPageShell from './AdminPageShell';
 import InvoicePdfPreview from './InvoicePdfPreview';
 import Button from '../components/ui/Button';
 import DatePicker from '../components/ui/DatePicker';
@@ -142,7 +142,7 @@ const applyLatestDefaults = (d: InvoiceGeneratorData, r: InvoiceGeneratorRecord,
 // shouldn't rebuild+re-render a PDF on every keystroke.
 const PREVIEW_DEBOUNCE_MS = TIMING.invoicePreviewDebounceMs;
 
-export default function AdminInvoiceGenerator() {
+export default function AdminInvoiceGenerator({ embedded = false }: { embedded?: boolean } = {}) {
   const toast = useToast();
   const confirm = useConfirm();
   // Starts from the invoice kept for this tab (if any), otherwise a fresh form.
@@ -517,7 +517,7 @@ export default function AdminInvoiceGenerator() {
   );
 
   return (
-    <AdminLayout title="Invoice Generator" subtitle="Fill in the details below to generate a printable invoice PDF">
+    <AdminPageShell embedded={embedded} title="Invoice Generator" subtitle="Fill in the details below to generate a printable invoice PDF">
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_380px] gap-4 items-start pb-16 xl:pb-0">
         {/* ---- Form ---- */}
         <div className="space-y-3 min-w-0">
@@ -939,6 +939,6 @@ export default function AdminInvoiceGenerator() {
           </div>
         )}
       </AnimatePresence>
-    </AdminLayout>
+    </AdminPageShell>
   );
 }

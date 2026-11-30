@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   FilmSlate, Play, Plus, X, Check, SkipForward, Eye, Lightbulb, ArrowCounterClockwise, Trophy,
-  SpeakerHigh, SpeakerSlash, DeviceMobile,
+  SpeakerHigh, SpeakerSlash, DeviceMobile, ChatCircleText, MusicNotes,
 } from '@phosphor-icons/react';
 import Modal from './Modal';
 import { useAskFirst } from './useAskFirst';
@@ -11,27 +11,42 @@ import { GameTile, TimerRing, Confetti } from './gameParts';
 import { GOLD_GRAD_TEXT, primaryBtn, ghostBtn, iconBtn, glass, eyebrow, cleanName } from './gameUi';
 import { useGameContent } from '../../hooks/useGameContent';
 import {
-  CATEGORY_LABELS, CHARADES_DEFAULTS, buildMovies, categoryOptions, moviesFor, sanitizeCharadesContent,
-  type CharadesCategory, type TamilMovie,
+  CATEGORY_LABELS, CHARADES_DEFAULTS, MODE_CATEGORIES, MODE_LABELS, buildItems, categoryOptions, hintFor, moviesFor,
+  sanitizeCharadesContent, type CharadesCategory, type CharadesItem, type CharadesMode,
 } from './charadesTamilMovies';
 
-// "Dumb Charades": Tamil movies edition. Teams take turns on one phone. The
-// actor sees the movie title and acts it out without speaking while their team
-// guesses before the timer ends: "Got it" scores a point, "Pass" moves on.
-// The pool can be every film, or narrowed by decade, hero, heroine, director
-// or comedian (see charadesTamilMovies.ts). Front-end only: nothing is stored
-// except the shared sound setting.
+// "Dumb Charades": Tamil edition. Teams take turns on one phone. The actor sees
+// a card and acts it out without speaking while their team guesses before the
+// timer ends: "Got it" scores a point, "Pass" moves on. A card is a movie, a
+// famous dialogue or a song (or a mix of all three), and the pool can be
+// narrowed by decade, hero and so on (see charadesTamilMovies.ts and
+// charadesExtras.ts). Front-end only: nothing is stored except the shared
+// sound setting.
 
 const MUTE_KEY = 'ulaa:packbag:muted'; // one sound setting for all the games
 const MIN_TEAMS = 2;
 const MAX_TEAMS = 4;
 const TIMES = [60, 90, 120] as const;
 const ROUNDS = [2, 3, 5] as const;
-const CATEGORIES: CharadesCategory[] = ['all', 'decade', 'hero', 'heroine', 'director', 'comedian'];
+const MODES: CharadesMode[] = ['movies', 'dialogues', 'songs', 'mix'];
 const MIN_POOL = 5;
+const NOUN: Record<CharadesMode, [string, string]> = {
+  movies: ['movie', 'movies'],
+  dialogues: ['dialogue', 'dialogues'],
+  songs: ['song', 'songs'],
+  mix: ['card', 'cards'],
+};
+const RULES: Record<CharadesMode, string> = {
+  movies: 'No talking, no pointing at objects. Tap your arm for the number of words, or act out each word one by one.',
+  dialogues: 'No talking. Act out the scene or the words of the line; your team shouts the dialogue. The hint shows the film.',
+  songs: 'No talking, no humming. Act out the song name or the scene it plays in; your team guesses the song.',
+  mix: 'No talking, no humming, no pointing at objects. A card can be a movie, a dialogue or a song, and the tag on it tells you which.',
+};
+const KIND_LABEL = { movie: 'Movie', dialogue: 'Dialogue', song: 'Song' } as const;
+const KIND_ICON = { movie: FilmSlate, dialogue: ChatCircleText, song: MusicNotes } as const;
 
 type Phase = 'idle' | 'setup' | 'handoff' | 'acting' | 'turnEnd' | 'final';
-interface Result { movie: TamilMovie; got: boolean }
+interface Result { movie: CharadesItem; got: boolean }
 
 interface Props {
   tripId?: string;
@@ -73,13 +88,14 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
   const [teamNames, setTeamNames] = useState<string[]>(['', '']);
   const [seconds, setSeconds] = useState<number>(90);
   const [rounds, setRounds] = useState<number>(3);
+  const [mode, setMode] = useState<CharadesMode>('movies');
   const [category, setCategory] = useState<CharadesCategory>('all');
   const [value, setValue] = useState<string | null>(null);
 
   const [teams, setTeams] = useState<string[]>([]);
   const [scores, setScores] = useState<number[]>([]);
   const [turn, setTurn] = useState(0);
-  const [movie, setMovie] = useState<TamilMovie | null>(null);
+  const [movie, setMovie] = useState<CharadesItem | null>(null);
   const [results, setResults] = useState<Result[]>([]);
   const [hint, setHint] = useState(false);
   const [left, setLeft] = useState(0);
@@ -89,8 +105,8 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
   const mutedRef = useRef(muted);
   const { ensure, play, onPressCapture } = useSynth(mutedRef);
 
-  const deck = useRef<TamilMovie[]>([]);
-  const poolRef = useRef<TamilMovie[]>([]);
+  const deck = useRef<CharadesItem[]>([]);
+  const poolRef = useRef<CharadesItem[]>([]);
   const endAt = useRef(0);
   const lastTick = useRef(-1);
 
@@ -102,9 +118,17 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
   };
 
   const content = useGameContent('charades-tamil', CHARADES_DEFAULTS, sanitizeCharadesContent);
-  const movies = useMemo(() => buildMovies(content.movies), [content]);
-  const options = useMemo(() => categoryOptions(movies, category), [movies, category]);
-  const pool = useMemo(() => moviesFor(movies, category, value), [movies, category, value]);
+  const items = useMemo(() => buildItems(content, mode), [content, mode]);
+  // A mode is offered once it has enough cards to play (the admin can empty a list).
+  const sizes: Record<CharadesMode, number> = {
+    movies: content.movies.length,
+    dialogues: content.dialogues.length,
+    songs: content.songs.length,
+    mix: content.movies.length + content.dialogues.length + content.songs.length,
+  };
+  const modes = MODES.filter(m => sizes[m] >= MIN_POOL && (m !== 'mix' || MODES.filter(x => x !== 'mix' && sizes[x] >= MIN_POOL).length > 1));
+  const options = useMemo(() => categoryOptions(items, category), [items, category]);
+  const pool = useMemo(() => moviesFor(items, category, value), [items, category, value]);
   const poolOk = pool.length >= MIN_POOL && (category === 'all' || value !== null);
 
   const chosenTeams = useMemo(() => {
@@ -117,11 +141,12 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
     });
   }, [teamNames]);
 
-  const nextMovie = (): TamilMovie => {
+  const nextMovie = (): CharadesItem => {
     if (deck.current.length === 0) deck.current = shuffled(poolRef.current);
-    return deck.current.pop() as TamilMovie;
+    return deck.current.pop() as CharadesItem;
   };
 
+  const pickMode = (m: CharadesMode) => { play('click'); setMode(m); setCategory('all'); setValue(null); };
   const pickCategory = (c: CharadesCategory) => { play('click'); setCategory(c); setValue(null); };
 
   const start = () => {
@@ -211,9 +236,9 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
   const gotThisTurn = results.filter(r => r.got).length;
   const topScore = Math.max(0, ...scores);
   const winners = scores.map((s, i) => (s === topScore ? teams[i] : null)).filter(Boolean) as string[];
-  const hintText = movie
-    ? [movie.year, movie.heroes[0], movie.director].filter(Boolean).join(' · ')
-    : '';
+  const hintText = movie ? hintFor(movie) : '';
+  const [noun, nounPlural] = NOUN[mode];
+  const KindIcon = movie ? KIND_ICON[movie.kind] : FilmSlate;
 
   return (
     <div className={className}>
@@ -225,11 +250,11 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
         Icon={FilmSlate}
         accent="gold"
         title="Dumb Charades"
-        subtitle="Tamil movies edition"
+        subtitle="Tamil movies, dialogues and songs"
         chip="New · Group game"
       />
 
-      <Modal isOpen={phase !== 'idle'} onClose={requestClose} ariaLabel="Dumb Charades Tamil movies group game" size="sm" flush fullScreen>
+      <Modal isOpen={phase !== 'idle'} onClose={requestClose} ariaLabel="Dumb Charades Tamil movies, dialogues and songs group game" size="sm" flush fullScreen>
         <div onPointerDownCapture={onPressCapture} className="[-webkit-tap-highlight-color:transparent] touch-manipulation relative overflow-hidden bg-gradient-to-b from-dark via-footer to-neutral-900 text-cream px-4 pt-[max(4rem,calc(env(safe-area-inset-top)+3.5rem))] pb-[max(1.5rem,env(safe-area-inset-bottom))] min-h-[100dvh] flex justify-center items-center md:py-10">
           <div className="relative w-full max-w-md flex flex-col">
             <span className="absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-72 rounded-full bg-primary/35 blur-3xl pointer-events-none" aria-hidden="true" />
@@ -247,7 +272,7 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                 </motion.div>
                 <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">Teams · {MIN_TEAMS} to {MAX_TEAMS}</span>
                 <h2 className="font-display text-4xl font-extrabold text-white leading-tight">Dumb Charades</h2>
-                <p className="text-sm text-cream/60 mt-1 mb-4 px-4">Act out Tamil movies without a word. Your team guesses before the clock runs out.</p>
+                <p className="text-sm text-cream/60 mt-1 mb-4 px-4">Act out Tamil movies, dialogues and songs without a word. Your team guesses before the clock runs out.</p>
 
                 <div className={`${glass} text-left p-3 mb-3`}>
                   <p className={`${eyebrow} mb-2`}>Teams</p>
@@ -276,10 +301,19 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                   )}
                 </div>
 
+                {modes.length > 1 && (
+                  <div className={`${glass} text-left p-3 mb-3`}>
+                    <p className={`${eyebrow} mb-2`}>Act out</p>
+                    <div role="radiogroup" aria-label="What to act out" className="flex flex-wrap gap-1.5">
+                      {modes.map(m => <Chip key={m} active={mode === m} onClick={() => pickMode(m)}>{MODE_LABELS[m]}</Chip>)}
+                    </div>
+                  </div>
+                )}
+
                 <div className={`${glass} text-left p-3 mb-3`}>
-                  <p className={`${eyebrow} mb-2`}>Pick movies by</p>
-                  <div role="radiogroup" aria-label="Movie category" className="flex flex-wrap gap-1.5">
-                    {CATEGORIES.map(c => <Chip key={c} active={category === c} onClick={() => pickCategory(c)}>{CATEGORY_LABELS[c]}</Chip>)}
+                  <p className={`${eyebrow} mb-2`}>Pick {nounPlural} by</p>
+                  <div role="radiogroup" aria-label="Category" className="flex flex-wrap gap-1.5">
+                    {MODE_CATEGORIES[mode].map(c => <Chip key={c} active={category === c} onClick={() => pickCategory(c)}>{CATEGORY_LABELS[c]}</Chip>)}
                   </div>
                   {category !== 'all' && (
                     <div role="radiogroup" aria-label={CATEGORY_LABELS[category]} className="mt-3 flex flex-wrap gap-1.5 max-h-44 overflow-y-auto pr-1">
@@ -291,7 +325,7 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                     </div>
                   )}
                   <p className="mt-2.5 text-[11px] text-cream/50">
-                    {category !== 'all' && !value ? `Choose a ${CATEGORY_LABELS[category].toLowerCase()} to continue.` : `${pool.length} movies in this pack.`}
+                    {category !== 'all' && !value ? `Choose a ${CATEGORY_LABELS[category].toLowerCase()} to continue.` : `${pool.length} ${nounPlural} in this pack.`}
                   </p>
                 </div>
 
@@ -313,7 +347,7 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                 <button type="button" onClick={start} disabled={!poolOk} className={`${primaryBtn} disabled:opacity-50 disabled:pointer-events-none`}>
                   <Play size={18} weight="fill" /> Start the game
                 </button>
-                <p className="mt-3 text-[11px] text-cream/55 px-4">No talking, no pointing at objects. Tap your arm for the number of words, or act out each word one by one.</p>
+                <p className="mt-3 text-[11px] text-cream/55 px-4">{RULES[mode]}</p>
                 <button type="button" onClick={toggleMute} className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
                   {muted ? <SpeakerSlash size={14} /> : <SpeakerHigh size={14} />} Sound {muted ? 'off' : 'on'}
                 </button>
@@ -365,10 +399,14 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                   transition={{ duration: 0.25 }}
                   className="rounded-3xl p-6 min-h-[14rem] flex flex-col items-center justify-center border bg-gradient-to-br from-gold-300/20 to-gold/10 border-gold/40 mb-4"
                 >
-                  <FilmSlate size={34} weight="duotone" className="text-gold-300 mb-3" aria-hidden="true" />
-                  <h2 className="font-display text-4xl font-extrabold leading-tight text-white break-words" aria-live="polite">{movie.title}</h2>
+                  <KindIcon size={34} weight="duotone" className="text-gold-300 mb-2" aria-hidden="true" />
+                  <span className="mb-3 inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1">{KIND_LABEL[movie.kind]}</span>
+                  <h2 className={`font-display font-extrabold leading-tight text-white break-words ${movie.kind === 'dialogue' ? 'text-2xl' : movie.kind === 'song' ? 'text-3xl' : 'text-4xl'}`} aria-live="polite">{movie.kind === 'dialogue' ? `“${movie.title}”` : movie.title}</h2>
                   {hint
-                    ? <p className="mt-3 text-sm text-gold-300">{hintText}</p>
+                    ? <>
+                        {movie.kind === 'song' && movie.clue && <p className="mt-3 text-sm text-cream/90 italic break-words">{movie.clue}</p>}
+                        <p className="mt-3 text-sm text-gold-300">{hintText}</p>
+                      </>
                     : <button type="button" onClick={() => { play('click'); setHint(true); }} className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/60 hover:text-white transition-colors"><Lightbulb size={14} weight="duotone" /> Show hint for your team</button>}
                 </motion.div>
 
@@ -382,7 +420,7 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
             {phase === 'turnEnd' && (
               <div className="relative text-center">
                 <h2 className={`font-display text-4xl font-extrabold ${GOLD_GRAD_TEXT}`}>Time's up!</h2>
-                <p className="text-sm text-cream/60 mt-1 mb-4">{teams[team]} got <strong className="text-white">{gotThisTurn}</strong> {gotThisTurn === 1 ? 'movie' : 'movies'}.</p>
+                <p className="text-sm text-cream/60 mt-1 mb-4">{teams[team]} got <strong className="text-white">{gotThisTurn}</strong> {gotThisTurn === 1 ? noun : nounPlural}.</p>
                 {results.length > 0 && (
                   <ul className={`${glass} divide-y divide-white/10 text-left mb-4 max-h-60 overflow-y-auto`}>
                     {results.map((r, i) => (

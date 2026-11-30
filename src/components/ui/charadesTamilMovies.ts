@@ -1,4 +1,6 @@
-// Movie bank for "Dumb Charades: Tamil Movies". One line per film:
+// Movie bank for "Dumb Charades: Tamil Movies, Dialogues & Songs". Dialogues and
+// songs live in charadesExtras.ts; this file also turns all three into the
+// playable cards. One line per film:
 //   Title | Year | Heroes | Heroines | Director | Comedians
 // Multiple names are comma-separated; Comedians (and Heroines for heroine-less
 // films) may be left empty. Spell each person the same way everywhere, because
@@ -8,6 +10,13 @@
 // hero / heroine / director / comedian) are rebuilt from whichever list is
 // live, and a person only gets their own category entry once they have
 // MIN_PER_CATEGORY films in it.
+
+import {
+  DEFAULT_DIALOGUE_INPUTS, DEFAULT_SONG_INPUTS, MAX_YEAR, MIN_YEAR, cleanDialogue, cleanSong,
+  type DialogueInput, type SongInput,
+} from './charadesExtras';
+
+export { MAX_YEAR, MIN_YEAR };
 
 const RAW = `
 Parasakthi|1952|Sivaji Ganesan|Pandari Bai|Krishnan-Panju|
@@ -335,18 +344,21 @@ export const DEFAULT_MOVIE_INPUTS: MovieInput[] = RAW.split('\n')
     };
   });
 
-export const MIN_YEAR = 1930;
-export const MAX_YEAR = 2100;
+const decadeOf = (year: number) => `${Math.floor(year / 10) * 10}s`;
 
 export function buildMovies(list: MovieInput[]): TamilMovie[] {
-  return list.map((m, id) => ({ ...m, id, decade: `${Math.floor(m.year / 10) * 10}s` }));
+  return list.map((m, id) => ({ ...m, id, decade: decadeOf(m.year) }));
 }
 
 export const TAMIL_MOVIES: TamilMovie[] = buildMovies(DEFAULT_MOVIE_INPUTS);
 
 // ── Editable content (Admin -> Games -> Dumb Charades) ──
-export interface CharadesContent { movies: MovieInput[] }
-export const CHARADES_DEFAULTS: CharadesContent = { movies: DEFAULT_MOVIE_INPUTS };
+export interface CharadesContent { movies: MovieInput[]; dialogues: DialogueInput[]; songs: SongInput[] }
+export const CHARADES_DEFAULTS: CharadesContent = {
+  movies: DEFAULT_MOVIE_INPUTS,
+  dialogues: DEFAULT_DIALOGUE_INPUTS,
+  songs: DEFAULT_SONG_INPUTS,
+};
 
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 const names = (v: unknown) => (Array.isArray(v) ? v.map(x => text(x, 60)).filter(Boolean).slice(0, 8) : []);
@@ -361,44 +373,117 @@ export function cleanMovie(raw: unknown): MovieInput | null {
   return { title, year, heroes: names(m.heroes), heroines: names(m.heroines), director: text(m.director, 60), comedians: names(m.comedians) };
 }
 
-/** Cleans a saved list. Needs at least a handful of films, otherwise the built-in list stays. */
+/** Cleans a saved list. Needs at least a handful of films, otherwise the built-in list stays.
+ *  Content saved before dialogues and songs existed has neither, so those keep the built-in sets. */
 export function sanitizeCharadesContent(raw: unknown): CharadesContent | null {
-  const list = (raw as { movies?: unknown } | null)?.movies;
+  const saved = raw as { movies?: unknown; dialogues?: unknown; songs?: unknown } | null;
+  const list = saved?.movies;
   if (!Array.isArray(list)) return null;
   const movies = list.map(cleanMovie).filter((m): m is MovieInput => m !== null);
-  return movies.length >= 5 ? { movies } : null;
+  if (movies.length < 5) return null;
+  const dialogueList = saved?.dialogues;
+  const songList = saved?.songs;
+  const dialogues = Array.isArray(dialogueList)
+    ? dialogueList.map(cleanDialogue).filter((d): d is DialogueInput => d !== null)
+    : DEFAULT_DIALOGUE_INPUTS;
+  const songs = Array.isArray(songList)
+    ? songList.map(cleanSong).filter((x): x is SongInput => x !== null)
+    : DEFAULT_SONG_INPUTS;
+  return { movies, dialogues, songs };
 }
 
-export type CharadesCategory = 'all' | 'decade' | 'hero' | 'heroine' | 'director' | 'comedian';
+export type CharadesCategory = 'all' | 'decade' | 'hero' | 'heroine' | 'director' | 'comedian' | 'musician';
 
 export const CATEGORY_LABELS: Record<CharadesCategory, string> = {
-  all: 'All movies',
+  all: 'All',
   decade: 'Decade',
   hero: 'Hero',
   heroine: 'Heroine',
   director: 'Director',
   comedian: 'Comedian',
+  musician: 'Music director',
 };
 
-/** A person gets their own entry once they have at least this many films. */
+// ── What the teams act out: films, famous dialogues, songs, or all three ──
+export type CharadesMode = 'movies' | 'dialogues' | 'songs' | 'mix';
+
+export const MODE_LABELS: Record<CharadesMode, string> = {
+  movies: 'Movies',
+  dialogues: 'Dialogues',
+  songs: 'Songs',
+  mix: 'Mix of all',
+};
+
+/** Which "pick by" filters make sense for each mode. */
+export const MODE_CATEGORIES: Record<CharadesMode, CharadesCategory[]> = {
+  movies: ['all', 'decade', 'hero', 'heroine', 'director', 'comedian'],
+  dialogues: ['all', 'decade', 'hero'],
+  songs: ['all', 'decade', 'hero', 'musician'],
+  mix: ['all', 'decade', 'hero'],
+};
+
+export type CharadesKind = 'movie' | 'dialogue' | 'song';
+
+/** One playable card. For a dialogue, `title` is the line and `heroes` the actors;
+ *  for a song, `title` is the song, `heroes` the film's heroes and `music` the composer.
+ *  `from` is the film a dialogue or song belongs to. */
+export interface CharadesItem extends TamilMovie {
+  kind: CharadesKind;
+  from: string;
+  music: string;
+  /** Optional song clue shown with the hint; empty for movies and dialogues. */
+  clue: string;
+}
+
+/** Every card for a mode, with ids that are unique across the whole pool. */
+export function buildItems(content: CharadesContent, mode: CharadesMode): CharadesItem[] {
+  const items: Omit<CharadesItem, 'id'>[] = [];
+  if (mode === 'movies' || mode === 'mix') {
+    for (const m of content.movies) items.push({ ...m, decade: decadeOf(m.year), kind: 'movie', from: '', music: '', clue: '' });
+  }
+  if (mode === 'dialogues' || mode === 'mix') {
+    for (const d of content.dialogues) {
+      items.push({ title: d.line, year: d.year, heroes: d.actors, heroines: [], director: '', comedians: [], decade: decadeOf(d.year), kind: 'dialogue', from: d.movie, music: '', clue: '' });
+    }
+  }
+  if (mode === 'songs' || mode === 'mix') {
+    for (const s of content.songs) {
+      items.push({ title: s.title, year: s.year, heroes: s.heroes, heroines: [], director: '', comedians: [], decade: decadeOf(s.year), kind: 'song', from: s.movie, music: s.music, clue: s.clue ?? '' });
+    }
+  }
+  return items.map((x, id) => ({ ...x, id }));
+}
+
+/** The clue a team can ask for: enough to jog memory without giving the answer away. */
+export function hintFor(item: CharadesItem): string {
+  const parts = item.kind === 'movie'
+    ? [item.year, item.heroes[0], item.director]
+    : item.kind === 'dialogue'
+      ? [item.from, item.year, item.heroes[0]]
+      : [item.from, item.year, item.music];
+  return parts.filter(Boolean).join(' · ');
+}
+
+/** A person gets their own entry once they have at least this many cards. */
 const MIN_PER_CATEGORY = 3;
 
-const valuesOf = (m: TamilMovie, cat: CharadesCategory): string[] => {
+const valuesOf = (m: CharadesItem, cat: CharadesCategory): string[] => {
   switch (cat) {
     case 'decade': return [m.decade];
     case 'hero': return m.heroes;
     case 'heroine': return m.heroines;
     case 'director': return m.director ? [m.director] : [];
     case 'comedian': return m.comedians;
+    case 'musician': return m.music ? [m.music] : [];
     default: return [];
   }
 };
 
 export interface CategoryOption { value: string; count: number }
 
-/** Choices for a category, e.g. every hero with enough films. Decades are
- *  sorted oldest first; people by number of films (then name). */
-export function categoryOptions(movies: TamilMovie[], cat: CharadesCategory): CategoryOption[] {
+/** Choices for a category, e.g. every hero with enough cards. Decades are
+ *  sorted oldest first; people by number of cards (then name). */
+export function categoryOptions(movies: CharadesItem[], cat: CharadesCategory): CategoryOption[] {
   if (cat === 'all') return [];
   const counts = new Map<string, number>();
   for (const m of movies) {
@@ -412,7 +497,7 @@ export function categoryOptions(movies: TamilMovie[], cat: CharadesCategory): Ca
     : list.sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
 }
 
-export function moviesFor(movies: TamilMovie[], cat: CharadesCategory, value: string | null): TamilMovie[] {
+export function moviesFor(movies: CharadesItem[], cat: CharadesCategory, value: string | null): CharadesItem[] {
   if (cat === 'all' || !value) return movies;
   return movies.filter(m => valuesOf(m, cat).includes(value));
 }

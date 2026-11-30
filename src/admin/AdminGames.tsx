@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
-import { Plus, Trash as Trash2, PencilSimple as Edit2, MagnifyingGlass as Search, ArrowCounterClockwise, ClipboardText, Info, CaretDown, X, Sparkle, Boat, FilmSlate, UsersThree } from '@phosphor-icons/react';
+import { Plus, Trash as Trash2, PencilSimple as Edit2, MagnifyingGlass as Search, ArrowCounterClockwise, ClipboardText, Info, CaretDown, X, Sparkle, Boat, FilmSlate, UsersThree, Question } from '@phosphor-icons/react';
 import AdminLayout from './AdminLayout';
 import TruthOrDareHost from './games/TruthOrDareHost';
 import YaaruAvanHost from './games/YaaruAvanHost';
@@ -10,6 +10,7 @@ import TwinRoomHost from './games/TwinRoomHost';
 import TripRosterPanel from './games/TripRoster';
 import { useTripRoster } from './games/useTripRoster';
 import DumbCharadesGame from '../components/ui/DumbCharadesGame';
+import WhoAmIGame from '../components/ui/WhoAmIGame';
 import { loadPersisted, savePersisted } from '../utils/sessionState';
 import Button from '../components/ui/Button';
 import Modal from '../components/ui/Modal';
@@ -26,6 +27,7 @@ import {
 import {
   CHARADES_DEFAULTS, MAX_YEAR, MIN_YEAR, cleanMovie, sanitizeCharadesContent, type CharadesContent, type MovieInput,
 } from '../components/ui/charadesTamilMovies';
+import { cleanDialogue, cleanSong } from '../components/ui/charadesExtras';
 import {
   CATEGORY_LABEL, LEVELS, YAARU_AVAN_CATEGORIES, YAARU_AVAN_DEFAULTS, YAARU_AVAN_LEVELS, sanitizeYaaruAvanContent,
   type YaaruAvanContent,
@@ -35,6 +37,10 @@ import {
   TWIN_MIN_QUESTIONS, TWIN_MIN_WEIGHT, TWIN_PROMPTS_DEFAULTS, sanitizeTwinPrompts,
   type TwinOptionDraft, type TwinPromptsContent, type TwinQuestionDraft,
 } from '../components/ui/findMyTwinEngine';
+import {
+  WHO_AM_I_DECK_IDS, WHO_AM_I_DECK_LABEL, WHO_AM_I_DEFAULTS, WHO_AM_I_MAX_WORDS, WHO_AM_I_MAX_WORD, WHO_AM_I_MIN_WORDS,
+  sanitizeWhoAmIContent, type WhoAmIContent, type WhoAmIDeckId,
+} from '../components/ui/whoAmIWords';
 import { useCloseOnOutsideClick } from '../hooks/useCloseOnOutsideClick';
 
 // Admin -> Games: edit what each game asks. Edits are saved to `site_content`
@@ -502,6 +508,7 @@ function CharadesEditor({ onDirty }: { onDirty: OnDirty }) {
   const [editIdx, setEditIdx] = useState<number | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkText, setBulkText] = useState('');
+  const [part, setPart] = useState<CharadesPart>('films');
 
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -519,13 +526,13 @@ function CharadesEditor({ onDirty }: { onDirty: OnDirty }) {
     if (!movie) { toast.error(`Enter a title and a year between ${MIN_YEAR} and ${MAX_YEAR}.`); return; }
     const dup = draft.movies.some((x, i) => i !== editIdx && x.title.toLowerCase() === movie.title.toLowerCase() && x.year === movie.year);
     if (dup) { toast.error('That film (same title and year) is already in the list.'); return; }
-    setDraft(d => ({ movies: editIdx === null ? [movie, ...d.movies] : d.movies.map((x, i) => (i === editIdx ? movie : x)) }));
+    setDraft(d => ({ ...d, movies: editIdx === null ? [movie, ...d.movies] : d.movies.map((x, i) => (i === editIdx ? movie : x)) }));
     setForm(null);
   };
 
   const remove = async (i: number) => {
     if (!(await confirm({ title: 'Delete this film?', message: `"${draft.movies[i].title}" is removed from the game once you save.`, confirmLabel: 'Delete' }))) return;
-    setDraft(d => ({ movies: d.movies.filter((_, idx) => idx !== i) }));
+    setDraft(d => ({ ...d, movies: d.movies.filter((_, idx) => idx !== i) }));
   };
 
   // Bulk lines: Title | Year | Heroes | Heroines | Director | Comedians (pipe or tab separated).
@@ -543,7 +550,7 @@ function CharadesEditor({ onDirty }: { onDirty: OnDirty }) {
   const addBulk = () => {
     const have = new Set(draft.movies.map(m => `${m.title.toLowerCase()}|${m.year}`));
     const fresh = parsed.out.filter(m => !have.has(`${m.title.toLowerCase()}|${m.year}`));
-    setDraft(d => ({ movies: [...fresh, ...d.movies] }));
+    setDraft(d => ({ ...d, movies: [...fresh, ...d.movies] }));
     toast.success(`Added ${fresh.length} film${fresh.length === 1 ? '' : 's'}${parsed.out.length - fresh.length ? ` (${parsed.out.length - fresh.length} already there)` : ''}.`);
     setBulkText('');
     setBulkOpen(false);
@@ -564,6 +571,13 @@ function CharadesEditor({ onDirty }: { onDirty: OnDirty }) {
 
   return (
     <div className="space-y-4">
+      <Segmented<CharadesPart> label="Dumb Charades content" value={part} onChange={setPart} options={[
+        { id: 'films', label: 'Films', count: draft.movies.length },
+        { id: 'dialogues', label: 'Dialogues', count: draft.dialogues.length },
+        { id: 'songs', label: 'Songs', count: draft.songs.length },
+      ]} />
+      {part !== 'films' && <CharadesExtrasEditor key={part} part={part} draft={draft} setDraft={setDraft} />}
+      {part === 'films' && (<>
       <Card>
         <Hint>Players can pick films by decade, hero, heroine, director or comedian. A person appears in those pickers once they have <strong>3 or more films</strong> here, so spell names <strong>exactly the same</strong> every time (for example "Kamal Haasan", never "Kamal").</Hint>
         <ListToolbar
@@ -624,9 +638,178 @@ function CharadesEditor({ onDirty }: { onDirty: OnDirty }) {
         <p className="mt-2 text-xs font-mono bg-background-warm/60 rounded-md px-3 py-2 break-words">Title | Year | Heroes | Heroines | Director | Comedians</p>
         <textarea rows={10} value={bulkText} onChange={e => setBulkText(e.target.value)} aria-label="Films, one per line" placeholder="Baashha|1995|Rajinikanth|Nagma|Suresh Krishna|" className={`${inputClass} mt-3 font-mono`} />
       </Modal>
+      </>)}
 
       <EditorBar dirty={ed.dirty} custom={ed.custom} saving={ed.saving} onSave={() => void ed.save(prepare)} onDiscard={ed.discard} onReset={() => void ed.reset()} />
     </div>
+  );
+}
+
+type CharadesPart = 'films' | 'dialogues' | 'songs';
+
+// One dialogue or song as the editor shows it: dialogues use `people` for the
+// actors, songs for the heroes (and `music` for the music director).
+interface ExtraRow { main: string; movie: string; year: number; people: string[]; music: string; clue: string }
+interface ExtraForm { main: string; movie: string; year: string; people: string; music: string; clue: string }
+const emptyExtra: ExtraForm = { main: '', movie: '', year: '', people: '', music: '', clue: '' };
+
+function CharadesExtrasEditor({ part, draft, setDraft }: {
+  part: 'dialogues' | 'songs'; draft: CharadesContent; setDraft: Dispatch<SetStateAction<CharadesContent>>;
+}) {
+  const toast = useToast();
+  const confirm = useConfirm();
+  const isDlg = part === 'dialogues';
+  const noun = isDlg ? 'dialogue' : 'song';
+  const plural = isDlg ? 'dialogues' : 'songs';
+  const [search, setSearch] = useState('');
+  const [shown, setShown] = useState(PAGE);
+  const [form, setForm] = useState<ExtraForm | null>(null);
+  const [editIdx, setEditIdx] = useState<number | null>(null);
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkText, setBulkText] = useState('');
+
+  const list: ExtraRow[] = useMemo(() => (isDlg
+    ? draft.dialogues.map(x => ({ main: x.line, movie: x.movie, year: x.year, people: x.actors, music: '', clue: '' }))
+    : draft.songs.map(x => ({ main: x.title, movie: x.movie, year: x.year, people: x.heroes, music: x.music, clue: x.clue ?? '' }))), [draft.dialogues, draft.songs, isDlg]);
+
+  // Cleans a row the way the game will read it; null when it has no text or a believable year.
+  const clean = (r: ExtraRow): ExtraRow | null => {
+    if (isDlg) {
+      const c = cleanDialogue({ line: r.main, movie: r.movie, year: r.year, actors: r.people });
+      return c && { main: c.line, movie: c.movie, year: c.year, people: c.actors, music: '', clue: '' };
+    }
+    const c = cleanSong({ title: r.main, movie: r.movie, year: r.year, heroes: r.people, music: r.music, clue: r.clue });
+    return c && { main: c.title, movie: c.movie, year: c.year, people: c.heroes, music: c.music, clue: c.clue ?? '' };
+  };
+
+  // Rows here are already cleaned, so they go straight back into the draft.
+  const commit = (rows: ExtraRow[]) => setDraft(d => (isDlg
+    ? { ...d, dialogues: rows.map(r => ({ line: r.main, movie: r.movie, year: r.year, actors: r.people })) }
+    : { ...d, songs: rows.map(r => ({ title: r.main, movie: r.movie, year: r.year, heroes: r.people, music: r.music, ...(r.clue ? { clue: r.clue } : {}) })) }));
+
+  const rows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const all = list.map((r, i) => ({ r, i }));
+    if (!q) return all;
+    return all.filter(({ r }) => [r.main, r.movie, String(r.year), r.music, r.clue, ...r.people].some(x => x.toLowerCase().includes(q)));
+  }, [list, search]);
+
+  const same = (a: ExtraRow, b: ExtraRow) => a.main.toLowerCase() === b.main.toLowerCase() && a.movie.toLowerCase() === b.movie.toLowerCase();
+
+  const openAdd = () => { setEditIdx(null); setForm({ ...emptyExtra }); };
+  const openEdit = (i: number) => {
+    const r = list[i];
+    setEditIdx(i);
+    setForm({ main: r.main, movie: r.movie, year: String(r.year), people: joinNames(r.people), music: r.music, clue: r.clue });
+  };
+
+  const submitForm = () => {
+    if (!form) return;
+    const next = clean({ main: form.main, movie: form.movie, year: Number(form.year), people: splitNames(form.people), music: form.music, clue: form.clue });
+    if (!next) { toast.error(`Enter the ${noun} and a year between ${MIN_YEAR} and ${MAX_YEAR}.`); return; }
+    if (list.some((x, i) => i !== editIdx && same(x, next))) { toast.error(`That ${noun} (same text and film) is already in the list.`); return; }
+    commit(editIdx === null ? [next, ...list] : list.map((x, i) => (i === editIdx ? next : x)));
+    setForm(null);
+  };
+
+  const remove = async (i: number) => {
+    if (!(await confirm({ title: `Delete this ${noun}?`, message: `"${list[i].main}" is removed from the game once you save.`, confirmLabel: 'Delete' }))) return;
+    commit(list.filter((_, idx) => idx !== i));
+  };
+
+  // Bulk lines. Dialogues: Dialogue | Film | Year | Actors. Songs: Song | Film | Year | Heroes | Music director.
+  const parsed = useMemo(() => {
+    const out: ExtraRow[] = [];
+    let skipped = 0;
+    for (const line of bulkText.split('\n').map(l => l.trim()).filter(Boolean)) {
+      const [main, movie, year, people, music, clue] = line.split(/\||\t/).map(x => x.trim());
+      const c = clean({ main: main ?? '', movie: movie ?? '', year: Number(year), people: splitNames(people ?? ''), music: music ?? '', clue: clue ?? '' });
+      if (c) out.push(c); else skipped++;
+    }
+    return { out, skipped };
+  }, [bulkText, isDlg]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const addBulk = () => {
+    const fresh = parsed.out.filter(r => !list.some(x => same(x, r)));
+    commit([...fresh, ...list]);
+    toast.success(`Added ${fresh.length} ${fresh.length === 1 ? noun : plural}${parsed.out.length - fresh.length ? ` (${parsed.out.length - fresh.length} already there)` : ''}.`);
+    setBulkText('');
+    setBulkOpen(false);
+  };
+
+  const field = (label: string, key: keyof ExtraForm, props: { placeholder?: string; type?: string; hint?: string } = {}) => (
+    <label className="block">
+      <span className="block text-sm font-medium text-dark mb-1">{label}</span>
+      <input value={form?.[key] ?? ''} type={props.type ?? 'text'} inputMode={props.type === 'number' ? 'numeric' : undefined} placeholder={props.placeholder} onChange={e => setForm(f => (f ? { ...f, [key]: e.target.value } : f))} className={inputClass} />
+      {props.hint && <span className="block text-xs text-dark-muted mt-1">{props.hint}</span>}
+    </label>
+  );
+
+  return (
+    <Card>
+      <Hint>
+        {isDlg
+          ? <>Famous lines teams act out; the hint shows the film, year and actor. Keep each line short and use the actor's name <strong>exactly</strong> as in the film list. Players see at least 5 here before Dialogues appears in the game.</>
+          : <>Song titles teams act out (titles only, no lyrics); the hint shows the optional clue, film, year and music director. Use the hero and music director names <strong>exactly</strong> the same every time, so they group together in the pickers. Players see at least 5 here before Songs appears in the game.</>}
+      </Hint>
+      <ListToolbar
+        count={list.length}
+        noun={noun}
+        plural={plural}
+        filtering={!!search.trim()}
+        matching={rows.length}
+        search={{ value: search, onChange: v => { setSearch(v); setShown(PAGE); }, placeholder: `Search ${list.length} ${plural}, films or people`, label: `Search ${plural}` }}
+        onPaste={() => setBulkOpen(true)}
+        addLabel={`Add ${noun}`}
+        onAdd={openAdd}
+      />
+
+      <ul className="divide-y divide-background-warm border border-background-warm rounded-lg">
+        {rows.slice(0, shown).map(({ r, i }) => (
+          <li key={`${r.main}-${r.movie}-${i}`} className="flex items-center gap-3 px-3 py-2.5">
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-dark truncate">{r.main}</p>
+              <p className="text-xs text-dark-muted truncate">{[r.movie && `${r.movie} (${r.year})`, joinNames(r.people), r.music && `music: ${r.music}`].filter(Boolean).join(' · ')}</p>
+            </div>
+            <button type="button" onClick={() => openEdit(i)} aria-label={`Edit ${r.main}`} className="w-10 h-10 rounded-md text-dark-muted hover:text-primary hover:bg-background-warm flex items-center justify-center"><Edit2 size={18} aria-hidden="true" /></button>
+            <button type="button" onClick={() => void remove(i)} aria-label={`Delete ${r.main}`} className="w-10 h-10 rounded-md text-dark-muted hover:text-red-600 hover:bg-danger-bg flex items-center justify-center"><Trash2 size={18} aria-hidden="true" /></button>
+          </li>
+        ))}
+        {rows.length === 0 && <li className="px-3 py-6 text-center text-sm text-dark-muted">{list.length === 0 ? `No ${plural} yet. Add one, or paste several.` : `No ${plural} match.`}</li>}
+      </ul>
+      {rows.length > shown && (
+        <div className="text-center"><Button variant="ghost" size="sm" onClick={() => setShown(s => s + PAGE)}>Show more ({rows.length - shown} left)</Button></div>
+      )}
+
+      <Modal
+        isOpen={form !== null}
+        onClose={() => setForm(null)}
+        title={editIdx === null ? `Add a ${noun}` : `Edit ${noun}`}
+        size="md"
+        footer={<div className="flex justify-end gap-2"><Button variant="ghost" size="sm" onClick={() => setForm(null)}>Cancel</Button><Button size="sm" onClick={submitForm}>{editIdx === null ? `Add ${noun}` : 'Done'}</Button></div>}
+      >
+        <div className="space-y-3">
+          {isDlg ? field('Dialogue', 'main', { placeholder: 'e.g. En vazhi thani vazhi', hint: 'The short famous line, in English letters.' }) : field('Song', 'main', { placeholder: 'e.g. Kaavaalaa', hint: 'The song title only, not the lyrics.' })}
+          {field('Film', 'movie', { placeholder: isDlg ? 'e.g. Padayappa' : 'e.g. Jailer' })}
+          {field('Year', 'year', { type: 'number', placeholder: 'e.g. 1999' })}
+          {isDlg ? field('Actors', 'people', { hint: 'Who says it. Separate several names with commas.' }) : field('Heroes', 'people', { hint: 'Optional. Separate several names with commas.' })}
+          {!isDlg && field('Music director', 'music', { hint: 'Optional.' })}
+          {!isDlg && field('Clue', 'clue', { hint: 'Optional. Shown when a team asks for the hint, to help them find the song name.' })}
+        </div>
+      </Modal>
+
+      <Modal
+        isOpen={bulkOpen}
+        onClose={() => setBulkOpen(false)}
+        title={`Paste several ${plural}`}
+        size="lg"
+        footer={<div className="flex items-center justify-end gap-2"><span className="mr-auto text-xs text-dark-muted">{parsed.out.length} ready{parsed.skipped ? `, ${parsed.skipped} skipped (needs text and a year)` : ''}</span><Button variant="ghost" size="sm" onClick={() => setBulkOpen(false)}>Cancel</Button><Button size="sm" onClick={addBulk} disabled={parsed.out.length === 0}>Add {parsed.out.length || ''}</Button></div>}
+      >
+        <Hint always>One {noun} per line, in this order, separated by <code>|</code> (or tabs, so you can paste straight from a spreadsheet):</Hint>
+        <p className="mt-2 text-xs font-mono bg-background-warm/60 rounded-md px-3 py-2 break-words">{isDlg ? 'Dialogue | Film | Year | Actors' : 'Song | Film | Year | Heroes | Music director | Clue (optional)'}</p>
+        <textarea rows={10} value={bulkText} onChange={e => setBulkText(e.target.value)} aria-label={`${plural}, one per line`} placeholder={isDlg ? 'En vazhi thani vazhi|Padayappa|1999|Rajinikanth' : 'Kaavaalaa|Jailer|2023|Rajinikanth|Anirudh Ravichander'} className={`${inputClass} mt-3 font-mono`} />
+      </Modal>
+    </Card>
   );
 }
 
@@ -997,25 +1180,63 @@ function TwinEditor({ onDirty }: { onDirty: OnDirty }) {
   );
 }
 
+// ─────────────────────────────────── Who am I? ───────────────────────────────────
+function WhoAmIEditor({ onDirty }: { onDirty: OnDirty }) {
+  const ed = useGameEditor<WhoAmIContent>('who-am-i', 'who-am-i', WHO_AM_I_DEFAULTS, sanitizeWhoAmIContent, onDirty);
+  const { draft, setDraft } = ed;
+  const [deck, setDeck] = useState<WhoAmIDeckId>('cinema');
+
+  const prepare = (d: WhoAmIContent): Prepared<WhoAmIContent> => {
+    const out = {} as WhoAmIContent;
+    for (const id of WHO_AM_I_DECK_IDS) {
+      const seen = new Set<string>();
+      const words = trimList(d[id]).filter(w => { const k = w.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+      if (words.length < WHO_AM_I_MIN_WORDS) return { error: `Keep at least ${WHO_AM_I_MIN_WORDS} words in ${WHO_AM_I_DECK_LABEL[id]}.` };
+      out[id] = words.slice(0, WHO_AM_I_MAX_WORDS);
+    }
+    return { value: out };
+  };
+
+  return (
+    <div className="space-y-4">
+      <Card>
+        <Hint>One player holds the phone to their forehead and their friends give clues. Each deck is a list of names or things to guess. The Mixed deck uses all of them together. Keep words short: they are shown very large on screen.</Hint>
+        <Segmented<WhoAmIDeckId> label="Who am I? deck" value={deck} onChange={setDeck} options={WHO_AM_I_DECK_IDS.map(id => ({ id, label: WHO_AM_I_DECK_LABEL[id], count: draft[id].length }))} />
+        <StringListEditor
+          key={deck}
+          items={draft[deck]}
+          onChange={next => setDraft(d => ({ ...d, [deck]: next }))}
+          max={WHO_AM_I_MAX_WORD}
+          addLabel="Add a word"
+          placeholder={`A word for ${WHO_AM_I_DECK_LABEL[deck]} (up to ${WHO_AM_I_MAX_WORD} letters)…`}
+          minRecommended={WHO_AM_I_MIN_WORDS}
+        />
+      </Card>
+      <EditorBar dirty={ed.dirty} custom={ed.custom} saving={ed.saving} onSave={() => void ed.save(prepare)} onDiscard={ed.discard} onReset={() => void ed.reset()} />
+    </div>
+  );
+}
+
 // ─────────────────────────────────── Page ───────────────────────────────────
 type GameTab = 'play' | 'edit';
 const TABS: { id: GameTab; label: string }[] = [
   { id: 'play', label: 'Play' },
   { id: 'edit', label: 'Edit' },
 ];
-type EditGame = 'tod' | 'yaaru-avan' | 'charades' | 'twin';
+type EditGame = 'tod' | 'yaaru-avan' | 'charades' | 'twin' | 'who-am-i';
 const EDIT_GAMES: { id: EditGame; label: string; blurb: string; Icon: PhosphorIcon }[] = [
   { id: 'tod', label: 'Truth or Dare', blurb: 'Truths, dares, twists', Icon: Sparkle },
   { id: 'yaaru-avan', label: 'Yaaru Avan?', blurb: 'Word pairs, dares', Icon: Boat },
-  { id: 'charades', label: 'Dumb Charades', blurb: 'Tamil film list', Icon: FilmSlate },
+  { id: 'charades', label: 'Dumb Charades', blurb: 'Films, dialogues, songs', Icon: FilmSlate },
   { id: 'twin', label: 'Find My Twin', blurb: 'Questions and rounds', Icon: UsersThree },
+  { id: 'who-am-i', label: 'Who am I?', blurb: 'Word decks', Icon: Question },
 ];
 
-// Which game to edit: four cards (2 x 2 on a phone, one row of four on desktop).
+// Which game to edit: five cards (two across on a phone, one row of five on desktop).
 // A dot on a card means that game has unsaved edits.
 function GamePicker({ value, onChange, dirty }: { value: EditGame; onChange: (g: EditGame) => void; dirty: Record<string, boolean> }) {
   return (
-    <div role="tablist" aria-label="Game to edit" className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+    <div role="tablist" aria-label="Game to edit" className="grid grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-3">
       {EDIT_GAMES.map(g => {
         const on = value === g.id;
         return (
@@ -1118,20 +1339,30 @@ export default function AdminGames() {
                     Icon={FilmSlate}
                     tripId={roster.tripId}
                     tripTitle={roster.trip?.title}
-                    note="Teams act out Tamil movies on one phone."
+                    note="Teams act out Tamil movies, dialogues and songs on one phone."
                   />
                   <TwinRoomHost roster={roster} />
+                  <LinkGameHost
+                    game={<WhoAmIGame row tripSlug="" tripTitle={roster.trip?.title ?? 'Ulaa'} />}
+                    path="/play/who-am-i"
+                    title="Who am I?"
+                    Icon={Question}
+                    tripId={roster.tripId}
+                    tripTitle={roster.trip?.title}
+                    note="Phone on the forehead, friends give the clues."
+                  />
                 </div>
               </section>
             </div>
           </div>
           <div hidden={tab !== 'edit'} className="space-y-4">
             <GamePicker value={game} onChange={setGame} dirty={dirtyMap} />
-            {/* All four stay mounted so unsaved edits survive switching games. */}
+            {/* All five stay mounted so unsaved edits survive switching games. */}
             <div hidden={game !== 'tod'}><TruthOrDareEditor onDirty={onDirty} /></div>
             <div hidden={game !== 'yaaru-avan'}><YaaruAvanEditor onDirty={onDirty} /></div>
             <div hidden={game !== 'charades'}><CharadesEditor onDirty={onDirty} /></div>
             <div hidden={game !== 'twin'}><TwinEditor onDirty={onDirty} /></div>
+            <div hidden={game !== 'who-am-i'}><WhoAmIEditor onDirty={onDirty} /></div>
           </div>
           <p className="text-xs text-dark-muted">Pack the Bag and Travel Match are picture games with nothing to edit here.</p>
         </div>

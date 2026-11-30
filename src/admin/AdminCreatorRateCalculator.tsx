@@ -42,7 +42,7 @@ import {
   TextStrikethrough as StrikethroughIcon,
   Code as MonospaceIcon,
 } from '@phosphor-icons/react';
-import AdminLayout from './AdminLayout';
+import AdminPageShell from './AdminPageShell';
 import Select from '../components/ui/Select';
 import Button from '../components/ui/Button';
 import Modal from '../components/ui/Modal';
@@ -84,7 +84,7 @@ interface CalculatorInputs {
   creatorName: string; instagramHandle: string; phone: string; notes: string;
   followerCount: string; reelViews: string[]; niche: string;
 }
-export default function AdminCreatorRateCalculator() {
+export default function AdminCreatorRateCalculator({ embedded = false }: { embedded?: boolean } = {}) {
   const toast = useToast();
   const confirm = useConfirm();
 
@@ -605,10 +605,10 @@ export default function AdminCreatorRateCalculator() {
   };
 
   return (
-    <AdminLayout title="Creator Rate Calculator" subtitle="Work out a fair commercial rate from a creator's followers, average views, and niche" scrollRestorationReady={!historyLoading}>
-      <div className="space-y-6 max-w-5xl">
+    <AdminPageShell embedded={embedded} title="Creator Rate Calculator" subtitle="Work out a fair commercial rate from a creator's followers, average views, and niche" scrollRestorationReady={!historyLoading}>
+      <div className="space-y-3 max-w-5xl">
         {/* ---- Inputs ---- */}
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-lg shadow-card p-4 sm:p-6">
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-lg shadow-card p-3 sm:p-4">
           <div className="flex items-center justify-between gap-3 mb-4">
             <h3 className="font-display text-base sm:text-lg font-bold text-dark flex items-center gap-2">
               <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-primary/10 shrink-0">
@@ -632,7 +632,7 @@ export default function AdminCreatorRateCalculator() {
 
           {/* Optional identity — not part of the original spreadsheet, but
               needed to make a saved row identifiable later. */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-5 pb-5 border-b border-background-warm">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-3 mb-4 pb-4 border-b border-background-warm">
             <div>
               <label htmlFor="cr-name" className="block text-sm font-medium text-dark mb-1">Creator Name</label>
               <input
@@ -668,7 +668,7 @@ export default function AdminCreatorRateCalculator() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-5">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 mb-4">
             <div>
               <label htmlFor="cr-followers" className="block text-sm font-medium text-dark mb-1">Follower Count *</label>
               <input
@@ -707,7 +707,7 @@ export default function AdminCreatorRateCalculator() {
           <p className="text-2xs text-dark-muted mb-2">
             Tip: copy the 10 view counts (one per line) and click "Paste all 10", or paste into any box and press Enter to move on.
           </p>
-          <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 mb-5">
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5 sm:gap-3 mb-4">
             {reelViews.map((val, i) => (
               <div key={i}>
                 <label htmlFor={`cr-reel-${i}`} className="block text-2xs text-dark-muted mb-1">Reel {i + 1}</label>
@@ -837,7 +837,7 @@ export default function AdminCreatorRateCalculator() {
               pattern as the Saved Calculations rows below) since this is a
               tweak-it-occasionally tool, not something needed on every
               visit to the page. ---- */}
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="bg-white rounded-lg shadow-card p-4 sm:p-6">
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="bg-white rounded-lg shadow-card p-3 sm:p-4">
           <div
             ref={templateHeaderRef}
             role="button"
@@ -1083,7 +1083,7 @@ export default function AdminCreatorRateCalculator() {
         {/* ---- Saved history — collapsed by default, same card/header
               pattern as Message Template above (click to expand, edit-style
               affordances live inside once open, header scrolls into view). ---- */}
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="bg-white rounded-lg shadow-card p-4 sm:p-6">
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="bg-white rounded-lg shadow-card p-3 sm:p-4">
           <div
             ref={historyHeaderRef}
             role="button"
@@ -1255,13 +1255,13 @@ export default function AdminCreatorRateCalculator() {
           </AnimatePresence>
         </motion.div>
       </div>
-    </AdminLayout>
+    </AdminPageShell>
   );
 }
 
 function CalcCard({ label, value, icon: Icon }: { label: string; value: string; icon: typeof Eye }) {
   return (
-    <div className="bg-white rounded-lg p-4 shadow-card min-w-0">
+    <div className="bg-white rounded-lg p-3 sm:p-4 shadow-card min-w-0">
       <div className="flex items-center gap-2.5">
         <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-primary/10 shrink-0">
           <Icon size={18} className="text-primary" aria-hidden="true" />
