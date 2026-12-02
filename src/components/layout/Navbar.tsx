@@ -1,4 +1,4 @@
-﻿import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -13,7 +13,6 @@ const navLinks = [
   { label: 'Home', to: '/' },
   { label: 'Upcoming Trips', to: '/trips' },
   { label: 'Completed Trips', to: '/completed-trips' },
-  { label: 'Games', to: '/games' },
   { label: 'About', to: '/about' },
   { label: 'Contact', to: '/contact' },
 ];

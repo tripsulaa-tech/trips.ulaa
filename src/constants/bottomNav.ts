@@ -1,4 +1,4 @@
-import { Calendar, GameController, Headphones, Heart, House, ImageSquare, type Icon } from '@phosphor-icons/react';
+import { Calendar, Headphones, Heart, House, ImageSquare, type Icon } from '@phosphor-icons/react';
 
 export interface BottomNavItem {
   /** Stable identifier: used as the React key and framer-motion layoutId anchor. */
@@ -15,7 +15,6 @@ export interface BottomNavItem {
 const HOME: BottomNavItem = { id: 'home', label: 'Home', to: '/', Icon: House };
 const UPCOMING: BottomNavItem = { id: 'upcoming', label: 'Upcoming', to: '/trips', Icon: Calendar };
 const JOURNEY: BottomNavItem = { id: 'journey', label: 'Journey', to: '/completed-trips', Icon: ImageSquare };
-const GAMES: BottomNavItem = { id: 'games', label: 'Games', to: '/games', Icon: GameController };
 const ABOUT: BottomNavItem = { id: 'about', label: 'About', to: '/about', Icon: Heart };
 const CONTACT: BottomNavItem = { id: 'contact', label: 'Contact', to: '/contact', Icon: Headphones };
 
@@ -23,6 +22,5 @@ const CONTACT: BottomNavItem = { id: 'contact', label: 'Contact', to: '/contact'
  *  "Showing N trips" label. */
 export const BOTTOM_NAV_ITEMS: BottomNavItem[] = [UPCOMING, JOURNEY, HOME, ABOUT, CONTACT];
 
-/** The footer's quick links: the bottom-bar tabs plus Games, so Games stays reachable on
- *  mobile even though it is not in the bottom bar. */
-export const FOOTER_NAV_ITEMS: BottomNavItem[] = [HOME, UPCOMING, JOURNEY, GAMES, ABOUT, CONTACT];
+/** The footer's quick links. */
+export const FOOTER_NAV_ITEMS: BottomNavItem[] = [HOME, UPCOMING, JOURNEY, ABOUT, CONTACT];
