@@ -79,8 +79,20 @@ async function compressImage(file: File, targetSizeBytes: number = TARGET_SIZE_B
     ctx.drawImage(bitmap, 0, 0, w, h);
   };
 
-  const toBlob = (quality: number): Promise<Blob | null> =>
-    new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', quality));
+  // Some browsers (older Safari / iOS) cannot encode WebP from a canvas and
+  // silently hand back a PNG instead. PNG ignores the quality setting, so the
+  // "compressed" file stays huge. Detect that and use JPEG, which every browser
+  // encodes properly, so size targets and thumbnails actually work.
+  let outType: 'image/webp' | 'image/jpeg' = 'image/webp';
+  const toBlob = async (quality: number): Promise<Blob | null> => {
+    const encode = (type: string) => new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
+    let b = await encode(outType);
+    if (b && outType === 'image/webp' && b.type !== 'image/webp') {
+      outType = 'image/jpeg';
+      b = await encode(outType);
+    }
+    return b;
+  };
 
   // Search quality (in fine steps, down to MIN_QUALITY) at whatever the
   // current canvas size is. Returns the best (smallest-over-target-or-best-
@@ -118,8 +130,9 @@ async function compressImage(file: File, targetSizeBytes: number = TARGET_SIZE_B
   // smaller. Otherwise keep the original bytes (no pointless quality loss).
   if (isSmall && blob.size > file.size * SMALL_FILE_MAX_RATIO) return file;
 
-  const newName = file.name.replace(/\.[^./]+$/, '') + '.webp';
-  return new File([blob], newName, { type: 'image/webp' });
+  const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
+  const newName = file.name.replace(/\.[^./]+$/, '') + '.' + ext;
+  return new File([blob], newName, { type: blob.type });
 }
 
 // Small copy used by grids, filmstrips and cards (see utils/imageUrls.ts).
@@ -147,7 +160,11 @@ async function makeThumbnail(source: Blob): Promise<Blob | null> {
   }
   ctx.drawImage(bitmap, 0, 0, width, height);
   bitmap.close();
-  return new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', THUMB_QUALITY));
+  const webp = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', THUMB_QUALITY));
+  if (webp && webp.type === 'image/webp') return webp;
+  // Browser can't encode WebP (returned PNG): JPEG keeps the thumbnail small.
+  // Skip the thumbnail entirely if even that fails; pages fall back to the original.
+  return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', THUMB_QUALITY));
 }
 
 export async function uploadImage(bucket: string, file: File, path: string, targetSizeBytes?: number): Promise<string> {
@@ -155,7 +172,7 @@ export async function uploadImage(bucket: string, file: File, path: string, targ
   // If the file got re-encoded to webp, the storage path's extension needs
   // to match, or the browser will guess the wrong content-type on download.
   const finalPath = compressed !== file
-    ? path.replace(/\.[^./]+$/, '') + '.webp'
+    ? path.replace(/\.[^./]+$/, '') + (compressed.type === 'image/webp' ? '.webp' : '.jpg')
     : path;
   // cacheControl is in seconds; 31536000 = 1 year. Safe to cache this long
   // because every call site generates a fresh, timestamp-prefixed path per
@@ -180,7 +197,7 @@ export async function uploadImage(bucket: string, file: File, path: string, targ
         await supabase.storage.from(bucket).upload(thumbPath(finalPath), useOriginal ? compressed : thumb, {
           upsert: true,
           cacheControl: '31536000',
-          contentType: useOriginal ? compressed.type : 'image/webp',
+          contentType: useOriginal ? compressed.type : thumb.type,
         });
       }
     }

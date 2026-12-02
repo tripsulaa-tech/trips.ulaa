@@ -131,8 +131,8 @@ export default function AdminEnquiries() {
   const cardRefs = useRef<Record<string, HTMLElement | null>>({});
   // Looks up what a trip actually charges for a given package (early-bird or
   // normal). Returns undefined if the trip or that price isn't set.
-  const getTripPrice = (tripId: string | undefined, packageType: Enquiry['package_type']): number | undefined =>
-    getTripPriceCommon(trips, tripId, packageType);
+  const getTripPrice = (tripId: string | undefined, packageType: Enquiry['package_type'], tripPackageId?: string | null): number | undefined =>
+    getTripPriceCommon(trips, tripId, packageType, tripPackageId);
   // This trip's configured Child Fare Amount (Add/Edit Trip → Finances &
   // Profit), used to auto-fill and lock the Add-on Amount field once the
   // Child Fare chip is picked in PaymentFormFields — see that component
@@ -255,10 +255,10 @@ export default function AdminEnquiries() {
     waitlistPeople,
     possibleDuplicates,
     openAdd, closeAddModal, updateWaitlistPerson,
-    applySuggestedAmount,
+    onTripChange, onTripPackageChange, onPriceTierChange,
     applyDuplicate,
     handleSave,
-  } = useAddEnquiry({ trips, enquiries, setTrips, load, loadWaitlistCounts, showToast, getTripPrice });
+  } = useAddEnquiry({ trips, enquiries, setTrips, load, loadWaitlistCounts, showToast });
 
   // Owns the "Bulk Enquiry" modal — batch-logging a list of manually-sourced
   // leads (WhatsApp/Instagram/walk-in names) against one trip/source at once.
@@ -554,7 +554,7 @@ export default function AdminEnquiries() {
       case 'food': return dir * foodPreferenceKey(a).localeCompare(foodPreferenceKey(b));
       case 'source': return dir * (a.source || '').localeCompare(b.source || '');
       case 'date': return dir * (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0);
-      case 'package': return dir * (a.package_type || 'normal').localeCompare(b.package_type || 'normal');
+      case 'package': return dir * ((a.package_name || '').localeCompare(b.package_name || '') || (a.package_type || 'normal').localeCompare(b.package_type || 'normal'));
       case 'payment': return dir * ((a.amount_paid || 0) - (b.amount_paid || 0));
       case 'status': return dir * (a.status || '').localeCompare(b.status || '');
       // Nulls (no reminder set) always sort to the end regardless of
@@ -1127,7 +1127,9 @@ export default function AdminEnquiries() {
         waitlistPeople={waitlistPeople}
         updateWaitlistPerson={updateWaitlistPerson}
         possibleDuplicates={possibleDuplicates}
-        applySuggestedAmount={applySuggestedAmount}
+        onTripChange={onTripChange}
+        onTripPackageChange={onTripPackageChange}
+        onPriceTierChange={onPriceTierChange}
         applyDuplicate={applyDuplicate}
         onSave={handleSave}
         saving={saving}

@@ -5,6 +5,7 @@ import {
 } from '@phosphor-icons/react';
 import type { Testimonial } from '../../types/types-index';
 import { PLACEHOLDER_IMAGE } from '../../utils/utils-index';
+import { siteThumbImgProps } from '../../utils/imageUrls';
 
 interface TestimonialCardProps {
   testimonial: Testimonial;
@@ -77,7 +78,7 @@ export default function TestimonialCard({ testimonial, index = 0, animateEntranc
       {/* Author */}
       <div className="flex items-center gap-4">
         <img
-          src={testimonial.photo || PLACEHOLDER_IMAGE}
+          {...siteThumbImgProps(testimonial.photo || PLACEHOLDER_IMAGE)}
           alt={testimonial.name}
           loading="lazy" decoding="async"
           className="w-12 h-12 rounded-full object-cover border-2 border-background-warm"

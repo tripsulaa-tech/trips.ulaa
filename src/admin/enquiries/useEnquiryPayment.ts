@@ -32,7 +32,7 @@ import { useToast } from '../../components/ui/useToast';
 export function useEnquiryPayment(params: {
   setTrips: (trips: UpcomingTrip[]) => void;
   load: () => void;
-  getTripPrice: (tripId: string | undefined, packageType: Enquiry['package_type']) => number | undefined;
+  getTripPrice: (tripId: string | undefined, packageType: Enquiry['package_type'], tripPackageId?: string | null) => number | undefined;
 }) {
   const { setTrips, load, getTripPrice } = params;
   const alert = useAlert();
@@ -74,7 +74,7 @@ export function useEnquiryPayment(params: {
     const packageType = enquiry.package_type || 'normal';
     // If no amount has been recorded yet, pull the trip's price for whichever
     // package this booking is under so the admin isn't starting from blank.
-    const suggested = enquiry.total_amount ?? getTripPrice(enquiry.trip_id, packageType);
+    const suggested = enquiry.total_amount ?? getTripPrice(enquiry.trip_id, packageType, enquiry.package_id);
     setPaymentForm({
       package_type: packageType,
       total_amount: suggested ?? '',

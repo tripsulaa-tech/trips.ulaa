@@ -197,8 +197,8 @@ export default function AdminEnquiryDetail() {
 
   // Fixed lookup for a specific package (used once the admin has picked
   // Early Bird / Normal explicitly in the Track Payment modal).
-  const getTripPrice = (tripId: string | undefined, packageType: Enquiry['package_type']): number | undefined =>
-    getTripPriceCommon(trips, tripId, packageType);
+  const getTripPrice = (tripId: string | undefined, packageType: Enquiry['package_type'], tripPackageId?: string | null): number | undefined =>
+    getTripPriceCommon(trips, tripId, packageType, tripPackageId);
   // This trip's configured Child Fare Amount — see AdminEnquiries.tsx's
   // identical helper for why PaymentFormFields needs it.
   const getTripChildFareAmount = (tripId: string | undefined): number | undefined =>
@@ -209,7 +209,7 @@ export default function AdminEnquiryDetail() {
   // whichever price happens to be live on the trip right now, so editing
   // Package to Normal (say) shows the Normal price here immediately, even
   // while the trip's early-bird window is still technically open.
-  const activePricing = enquiry ? getTripPricingForPackage(trips.find(t => t.id === enquiry.trip_id), enquiry.package_type) : null;
+  const activePricing = enquiry ? getTripPricingForPackage(trips.find(t => t.id === enquiry.trip_id), enquiry.package_type, enquiry.package_id) : null;
 
   // ---- Track Payment modal --------------------------------------------
   const [paymentOpen, setPaymentOpen] = useState(false);
@@ -256,7 +256,7 @@ export default function AdminEnquiryDetail() {
     // package is set on the enquiry (package_type always has a value —
     // 'normal' by default).
     const packageType = enquiry.package_type;
-    const listPriceNow = enquiry.trip_id ? getTripPrice(enquiry.trip_id, packageType) : undefined;
+    const listPriceNow = enquiry.trip_id ? getTripPrice(enquiry.trip_id, packageType, enquiry.package_id) : undefined;
     const suggested = enquiry.total_amount ?? listPriceNow ?? activePricing?.amount;
     // The enquiry can carry an already-recorded total with nothing in
     // discount_amount to explain why it's under today's list price — e.g.
@@ -334,7 +334,7 @@ export default function AdminEnquiryDetail() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing two fields (and the price they imply) to their source of truth on the enquiry, not reacting to this form's own edits
     setPaymentForm(f => {
       if (f.package_type === enquiry.package_type && f.food_preference === nextFoodPreference) return f;
-      const suggested = getTripPrice(enquiry.trip_id, enquiry.package_type);
+      const suggested = getTripPrice(enquiry.trip_id, enquiry.package_type, enquiry.package_id);
       return {
         ...f,
         package_type: enquiry.package_type,

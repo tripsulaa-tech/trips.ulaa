@@ -278,7 +278,7 @@ export function useEnquiryFilters() {
 
     const headers = [
       'Name', 'Phone', 'Email', 'Age', 'City', 'Trip', 'Group',
-      'Package', 'Food Preference', 'Total Amount', 'Amount Paid',
+      'Trip Package', 'Price Tier', 'Food Preference', 'Total Amount', 'Amount Paid',
       'Payment Status', 'Booking Status', 'Refund Amount', 'Lead Status',
       'Source', 'Cancelled', 'Created At',
       ...(financeSummary ? [
@@ -294,6 +294,7 @@ export function useEnquiryFilters() {
       e.city ?? '',
       e.trip_id ? (e.trip_title ?? '') : 'General (No Trip)',
       isGroupEntry(e) ? groupLabel(e) : '',
+      e.package_name ?? '',
       PACKAGE_CONFIG[e.package_type]?.label ?? e.package_type,
       e.food_preference ?? 'Not set',
       e.total_amount ?? '',

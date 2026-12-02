@@ -402,7 +402,7 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
                 <Group label="Lead Status" set={p.leadStatus} />
                 <Group label="Group / Solo" set={p.group} />
                 <Group label="Food" set={p.food} />
-                <Group label="Package" set={p.pkg} />
+                <Group label="Price Tier" set={p.pkg} />
                 <Group label="Booking Journey" set={p.journey} />
                 <Group label="Source" set={p.source} />
               </div>
@@ -518,7 +518,7 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
             {([
               ['group', 'Group / Solo', p.group],
               ['food', 'Food', p.food],
-              ['package', 'Package', p.pkg],
+              ['package', 'Price Tier', p.pkg],
             ] as const).map(([key, label, set]) => (
               <DeskField
                 key={key} id={`enq-filter-${key}`} label={label} className="min-w-[140px]"

@@ -33,6 +33,7 @@ import {
 } from '@phosphor-icons/react';
 import type { BookingFollowUpType, CancellationReason, ClosedReason, ContactOutcome, Enquiry, Payment, UpcomingTrip } from '../../types/types-index';
 import { formatDate } from '../../utils/utils-index';
+import { packageListPrice } from '../../utils/tripOptions';
 import { FOOD_PREFERENCE_OPTIONS, foodPreferenceBadge } from '../../constants/foodPreference';
 
 export { FOOD_PREFERENCE_OPTIONS };
@@ -346,11 +347,25 @@ export function validatePaymentForm(
 // Package to Normal while the trip's early-bird window is still open would
 // silently keep showing the early-bird price. Falls back to the trip's
 // normal price if the requested package has no price set on the trip.
+//
+// When the enquiry also carries a trip package (Basic / Premium / ...), pass
+// its id: the price then comes from that package (its own price, or trip price
+// + its options) for the chosen tier, instead of the plain trip price. The
+// tier itself is whatever the admin set; picking a package auto-sets it.
 export function getTripPricingForPackage(
   trip: UpcomingTrip | undefined,
-  packageType: Enquiry['package_type']
+  packageType: Enquiry['package_type'],
+  tripPackageId?: string | null
 ): { amount: number; isEarlyBird: boolean; deadline?: string | null } | null {
   if (!trip) return null;
+  const cfg = trip.trip_options ?? null;
+  const tripPkg = tripPackageId ? cfg?.packages.find(p => p.id === tripPackageId) : undefined;
+  if (tripPkg && cfg) {
+    const amount = packageListPrice(tripPkg, cfg, trip, packageType);
+    if (amount == null) return null;
+    const normal = packageListPrice(tripPkg, cfg, trip, 'normal');
+    return { amount, isEarlyBird: packageType === 'early_bird' && amount !== normal, deadline: trip.early_bird_deadline };
+  }
   if (packageType === 'early_bird' && trip.early_bird_price != null) {
     return { amount: trip.early_bird_price, isEarlyBird: true, deadline: trip.early_bird_deadline };
   }
@@ -364,13 +379,20 @@ export function getTripPricingForPackage(
 // normal). Returns undefined if the trip or that price isn't set. Shared by
 // AdminEnquiries.tsx and AdminEnquiryDetail.tsx, which previously each had
 // an identical copy of this closed over their own local `trips` state.
+//
+// Pass `tripPackageId` (the enquiry's Basic / Premium / ... package) to get
+// that package's price for the tier instead of the plain trip price.
 export function getTripPrice(
   trips: UpcomingTrip[],
   tripId: string | undefined,
-  packageType: Enquiry['package_type']
+  packageType: Enquiry['package_type'],
+  tripPackageId?: string | null
 ): number | undefined {
   const trip = trips.find(t => t.id === tripId);
   if (!trip) return undefined;
+  const cfg = trip.trip_options ?? null;
+  const tripPkg = tripPackageId ? cfg?.packages.find(p => p.id === tripPackageId) : undefined;
+  if (tripPkg && cfg) return packageListPrice(tripPkg, cfg, trip, packageType);
   const price = packageType === 'early_bird' ? trip.early_bird_price : trip.price;
   return price ?? undefined;
 }

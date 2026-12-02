@@ -398,7 +398,7 @@ export default function AdminEnquiryTravellerCard({
               {enquiry.package_type === 'early_bird' ? <Bird size={15} aria-hidden="true" /> : <Package size={15} aria-hidden="true" />}
             </span>
             <div className="min-w-0 flex-1">
-              <label htmlFor="eq-detail-edit-package" className="text-dark-muted text-xs">Package</label>
+              <label htmlFor="eq-detail-edit-package" className="text-dark-muted text-xs">Price Tier</label>
               {editing && !enquiry.booking_id ? (
                 <div className="mt-0.5">
                   <Select

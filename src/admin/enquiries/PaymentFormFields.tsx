@@ -38,7 +38,7 @@ interface PaymentFormFieldsProps {
   paymentsLoading: boolean;
   togglingNoShow: boolean;
   onToggleNoShow: (isNoShow: boolean) => void;
-  getTripPrice: (tripId: string | undefined, packageType: Enquiry['package_type']) => number | undefined;
+  getTripPrice: (tripId: string | undefined, packageType: Enquiry['package_type'], tripPackageId?: string | null) => number | undefined;
   // This trip's configured Child Fare Amount (Add/Edit Trip → Finances &
   // Profit) — drives the auto-fill/hard-lock below. Returns undefined for
   // a no-trip (general) enquiry or a trip with no Child Fare Amount set.
@@ -60,7 +60,7 @@ export default function PaymentFormFields({
   const fieldClass = 'w-full px-3 py-2 rounded-md border-2 border-background-warm bg-white text-sm focus:border-primary outline-none';
   // Only meaningful when a trip is linked — no-trip (general) enquiries
   // have no list price, so they keep the old free-typed Total Amount field.
-  const listPrice = enquiry.trip_id ? getTripPrice(enquiry.trip_id, paymentForm.package_type) : undefined;
+  const listPrice = enquiry.trip_id ? getTripPrice(enquiry.trip_id, paymentForm.package_type, enquiry.package_id) : undefined;
   // Once a trip is completed it drops out of the upcoming-trips list, so
   // getTripPrice() has no list price to discount from and used to return
   // undefined — the Discount field then saved discount_amount but left
@@ -138,7 +138,7 @@ export default function PaymentFormFields({
       {!compact && (
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label htmlFor={`${idPrefix}-package`} className="block text-sm font-medium text-dark">Package</label>
+            <label htmlFor={`${idPrefix}-package`} className="block text-sm font-medium text-dark">Price Tier</label>
             {hasPayment && (
               <button
                 type="button"
@@ -156,7 +156,7 @@ export default function PaymentFormFields({
             disabled={pricingLocked}
             onChange={val => {
               const packageType = val as Enquiry['package_type'];
-              const suggested = getTripPrice(enquiry.trip_id, packageType);
+              const suggested = getTripPrice(enquiry.trip_id, packageType, enquiry.package_id);
               updateForm(f => ({
                 ...f,
                 package_type: packageType,
@@ -167,6 +167,11 @@ export default function PaymentFormFields({
             }}
             options={PACKAGE_OPTIONS}
           />
+          {enquiry.package_name && (
+            <p className="text-2xs text-dark-muted mt-1">
+              Trip package: <span className="font-semibold text-dark">{enquiry.package_name}</span> - change it in Edit Details.
+            </p>
+          )}
           {hasPayment && pricingLocked && (
             <p className="text-2xs text-dark-muted mt-1">
               Already paid {formatPrice(enquiry.amount_paid || 0)} Unlock to recalculate.
@@ -181,7 +186,7 @@ export default function PaymentFormFields({
             <div className={`${fieldClass} bg-background-warm text-dark-muted`}>
               {listPrice != null ? formatPrice(listPrice) : 'Not set'}
             </div>
-            <p className="text-2xs text-dark-muted mt-1">Package price before discount.</p>
+            <p className="text-2xs text-dark-muted mt-1">Price before discount.</p>
           </div>
           <div>
             <label htmlFor={`${idPrefix}-discount`} className="block text-sm font-medium text-dark mb-1">Discount (₹)</label>
@@ -214,7 +219,7 @@ export default function PaymentFormFields({
           {hasPayment && pricingLocked && (
             <div className="col-span-2">
               <p className="text-2xs text-dark-muted -mt-2">
-                Already paid {formatPrice(enquiry.amount_paid || 0)} Recalculating changes the balance or refund. Use "Unlock to edit" above Package.
+                Already paid {formatPrice(enquiry.amount_paid || 0)} Recalculating changes the balance or refund. Use "Unlock to edit" above Price Tier.
               </p>
             </div>
           )}

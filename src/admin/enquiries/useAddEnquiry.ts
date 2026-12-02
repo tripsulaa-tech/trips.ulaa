@@ -12,6 +12,7 @@ import type { TravellerContact } from '../travellers/travellerContacts';
 import { useAlert } from '../../components/ui/useAlert';
 import { useToast } from '../../components/ui/useToast';
 import { NO_EMAIL_PLACEHOLDER, realEmail } from '../../utils/placeholderEmail';
+import { bookablePackages, getPackageBase, hasPackages, packageListPrice, packageOptionIds, packageQuote } from '../../utils/tripOptions';
 
 /** Owns the "Log an Enquiry" modal — its form state, the waitlist-conversion
  *  handoff (both the single-seat and multi-seat "group" flows), possible-
@@ -23,10 +24,9 @@ import { NO_EMAIL_PLACEHOLDER, realEmail } from '../../utils/placeholderEmail';
  *  that state via navigate() once consumed. See the effect below for the
  *  slots/group_size bookkeeping this involves.
  *
- *  `getTripPrice` stays owned by AdminEnquiries.tsx and is passed in, since
- *  the Track Payment flow (not yet extracted) also depends on it — pulling
- *  it in here would mean that flow importing this hook just for a pure
- *  `trips`-lookup function.
+ *  Pricing here is package-aware (Basic / Premium + Early Bird / Normal),
+ *  so it works off `trips` directly via utils/tripOptions rather than the
+ *  plain tier-only getTripPrice() that Track Payment still uses.
  *
  *  Extracted from AdminEnquiries.tsx (see that file's history for the
  *  original single-component version). */
@@ -37,9 +37,8 @@ export function useAddEnquiry(params: {
   load: () => void;
   loadWaitlistCounts: () => void;
   showToast: (message: string) => void;
-  getTripPrice: (tripId: string | undefined, packageType: Enquiry['package_type']) => number | undefined;
 }) {
-  const { trips, enquiries, setTrips, load, loadWaitlistCounts, showToast, getTripPrice } = params;
+  const { trips, enquiries, setTrips, load, loadWaitlistCounts, showToast } = params;
   const alert = useAlert();
   const toast = useToast();
   const location = useLocation();
@@ -170,14 +169,56 @@ export function useAddEnquiry(params: {
     navigate(location.pathname, { replace: true });
   }, [location.state]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Suggests the trip's active price (early-bird or normal) as a starting
-  // point for total_amount whenever the trip or package changes. The admin
-  // can still type over it — this is just to save a lookup.
-  const applySuggestedAmount = (tripId: string, packageType: Enquiry['package_type']) => {
-    const suggested = getTripPrice(tripId, packageType);
-    if (suggested != null) {
-      setForm(f => ({ ...f, total_amount: suggested }));
-    }
+  // ---- Trip / Trip Package / Price Tier --------------------------------
+  // Three separate things the admin can pick, and they drive the total:
+  //   trip          which trip
+  //   trip package  Basic / Premium / ... (what the traveller chose; only
+  //                 for trips that define packages)
+  //   price tier    Early Bird vs Normal (which price is charged)
+  // Picking a trip preselects its first bookable package (Basic) like the
+  // public booking form does; picking a package sets the tier that package
+  // really gets today (e.g. Basic has no early bird, Premium does) and the
+  // matching list price; picking a tier by hand re-prices the same package.
+  // The total stays editable — this only saves a lookup.
+  const applyTripChoice = (tripId: string, packageId: string, tierOverride?: Enquiry['package_type']) => {
+    const trip = trips.find(t => t.id === tripId);
+    setForm(f => {
+      const cfg = trip?.trip_options ?? null;
+      const pkg = cfg?.packages.find(p => p.id === packageId);
+      const tier: Enquiry['package_type'] = tierOverride
+        ?? (trip && cfg && pkg
+          ? (packageQuote(pkg, cfg, getPackageBase(trip)).isEarlyBird ? 'early_bird' : 'normal')
+          : f.package_type);
+      const price = trip ? packageListPrice(pkg, cfg, trip, tier) : undefined;
+      return {
+        ...f,
+        trip_id: tripId,
+        trip_package_id: pkg ? pkg.id : '',
+        package_type: tier,
+        ...(price != null ? { total_amount: price } : {}),
+      };
+    });
+  };
+
+  const onTripChange = (tripId: string) => {
+    const trip = trips.find(t => t.id === tripId);
+    const cfg = trip?.trip_options;
+    const first = trip && hasPackages(cfg)
+      ? (bookablePackages(cfg, getPackageBase(trip))?.packages[0] ?? cfg.packages[0])
+      : undefined;
+    applyTripChoice(tripId, first?.id ?? '');
+  };
+  const onTripPackageChange = (packageId: string) => applyTripChoice(form.trip_id, packageId);
+  const onPriceTierChange = (tier: Enquiry['package_type']) => applyTripChoice(form.trip_id, form.trip_package_id, tier);
+
+  // The package a saved enquiry should carry (id + name snapshot + the
+  // options it includes — the DB re-validates all of it, see
+  // add_trip_packages.sql). Empty for trips without packages.
+  const tripPackageFields = (tripId: string, packageId: string) => {
+    const cfg = trips.find(t => t.id === tripId)?.trip_options ?? null;
+    const pkg = cfg?.packages.find(p => p.id === packageId);
+    if (!pkg || !cfg) return {};
+    return { package_id: pkg.id, package_name: pkg.name, selected_option_ids: packageOptionIds(pkg, cfg) };
   };
 
   // Trip prices load asynchronously, separately from the handoff above, so
@@ -189,7 +230,7 @@ export function useAddEnquiry(params: {
   useEffect(() => {
     if (!convertingWaitlist || !form.trip_id || trips.length === 0 || form.total_amount !== '') return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    applySuggestedAmount(form.trip_id, form.package_type);
+    onTripChange(form.trip_id);
   }, [convertingWaitlist, trips, form.trip_id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Being typed into the manual "Log an Enquiry" form against every
@@ -286,6 +327,7 @@ export function useAddEnquiry(params: {
           food_preference: p.food_preference || undefined,
           status: 'new',
           package_type: form.package_type,
+          ...tripPackageFields(form.trip_id, form.trip_package_id),
           total_amount: totalAmount,
           amount_paid: amountPaid,
           group_id: convertingWaitlist.groupId ?? undefined,
@@ -361,6 +403,7 @@ export function useAddEnquiry(params: {
         food_preference: form.food_preference || undefined,
         status: 'new',
         package_type: form.package_type,
+        ...tripPackageFields(form.trip_id, form.trip_package_id),
         total_amount: totalAmount,
         amount_paid: amountPaid,
         // Link this seat to the rest of its waitlist group (if any) so it
@@ -412,7 +455,7 @@ export function useAddEnquiry(params: {
     waitlistPeople,
     possibleDuplicates,
     openAdd, closeAddModal, updateWaitlistPerson,
-    applySuggestedAmount,
+    onTripChange, onTripPackageChange, onPriceTierChange,
     applyDuplicate,
     handleSave,
   };

@@ -17,6 +17,8 @@ import {
 } from './AdminEnquiriesShared';
 import { SOURCE_OPTIONS } from './AdminEnquiriesShared';
 import type { TravellerContact } from '../travellers/travellerContacts';
+import { getPackageBase, isPackageSoldOut, packagePriceLabel, packageQuote } from '../../utils/tripOptions';
+import { formatPrice } from '../../utils/utils-index';
 import SuggestionDropdown from '../../components/ui/SuggestionDropdown';
 import { useSuggestionField, useIndexedSuggestionField } from '../useSuggestionField';
 
@@ -32,7 +34,9 @@ export default function AddEnquiryModal({
   waitlistPeople,
   updateWaitlistPerson,
   possibleDuplicates,
-  applySuggestedAmount,
+  onTripChange,
+  onTripPackageChange,
+  onPriceTierChange,
   applyDuplicate,
   onSave,
   saving,
@@ -46,13 +50,38 @@ export default function AddEnquiryModal({
   waitlistPeople: WaitlistPersonForm[];
   updateWaitlistPerson: (index: number, patch: Partial<WaitlistPersonForm>) => void;
   possibleDuplicates: TravellerContact[];
-  applySuggestedAmount: (tripId: string, packageType: Enquiry['package_type']) => void;
+  onTripChange: (tripId: string) => void;
+  onTripPackageChange: (packageId: string) => void;
+  onPriceTierChange: (tier: Enquiry['package_type']) => void;
   applyDuplicate: (contact: TravellerContact) => void;
   onSave: () => void;
   saving: boolean;
 }) {
   const confirm = useConfirm();
   const errorClass = 'text-danger-fg text-xs mt-1';
+
+  // Trip Package (Basic / Premium / ...) — only for trips that define
+  // packages. Separate from Price Tier (Early Bird / Normal) below it.
+  const selectedTrip = trips.find(t => t.id === form.trip_id);
+  const tripPackages = selectedTrip?.trip_options?.packages ?? [];
+  const tripPackageOptions = tripPackages.map(p => {
+    const base = selectedTrip ? getPackageBase(selectedTrip) : null;
+    const quote = selectedTrip?.trip_options && base ? packageQuote(p, selectedTrip.trip_options, base) : null;
+    const price = quote ? ` - ${packagePriceLabel(quote, formatPrice)}` : '';
+    const soldOut = base && isPackageSoldOut(p, base) ? ' (sold out)' : '';
+    return { value: p.id, label: `${p.name}${price}${soldOut}` };
+  });
+  const tripPackageField = (idPrefix: string) => tripPackages.length > 0 && (
+    <div>
+      <label htmlFor={`${idPrefix}-trip-package`} className="block text-sm font-medium text-dark mb-1">Trip Package</label>
+      <Select
+        inputId={`${idPrefix}-trip-package`}
+        value={form.trip_package_id}
+        onChange={onTripPackageChange}
+        options={[{ value: '', label: 'None (base trip)' }, ...tripPackageOptions]}
+      />
+    </div>
+  );
   const isDirty = form.full_name.trim() !== '' || form.phone.trim() !== '' || (form.amount_paid !== '' && Number(form.amount_paid) > 0);
 
   // Which fields have been blurred yet — required-field errors (name,
@@ -162,23 +191,17 @@ export default function AddEnquiryModal({
               <Select
                 inputId="ge-g-trip"
                 value={form.trip_id}
-                onChange={val => {
-                  setForm(f => ({ ...f, trip_id: val }));
-                  applySuggestedAmount(val, form.package_type);
-                }}
+                onChange={onTripChange}
                 options={[{ value: '', label: '- No trip -' }, ...trips.map(t => ({ value: t.id, label: t.title }))]}
               />
             </div>
+            {tripPackageField('ge-g')}
             <div>
-              <label htmlFor="ge-g-package" className="block text-sm font-medium text-dark mb-1">Package</label>
+              <label htmlFor="ge-g-package" className="block text-sm font-medium text-dark mb-1">Price Tier</label>
               <Select
                 inputId="ge-g-package"
                 value={form.package_type}
-                onChange={val => {
-                  const packageType = val as Enquiry['package_type'];
-                  setForm(f => ({ ...f, package_type: packageType }));
-                  applySuggestedAmount(form.trip_id, packageType);
-                }}
+                onChange={val => onPriceTierChange(val as Enquiry['package_type'])}
                 options={PACKAGE_OPTIONS}
               />
             </div>
@@ -472,23 +495,17 @@ export default function AddEnquiryModal({
             <Select
               inputId="ge-trip"
               value={form.trip_id}
-              onChange={val => {
-                setForm(f => ({ ...f, trip_id: val }));
-                applySuggestedAmount(val, form.package_type);
-              }}
+              onChange={onTripChange}
               options={[{ value: '', label: '- No trip -' }, ...trips.map(t => ({ value: t.id, label: t.title }))]}
             />
           </div>
+          {tripPackageField('ge')}
           <div>
-            <label htmlFor="ge-package" className="block text-sm font-medium text-dark mb-1">Package</label>
+            <label htmlFor="ge-package" className="block text-sm font-medium text-dark mb-1">Price Tier</label>
             <Select
               inputId="ge-package"
               value={form.package_type}
-              onChange={val => {
-                const packageType = val as Enquiry['package_type'];
-                setForm(f => ({ ...f, package_type: packageType }));
-                applySuggestedAmount(form.trip_id, packageType);
-              }}
+              onChange={val => onPriceTierChange(val as Enquiry['package_type'])}
               options={PACKAGE_OPTIONS}
             />
           </div>

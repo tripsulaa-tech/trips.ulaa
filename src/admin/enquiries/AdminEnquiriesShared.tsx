@@ -355,7 +355,12 @@ export type EnquiryForm = {
   trip_id: string;
   source: Enquiry['source'];
   message: string;
+  // Price tier (Early Bird vs Normal) — which price the traveller is charged.
   package_type: Enquiry['package_type'];
+  // Trip package (Basic / Premium / ...) — what the traveller chose to do.
+  // Only used for trips that define packages; '' = none / base trip. Kept
+  // separate from package_type above on purpose (see TripPackage).
+  trip_package_id: string;
   total_amount: number | '';
   amount_paid: number | '';
   // How the initial advance (amount_paid above) was actually settled, if
@@ -368,7 +373,7 @@ export type EnquiryForm = {
 
 export const emptyForm: EnquiryForm = {
   full_name: '', phone: '', email: '', age: '', city: '', trip_id: '', source: 'whatsapp', message: '',
-  package_type: 'normal', total_amount: '', amount_paid: '', payment_method: '', payment_utr: '', food_preference: '',
+  package_type: 'normal', trip_package_id: '', total_amount: '', amount_paid: '', payment_method: '', payment_utr: '', food_preference: '',
 };
 
 // One row of the bulk waitlist-conversion form — trip/package/notes stay

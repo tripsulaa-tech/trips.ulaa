@@ -35,7 +35,7 @@ export default function BulkEditModal({
   bulkForm: BulkEditForm;
   setBulkForm: Dispatch<SetStateAction<BulkEditForm>>;
   activeGroupTripId: string | undefined;
-  getTripPrice: (tripId: string | undefined, packageType: Enquiry['package_type']) => number | undefined;
+  getTripPrice: (tripId: string | undefined, packageType: Enquiry['package_type'], tripPackageId?: string | null) => number | undefined;
   onSave: () => void;
   bulkSaving: boolean;
 }) {
@@ -49,9 +49,14 @@ export default function BulkEditModal({
   // Only well-defined once the whole selection is being set to one specific
   // package on one trip — that's the one case where every selected row
   // shares the same list price to discount from.
-  const listPrice = activeGroupTripId && bulkForm.package_type !== BULK_NO_CHANGE
-    ? getTripPrice(activeGroupTripId, bulkForm.package_type)
-    : undefined;
+  // Trip packages (Basic / Premium / ...) have their own prices, so a single
+  // list price only exists when every selected traveller is on the same one.
+  const selectedPackageIds = new Set(targets.map(t => t.package_id || ''));
+  const mixedTripPackages = selectedPackageIds.size > 1;
+  const commonTripPackageId = selectedPackageIds.size === 1 ? [...selectedPackageIds][0] || null : null;
+  const priceFor = (tier: Enquiry['package_type']) =>
+    activeGroupTripId && !mixedTripPackages ? getTripPrice(activeGroupTripId, tier, commonTripPackageId) : undefined;
+  const listPrice = bulkForm.package_type !== BULK_NO_CHANGE ? priceFor(bulkForm.package_type) : undefined;
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={`Bulk Edit - ${selectedCount} selected`} size="sm">
@@ -76,7 +81,7 @@ export default function BulkEditModal({
         </div>
 
         <div>
-          <label htmlFor="bulk-package" className="block text-sm font-medium text-dark mb-1">Package</label>
+          <label htmlFor="bulk-package" className="block text-sm font-medium text-dark mb-1">Price Tier</label>
           <Select
             inputId="bulk-package"
             value={bulkForm.package_type}
@@ -86,9 +91,7 @@ export default function BulkEditModal({
               // package pulls in that package's configured trip price as
               // the suggested Total Amount, so picking "Normal Price"
               // actually sets a price instead of just relabeling the row.
-              const suggested = packageType !== BULK_NO_CHANGE && activeGroupTripId
-                ? getTripPrice(activeGroupTripId, packageType)
-                : undefined;
+              const suggested = packageType !== BULK_NO_CHANGE ? priceFor(packageType) : undefined;
               setBulkForm(f => ({
                 ...f,
                 package_type: packageType,
@@ -102,9 +105,14 @@ export default function BulkEditModal({
               These enquiries have no linked trip, so no price is available. Enter the amount manually.
             </p>
           )}
-          {bulkForm.package_type !== BULK_NO_CHANGE && activeGroupTripId && getTripPrice(activeGroupTripId, bulkForm.package_type) == null && (
+          {bulkForm.package_type !== BULK_NO_CHANGE && activeGroupTripId && mixedTripPackages && (
             <p className="text-warning-fg text-2xs mt-1">
-              No price is set for this package. Enter the amount manually, or add it under Upcoming Trips.
+              The selected travellers are on different trip packages (Basic / Premium), so there is no single price. Enter the amount manually.
+            </p>
+          )}
+          {bulkForm.package_type !== BULK_NO_CHANGE && activeGroupTripId && !mixedTripPackages && priceFor(bulkForm.package_type) == null && (
+            <p className="text-warning-fg text-2xs mt-1">
+              No price is set for this price tier. Enter the amount manually, or add it under Upcoming Trips.
             </p>
           )}
         </div>

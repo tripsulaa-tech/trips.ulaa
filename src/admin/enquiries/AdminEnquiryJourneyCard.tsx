@@ -36,7 +36,7 @@ interface AdminEnquiryJourneyCardProps {
   paymentsLoading: boolean;
   togglingNoShow: boolean;
   onToggleNoShow: (isNoShow: boolean) => void;
-  getTripPrice: (tripId: string | undefined, packageType: Enquiry['package_type']) => number | undefined;
+  getTripPrice: (tripId: string | undefined, packageType: Enquiry['package_type'], tripPackageId?: string | null) => number | undefined;
   getTripChildFareAmount: (tripId: string | undefined) => number | undefined;
 }
 
