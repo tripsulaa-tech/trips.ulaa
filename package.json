@@ -52,6 +52,7 @@
     "vite": "^8.1.1"
   },
   "allowScripts": {
-    "core-js@3.50.0": true
+    "core-js@3.50.0": true,
+    "esbuild@0.28.2": true
   }
 }
