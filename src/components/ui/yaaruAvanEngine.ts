@@ -163,7 +163,7 @@ function aliveCounts(seats: Seat[]) {
 
 /** Undercover's rules: Tourists win when every Stranger and Pickpocket is
  *  offboarded. The sneaky side wins when only one Tourist is left. */
-export function checkWinner(seats: Seat[]): Side | null {
+function checkWinner(seats: Seat[]): Side | null {
   const a = aliveCounts(seats);
   const sneaky = a.strangers + a.pickpockets;
   if (sneaky === 0) return 'tourists';

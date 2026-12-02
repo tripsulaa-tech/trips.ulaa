@@ -6,7 +6,7 @@ import desktopPoster from '../assets/home-hero/turquoise-bay-desktop.jpg';
 import mobilePoster from '../assets/home-hero/turquoise-bay-mobile.jpg';
 
 export const BUNDLED_HERO_MEDIA = { desktopFilm, mobileFilm, desktopPoster, mobilePoster };
-export function resolveHeroMedia(hero: HomeHeroContent) {
+function resolveHeroMedia(hero: HomeHeroContent) {
   if (hero.media_source !== 'url') return BUNDLED_HERO_MEDIA;
   const safe = (url: string, fallback: string) => isHeroMediaUrl(url) ? url : fallback;
   const film = safe(hero.video_url, desktopFilm);

@@ -18,13 +18,8 @@ import {
 } from './travelCardLayout';
 
 // Re-exported so existing imports from './travelCard' keep working.
-export {
-  CARD_WIDTH, CARD_HEIGHT, CARD_ASPECT, GUIDE_LINE_MM, MIN_GAP_FOR_MARKS_MM, MARKS_GAP_HINT, GUIDE_NOTE, DEFAULT_BACK_CARD_TEXT,
-  cardCutGuides, badgeCutGuides, cutGuideOptions, isCutGuides,
-  layoutBadgeSheet, planBadgeSheets, layoutCardSheet, planCardSheets, cardSheetItemKey,
-} from './travelCardLayout';
 export type {
-  TravelCardRole, BackCardText, CutGuides, GuideShape, BadgeSheetSettings, CardSheetItem, CardSheetSettings, CardSheetLayout,
+  TravelCardRole, BackCardText,   BadgeSheetSettings, CardSheetItem, CardSheetSettings, 
 } from './travelCardLayout';
 
 
@@ -161,7 +156,7 @@ function fitName(ctx: CanvasRenderingContext2D, font: string, name: string) {
 }
 
 /** Renders one traveler's card onto a new canvas. */
-export async function renderTravelCard(rawName: string, role: TravelCardRole = 'traveler'): Promise<HTMLCanvasElement> {
+async function renderTravelCard(rawName: string, role: TravelCardRole = 'traveler'): Promise<HTMLCanvasElement> {
   const { bg, overlay, scriptFont } = await loadAssets();
   const name = rawName.replace(/\s+/g, ' ').trim();
   // Artwork designed in Logo Studio replaces the bundled background + overlay.
@@ -210,7 +205,7 @@ export async function renderTravelCardBlob(name: string, role: TravelCardRole = 
   return canvasToBlob(await renderTravelCard(name, role));
 }
 
-export function travelCardFileName(name: string, role: TravelCardRole = 'traveler'): string {
+function travelCardFileName(name: string, role: TravelCardRole = 'traveler'): string {
   const safe = name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || (role === 'leader' ? 'Trip-Leader' : 'Traveler');
   return `${role === 'leader' ? 'ULAA-Trip-Leader-Card' : 'ULAA-Travel-Card'}-${safe}.png`;
 }
@@ -268,7 +263,7 @@ function fitWidth(ctx: CanvasRenderingContext2D, text: string, size: number, max
 }
 
 /** Renders the back of the card with the given text. */
-export async function renderTravelCardBack(text: BackCardText): Promise<HTMLCanvasElement> {
+async function renderTravelCardBack(text: BackCardText): Promise<HTMLCanvasElement> {
   const { bg, overlay, scriptFont } = await loadBackAssets();
   const art = await getTravelCardArt();
   const custom = art.back ? await loadArtImage(art.back) : null;
@@ -360,7 +355,7 @@ export async function downloadTravelCardBack(text: BackCardText): Promise<void> 
 // "உலா". The badge is the same for everyone, so it can be downloaded once or
 // laid out many times on A3 sheets for printing.
 
-export const BADGE_SIZE = 2000;
+const BADGE_SIZE = 2000;
 
 let badgeAssetsPromise: Promise<{ bg: HTMLImageElement; logo: HTMLImageElement }> | null = null;
 

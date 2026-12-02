@@ -7,7 +7,7 @@ import { isPlane3DSupported } from './plane3DRenderer';
 import { EARLY_BIRD_COUNT_VISIBLE_AT_SEATS_LEFT } from '../../utils/utils-index';
 
 /** Vehicle on the route: 'flight' (plane), 'train', or 'bus' (Bus / Van). */
-export type TravelMode = 'flight' | 'train' | 'bus';
+type TravelMode = 'flight' | 'train' | 'bus';
 
 interface TripCountdownCardProps {
   /** Defaults to the plane. Domestic trips pass 'train' or 'bus'. */

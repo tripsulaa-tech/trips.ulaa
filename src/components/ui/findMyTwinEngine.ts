@@ -86,7 +86,7 @@ export const TWIN_DEFAULT_WEIGHT = 10;
 // the database used before the questions became editable.
 const q = (l: string, li: string, r: string, ri: string, weight: number): TwinQuestionDraft => ({ left: { label: l, icon: li }, right: { label: r, icon: ri }, weight });
 
-export const TWIN_QUESTIONS_DEFAULTS: TwinQuestionDraft[] = [
+const TWIN_QUESTIONS_DEFAULTS: TwinQuestionDraft[] = [
   q('Beach', 'beach', 'Mountain', 'mountains', 14),
   q('Tea', 'leaf', 'Coffee', 'coffee', 8),
   q('Early bird', 'sunrise', 'Night owl', 'night', 10),

@@ -95,7 +95,7 @@ export function getPackageBase(
 // Once any package is marked "early-bird seats only", the discount reaches
 // ONLY those packages (a separate Normal package keeps its regular price).
 // With none marked it reaches every package, as it always did.
-export function seatEarlyApplies(pkg: TripPackage, cfg?: TripOptionsConfig | null): boolean {
+function seatEarlyApplies(pkg: TripPackage, cfg?: TripOptionsConfig | null): boolean {
   if (!cfg || !cfg.packages.some(p => p.early_bird_only)) return true;
   return !!pkg.early_bird_only;
 }

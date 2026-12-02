@@ -37,7 +37,7 @@ export const SPECIALS: readonly SpecialDef[] = [
 ];
 
 /** Never dealt to a Pickpocket (they get no word and already have a last guess). */
-export const NOT_FOR_PICKPOCKET: readonly SpecialId[] = ['joyFool', 'revenger', 'sniper'];
+const NOT_FOR_PICKPOCKET: readonly SpecialId[] = ['joyFool', 'revenger', 'sniper'];
 
 /** Smallest group each special can appear in. Anything not listed has no minimum. */
 export const MIN_PLAYERS: Partial<Record<SpecialId, number>> = {
@@ -68,7 +68,7 @@ export const SPECIAL_BLURB: Record<SpecialId, string> = {
 
 const DEF_BY_ID = new Map(SPECIALS.map(d => [d.id, d]));
 
-export const specialName = (id: SpecialId): string => DEF_BY_ID.get(id)?.name ?? id;
+const specialName = (id: SpecialId): string => DEF_BY_ID.get(id)?.name ?? id;
 
 /** How many players can hold a special role: at most half the group (6 players -> 3, 9 -> 4). */
 export const maxSpecialPlayers = (players: number): number => Math.max(0, Math.floor(players / 2));
@@ -223,7 +223,6 @@ export function describeSpecial(a: SpecialLike): string | null {
 
 /** Specials announced to everyone once the words are dealt: only the Goddess of Justice.
  *  Every other role stays secret. (A Falafel Vendor who draws her is announced too.) */
-export const PUBLIC_SPECIALS: readonly SpecialId[] = ['goddess'];
 
 /** The bits of a seat the bonus rules need. */
 export interface BonusSeat {

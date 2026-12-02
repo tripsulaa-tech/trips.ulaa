@@ -76,7 +76,7 @@ function cleanWord(raw: unknown): string {
 }
 
 /** Cleans a list: trims, drops blanks and repeats (ignoring case), caps the length. */
-export function cleanWordList(list: unknown): string[] {
+function cleanWordList(list: unknown): string[] {
   if (!Array.isArray(list)) return [];
   const seen = new Set<string>();
   const out: string[] = [];

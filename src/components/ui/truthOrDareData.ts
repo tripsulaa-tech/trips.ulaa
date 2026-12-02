@@ -194,7 +194,7 @@ const MORE: Record<TodKind, Record<TodLevel, string[]>> = {
   },
 };
 
-export const TOD_PROMPTS: Record<TodKind, Record<TodLevel, string[]>> = {
+const TOD_PROMPTS: Record<TodKind, Record<TodLevel, string[]>> = {
   truth: {
     chill: [...BASE.truth.chill, ...MORE.truth.chill],
     spicy: [...BASE.truth.spicy, ...MORE.truth.spicy],
@@ -208,7 +208,7 @@ export const TOD_PROMPTS: Record<TodKind, Record<TodLevel, string[]>> = {
 };
 
 /** Twist cards: the whole group gets involved. Shown on "Surprise me" draws. */
-export const TOD_TWISTS: { title: string; text: string }[] = [
+const TOD_TWISTS: { title: string; text: string }[] = [
   { title: 'Two truths and a lie', text: 'Tell three travel stories. The group votes on which one is made up.' },
   { title: 'Hot seat', text: 'Pick anyone. They ask you one question and you must answer honestly.' },
   { title: 'Group dare', text: 'Everyone strikes their best "just landed in paradise" pose at once. Pick the winner.' },

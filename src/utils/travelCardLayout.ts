@@ -214,7 +214,7 @@ function gridSlots(pageW: number, pageH: number, w: number, h: number, gap: numb
   return slots;
 }
 
-export function layoutCardSheet({ widthMm, gapMm }: CardSheetSettings): CardSheetLayout {
+function layoutCardSheet({ widthMm, gapMm }: CardSheetSettings): CardSheetLayout {
   const cardWidth = widthMm;
   const cardHeight = widthMm * CARD_ASPECT;
   const none: CardSheetLayout = { landscape: false, pageWidth: A3_WIDTH_MM, pageHeight: A3_HEIGHT_MM, cardWidth, cardHeight, slots: [] };

@@ -321,7 +321,7 @@ export interface MovieInput {
   comedians: string[];
 }
 
-export interface TamilMovie extends MovieInput {
+interface TamilMovie extends MovieInput {
   id: number;
   decade: string;
 }
@@ -329,7 +329,7 @@ export interface TamilMovie extends MovieInput {
 const split = (s: string) => s.split(',').map(x => x.trim()).filter(Boolean);
 
 /** The films that ship with the app, as editable records. */
-export const DEFAULT_MOVIE_INPUTS: MovieInput[] = RAW.split('\n')
+const DEFAULT_MOVIE_INPUTS: MovieInput[] = RAW.split('\n')
   .map(l => l.trim())
   .filter(Boolean)
   .map(line => {
@@ -346,11 +346,7 @@ export const DEFAULT_MOVIE_INPUTS: MovieInput[] = RAW.split('\n')
 
 const decadeOf = (year: number) => `${Math.floor(year / 10) * 10}s`;
 
-export function buildMovies(list: MovieInput[]): TamilMovie[] {
-  return list.map((m, id) => ({ ...m, id, decade: decadeOf(m.year) }));
-}
 
-export const TAMIL_MOVIES: TamilMovie[] = buildMovies(DEFAULT_MOVIE_INPUTS);
 
 // ── Editable content (Admin -> Games -> Dumb Charades) ──
 export interface CharadesContent { movies: MovieInput[]; dialogues: DialogueInput[]; songs: SongInput[] }
@@ -422,7 +418,7 @@ export const MODE_CATEGORIES: Record<CharadesMode, CharadesCategory[]> = {
   mix: ['all', 'decade', 'hero'],
 };
 
-export type CharadesKind = 'movie' | 'dialogue' | 'song';
+type CharadesKind = 'movie' | 'dialogue' | 'song';
 
 /** One playable card. For a dialogue, `title` is the line and `heroes` the actors;
  *  for a song, `title` is the song, `heroes` the film's heroes and `music` the composer.

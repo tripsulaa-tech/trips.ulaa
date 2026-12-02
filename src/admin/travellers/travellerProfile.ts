@@ -31,7 +31,7 @@ export type ProfileTrip = {
   representative: Enquiry;
 };
 
-export type ProfileSummary = {
+type ProfileSummary = {
   tripsJoined: number;
   totalPaid: number;
   balanceDue: number;

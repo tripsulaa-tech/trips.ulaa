@@ -179,7 +179,7 @@ export const DARES: string[] = [
 // (applyYaaruAvanContent). The built-in lists are captured first so the admin can
 // reset to them.
 
-export interface YaaruAvanPairInput { category: Category; level: Level; a: string; b: string }
+interface YaaruAvanPairInput { category: Category; level: Level; a: string; b: string }
 export interface YaaruAvanContent {
   pairs: YaaruAvanPairInput[];
   dares: string[];

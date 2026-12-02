@@ -7,34 +7,9 @@ import type { EarlyBirdSeatsOffer } from './earlyBirdSeatsOffer';
 
 /** Caption for the card strip: "Only 2 early-bird seats left · pay to lock
  *  yours", or the last-seat variant. Never the total or the booked count. */
-function earlyBirdSeatsCaption(left: number): string {
-  if (left === 1) return 'Last early-bird seat! · first to pay gets it';
-  return `Only ${left} early-bird seats left · pay to lock yours`;
-}
 
 /** Compact seat-tile strip for the trip card: same tiles as the banner, so
  *  the card and the banner read as one system. */
-export function EarlyBirdSeatsStrip({ left }: { left: number }) {
-  // Only the seats still open are drawn — never the ones already booked.
-  const shown = Math.min(left, 12);
-  return (
-    <div className="early-bird-border flex flex-col items-center gap-2 rounded-lg px-3 py-2.5 mb-5">
-      <div className="flex flex-wrap justify-center gap-1" aria-hidden="true">
-        {Array.from({ length: shown }).map((_, i) => (
-          <span
-            key={i}
-            className="w-6 h-6 rounded-md flex items-center justify-center bg-gradient-to-b from-orange-500 to-red-500 text-white"
-          >
-            <User size={13} weight="fill" />
-          </span>
-        ))}
-      </div>
-      <p className={`text-2xs leading-tight font-bold text-center ${left === 1 ? 'text-danger-fg' : 'text-orange-900'}`}>
-        {earlyBirdSeatsCaption(left)}
-      </p>
-    </div>
-  );
-}
 
 interface EarlyBirdSeatsPromptProps {
   isOpen: boolean;
