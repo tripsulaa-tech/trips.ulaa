@@ -84,6 +84,11 @@ export async function renderHighlightsAndDays(ctx: PdfCtx, trip: PdfTrip): Promi
 
   const DAY_ROW_PITCH = 100;
   const DAY_PER_ROW = 6;
+  // Day badges per row. Defaults to DAY_PER_ROW (6); when the highlight cards and the days strip
+  // would not otherwise share one slide, run() widens this (up to DAY_PER_ROW_MAX) so the whole
+  // strip sits on a single row instead of wrapping a lone badge onto a second, mostly-empty row.
+  const DAY_PER_ROW_MAX = 8;
+  let dayPerRowLimit = DAY_PER_ROW;
 
   /** Draws the "N Days of Unforgettable Moments" heading plus a row (or
    *  wrapped rows) of day badges — a circle with the day number, connected
@@ -102,9 +107,10 @@ export async function renderHighlightsAndDays(ctx: PdfCtx, trip: PdfTrip): Promi
     doc.text(heading, PAGE_W / 2, top + 12, { align: 'center' });
 
     const rowTop = top + 40;
-    const perRow = Math.min(days.length, DAY_PER_ROW);
+    const perRow = Math.min(days.length, dayPerRowLimit);
     const cellW = CONTENT_W / perRow;
     const circleR = 20;
+    const dense = dayPerRowLimit > DAY_PER_ROW;
 
     for (let i = 0; i < days.length; i++) {
       const day = days[i];
@@ -138,8 +144,8 @@ export async function renderHighlightsAndDays(ctx: PdfCtx, trip: PdfTrip): Promi
 
       setText(COLORS.dark);
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(9.5);
-      const titleLines = clampLines(day.title, cellW - 12, 2);
+      doc.setFontSize(dense ? 9 : 9.5);
+      const titleLines = clampLines(day.title, cellW - 12, dense ? 3 : 2);
       doc.text(titleLines, cx, cy + circleR + 16, { align: 'center' });
     }
   }
@@ -154,6 +160,7 @@ export async function renderHighlightsAndDays(ctx: PdfCtx, trip: PdfTrip): Promi
   }
 
   async function renderDaySlides(days: ItineraryDay[]) {
+    dayPerRowLimit = DAY_PER_ROW;
     const perSlide = DAY_PER_ROW * 2;
     for (let i = 0; i < days.length; i += perSlide) {
       newSlide();
@@ -167,19 +174,35 @@ export async function renderHighlightsAndDays(ctx: PdfCtx, trip: PdfTrip): Promi
     const days = trip.itinerary;
     if (cards.length === 0 && days.length === 0) return;
 
-    const dayPerRow = Math.min(days.length, DAY_PER_ROW);
-    const dayRows = dayPerRow ? Math.ceil(days.length / dayPerRow) : 0;
-    const daysBlockH = days.length ? 40 + dayRows * DAY_ROW_PITCH : 0;
     const gapBetween = cards.length && days.length ? 28 : 0;
     const availH = CONTENT_BOTTOM - MARGIN;
     const blockHeights = (perRow: number) => {
       const rows = cards.length ? Math.ceil(cards.length / perRow) : 0;
       return cards.length ? 34 + rows * HIGHLIGHT_CARD_H + Math.max(0, rows - 1) * HIGHLIGHT_ROW_GAP : 0;
     };
-    // Smallest cards-per-row (3, then 4) that lets everything share one slide.
-    const fitting = [3, 4].find(perRow => blockHeights(perRow) + gapBetween + daysBlockH <= availH);
+    const daysHeight = (perRow: number) => {
+      if (!days.length) return 0;
+      const rows = Math.ceil(days.length / Math.min(days.length, perRow));
+      return 40 + rows * DAY_ROW_PITCH;
+    };
+    // Look for the least-squeezed layout that lets both sections share one slide: first keep the
+    // default 3-across cards, widening the days strip (6 -> 7 -> 8 per row) before resorting to
+    // 4-across cards. Anything that still doesn't fit falls back to separate slides.
+    let fitting: number | undefined;
+    let fittingDayPerRow = DAY_PER_ROW;
+    outer: for (const cardsPerRow of [3, 4]) {
+      for (let dayPer = DAY_PER_ROW; dayPer <= DAY_PER_ROW_MAX; dayPer++) {
+        if (blockHeights(cardsPerRow) + gapBetween + daysHeight(dayPer) <= availH) {
+          fitting = cardsPerRow;
+          fittingDayPerRow = dayPer;
+          break outer;
+        }
+      }
+    }
     HIGHLIGHT_PER_ROW = fitting ?? 3;
+    dayPerRowLimit = fitting !== undefined ? fittingDayPerRow : DAY_PER_ROW;
     const cardsBlockH = blockHeights(HIGHLIGHT_PER_ROW);
+    const daysBlockH = daysHeight(dayPerRowLimit);
 
     if (fitting !== undefined && cardsBlockH + gapBetween + daysBlockH <= availH) {
       newSlide();

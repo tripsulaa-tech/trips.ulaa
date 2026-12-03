@@ -38,10 +38,10 @@ import { MARGIN, CONTENT_W, CONTENT_BOTTOM, COLORS, loadCoverCroppedImage } from
       for (let i = 0; i < pageItems.length; i++) {
         const day = pageItems[i];
         const row = Math.floor(i / cols);
-        const itemsInRow = Math.min(cols, pageItems.length - row * cols);
-        const rowOffset = ((cols - itemsInRow) * (cardW + colGap)) / 2; // centers an incomplete last row
+        // An incomplete last row (e.g. a single leftover day) stays left-aligned in its column,
+        // matching the first card position on other slides, rather than floating in the centre.
         const colIdx = i % cols;
-        const cx = MARGIN + rowOffset + colIdx * (cardW + colGap);
+        const cx = MARGIN + colIdx * (cardW + colGap);
         const cy = gridTop + row * (cardH + rowGap);
 
         setFill(COLORS.cream);
