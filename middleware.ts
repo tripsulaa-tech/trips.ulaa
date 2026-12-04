@@ -42,7 +42,7 @@ const CRAWLER_UA =
 const runtimeEnv =
   (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
 const SUPABASE_URL =
-  runtimeEnv.SUPABASE_URL ?? runtimeEnv.VITE_SUPABASE_URL ?? 'https://xoeqzwpcpnzghdmafoyt.supabase.co';
+  runtimeEnv.SUPABASE_URL ?? runtimeEnv.VITE_SUPABASE_URL ?? 'https://wephglgonrmtcmhfbjqe.supabase.co';
 const SUPABASE_ANON_KEY =
   runtimeEnv.SUPABASE_ANON_KEY ??
   runtimeEnv.VITE_SUPABASE_ANON_KEY ??
