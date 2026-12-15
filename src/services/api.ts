@@ -130,6 +130,17 @@ export {
 } from './api/creatorRateCalculator';
 
 export {
+  getCreatorCollaborations,
+  saveCreatorCollaboration,
+  updateCreatorCollaboration,
+  deleteCreatorCollaboration,
+  getCreatorCollabBrands,
+  saveCreatorCollabBrand,
+  updateCreatorCollabBrand,
+  deleteCreatorCollabBrand,
+} from './api/creatorCollaborations';
+
+export {
   getNextInvoiceGeneratorNumber,
   getInvoiceGeneratorInvoices,
   saveInvoiceGeneratorInvoice,

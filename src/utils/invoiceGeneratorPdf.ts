@@ -8,8 +8,8 @@ import { PAGE_W, PAGE_H, MARGIN, drawVectorIcon, type RGB } from './pdf/invoice/
 // that lets an admin type in a one-off invoice (billing address, a short
 // line-item table, bank details, a signatory) and get back a PDF laid out
 // to match the "Jini J Tracy" reference design exactly: serif "INVOICE"
-// wordmark + lime underline, a billing-address block with a pin icon, an
-// Invoice No./Date card, a dark-green table header with a highlighted
+// wordmark + steel-blue underline, a billing-address block with a pin icon, an
+// Invoice No./Date card, a slate table header with a highlighted
 // total row, a Bank Details card, and a signature line.
 //
 // This is unrelated to the booking invoice in pdf/invoice/ (that one is
@@ -113,20 +113,20 @@ export function invoiceGeneratorTotal(items: InvoiceGeneratorLineItem[]): number
 }
 
 // -----------------------------------------------------------------------
-// Palette / icons — matched against the reference screenshot (sampled
-// pixel colors), not the site's own orange brand palette. This document
-// is its own self-contained design, not an Ulaa-branded page.
+// Palette / icons — the Just Jini slate and steel-blue theme (the same
+// scale as src/justjini/justjini.css), so the invoice matches the app it
+// is made in. Not the Ulaa orange brand palette.
 // -----------------------------------------------------------------------
 const COLORS = {
-  darkGreen: [42, 58, 43] as RGB,
-  lime: [167, 189, 58] as RGB,
-  cream: [247, 247, 243] as RGB,
-  totalBg: [225, 234, 211] as RGB,
-  gray: [128, 128, 122] as RGB,
-  darkText: [26, 30, 24] as RGB,
+  slate: [38, 55, 70] as RGB,         // #263746  table header, headings, icons (primary-700)
+  accent: [111, 147, 174] as RGB,     // #6F93AE  underlines (primary-400)
+  cream: [243, 246, 248] as RGB,      // #F3F6F8  card and zebra-row fill (neutral-100)
+  totalBg: [227, 235, 241] as RGB,    // #E3EBF1  total row and icon circles (primary-100)
+  gray: [95, 111, 125] as RGB,        // #5F6F7D  labels and secondary text (neutral-500)
+  darkText: [22, 33, 43] as RGB,      // #16212B  body text (neutral-900)
   white: [255, 255, 255] as RGB,
-  divider: [223, 221, 211] as RGB,
-  red: [190, 70, 65] as RGB,
+  divider: [213, 222, 229] as RGB,    // #D5DEE5  rules and borders (neutral-300)
+  red: [190, 70, 65] as RGB,          // credits / negative amounts stay red
 } as const;
 
 // Lucide-style stroke icons (24x24 viewBox), same convention as
@@ -168,10 +168,10 @@ const TITLE_BASELINE = 15.4;
 async function drawHeader(doc: jsPDF, data: InvoiceGeneratorData, cursor: { y: number }) {
   doc.setFont('times', 'bold');
   doc.setFontSize(38);
-  doc.setTextColor(...COLORS.darkGreen);
+  doc.setTextColor(...COLORS.slate);
   doc.text('INVOICE', MARGIN, cursor.y + 32);
 
-  doc.setFillColor(...COLORS.lime);
+  doc.setFillColor(...COLORS.accent);
   doc.rect(MARGIN, cursor.y + 40, 44, 3.5, 'F');
 
   const title = sanitizeForPdf(data.invoiceTitle).toUpperCase();
@@ -180,7 +180,7 @@ async function drawHeader(doc: jsPDF, data: InvoiceGeneratorData, cursor: { y: n
   if (title) {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(12);
-    doc.setTextColor(...COLORS.darkGreen);
+    doc.setTextColor(...COLORS.slate);
     doc.setCharSpace(1.3);
     doc.text(title, MARGIN + CONTENT_W, cursor.y + TITLE_BASELINE, { align: 'right' });
     doc.setCharSpace(0);
@@ -206,9 +206,9 @@ async function drawBillingAndMeta(doc: jsPDF, data: InvoiceGeneratorData, cursor
   const circleR = 11;
 
   // ---- Left: billing address ----
-  doc.setFillColor(234, 238, 220);
+  doc.setFillColor(...COLORS.totalBg);
   doc.circle(MARGIN + circleR, topY + circleR, circleR, 'F');
-  await drawVectorIcon(doc, ICON_MAP_PIN, MARGIN + circleR - 6, topY + circleR - 6, 12, COLORS.darkGreen);
+  await drawVectorIcon(doc, ICON_MAP_PIN, MARGIN + circleR - 6, topY + circleR - 6, 12, COLORS.slate);
 
   const textX = MARGIN + circleR * 2 + 10;
   const textW = leftW - circleR * 2 - 10;
@@ -256,7 +256,7 @@ async function drawBillingAndMeta(doc: jsPDF, data: InvoiceGeneratorData, cursor
     const cy = rowTop + rowH / 2;
     doc.setFillColor(...COLORS.white);
     doc.circle(iconCol + circleR, cy, circleR, 'F');
-    await drawVectorIcon(doc, icon, iconCol + circleR - 6, cy - 6, 12, COLORS.darkGreen);
+    await drawVectorIcon(doc, icon, iconCol + circleR - 6, cy - 6, 12, COLORS.slate);
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
@@ -287,7 +287,7 @@ const COL_DESC_W = DIVIDER_2_X - COL_DESC_X - 10;
 
 function drawTableHeader(doc: jsPDF, cursor: { y: number }): number {
   const h = 28;
-  doc.setFillColor(...COLORS.darkGreen);
+  doc.setFillColor(...COLORS.slate);
   doc.rect(MARGIN, cursor.y, CONTENT_W, h, 'F');
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9.5);
@@ -426,7 +426,7 @@ async function drawBankDetails(doc: jsPDF, data: InvoiceGeneratorData, cursor: {
   const circleR = 13;
   doc.setFillColor(...COLORS.white);
   doc.circle(MARGIN + 22, top + 26, circleR, 'F');
-  await drawVectorIcon(doc, ICON_LANDMARK, MARGIN + 22 - 7, top + 26 - 7, 14, COLORS.darkGreen);
+  await drawVectorIcon(doc, ICON_LANDMARK, MARGIN + 22 - 7, top + 26 - 7, 14, COLORS.slate);
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(12.5);
@@ -460,10 +460,10 @@ function drawThankYouAndSignature(doc: jsPDF, data: InvoiceGeneratorData, cursor
   // the handwritten flourish in the reference design.
   doc.setFont('times', 'bolditalic');
   doc.setFontSize(26);
-  doc.setTextColor(...COLORS.darkGreen);
+  doc.setTextColor(...COLORS.slate);
   doc.text('Thank You!', MARGIN, top + 22);
 
-  doc.setFillColor(...COLORS.lime);
+  doc.setFillColor(...COLORS.accent);
   doc.rect(MARGIN, top + 32, 30, 3, 'F');
 
   // Signature line, right-aligned.

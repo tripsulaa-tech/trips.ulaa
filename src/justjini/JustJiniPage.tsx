@@ -1,12 +1,13 @@
 import { lazy, Suspense, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Receipt, Calculator } from '@phosphor-icons/react';
+import { Receipt, Calculator, Briefcase } from '@phosphor-icons/react';
 import JustJiniLayout, { type JiniTabDef } from './JustJiniLayout';
 
 const AdminInvoiceGenerator = lazy(() => import('../admin/AdminInvoiceGenerator'));
 const AdminCreatorRateCalculator = lazy(() => import('../admin/AdminCreatorRateCalculator'));
+const CollabTracker = lazy(() => import('../admin/creatorRate/CollabTracker'));
 
-type JiniTab = 'invoice' | 'rate';
+type JiniTab = 'invoice' | 'rate' | 'collabs';
 
 const TABS: (JiniTabDef & { id: JiniTab })[] = [
   {
@@ -23,14 +24,21 @@ const TABS: (JiniTabDef & { id: JiniTab })[] = [
     heading: 'Creator Rate Calculator',
     blurb: 'Work out a fair commercial rate from followers, average views and niche.',
   },
+  {
+    id: 'collabs',
+    label: 'Collabs',
+    icon: Briefcase,
+    heading: 'Collaboration & Income Tracker',
+    blurb: 'Track paid and barter brand deals, ad rights, payments and your monthly income.',
+  },
 ];
 
 function parseTab(value: string | null): JiniTab {
-  return value === 'rate' ? 'rate' : 'invoice';
+  return value === 'rate' || value === 'collabs' ? value : 'invoice';
 }
 
-/** The Just Jini app: one page that holds the Invoice Generator and the Creator Rate
- *  Calculator as tabs. Each tab is mounted the first time it is opened and
+/** The Just Jini app: one page that holds the Invoice Generator, the Creator Rate
+ *  Calculator and the Collaboration & Income Tracker as tabs. Each tab is mounted the first time it is opened and
  *  then kept mounted (just hidden), so a half-filled invoice or rate
  *  calculation is not lost when switching between them. */
 export default function JustJiniPage() {
@@ -62,6 +70,13 @@ export default function JustJiniPage() {
         {visited.has('rate') && (
           <Suspense fallback={fallback}>
             <AdminCreatorRateCalculator embedded />
+          </Suspense>
+        )}
+      </div>
+      <div role="tabpanel" id="jini-panel-collabs" aria-labelledby="jini-tab-collabs" hidden={active !== 'collabs'}>
+        {visited.has('collabs') && (
+          <Suspense fallback={fallback}>
+            <CollabTracker />
           </Suspense>
         )}
       </div>

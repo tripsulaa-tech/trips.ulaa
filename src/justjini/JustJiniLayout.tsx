@@ -7,14 +7,16 @@ import ScrollToTopButton from '../components/layout/ScrollToTopButton';
 import { useScrollRestoration } from '../hooks/useScrollRestoration';
 import { sweepAbandonedDraftUploads, discardAllDrafts, hasAnyDraft } from '../hooks/useSessionDraft';
 
-/** The round gradient "J" mark used in the header and on the sign-in screen. */
+/** The round Jini photo mark used in the header and on the sign-in screen. The ?v= on the file
+ *  is a cache-buster: bump it whenever public/icons/justjini/logo.jpg is replaced. The gradient
+ *  from .jini-logo-mark shows behind the photo while it loads. */
 export function JiniLogoMark({ className = 'h-10 w-10' }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={`${className} jini-logo-mark rounded-full text-white flex items-center justify-center shrink-0 select-none`}
+      className={`${className} jini-logo-mark rounded-full overflow-hidden shrink-0 select-none`}
     >
-      <span className="font-script text-[1.7em] leading-none -mt-0.5">J</span>
+      <img src="/icons/justjini/logo.jpg?v=2" alt="" width={320} height={320} draggable={false} className="h-full w-full object-cover" />
     </div>
   );
 }
@@ -83,7 +85,7 @@ export default function JustJiniLayout({ children, tabs, active, onSelect }: Jus
         <div className="mx-auto max-w-7xl h-16 px-4 sm:px-6 flex items-center justify-between">
           <div className="flex items-center gap-3 min-w-0">
             <JiniLogoMark className="h-10 w-10" />
-            <span className="jini-wordmark text-3xl truncate">Just Jini</span>
+            <span className="jini-wordmark text-2xl truncate">justjini_</span>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -119,7 +121,7 @@ export default function JustJiniLayout({ children, tabs, active, onSelect }: Jus
 
         <div
           role="tablist"
-          aria-label="Just Jini sections"
+          aria-label="justjini_ sections"
           onKeyDown={onTabsKeyDown}
           className="jini-nav fixed left-1/2 -translate-x-1/2 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 flex w-[calc(100%-2rem)] max-w-sm gap-1 rounded-full p-1.5 md:static md:translate-x-0 md:w-fit md:max-w-none md:mb-5"
         >

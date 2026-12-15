@@ -35,7 +35,7 @@ function Gate() {
       <div className="jini-surface">
         <AdminLogin
           logo={<JiniLogoMark className="h-20 w-20 mx-auto mb-4" />}
-          title="Just Jini"
+          title="justjini_"
           subtitle="Sign in to manage invoices and creator rates."
         />
       </div>

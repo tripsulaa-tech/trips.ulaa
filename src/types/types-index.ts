@@ -1202,6 +1202,64 @@ export interface CreatorRateCalculation {
 export type CreatorRateCalculationInput = Omit<CreatorRateCalculation, 'id' | 'created_at'>;
 
 // =============================================
+// Creator Collaboration & Income Tracker (Admin tool)
+// =============================================
+/** One brand deal. Only entered values are stored; month, totals, balance,
+ *  payment status and ad-rights expiry are derived in collabTrackerCalc.ts. */
+export interface CreatorCollaboration {
+  id: string;
+  brand_name: string;
+  campaign_name?: string | null;
+  contact_person?: string | null;
+  deliverables?: string | null;
+  /** YYYY-MM-DD. Decides which month the deal counts toward. */
+  go_live_date?: string | null;
+  content_link?: string | null;
+  /** 'Paid' (cash), 'Barter' (product / service only) or 'Hybrid' (cash plus product / service). */
+  deal_type: string;
+  collaboration_fee: number;
+  /** What the brand gives in exchange, e.g. "2-night resort stay". */
+  barter_item?: string | null;
+  /** Retail value of the barter in INR. Tracked apart from the cash fees, never added to them. */
+  barter_value: number;
+  /** 'Not Received' | 'Received' */
+  barter_status: string;
+  barter_received_date?: string | null;
+  ad_rights: string;
+  ad_rights_type?: string | null;
+  ad_rights_duration?: string | null;
+  ad_rights_fee: number;
+  usage_start_date?: string | null;
+  usage_status: string;
+  renewal_fee: number;
+  advance_received: number;
+  other_payments_received: number;
+  payment_due_date?: string | null;
+  payment_date?: string | null;
+  exclusivity_period?: string | null;
+  remarks?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type CreatorCollaborationInput = Omit<CreatorCollaboration, 'id' | 'created_at' | 'updated_at'>;
+
+/** A brand / PR contact in the tracker's Brand Database tab. */
+export interface CreatorCollabBrand {
+  id: string;
+  brand_name: string;
+  contact_person?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  instagram_handle?: string | null;
+  notes?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type CreatorCollabBrandInput = Omit<CreatorCollabBrand, 'id' | 'created_at' | 'updated_at'>;
+
+// =============================================
 // Invoice Generator (Admin tool)
 // =============================================
 /** One saved line item on an Invoice Generator invoice — same shape as

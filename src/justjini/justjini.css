@@ -1,38 +1,41 @@
-/* Just Jini theme: soft pink, rose and a touch of lavender.
+/* Just Jini theme: professional slate and steel blue.
  *
  * This file is imported only by src/justjini/main.tsx, and Just Jini is its own HTML entry
  * (justjini.html), so none of this reaches the public site or the admin panel. It works by
  * re-pointing the design tokens declared in styles/globals.css (@theme): every existing
- * utility (bg-primary, text-dark, bg-background-warm, rounded-lg, shadow-card ...) and every
- * shared component (buttons, inputs, modals, toasts, date pickers) then picks the new look up
- * without being edited. Unlayered rules like these win over Tailwind's layered @theme output. */
+ * utility (bg-primary, text-dark, bg-background-warm, shadow-card ...) and every shared
+ * component (buttons, inputs, modals, toasts, date pickers) then picks the new look up
+ * without being edited. Unlayered rules like these win over Tailwind's layered @theme output.
+ *
+ * Palette: deep slate #263746 for headings and headers, steel blue for actions, soft grey-blue
+ * #E8EEF2 for fills. Status colours (paid / pending / overdue) stay green, amber and red. */
 
 :root {
-  /* Pink scale. primary-600 is the main brand colour (white text on it is 4.6:1). */
-  --color-primary-50: #FFF1F6;
-  --color-primary-100: #FFE0EC;
-  --color-primary-200: #FFC2D9;
-  --color-primary-300: #FF9BC0;
-  --color-primary-400: #F670A3;
-  --color-primary-500: #EC4C8A;
-  --color-primary-600: #D6336F;
-  --color-primary-650: #CB2F69;
-  --color-primary-700: #B0245A;
-  --color-primary-800: #8A1C47;
-  --color-primary-900: #5E1230;
+  /* Steel-blue scale. primary-600 is the main action colour (white text on it is 7:1). */
+  --color-primary-50: #F1F5F8;
+  --color-primary-100: #E3EBF1;
+  --color-primary-200: #C9D8E3;
+  --color-primary-300: #9FB8CB;
+  --color-primary-400: #6F93AE;
+  --color-primary-500: #46718F;
+  --color-primary-600: #2C5272;
+  --color-primary-650: #284A67;
+  --color-primary-700: #263746;
+  --color-primary-800: #1B2D3E;
+  --color-primary-900: #12202C;
 
-  /* Neutrals become blush tones, so "bg-background" is the page and "bg-background-warm"
-     is a soft pink fill for inputs, chips and inactive tabs. */
-  --color-neutral-50: #FFF9FC;
-  --color-neutral-100: #FFF3F8;
-  --color-neutral-200: #FFE6F0;
-  --color-neutral-300: #FBD3E3;
-  --color-neutral-400: #EBB5CC;
-  --color-neutral-500: #9C6B84;
-  --color-neutral-600: #7A4D63;
-  --color-neutral-700: #5C3449;
-  --color-neutral-800: #3A1F2E;
-  --color-neutral-900: #24101C;
+  /* Neutrals become cool grey-blues, so "bg-background" is the page and "bg-background-warm"
+     is the soft grey-blue fill for inputs, chips and inactive tabs. */
+  --color-neutral-50: #F8FAFB;
+  --color-neutral-100: #F3F6F8;
+  --color-neutral-200: #E8EEF2;
+  --color-neutral-300: #D5DEE5;
+  --color-neutral-400: #AEBCC8;
+  --color-neutral-500: #5F6F7D;
+  --color-neutral-600: #4A5A68;
+  --color-neutral-700: #384855;
+  --color-neutral-800: #263746;
+  --color-neutral-900: #16212B;
 
   --color-primary: var(--color-primary-600);
   --color-primary-light: var(--color-primary-500);
@@ -42,35 +45,37 @@
   --color-background: var(--color-neutral-100);
   --color-background-warm: var(--color-neutral-200);
   --color-cream: var(--color-neutral-50);
-  --color-secondary: #B98CF2;            /* lavender accent, decorative only */
-  --color-secondary-dark: #7C4DC4;
+  --color-secondary: #4A9A8C;            /* muted teal accent */
+  --color-secondary-dark: #2F7A6E;
 
-  /* Rounder everything: buttons/inputs, panels, cards. */
-  --radius-md: 0.9rem;
-  --radius-lg: 1.15rem;
-  --radius-xl: 1.4rem;
-  --radius-2xl: 1.75rem;
-  --radius-3xl: 2.25rem;
+  /* Mild corners: a small step up from square. Every rounded-* utility and shared component
+     reads these tokens, so this one block sets the corner size for the whole app. */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
+  --radius-3xl: 12px;
 
-  /* Pink-tinted shadows instead of brown ones. */
-  --shadow-warm: 0 6px 26px rgba(214, 51, 111, 0.14);
-  --shadow-warm-lg: 0 10px 44px rgba(214, 51, 111, 0.2);
-  --shadow-card: 0 4px 22px rgba(214, 51, 111, 0.09);
-  --shadow-card-hover: 0 14px 44px rgba(214, 51, 111, 0.18);
+  /* Slate-tinted shadows instead of brown ones. */
+  --shadow-warm: 0 6px 24px rgba(38, 55, 70, 0.12);
+  --shadow-warm-lg: 0 10px 40px rgba(38, 55, 70, 0.18);
+  --shadow-card: 0 2px 16px rgba(38, 55, 70, 0.08);
+  --shadow-card-hover: 0 12px 36px rgba(38, 55, 70, 0.16);
 
-  --jini-grad: linear-gradient(135deg, #FF8FB8 0%, #EC4C8A 48%, #B565E8 100%);
-  --jini-grad-soft: linear-gradient(135deg, #FFE0EC 0%, #FBD3F0 55%, #E9DBFF 100%);
+  --jini-grad: linear-gradient(135deg, #2C5272 0%, #263746 100%);
+  --jini-grad-soft: linear-gradient(135deg, #E8EEF2 0%, #DCE6ED 100%);
 }
 
 body {
   background-color: var(--color-background);
 }
 
-/* Page backdrop: blush with soft pink and lavender glows. */
+/* Page backdrop: cool grey with soft steel-blue glows. */
 .jini-surface {
   background:
-    radial-gradient(60rem 28rem at 8% -6%, rgba(255, 170, 205, 0.55), transparent 62%),
-    radial-gradient(50rem 26rem at 100% 4%, rgba(205, 175, 255, 0.4), transparent 60%),
+    radial-gradient(60rem 28rem at 8% -6%, rgba(140, 175, 200, 0.28), transparent 62%),
+    radial-gradient(50rem 26rem at 100% 4%, rgba(180, 200, 215, 0.3), transparent 60%),
     var(--color-background);
   background-attachment: fixed;
 }
@@ -79,24 +84,23 @@ body {
 
 /* Frosted top bar. */
 .jini-glass {
-  background: rgba(255, 255, 255, 0.78);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  backdrop-filter: blur(14px) saturate(1.4);
-  border-bottom: 1px solid rgba(236, 76, 138, 0.14);
-  box-shadow: 0 4px 24px rgba(214, 51, 111, 0.07);
+  background: rgba(255, 255, 255, 0.85);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom: 1px solid rgba(38, 55, 70, 0.1);
+  box-shadow: 0 2px 16px rgba(38, 55, 70, 0.06);
 }
 
 .jini-logo-mark {
   background: var(--jini-grad);
-  box-shadow: 0 6px 18px rgba(214, 51, 111, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  box-shadow: 0 4px 14px rgba(38, 55, 70, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 .jini-wordmark {
-  font-family: var(--font-script);
-  background: var(--jini-grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-family: var(--font-button); /* Poppins */
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-primary-700);
   line-height: 1.1;
 }
 
@@ -108,24 +112,14 @@ body {
   box-shadow: var(--shadow-warm-lg);
   color: #fff;
 }
-.jini-hero::before,
-.jini-hero::after {
-  content: '';
-  position: absolute;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.18);
-  pointer-events: none;
-}
-.jini-hero::before { width: 15rem; height: 15rem; right: -4rem; top: -6rem; }
-.jini-hero::after { width: 9rem; height: 9rem; right: 7rem; bottom: -5rem; background: rgba(255, 255, 255, 0.12); }
 
-/* Tab switcher: a floating pill bar at the bottom on phones, a pill control under the banner on larger screens. */
+/* Tab switcher: a floating bar at the bottom on phones, a control under the banner on larger screens. */
 .jini-nav {
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.95);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
-  border: 1px solid rgba(236, 76, 138, 0.18);
-  box-shadow: 0 10px 34px rgba(214, 51, 111, 0.25);
+  border: 1px solid rgba(38, 55, 70, 0.12);
+  box-shadow: 0 10px 30px rgba(38, 55, 70, 0.22);
 }
 @media (min-width: 768px) {
   .jini-nav { box-shadow: var(--shadow-card); }
@@ -135,10 +129,15 @@ body {
 .jini-tab[aria-selected='true'] {
   background: var(--jini-grad);
   color: #fff;
-  box-shadow: 0 6px 16px rgba(214, 51, 111, 0.35);
+  box-shadow: 0 4px 12px rgba(38, 55, 70, 0.3);
 }
 .jini-tab:focus-visible { outline: 2px solid var(--color-primary-600); outline-offset: 2px; }
 
-/* Text selection and form accents in pink. */
+/* Text selection and form accents in steel blue. */
 ::selection { background: var(--color-primary-200); color: var(--color-primary-900); }
 input, select, textarea { accent-color: var(--color-primary-600); }
+
+/* Pills and circles (rounded-full: tabs, badges, the logo mark, icon buttons) get the same mild
+   corner as everything else instead of a full pill shape. !important beats the utility, which
+   is a huge fixed radius. */
+.rounded-full { border-radius: var(--radius-lg) !important; }
