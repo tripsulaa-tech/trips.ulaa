@@ -23,7 +23,7 @@
 //
 // USAGE
 // -----
-//   SUPABASE_URL=https://wephglgonrmtcmhfbjqe.supabase.co \
+//   SUPABASE_URL=https://xoeqzwpcpnzghdmafoyt.supabase.co \
 //   SUPABASE_SERVICE_ROLE_KEY=<service role key, NOT the anon key> \
 //   node scripts/refresh-storage-cache-control.mjs
 //

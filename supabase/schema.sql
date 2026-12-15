@@ -922,7 +922,7 @@ begin
 
   begin
     perform net.http_post(
-      url := 'https://wephglgonrmtcmhfbjqe.supabase.co/functions/v1/send-push',
+      url := 'https://xoeqzwpcpnzghdmafoyt.supabase.co/functions/v1/send-push',
       headers := jsonb_build_object(
         'Content-Type', 'application/json',
         'Authorization', 'Bearer ' || (
@@ -994,7 +994,7 @@ begin
 
   begin
     perform net.http_post(
-      url := 'https://wephglgonrmtcmhfbjqe.supabase.co/functions/v1/send-push',
+      url := 'https://xoeqzwpcpnzghdmafoyt.supabase.co/functions/v1/send-push',
       headers := jsonb_build_object(
         'Content-Type', 'application/json',
         'Authorization', 'Bearer ' || (
@@ -1073,7 +1073,7 @@ begin
 
   begin
     perform net.http_post(
-      url := 'https://wephglgonrmtcmhfbjqe.supabase.co/functions/v1/send-push',
+      url := 'https://xoeqzwpcpnzghdmafoyt.supabase.co/functions/v1/send-push',
       headers := jsonb_build_object(
         'Content-Type', 'application/json',
         'Authorization', 'Bearer ' || (
