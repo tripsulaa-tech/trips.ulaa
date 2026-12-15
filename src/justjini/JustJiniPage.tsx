@@ -1,10 +1,10 @@
 import { lazy, Suspense, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Receipt, Calculator } from '@phosphor-icons/react';
-import AdminLayout from './AdminLayout';
+import JustJiniLayout from './JustJiniLayout';
 
-const AdminInvoiceGenerator = lazy(() => import('./AdminInvoiceGenerator'));
-const AdminCreatorRateCalculator = lazy(() => import('./AdminCreatorRateCalculator'));
+const AdminInvoiceGenerator = lazy(() => import('../admin/AdminInvoiceGenerator'));
+const AdminCreatorRateCalculator = lazy(() => import('../admin/AdminCreatorRateCalculator'));
 
 type JiniTab = 'invoice' | 'rate';
 
@@ -17,11 +17,11 @@ function parseTab(value: string | null): JiniTab {
   return value === 'rate' ? 'rate' : 'invoice';
 }
 
-/** One admin page that holds the Invoice Generator and the Creator Rate
+/** The Just Jini app: one page that holds the Invoice Generator and the Creator Rate
  *  Calculator as tabs. Each tab is mounted the first time it is opened and
  *  then kept mounted (just hidden), so a half-filled invoice or rate
  *  calculation is not lost when switching between them. */
-export default function AdminJustJini() {
+export default function JustJiniPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const active = parseTab(searchParams.get('tab'));
   const [visited, setVisited] = useState<Set<JiniTab>>(() => new Set([active]));
@@ -46,7 +46,7 @@ export default function AdminJustJini() {
   const fallback = <div className="py-16 text-center text-sm text-gray-500">Loading...</div>;
 
   return (
-    <AdminLayout title="Just Jini" subtitle="Invoices and creator rates, all in one place">
+    <JustJiniLayout title="Just Jini" subtitle="Invoices and creator rates, all in one place">
       <div
         role="tablist"
         aria-label="Just Jini sections"
@@ -90,6 +90,6 @@ export default function AdminJustJini() {
           </Suspense>
         )}
       </div>
-    </AdminLayout>
+    </JustJiniLayout>
   );
 }

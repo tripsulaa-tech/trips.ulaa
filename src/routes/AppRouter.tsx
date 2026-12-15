@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from '../context/AuthContext';
 import { useAuth } from '../context/useAuth';
@@ -141,7 +141,6 @@ const AdminReports = lazy(() => import('../admin/AdminReports'));
 const AdminAbout = lazy(() => import('../admin/AdminAbout'));
 const AdminHomePage = lazy(() => import('../admin/AdminHomePage'));
 const AdminTripLeaders = lazy(() => import('../admin/AdminTripLeaders'));
-const AdminJustJini = lazy(() => import('../admin/AdminJustJini'));
 const AdminTravelCards = lazy(() => import('../admin/AdminTravelCards'));
 const AdminLogoStudio = lazy(() => import('../admin/AdminLogoStudio'));
 const AdminGames = lazy(() => import('../admin/AdminGames'));
@@ -155,6 +154,20 @@ const PageLoader = () => (
     />
   </div>
 );
+
+// Just Jini is its own app now (justjini.html, its own manifest and install icon), so it
+// can't be reached by client-side routing from here: this router belongs to the public
+// site / admin pages. Old /admin links into it are sent there with a full page load.
+function JustJiniRedirect({ tab }: { tab?: 'invoice' | 'rate' }) {
+  const { search } = useLocation();
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    if (tab) params.set('tab', tab);
+    const qs = params.toString();
+    window.location.replace(`/justjini${qs ? `?${qs}` : ''}`);
+  }, [search, tab]);
+  return <PageLoader />;
+}
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -241,12 +254,10 @@ export default function AppRouter() {
             <Route path="/admin/trip-leaders" element={
               <ProtectedRoute><AdminTripLeaders /></ProtectedRoute>
             } />
-            <Route path="/admin/just-jini" element={
-              <ProtectedRoute><AdminJustJini /></ProtectedRoute>
-            } />
-            {/* Old standalone pages now live as tabs inside Just Jini. */}
-            <Route path="/admin/invoice-generator" element={<Navigate to="/admin/just-jini?tab=invoice" replace />} />
-            <Route path="/admin/creator-rate-calculator" element={<Navigate to="/admin/just-jini?tab=rate" replace />} />
+            {/* Just Jini moved out of the admin panel into its own app at /justjini. */}
+            <Route path="/admin/just-jini" element={<JustJiniRedirect />} />
+            <Route path="/admin/invoice-generator" element={<JustJiniRedirect tab="invoice" />} />
+            <Route path="/admin/creator-rate-calculator" element={<JustJiniRedirect tab="rate" />} />
             <Route path="/admin/travel-cards" element={
               <ProtectedRoute><AdminTravelCards /></ProtectedRoute>
             } />

@@ -97,6 +97,39 @@ const IOS_ANCHOR: Record<IosBrowser, { edge: 'top' | 'bottom'; align: 'start' | 
   edge: { edge: 'bottom', align: 'end' },
 };
 
+// Which installable app this banner is for. Each one has its own manifest, icons
+// and start URL (index.html, admin.html, justjini.html), so each gets its own copy.
+export type InstallVariant = 'public' | 'admin' | 'justjini';
+
+interface InstallCopy {
+  title: string;
+  description: string;
+  /** Home-screen icon shown in the banner; undefined = the branded public app icon. */
+  icon?: string;
+  /** Shown when the browser won't offer a native install because another app on this origin is installed. */
+  shortcutHint: string;
+}
+
+const INSTALL_COPY: Record<InstallVariant, InstallCopy> = {
+  public: {
+    title: 'Install the Ulaa app',
+    description: 'Add Ulaa to your home screen for a faster, app-like experience.',
+    shortcutHint: 'The main Ulaa app is already installed on this device, so use "Create shortcut" instead to get a separate Ulaa icon.',
+  },
+  admin: {
+    title: 'Install Ulaa Admin',
+    description: 'Add the admin dashboard to your home screen for quick access.',
+    icon: '/icons/admin/icon-192.png',
+    shortcutHint: 'The main Ulaa app is already installed on this device, so use "Create shortcut" instead to get a separate Admin icon.',
+  },
+  justjini: {
+    title: 'Install Just Jini',
+    description: 'Add Just Jini to your home screen for quick access to invoices and creator rates.',
+    icon: '/icons/justjini/icon-192.png',
+    shortcutHint: 'Another Ulaa app is already installed on this device, so use "Create shortcut" instead to get a separate Just Jini icon.',
+  },
+};
+
 // Mobile Chrome/Edge no longer show their own install banner automatically
 // on most visits — a page has to capture `beforeinstallprompt` and offer
 // its own UI, otherwise there is nothing for the visitor to tap at all.
@@ -110,18 +143,24 @@ const IOS_ANCHOR: Record<IosBrowser, { edge: 'top' | 'bottom'; align: 'start' | 
 // that case we point the admin at "Create shortcut" from the browser menu
 // instead, which isn't gated the same way and still picks up the
 // admin-specific icon/manifest that's active on this route.
-export default function InstallAppBanner() {
+export default function InstallAppBanner({ variant }: { variant?: InstallVariant } = {}) {
   const { canInstall, isInstalled, promptInstall } = useInstallPrompt();
   const [dismissed, setDismissed] = useState(false);
   const [showIosSteps, setShowIosSteps] = useState(false);
   const location = useLocation();
-  const isAdmin = location.pathname.startsWith('/admin');
+  // Callers outside the main router (the Just Jini app) say which app this is; the public
+  // site and the admin panel share one router, so they are told apart by path.
+  const app: InstallVariant = variant ?? (location.pathname.startsWith('/admin') ? 'admin' : 'public');
+  const copy = INSTALL_COPY[app];
+  // The admin panel and Just Jini are "separate app on a shared origin" cases (see above),
+  // so they show the banner even where the browser hasn't offered a native install.
+  const isSeparateApp = app !== 'public';
   const { urls: brand } = useBranding();
   const ios = isIos();
   const iosBrowser = ios ? getIosBrowser() : null;
 
   if (isInstalled || dismissed) return null;
-  if (!canInstall && !isAdmin && !ios) return null;
+  if (!canInstall && !isSeparateApp && !ios) return null;
 
   const handleInstall = async () => {
     const accepted = await promptInstall();
@@ -131,25 +170,15 @@ export default function InstallAppBanner() {
   return (
     <div className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:left-auto sm:right-4 sm:w-80 z-[60] flex items-start gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-xl">
       <img
-        src={isAdmin ? '/icons/admin/icon-192.png' : brand.app_icon}
+        src={copy.icon ?? brand.app_icon}
         onError={brandingImgFallback('app_icon')}
         alt=""
         className="h-10 w-10 shrink-0 rounded-lg"
       />
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-dark">
-          {isAdmin ? 'Install Ulaa Admin' : 'Install the Ulaa app'}
-        </p>
+        <p className="text-sm font-semibold text-dark">{copy.title}</p>
         <p className="mt-0.5 text-xs text-dark-muted">
-          {ios
-            ? isAdmin
-              ? 'Add the admin dashboard to your home screen for quick access.'
-              : 'Add Ulaa to your home screen for a faster, app-like experience.'
-            : canInstall
-              ? isAdmin
-                ? 'Add the admin dashboard to your home screen for quick access.'
-                : 'Add Ulaa to your home screen for a faster, app-like experience.'
-              : 'The main Ulaa app is already installed on this device, so use "Create shortcut" instead to get a separate Admin icon.'}
+          {ios || canInstall ? copy.description : copy.shortcutHint}
         </p>
         {ios && iosBrowser ? (
           <div className="mt-3 flex gap-2">
@@ -224,9 +253,7 @@ export default function InstallAppBanner() {
                 className="my-2 w-full max-w-xs rounded-2xl bg-white p-5 shadow-xl"
                 onClick={(e) => e.stopPropagation()}
               >
-                <p className="text-sm font-semibold text-dark">
-                  {isAdmin ? 'Install Ulaa Admin' : 'Install the Ulaa app'}
-                </p>
+                <p className="text-sm font-semibold text-dark">{copy.title}</p>
                 <ol className="mt-3 space-y-3">
                   {IOS_STEPS[iosBrowser].map((step) => (
                     <li key={step.text} className="flex items-start gap-3">

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/useAuth';
 import { useBranding, brandingImgFallback } from '../hooks/useBranding';
@@ -14,7 +14,20 @@ import {
 // How many rows to show at once in the email-domain suggestion dropdown.
 const MAX_EMAIL_SUGGESTIONS = 6;
 
-export default function AdminLogin() {
+interface AdminLoginProps {
+  /** Heading; defaults to the admin panel's. */
+  title?: string;
+  subtitle?: string;
+  /** Replaces the Ulaa logo above the heading (used by the standalone Just Jini app,
+   *  which shares this sign-in flow but is not part of the Ulaa admin). */
+  logo?: ReactNode;
+}
+
+export default function AdminLogin({
+  title = 'Admin Panel',
+  subtitle = 'Sign in to manage Ulaa trips and enquiries.',
+  logo,
+}: AdminLoginProps = {}) {
   const { urls: brand } = useBranding();
   const { signIn, mfa } = useAuth();
   const [email, setEmail] = useState('');
@@ -89,9 +102,9 @@ export default function AdminLogin() {
         className="w-full max-w-md"
       >
         <div className="text-center mb-8">
-          <img src={brand.admin_logo} onError={brandingImgFallback('admin_logo')} alt="Ulaa" className="h-28 mx-auto mb-4" />
-          <h1 className="font-display text-3xl font-bold text-dark">Admin Panel</h1>
-          <p className="text-dark-muted text-sm mt-1">Sign in to manage Ulaa trips and enquiries.</p>
+          {logo ?? <img src={brand.admin_logo} onError={brandingImgFallback('admin_logo')} alt="Ulaa" className="h-28 mx-auto mb-4" />}
+          <h1 className="font-display text-3xl font-bold text-dark">{title}</h1>
+          <p className="text-dark-muted text-sm mt-1">{subtitle}</p>
         </div>
 
         {mfa ? <AdminMfaStep mfa={mfa} /> : (

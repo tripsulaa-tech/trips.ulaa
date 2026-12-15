@@ -18,7 +18,6 @@ import {
   DotsSixVertical as GripVertical,
   ChartBar as BarChart3,
   Images,
-  Receipt,
   Swatches,
   Coins,
   IdentificationCard,
@@ -57,7 +56,6 @@ const NAV_ITEM_DEFS: Record<string, AdminNavItemDef> = {
   Waitlist: { to: '/admin/waitlist', icon: ListChecks },
   Travellers: { to: '/admin/travellers', icon: AddressBook },
   Reports: { to: '/admin/reports', icon: BarChart3 },
-  'Just Jini': { to: '/admin/just-jini', icon: Receipt },
   'Logo Studio': { to: '/admin/logo-studio', icon: Swatches },
   Games: { to: '/admin/games', icon: GameController },
 };
@@ -81,7 +79,7 @@ const DEFAULT_TOP_ITEMS = ['Dashboard'];
 const NAV_GROUPS: NavGroupDef[] = [
   { id: 'trips', label: 'Trips', items: ['Upcoming Trips', 'Completed Trips', 'Trip Leaders', 'Travel Cards'] },
   { id: 'customers', label: 'Customers', items: ['Enquiries', 'Waitlist', 'Travellers'] },
-  { id: 'business', label: 'Business', items: ['Trip Finance', 'Just Jini', 'Reports'] },
+  { id: 'business', label: 'Business', items: ['Trip Finance', 'Reports'] },
   { id: 'website', label: 'Website', items: ['Home Page', 'About Page', 'Games', 'Logo Studio'] },
 ];
 

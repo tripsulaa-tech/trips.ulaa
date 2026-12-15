@@ -43,10 +43,29 @@ function siteConstantsInHtml(): Plugin {
   }
 }
 
+// /admin and /justjini are separate installable apps with their own HTML entry (admin.html,
+// justjini.html). On Vercel the rewrites in vercel.json map the clean URLs onto them; this does
+// the same for `vite` and `vite preview`, which would otherwise serve index.html for /justjini
+// (the public site's router has no such page). Only /justjini is handled here — /admin keeps
+// its existing dev behaviour.
+function justJiniEntryRewrite(): Plugin {
+  const rewrite = (req: { url?: string }, _res: unknown, next: () => void) => {
+    const url = req.url ?? '';
+    if (/^\/justjini(\/|\?|$)/.test(url)) req.url = '/justjini.html' + (url.includes('?') ? url.slice(url.indexOf('?')) : '');
+    next();
+  };
+  return {
+    name: 'justjini-entry-rewrite',
+    configureServer(server) { server.middlewares.use(rewrite); },
+    configurePreviewServer(server) { server.middlewares.use(rewrite); },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
     siteConstantsInHtml(),
+    justJiniEntryRewrite(),
     react(),
     tailwindcss(),
     stampServiceWorker(),
@@ -76,6 +95,7 @@ export default defineConfig({
       input: {
         main: path.resolve(import.meta.dirname, 'index.html'),
         admin: path.resolve(import.meta.dirname, 'admin.html'),
+        justjini: path.resolve(import.meta.dirname, 'justjini.html'),
       },
       output: {
         minify: {
