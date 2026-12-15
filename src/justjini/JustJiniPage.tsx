@@ -1,16 +1,28 @@
 import { lazy, Suspense, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Receipt, Calculator } from '@phosphor-icons/react';
-import JustJiniLayout from './JustJiniLayout';
+import JustJiniLayout, { type JiniTabDef } from './JustJiniLayout';
 
 const AdminInvoiceGenerator = lazy(() => import('../admin/AdminInvoiceGenerator'));
 const AdminCreatorRateCalculator = lazy(() => import('../admin/AdminCreatorRateCalculator'));
 
 type JiniTab = 'invoice' | 'rate';
 
-const TABS: { id: JiniTab; label: string; icon: typeof Receipt }[] = [
-  { id: 'invoice', label: 'Invoice Generator', icon: Receipt },
-  { id: 'rate', label: 'Rate Calculator', icon: Calculator },
+const TABS: (JiniTabDef & { id: JiniTab })[] = [
+  {
+    id: 'invoice',
+    label: 'Invoices',
+    icon: Receipt,
+    heading: 'Invoice Generator',
+    blurb: 'Fill in the details and download a clean, printable invoice in a few taps.',
+  },
+  {
+    id: 'rate',
+    label: 'Rates',
+    icon: Calculator,
+    heading: 'Creator Rate Calculator',
+    blurb: 'Work out a fair commercial rate from followers, average views and niche.',
+  },
 ];
 
 function parseTab(value: string | null): JiniTab {
@@ -30,52 +42,15 @@ export default function JustJiniPage() {
   // the React-recommended way to derive state from a changed value).
   if (!visited.has(active)) setVisited(new Set(visited).add(active));
 
-  const selectTab = (tab: JiniTab) => {
+  const selectTab = (tab: string) => {
     if (tab === active) return;
     setSearchParams({ tab }, { replace: true });
   };
 
-  const onTabsKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    e.preventDefault();
-    const next = TABS[(TABS.findIndex(t => t.id === active) + (e.key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length].id;
-    selectTab(next);
-    document.getElementById(`jini-tab-${next}`)?.focus();
-  };
-
-  const fallback = <div className="py-16 text-center text-sm text-gray-500">Loading...</div>;
+  const fallback = <div className="py-16 text-center text-sm text-dark-muted">Loading...</div>;
 
   return (
-    <JustJiniLayout title="Just Jini" subtitle="Invoices and creator rates, all in one place">
-      <div
-        role="tablist"
-        aria-label="Just Jini sections"
-        onKeyDown={onTabsKeyDown}
-        className="flex flex-wrap gap-2 mb-4"
-      >
-        {TABS.map(({ id, label, icon: Icon }) => {
-          const selected = id === active;
-          return (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              id={`jini-tab-${id}`}
-              aria-selected={selected}
-              aria-controls={`jini-panel-${id}`}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => selectTab(id)}
-              className={`inline-flex items-center gap-2 min-h-[36px] rounded-md px-4 text-sm font-medium transition-colors ${
-                selected ? 'bg-primary text-white' : 'bg-background-warm text-dark hover:bg-background-warm/70'
-              }`}
-            >
-              <Icon size={16} aria-hidden="true" />
-              {label}
-            </button>
-          );
-        })}
-      </div>
-
+    <JustJiniLayout tabs={TABS} active={active} onSelect={selectTab}>
       <div role="tabpanel" id="jini-panel-invoice" aria-labelledby="jini-tab-invoice" hidden={active !== 'invoice'}>
         {visited.has('invoice') && (
           <Suspense fallback={fallback}>

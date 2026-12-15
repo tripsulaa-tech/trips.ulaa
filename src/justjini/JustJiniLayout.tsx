@@ -1,39 +1,50 @@
 import { useEffect, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
-import { SignOut as LogOut } from '@phosphor-icons/react';
+import { SignOut as LogOut, Sparkle, Heart, type Icon } from '@phosphor-icons/react';
 import { useAuth } from '../context/useAuth';
 import { useConfirm } from '../components/ui/useConfirm';
 import ScrollToTopButton from '../components/layout/ScrollToTopButton';
 import { useScrollRestoration } from '../hooks/useScrollRestoration';
 import { sweepAbandonedDraftUploads, discardAllDrafts, hasAnyDraft } from '../hooks/useSessionDraft';
 
-/** The round "J" mark used in the header and on the sign-in screen. */
-export function JiniLogoMark({ className = 'h-9 w-9' }: { className?: string }) {
+/** The round gradient "J" mark used in the header and on the sign-in screen. */
+export function JiniLogoMark({ className = 'h-10 w-10' }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={`${className} rounded-full bg-primary text-white flex items-center justify-center font-display font-bold shrink-0 select-none`}
-      style={{ fontSize: '1.1em' }}
+      className={`${className} jini-logo-mark rounded-full text-white flex items-center justify-center shrink-0 select-none`}
     >
-      J
+      <span className="font-script text-[1.7em] leading-none -mt-0.5">J</span>
     </div>
   );
 }
 
-interface JustJiniLayoutProps {
-  children: ReactNode;
-  title: string;
-  subtitle?: string;
+export interface JiniTabDef {
+  id: string;
+  label: string;
+  icon: Icon;
+  /** Heading and one-line description shown in the welcome banner while this tab is open. */
+  heading: string;
+  blurb: string;
 }
 
-/** Page chrome for the standalone Just Jini app: a slim top bar with the app
- *  name and sign-out, and no Ulaa admin sidebar. */
-export default function JustJiniLayout({ children, title, subtitle }: JustJiniLayoutProps) {
+interface JustJiniLayoutProps {
+  children: ReactNode;
+  tabs: JiniTabDef[];
+  active: string;
+  onSelect: (id: string) => void;
+}
+
+/** Page chrome for the standalone Just Jini app: a frosted top bar, a welcome banner, and the
+ *  tab switcher (a floating pill bar at the bottom on phones, a pill control under the banner
+ *  on larger screens). There is no Ulaa admin sidebar here. */
+export default function JustJiniLayout({ children, tabs, active, onSelect }: JustJiniLayoutProps) {
   const { user, signOut } = useAuth();
   const confirm = useConfirm();
   const location = useLocation();
+  const current = tabs.find(t => t.id === active) ?? tabs[0];
 
-  // Brings the admin back to where they were scrolled after a refresh.
+  // Brings the user back to where they were scrolled after a refresh.
   useScrollRestoration(location.pathname, true);
 
   // Once per load: delete images that belonged to drafts whose tab was closed
@@ -57,35 +68,84 @@ export default function JustJiniLayout({ children, title, subtitle }: JustJiniLa
     await signOut();
   };
 
-  return (
-    <div className="bg-background min-h-screen flex flex-col">
-      <header
-        className="bg-white border-b border-background-warm px-4 sm:px-6 lg:px-8 min-h-[64px] sm:min-h-[76px] flex items-center justify-between sticky top-0 z-20"
-        style={{ paddingTop: 'env(safe-area-inset-top)' }}
-      >
-        <div className="flex items-center gap-3 min-w-0">
-          <JiniLogoMark className="h-10 w-10" />
-          <div className="min-w-0">
-            <h1 className="font-display text-xl sm:text-2xl font-bold text-dark truncate">{title}</h1>
-            {subtitle && <p className="text-sm text-dark-muted mt-0.5 hidden sm:block truncate">{subtitle}</p>}
-          </div>
-        </div>
+  const onTabsKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    const i = tabs.findIndex(t => t.id === active);
+    const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length].id;
+    onSelect(next);
+    document.getElementById(`jini-tab-${next}`)?.focus();
+  };
 
-        <div className="flex items-center gap-3 shrink-0">
-          {user?.email && <span className="text-xs text-dark-muted hidden md:inline truncate max-w-[200px]">{user.email}</span>}
-          <button
-            type="button"
-            onClick={handleSignOut}
-            title="Sign Out"
-            aria-label="Sign Out"
-            className="flex items-center justify-center w-10 h-10 rounded-md text-dark-muted hover:bg-background-warm hover:text-primary transition-colors"
-          >
-            <LogOut size={20} aria-hidden="true" />
-          </button>
+  return (
+    <div className="jini-surface min-h-screen flex flex-col">
+      <header className="jini-glass sticky top-0 z-20" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+        <div className="mx-auto max-w-7xl h-16 px-4 sm:px-6 flex items-center justify-between">
+          <div className="flex items-center gap-3 min-w-0">
+            <JiniLogoMark className="h-10 w-10" />
+            <span className="jini-wordmark text-3xl truncate">Just Jini</span>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {user?.email && (
+              <span className="hidden md:inline max-w-[220px] truncate rounded-full bg-background-warm px-3 py-1.5 text-xs font-medium text-dark-muted">
+                {user.email}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={handleSignOut}
+              title="Sign Out"
+              aria-label="Sign Out"
+              className="flex items-center justify-center w-10 h-10 rounded-full bg-background-warm text-primary-700 hover:bg-primary hover:text-white transition-colors"
+            >
+              <LogOut size={20} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </header>
 
-      <main className="flex-1 min-w-0 p-4 sm:p-6 mx-auto w-full max-w-7xl">{children}</main>
+      {/* Bottom padding keeps content clear of the floating tab bar on phones. */}
+      <main className="flex-1 min-w-0 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-32 md:pb-12">
+        <section className="jini-hero rounded-3xl px-6 py-6 sm:px-8 sm:py-7 mb-5">
+          <p className="relative flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-white/85">
+            <Sparkle size={14} weight="fill" aria-hidden="true" />
+            Welcome back, Jini
+            <Heart size={12} weight="fill" aria-hidden="true" />
+          </p>
+          <h1 className="relative mt-1.5 font-display text-2xl sm:text-3xl font-bold text-white">{current.heading}</h1>
+          <p className="relative mt-1 max-w-xl text-sm sm:text-base text-white/90">{current.blurb}</p>
+        </section>
+
+        <div
+          role="tablist"
+          aria-label="Just Jini sections"
+          onKeyDown={onTabsKeyDown}
+          className="jini-nav fixed left-1/2 -translate-x-1/2 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 flex w-[calc(100%-2rem)] max-w-sm gap-1 rounded-full p-1.5 md:static md:translate-x-0 md:w-fit md:max-w-none md:mb-5"
+        >
+          {tabs.map(({ id, label, icon: TabIcon }) => {
+            const selected = id === active;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                id={`jini-tab-${id}`}
+                aria-selected={selected}
+                aria-controls={`jini-panel-${id}`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => onSelect(id)}
+                className="jini-tab flex-1 md:flex-none inline-flex items-center justify-center gap-2 min-h-[44px] rounded-full px-4 md:px-6 text-sm font-semibold"
+              >
+                <TabIcon size={18} weight={selected ? 'fill' : 'regular'} aria-hidden="true" />
+                {label}
+              </button>
+            );
+          })}
+        </div>
+
+        {children}
+      </main>
 
       <ScrollToTopButton leftClass="left-4" />
     </div>

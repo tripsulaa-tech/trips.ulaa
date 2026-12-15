@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Analytics } from '@vercel/analytics/react'
 import '../styles/globals.css'
+import './justjini.css'
 import JustJiniApp from './JustJiniApp'
 
 createRoot(document.getElementById('root')!).render(
