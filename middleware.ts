@@ -59,6 +59,18 @@ interface TripMeta {
 
 type TripTable = 'upcoming_trips' | 'completed_trips';
 
+// Trip photos live in Cloudflare R2. Rows copied from an older Supabase project can still
+// hold an old Supabase Storage link, so swap it for the Cloudflare URL before it goes into
+// og:image (link-preview crawlers would otherwise get a dead image).
+const IMAGE_CDN_URL = (runtimeEnv.VITE_IMAGE_CDN_URL || 'https://ulaa-images.ulaatrips-img.workers.dev').replace(
+  /\/+$/,
+  ''
+);
+function legacyToCdn(url: string | null): string | null {
+  if (!url) return url;
+  return url.replace(/https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/ulaa\//, `${IMAGE_CDN_URL}/`);
+}
+
 async function fetchTripMeta(slug: string, table: TripTable): Promise<TripMeta | null> {
   const statusFilter =
     table === 'upcoming_trips' ? '&status=in.(coming_soon,published)' : '&is_published=eq.true';
@@ -87,7 +99,7 @@ async function fetchTripMeta(slug: string, table: TripTable): Promise<TripMeta |
     return {
       title: row.title || row.destination || SITE_NAME,
       description: row.description || DEFAULT_DESCRIPTION,
-      cover_image: row.cover_image || null,
+      cover_image: legacyToCdn(row.cover_image || null),
     };
   } catch {
     return null;

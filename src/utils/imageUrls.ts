@@ -1,5 +1,5 @@
 import type { SyntheticEvent } from 'react';
-import { parseStorageUrl, pathFromUrl } from './storageUrls';
+import { parseStorageUrl, pathFromUrl, toCdnUrl } from './storageUrls';
 import siteImageManifest from '../generated/siteImageManifest.json';
 
 // Thumbnail URLs
@@ -20,7 +20,8 @@ export function thumbPath(path: string): string {
 }
 
 /** Thumbnail URL for one of our storage URLs; any other URL is returned unchanged. */
-export function thumbUrl(src: string): string {
+export function thumbUrl(rawSrc: string): string {
+  const src = toCdnUrl(rawSrc); // old Supabase links are served from Cloudflare R2 now
   const parsed = parseStorageUrl(src);
   if (!parsed) return src;
   const path = parsed.encodedPath;
@@ -34,10 +35,11 @@ export function thumbUrl(src: string): string {
  *   <img {...thumbImgProps(url)} alt="" />
  * Loads the thumbnail and, if it is missing, switches once to the original.
  */
-export function thumbImgProps(src: string): {
+export function thumbImgProps(rawSrc: string): {
   src: string;
   onError?: (e: SyntheticEvent<HTMLImageElement>) => void;
 } {
+  const src = toCdnUrl(rawSrc);
   const thumb = thumbUrl(src);
   if (thumb === src) return { src };
   return {
@@ -67,7 +69,8 @@ export function thumbImgProps(src: string): {
 const LOCAL_SITE_IMAGES = new Set<string>(siteImageManifest as string[]);
 
 /** Local /site-images/... URL for a mirrored image; any other URL is returned unchanged. */
-export function localSiteImage(src: string | undefined | null): string {
+export function localSiteImage(rawSrc: string | undefined | null): string {
+  const src = toCdnUrl(rawSrc);
   if (!src) return src ?? '';
   if (LOCAL_SITE_IMAGES.size === 0) return src;
   const path = pathFromUrl(src);

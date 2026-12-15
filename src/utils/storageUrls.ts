@@ -12,6 +12,26 @@ export const IMAGE_CDN_URL = (
 // (supabase/migration/migrate_image_urls_to_r2.sql rewrites the old ones).
 const LEGACY_MARKER = '/storage/v1/object/public/';
 
+// Any Supabase Storage public URL for our bucket, on any project (old Seoul, old Mumbai, new).
+// Matches the same pattern as supabase/migration/migrate_image_urls_to_r2.sql.
+const LEGACY_URL_PATTERN = new RegExp(
+  `https://[a-z0-9]+\\.supabase\\.co${LEGACY_MARKER}${STORAGE_BUCKET}/`,
+  'g'
+);
+
+/** Rewrites a single legacy Supabase image URL to the Cloudflare image URL.
+ *  Any other value (already-Cloudflare URLs, external URLs, empty) is returned unchanged. */
+export function toCdnUrl<T extends string | null | undefined>(src: T): T {
+  if (!src || typeof src !== 'string') return src;
+  return src.replace(LEGACY_URL_PATTERN, `${IMAGE_CDN_URL}/`) as T;
+}
+
+/** Rewrites every legacy Supabase image URL inside a block of text (e.g. a JSON API response). */
+export function rewriteLegacyImageUrls(text: string): string {
+  if (!text.includes(LEGACY_MARKER)) return text;
+  return text.replace(LEGACY_URL_PATTERN, `${IMAGE_CDN_URL}/`);
+}
+
 export interface ParsedStorageUrl {
   /** Everything before the bucket-relative path; prefix + path rebuilds a URL on the same host. */
   prefix: string;
