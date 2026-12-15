@@ -14,6 +14,7 @@ import {
   type BrandingSlot,
 } from '../hooks/useBranding';
 import { STORAGE_BUCKET } from '../constants/storage';
+import { pathFromUrl } from '../utils/storageUrls';
 import { useConfirm } from '../components/ui/useConfirm';
 import { useAlert } from '../components/ui/useAlert';
 import { useToast } from '../components/ui/useToast';
@@ -134,7 +135,7 @@ function uploadPath(slot: BrandingSlot, fileName: string) {
 }
 
 function isStorageUrl(url: string) {
-  return !!url && url.includes(`/${BUCKET}/branding/`);
+  return !!url && !!pathFromUrl(url)?.startsWith('branding/');
 }
 
 function SlotCard({

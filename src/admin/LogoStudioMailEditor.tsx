@@ -18,6 +18,7 @@ import { SITE_ORIGIN } from '../constants/site';
 import { useConfirm } from '../components/ui/useConfirm';
 import { useToast } from '../components/ui/useToast';
 import { STORAGE_BUCKET } from '../constants/storage';
+import { pathFromUrl } from '../utils/storageUrls';
 
 // Logo Studio → "Email": the wording of the booking confirmation email that goes to
 // travellers (Enquiries → Email booking confirmation). The layout, payment table and
@@ -28,7 +29,7 @@ import { STORAGE_BUCKET } from '../constants/storage';
 const BUCKET = STORAGE_BUCKET;
 const LOGO_MAX_BYTES = 2 * 1024 * 1024;
 const LOGO_ACCEPT = 'image/png,image/jpeg,image/webp';
-const isStorageUrl = (url: string) => !!url && url.includes(`/${BUCKET}/branding/`);
+const isStorageUrl = (url: string) => !!url && !!pathFromUrl(url)?.startsWith('branding/');
 
 const SWATCHES: ColorSwatch[] = [
   { name: 'Brand brown', hex: '#A85A2A' },
@@ -229,7 +230,7 @@ export default function LogoStudioMailEditor({ onDirtyChange, fit = false }: { o
       sessionUploads.current.add(url);
       set(which, url);
     } catch {
-      setError(`Could not upload the logo. Make sure the storage bucket "${BUCKET}" exists and is public.`);
+      setError(`Could not upload the logo. Check your connection and that you are signed in as an admin.`);
     } finally {
       setUploading('');
     }

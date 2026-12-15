@@ -27,6 +27,7 @@ import type { CompletedTrip } from '../types/types-index';
 import { formatDate, slugify, formatBatchLabel, formatBatchShortLabel } from '../utils/utils-index';
 import { FORM_INPUT_CLASS as inputClass } from '../constants/formStyles';
 import { STORAGE_BUCKET } from '../constants/storage';
+import { isManagedUrl } from '../utils/storageUrls';
 import { useAlert } from '../components/ui/useAlert';
 import { useToast } from '../components/ui/useToast';
 import LoadErrorState from '../components/ui/LoadErrorState';
@@ -125,7 +126,7 @@ export default function AdminAlbums() {
     return urls;
   };
 
-  const isStorageUrl = (url: string) => url.includes(`/object/public/${STORAGE_BUCKET}/`);
+  const isStorageUrl = (url: string) => isManagedUrl(url);
 
   const openCreate = () => {
     setEditing(null);

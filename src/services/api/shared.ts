@@ -1,5 +1,6 @@
-import { supabase } from '../supabase';
 import { thumbPath } from '../../utils/imageUrls';
+import { putObject, removeObjects } from '../imageStorage';
+import { publicUrlForPath, pathFromUrl } from '../../utils/storageUrls';
 
 // =============================================
 // Image compression (client-side, before upload)
@@ -167,22 +168,18 @@ async function makeThumbnail(source: Blob): Promise<Blob | null> {
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', THUMB_QUALITY));
 }
 
-export async function uploadImage(bucket: string, file: File, path: string, targetSizeBytes?: number): Promise<string> {
+export async function uploadImage(_bucket: string, file: File, path: string, targetSizeBytes?: number): Promise<string> {
   const compressed = await compressImage(file, targetSizeBytes);
   // If the file got re-encoded to webp, the storage path's extension needs
   // to match, or the browser will guess the wrong content-type on download.
   const finalPath = compressed !== file
     ? path.replace(/\.[^./]+$/, '') + (compressed.type === 'image/webp' ? '.webp' : '.jpg')
     : path;
-  // cacheControl is in seconds; 31536000 = 1 year. Safe to cache this long
-  // because every call site generates a fresh, timestamp-prefixed path per
-  // upload (see AdminGallery.tsx / ImageUploadField.tsx / MultiImageUploadField.tsx),
-  // so a given URL's bytes are immutable — an edit produces a *new* path/URL
-  // rather than overwriting this one. Without this, Supabase's default of
-  // 3600s meant browsers and the CDN re-fetched every image from origin
-  // (counted as Cached Egress) at least once an hour, on every repeat view.
-  const { error } = await supabase.storage.from(bucket).upload(finalPath, compressed, { upsert: true, cacheControl: '31536000' });
-  if (error) throw error;
+  // The image service serves every file with a 1-year immutable cache header. That is safe
+  // because every call site generates a fresh, timestamp-prefixed path per upload (see
+  // AdminGallery.tsx / ImageUploadField.tsx / MultiImageUploadField.tsx), so a given URL's
+  // bytes never change: an edit produces a *new* path/URL rather than overwriting this one.
+  await putObject(finalPath, compressed, compressed.type);
 
   // Best-effort small copy for grids/cards. A failure here must never fail the
   // upload: pages fall back to the original if no thumbnail exists.
@@ -194,19 +191,14 @@ export async function uploadImage(bucket: string, file: File, path: string, targ
         // Never store a thumbnail bigger than the original: for already-small
         // photos, reuse the original bytes at the thumbnail path.
         const useOriginal = thumb.size >= compressed.size;
-        await supabase.storage.from(bucket).upload(thumbPath(finalPath), useOriginal ? compressed : thumb, {
-          upsert: true,
-          cacheControl: '31536000',
-          contentType: useOriginal ? compressed.type : thumb.type,
-        });
+        await putObject(thumbPath(finalPath), useOriginal ? compressed : thumb, useOriginal ? compressed.type : thumb.type);
       }
     }
   } catch (err) {
     console.warn('Thumbnail upload skipped:', err);
   }
 
-  const { data } = supabase.storage.from(bucket).getPublicUrl(finalPath);
-  return data.publicUrl;
+  return publicUrlForPath(finalPath);
 }
 
 // Fetches a pasted image URL client-side and re-hosts it in our own storage
@@ -229,25 +221,22 @@ export async function uploadImageFromUrl(bucket: string, sourceUrl: string, path
   return uploadImage(bucket, file, path, targetSizeBytes);
 }
 
-export async function deleteImage(bucket: string, path: string): Promise<void> {
+export async function deleteImage(_bucket: string, path: string): Promise<void> {
   // Also remove the small copy (if any) so thumbnails don't pile up as orphans.
   const paths = path.startsWith('thumbs/') ? [path] : [path, thumbPath(path)];
-  const { error } = await supabase.storage.from(bucket).remove(paths);
-  if (error) throw error;
+  await removeObjects(paths);
 }
 
-// Pulls the bucket-relative storage path out of a Supabase public URL, e.g.
-// ".../storage/v1/object/public/ulaa/albums/abc123/1699999-photo.webp"
+// Pulls the bucket-relative storage path out of one of our image URLs, e.g.
+// "https://ulaa-images.ulaatrips-img.workers.dev/albums/abc123/1699999-photo.webp"
 // -> "albums/abc123/1699999-photo.webp"
+// (URLs from before the move to Cloudflare, ".../storage/v1/object/public/ulaa/...", work too.)
 // Using this (instead of naively grabbing the last N segments of the URL)
 // matters for nested paths — a flat "gallery/file.webp" is 2 segments, but
 // an album photo like "albums/{id}/file.webp" is 3, so slicing a fixed
 // number of segments silently drops the folder for anything nested.
-export function getStoragePathFromUrl(bucket: string, url: string): string | null {
-  const marker = `/object/public/${bucket}/`;
-  const idx = url.indexOf(marker);
-  if (idx === -1) return null;
-  return decodeURIComponent(url.slice(idx + marker.length));
+export function getStoragePathFromUrl(_bucket: string, url: string): string | null {
+  return pathFromUrl(url);
 }
 
 export async function deleteImageByUrl(bucket: string, url: string): Promise<void> {

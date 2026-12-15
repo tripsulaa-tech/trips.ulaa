@@ -8,6 +8,7 @@ import { useToast } from '../../components/ui/useToast';
 import { useConfirm } from '../../components/ui/useConfirm';
 import type { UpcomingTrip, TripLeader } from '../../types/types-index';
 import { slugify } from '../../utils/utils-index';
+import { isManagedUrl } from '../../utils/storageUrls';
 import { DEFAULT_TERMS_AND_CONDITIONS } from '../../constants/terms';
 import { DEFAULT_CANCELLATION_POLICY } from '../../constants/cancellationPolicy';
 import { emptyTripFinance, foldLegacyCosts } from '../../utils/tripFinance';
@@ -151,7 +152,7 @@ export function useTripFormModal(load: () => void) {
     return urls;
   };
 
-  const isStorageUrl = (url: string) => url.includes(`/object/public/${STORAGE_BUCKET}/`);
+  const isStorageUrl = (url: string) => isManagedUrl(url);
 
   // Closes the edit/create modal. Any image URLs that were uploaded during
   // this session but aren't in the initial snapshot are orphans (the admin

@@ -2,6 +2,8 @@ import { supabase } from '../supabase';
 import type { UpcomingTrip, CompletedTrip, TripFinanceSnapshot } from '../../types/types-index';
 import { getStoragePathFromUrl, deleteImageByUrl } from './shared';
 import { thumbPath } from '../../utils/imageUrls';
+import { moveObject } from '../imageStorage';
+import { publicUrlForPath } from '../../utils/storageUrls';
 
 import { STORAGE_BUCKET } from '../../constants/storage';
 
@@ -70,13 +72,15 @@ async function moveImage(url: string, destFolder: string, fileNamePrefix?: strin
   if (!originalFilename) return null;
   const filename = fileNamePrefix ? `${fileNamePrefix}-${originalFilename}` : originalFilename;
   const newPath = `${destFolder}/${filename}`;
-  const { error } = await supabase.storage.from(STORAGE_BUCKET).move(path, newPath);
-  if (error) return null;
+  try {
+    await moveObject(path, newPath);
+  } catch {
+    return null;
+  }
   // Keep the small copy next to the moved original (best effort; if it is
   // missing the pages simply fall back to the original).
-  await supabase.storage.from(STORAGE_BUCKET).move(thumbPath(path), thumbPath(newPath));
-  const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(newPath);
-  return data.publicUrl;
+  await moveObject(thumbPath(path), thumbPath(newPath)).catch(() => {});
+  return publicUrlForPath(newPath);
 }
 
 // =============================================

@@ -6,6 +6,7 @@ import type { CSSProperties } from 'react';
 import type { CoverImageCrop } from '../types/types-index';
 
 import { WHATSAPP_DEFAULT_MESSAGE } from '../constants/site';
+import { isManagedUrl } from './storageUrls';
 /** Format a number as Indian Rupees, e.g. 39999 -> "₹39,999" */
 export function formatPrice(amount: number): string {
   return `₹${amount.toLocaleString('en-IN')}`;
@@ -480,12 +481,11 @@ export function getVisitorId(): string {
 // which may or may not hold an image URL — so rather than hand-maintain a
 // list of every image field (and have it drift as sections are added),
 // this just recursively finds anything that matches the storage URL shape.
-export function collectStorageUrls(value: unknown, bucket: string): Set<string> {
+export function collectStorageUrls(value: unknown, _bucket: string): Set<string> {
   const urls = new Set<string>();
-  const marker = `/object/public/${bucket}/`;
   const walk = (v: unknown) => {
     if (typeof v === 'string') {
-      if (v.includes(marker)) urls.add(v);
+      if (isManagedUrl(v)) urls.add(v);
     } else if (Array.isArray(v)) {
       v.forEach(walk);
     } else if (v && typeof v === 'object') {

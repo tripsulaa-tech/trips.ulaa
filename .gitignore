@@ -36,3 +36,5 @@ PSD/
 /ulaa-storage-transfer/
 /copy-ulaa-storage.ps1
 supabase/.temp/
+.vercel
+.env*

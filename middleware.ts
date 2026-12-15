@@ -42,11 +42,11 @@ const CRAWLER_UA =
 const runtimeEnv =
   (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
 const SUPABASE_URL =
-  runtimeEnv.SUPABASE_URL ?? runtimeEnv.VITE_SUPABASE_URL ?? 'https://xoeqzwpcpnzghdmafoyt.supabase.co';
+  runtimeEnv.SUPABASE_URL ?? runtimeEnv.VITE_SUPABASE_URL ?? 'https://wyxijpnrrozidcpwefdd.supabase.co';
 const SUPABASE_ANON_KEY =
   runtimeEnv.SUPABASE_ANON_KEY ??
   runtimeEnv.VITE_SUPABASE_ANON_KEY ??
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvZXF6d3BjcG56Z2hkbWFmb3l0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIwMzYxNTcsImV4cCI6MjEwNzYxMjE1N30.Iec2TjmcOwwHplqj_y2V1J_tulq5fE4C9Ovm1EIN9mM';
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind5eGlqcG5ycm96aWRjcHdlZmRkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMDA1NDYsImV4cCI6MjExMjg3NjU0Nn0.S1cJnw3hfHijIduGN10Mh-6CsPMosf0M3l4PQ_fIu7o';
 const SITE_URL = SITE_ORIGIN;
 const DEFAULT_IMAGE = `${SITE_URL}/ULAA-share.png`;
 const DEFAULT_DESCRIPTION = SITE_DESCRIPTION;

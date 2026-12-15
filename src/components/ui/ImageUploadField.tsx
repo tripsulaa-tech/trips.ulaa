@@ -6,6 +6,7 @@ import {
   LinkSimple as Link2,
 } from '@phosphor-icons/react';
 import { uploadImage, uploadImageFromUrl, deleteImageByUrl } from '../../services/api';
+import { isManagedUrl } from '../../utils/storageUrls';
 import { useToast } from './useToast';
 
 interface ImageUploadFieldProps {
@@ -65,9 +66,9 @@ export default function ImageUploadField({ label, value, onChange, bucket, pathP
       // Replacing an existing image — clean up the file it's replacing so
       // it doesn't sit around as an orphan in storage. Skipped for pasted
       // URLs, which were never uploaded to our bucket in the first place.
-      if (previousUrl && previousUrl.includes(`/${bucket}/`)) await deleteImageByUrl(bucket, previousUrl).catch(() => {});
+      if (previousUrl && isManagedUrl(previousUrl)) await deleteImageByUrl(bucket, previousUrl).catch(() => {});
     } catch {
-      toast.error(`Failed to upload. Make sure the Supabase storage bucket "${bucket}" exists and is public.`);
+      toast.error(`Failed to upload. Check your connection and that you are signed in as an admin.`);
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = '';
@@ -77,7 +78,7 @@ export default function ImageUploadField({ label, value, onChange, bucket, pathP
   const handleRemove = async () => {
     const previousUrl = value;
     onChange('');
-    if (previousUrl && previousUrl.includes(`/${bucket}/`)) await deleteImageByUrl(bucket, previousUrl).catch(() => {});
+    if (previousUrl && isManagedUrl(previousUrl)) await deleteImageByUrl(bucket, previousUrl).catch(() => {});
   };
 
   const applyUrl = async () => {
@@ -92,7 +93,7 @@ export default function ImageUploadField({ label, value, onChange, bucket, pathP
       const path = `${pathPrefix}/${Date.now()}-${namePart}`;
       const hostedUrl = await uploadImageFromUrl(bucket, trimmed, path, maxSizeBytes);
       onChange(hostedUrl);
-      if (previousUrl && previousUrl.includes(`/${bucket}/`)) await deleteImageByUrl(bucket, previousUrl).catch(() => {});
+      if (previousUrl && isManagedUrl(previousUrl)) await deleteImageByUrl(bucket, previousUrl).catch(() => {});
     } catch {
       // Most often the source site's CORS policy blocked us from reading the
       // image bytes — fall back to using the URL as-is so the admin can

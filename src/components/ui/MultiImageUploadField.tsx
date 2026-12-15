@@ -10,6 +10,7 @@ import {
   DotsSixVertical,
 } from '@phosphor-icons/react';
 import { uploadImage, uploadImageFromUrl, deleteImageByUrl } from '../../services/api';
+import { isManagedUrl } from '../../utils/storageUrls';
 import { useToast } from './useToast';
 
 interface MultiImageUploadFieldProps {
@@ -55,7 +56,7 @@ export default function MultiImageUploadField({ label, value, onChange, bucket, 
       }
       onChange([...value, ...uploaded]);
     } catch {
-      toast.error(`Failed to upload. Make sure the Supabase storage bucket "${bucket}" exists and is public.`);
+      toast.error(`Failed to upload. Check your connection and that you are signed in as an admin.`);
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = '';
@@ -95,7 +96,7 @@ export default function MultiImageUploadField({ label, value, onChange, bucket, 
     // don't re-add it to the form on failure since the user already asked
     // for it gone from the album. Skipped for pasted URLs, which were never
     // uploaded to our bucket in the first place.
-    if (!url.includes(`/${bucket}/`)) return;
+    if (!isManagedUrl(url)) return;
     try {
       setRemovingUrl(url);
       await deleteImageByUrl(bucket, url);

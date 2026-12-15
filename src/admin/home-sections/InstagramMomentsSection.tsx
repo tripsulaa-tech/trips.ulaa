@@ -49,7 +49,7 @@ export default function InstagramMomentsSection({
       }
       setImages(prev => [...prev, ...newImages]);
     } catch {
-      toast.error(`Failed to upload. Make sure the Supabase storage bucket "${STORAGE_BUCKET}" exists and is public.`);
+      toast.error(`Failed to upload. Check your connection and that you are signed in as an admin.`);
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = '';

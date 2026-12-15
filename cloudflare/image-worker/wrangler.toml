@@ -1,0 +1,23 @@
+workers_dev = true
+# Ulaa image service: public reads from R2, admin-only writes.
+# Deploy:  npx wrangler deploy   (see README.md in this folder)
+
+name = "ulaa-images"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# Serve the Worker on your own domain. Needs the ulaatrips.com zone to be on Cloudflare.
+# No Cloudflare DNS for that domain? Delete this block and use the *.workers.dev URL
+# (set VITE_IMAGE_CDN_URL to it, see README.md).
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "ulaa-images"
+
+[vars]
+# Used only to ask the database "is this signed-in user an admin?" (public.is_admin()).
+# Both values are public by design (same as the site's VITE_SUPABASE_* values).
+# If you ever change Supabase project again, update these two and redeploy.
+SUPABASE_URL = "https://wyxijpnrrozidcpwefdd.supabase.co"
+SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind5eGlqcG5ycm96aWRjcHdlZmRkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMDA1NDYsImV4cCI6MjExMjg3NjU0Nn0.S1cJnw3hfHijIduGN10Mh-6CsPMosf0M3l4PQ_fIu7o"
+# Browser origins allowed to upload / delete (comma separated). Reads are open to everyone.
+ALLOWED_ORIGINS = "https://www.ulaatrips.com,https://ulaatrips.com,http://localhost:5173"

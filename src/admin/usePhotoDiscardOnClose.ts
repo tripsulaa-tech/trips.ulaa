@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { deleteImageByUrl } from '../services/api';
+import { isManagedUrl } from '../utils/storageUrls';
 
 /**
  * Tracks the single photo URL a create/edit modal opened with, and cleans up
@@ -16,7 +17,7 @@ import { deleteImageByUrl } from '../services/api';
  */
 export function usePhotoDiscardOnClose(bucket: string) {
   const initialPhotoRef = useRef('');
-  const isStorageUrl = (url: string) => url.includes(`/object/public/${bucket}/`);
+  const isStorageUrl = (url: string) => isManagedUrl(url);
 
   const track = (initialPhoto: string) => {
     initialPhotoRef.current = initialPhoto;

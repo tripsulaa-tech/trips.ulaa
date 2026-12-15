@@ -1,5 +1,5 @@
 import type { SyntheticEvent } from 'react';
-import { STORAGE_BUCKET } from '../constants/storage';
+import { parseStorageUrl, pathFromUrl } from './storageUrls';
 import siteImageManifest from '../generated/siteImageManifest.json';
 
 // Thumbnail URLs
@@ -13,28 +13,20 @@ import siteImageManifest from '../generated/siteImageManifest.json';
 // old bandwidth.
 
 const THUMB_FOLDER = 'thumbs';
-const PUBLIC_MARKER = '/storage/v1/object/public/';
 
 /** Bucket-relative thumbnail path, e.g. albums/x/1-a.jpg -> thumbs/albums/x/1-a.webp */
 export function thumbPath(path: string): string {
   return `${THUMB_FOLDER}/${path.replace(/\.[A-Za-z0-9]+$/, '')}.webp`;
 }
 
-/** Thumbnail URL for one of our Supabase storage URLs; any other URL is returned unchanged. */
+/** Thumbnail URL for one of our storage URLs; any other URL is returned unchanged. */
 export function thumbUrl(src: string): string {
-  const idx = src.indexOf(PUBLIC_MARKER);
-  if (idx === -1) return src;
-  const prefix = src.slice(0, idx + PUBLIC_MARKER.length);
-  const rest = src.slice(idx + PUBLIC_MARKER.length); // "<bucket>/<path>[?query]"
-  const cut = rest.search(/[?#]/);
-  const clean = cut === -1 ? rest : rest.slice(0, cut);
-  const slash = clean.indexOf('/');
-  if (slash === -1) return src;
-  const bucket = clean.slice(0, slash);
-  const path = clean.slice(slash + 1);
-  if (!path || path.startsWith(`${THUMB_FOLDER}/`)) return src;
+  const parsed = parseStorageUrl(src);
+  if (!parsed) return src;
+  const path = parsed.encodedPath;
+  if (path.startsWith(`${THUMB_FOLDER}/`)) return src;
   if (/\.(gif|svg)$/i.test(path)) return src; // animated / vector: no thumbnail
-  return `${prefix}${bucket}/${thumbPath(path)}`;
+  return `${parsed.prefix}${thumbPath(path)}`;
 }
 
 /**
@@ -74,24 +66,12 @@ export function thumbImgProps(src: string): {
 
 const LOCAL_SITE_IMAGES = new Set<string>(siteImageManifest as string[]);
 
-/** Local /site-images/... URL for a mirrored Supabase image; any other URL is returned unchanged. */
+/** Local /site-images/... URL for a mirrored image; any other URL is returned unchanged. */
 export function localSiteImage(src: string | undefined | null): string {
   if (!src) return src ?? '';
   if (LOCAL_SITE_IMAGES.size === 0) return src;
-  const idx = src.indexOf(PUBLIC_MARKER);
-  if (idx === -1) return src;
-  const rest = src.slice(idx + PUBLIC_MARKER.length); // "<bucket>/<path>[?query]"
-  const cut = rest.search(/[?#]/);
-  const clean = cut === -1 ? rest : rest.slice(0, cut);
-  const slash = clean.indexOf('/');
-  if (slash === -1 || clean.slice(0, slash) !== STORAGE_BUCKET) return src;
-  let path = clean.slice(slash + 1);
-  try {
-    path = decodeURIComponent(path);
-  } catch {
-    return src;
-  }
-  if (!LOCAL_SITE_IMAGES.has(path)) return src;
+  const path = pathFromUrl(src);
+  if (!path || !LOCAL_SITE_IMAGES.has(path)) return src;
   return `/site-images/${path.split('/').map(encodeURIComponent).join('/')}`;
 }
 
