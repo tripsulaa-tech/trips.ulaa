@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { getEnquiries, getAllUpcomingTripsAdmin, getAllCompletedTripsAdmin } from '../../services/api';
 import { subscribeToTable } from '../../services/realtime';
 import { useToast } from '../../components/ui/useToast';
@@ -21,11 +21,34 @@ export function useEnquiryData() {
   const [completedTrips, setCompletedTrips] = useState<CompletedTrip[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  // Website enquiries that arrived while this page was already open. Shown as a
+  // banner (see AdminEnquiries) so a new lead is never missed, even when the
+  // table is filtered to another trip or scrolled out of view.
+  const [newArrivals, setNewArrivals] = useState<Enquiry[]>([]);
+  // Ids already seen. null until the first load finishes, so the initial list
+  // is never reported as "new".
+  const seenIds = useRef<Set<string> | null>(null);
   const toast = useToast();
+
+  const noteArrivals = (rows: Enquiry[]) => {
+    const seen = seenIds.current;
+    if (!seen) {
+      seenIds.current = new Set(rows.map(r => r.id));
+      return;
+    }
+    const fresh = rows.filter(r => !seen.has(r.id));
+    if (fresh.length === 0) return;
+    fresh.forEach(r => seen.add(r.id));
+    // Only website enquiries: the ones a person logs by hand are already known to them.
+    const fromWebsite = fresh.filter(r => r.source === 'website' && !r.deleted_at);
+    if (fromWebsite.length > 0) setNewArrivals(prev => [...fromWebsite, ...prev]);
+  };
+
+  const dismissNewArrivals = () => setNewArrivals([]);
 
   const load = () => {
     getEnquiries()
-      .then(data => { setEnquiries(data); setLoadError(false); })
+      .then(data => { noteArrivals(data); setEnquiries(data); setLoadError(false); })
       .catch(err => {
         console.error(err);
         setLoadError(true);
@@ -73,6 +96,7 @@ export function useEnquiryData() {
         setEnquiries(prev => prev.filter(e => e.id !== row.id));
         return;
       }
+      noteArrivals([row]);
       setEnquiries(prev => {
         const idx = prev.findIndex(e => e.id === row.id);
         if (idx === -1) return [row, ...prev];
@@ -82,5 +106,35 @@ export function useEnquiryData() {
     return unsubscribe;
   }, []);
 
-  return { enquiries, trips, completedTrips, loading, loadError, load, retry, setTrips };
+  // Safety net so a lead is never missed. The live push above is the fast path,
+  // but a dropped connection, a sleeping laptop or a phone tab in the background
+  // can swallow it. So the list also quietly re-reads from the server:
+  //   - whenever the tab comes back into view or gets focus,
+  //   - every 30 seconds while the tab is visible,
+  //   - a moment after any new notification (the bell has its own live
+  //     connection, so if the bell rings, the table follows).
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const refresh = () => {
+      if (document.visibilityState !== 'visible') return;
+      getEnquiries().then(data => { noteArrivals(data); setEnquiries(data); }).catch(() => { /* silent: the next tick retries */ });
+    };
+    const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };
+    const interval = setInterval(refresh, 30_000);
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    const unsubscribe = subscribeToTable('notifications', () => {
+      clearTimeout(timer);
+      timer = setTimeout(refresh, 800);
+    });
+    return () => {
+      clearInterval(interval);
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+      unsubscribe();
+    };
+  }, []);
+
+  return { enquiries, trips, completedTrips, loading, loadError, load, retry, setTrips, newArrivals, dismissNewArrivals };
 }

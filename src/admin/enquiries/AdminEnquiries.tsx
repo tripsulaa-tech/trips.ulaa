@@ -68,7 +68,7 @@ import LoadErrorState from '../../components/ui/LoadErrorState';
 export default function AdminEnquiries() {
   const { can } = usePermissions();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { enquiries, trips, completedTrips, loading, loadError, load, retry: retryLoad, setTrips } = useEnquiryData();
+  const { enquiries, trips, completedTrips, loading, loadError, load, retry: retryLoad, setTrips, newArrivals, dismissNewArrivals } = useEnquiryData();
   // Scroll restoration for this page (restoring where the admin was after
   // e.g. expanding a card, tapping "View Full CRM", then coming back) is
   // now centralized in AdminLayout — see the scrollRestorationReady={!loading}
@@ -638,6 +638,28 @@ export default function AdminEnquiries() {
     <AdminLayout title="Enquiries" scrollRestorationReady={!loading}>
       <div className="space-y-4 sm:space-y-6">
         <JourneyLifecycleLegend />
+
+        {/* A website enquiry arrived while this page was open. Stays until
+            dismissed, so a lead can't slip past while the table is filtered
+            to another trip or scrolled away. */}
+        {newArrivals.length > 0 && (
+          <div role="status" className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-primary/10 border border-primary/30 rounded-lg px-4 py-3">
+            <p className="text-sm font-button font-semibold text-dark">
+              {newArrivals.length === 1 ? 'New enquiry just came in' : `${newArrivals.length} new enquiries just came in`}
+            </p>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 flex-1 min-w-0">
+              {newArrivals.slice(0, 3).map(n => (
+                <Link key={n.id} to={`/admin/enquiries/${n.id}`} className="text-sm text-primary underline underline-offset-2 truncate max-w-full">
+                  {n.full_name}{n.trip_title ? ` · ${n.trip_title}` : ''}
+                </Link>
+              ))}
+              {newArrivals.length > 3 && <span className="text-sm text-dark-muted">and {newArrivals.length - 3} more</span>}
+            </div>
+            <button type="button" onClick={dismissNewArrivals} className="text-xs font-button font-semibold text-dark-muted hover:text-dark underline underline-offset-2">
+              Dismiss
+            </button>
+          </div>
+        )}
 
         {/* Reporting breakdown — only meaningful once the admin is actually
             looking at closed leads; scoped to whatever trip/search filters
