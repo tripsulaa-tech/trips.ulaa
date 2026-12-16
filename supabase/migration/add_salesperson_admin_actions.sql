@@ -31,6 +31,9 @@ begin
 
   insert into public.salespeople (user_id, email, name) values (v_id, v_email, trim(p_name));
   insert into public.admins (user_id, role) values (v_id, 'sales') on conflict (user_id) do nothing;
+  update auth.users
+     set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || jsonb_build_object('display_name', trim(p_name))
+   where id = v_id;
 end;
 $$;
 
@@ -52,6 +55,7 @@ begin
 end;
 $$;
 
+-- Removing also deletes the Supabase login (admins and salespeople rows cascade).
 create or replace function public.admin_remove_salesperson(p_id uuid)
 returns void
 language plpgsql security definer set search_path = public
@@ -60,10 +64,54 @@ declare
   v_user uuid;
 begin
   if not public.is_admin() then raise exception 'Only an admin can do this.'; end if;
-  delete from public.salespeople where id = p_id returning user_id into v_user;
+  select user_id into v_user from public.salespeople where id = p_id;
   if v_user is null then raise exception 'Salesperson not found.'; end if;
-  delete from public.admins where user_id = v_user and role = 'sales';
+  if exists (select 1 from public.admins where user_id = v_user and role = 'admin') then
+    delete from public.salespeople where id = p_id;  -- never delete an admin's login
+  else
+    delete from auth.users where id = v_user;
+  end if;
 end;
+$$;
+
+-- Edits from the admin page. The name also shows as Display name in Supabase.
+create or replace function public.admin_update_salesperson(
+  p_id uuid, p_name text, p_phone text, p_address text
+) returns void
+language plpgsql security definer set search_path = public
+as $$
+declare
+  v_user uuid;
+begin
+  if not public.is_admin() then raise exception 'Only an admin can do this.'; end if;
+  if char_length(trim(p_name)) not between 2 and 100 then
+    raise exception 'Enter the name (2 to 100 characters).';
+  end if;
+  if trim(p_phone) <> '' and trim(p_phone) !~ '^[6-9][0-9]{9}$' then
+    raise exception 'Enter a valid 10-digit mobile number.';
+  end if;
+  if char_length(trim(p_address)) > 500 then raise exception 'The address is too long.'; end if;
+
+  update public.salespeople
+     set name = trim(p_name), phone = nullif(trim(p_phone), ''), address = nullif(trim(p_address), '')
+   where id = p_id returning user_id into v_user;
+  if v_user is null then raise exception 'Salesperson not found.'; end if;
+  update auth.users
+     set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || jsonb_build_object('display_name', trim(p_name))
+   where id = v_user;
+end;
+$$;
+
+-- Supabase logins that are neither admins nor on the salesperson list.
+create or replace function public.admin_list_unadded_logins()
+returns table (email text)
+language sql stable security definer set search_path = public
+as $$
+  select lower(u.email)::text from auth.users u
+   where public.is_admin() and u.email is not null
+     and not exists (select 1 from public.admins a where a.user_id = u.id and a.role = 'admin')
+     and not exists (select 1 from public.salespeople s where s.user_id = u.id)
+   order by 1;
 $$;
 
 revoke execute on function public.admin_add_salesperson(text, text) from public, anon;
@@ -72,6 +120,11 @@ revoke execute on function public.admin_remove_salesperson(uuid) from public, an
 grant execute on function public.admin_add_salesperson(text, text) to authenticated;
 grant execute on function public.admin_set_salesperson_active(uuid, boolean) to authenticated;
 grant execute on function public.admin_remove_salesperson(uuid) to authenticated;
+
+revoke execute on function public.admin_update_salesperson(uuid, text, text, text) from public, anon;
+revoke execute on function public.admin_list_unadded_logins() from public, anon;
+grant execute on function public.admin_update_salesperson(uuid, text, text, text) to authenticated;
+grant execute on function public.admin_list_unadded_logins() to authenticated;
 
 -- Only the old invite function used this.
 drop function if exists public.user_id_by_email(text);

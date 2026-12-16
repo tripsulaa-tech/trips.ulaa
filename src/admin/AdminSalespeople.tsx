@@ -30,6 +30,12 @@ async function fetchSalespeople(): Promise<Salesperson[]> {
   return data as Salesperson[];
 }
 
+async function fetchUnadded(): Promise<string[]> {
+  const { data, error } = await supabase.rpc('admin_list_unadded_logins');
+  if (error) throw error;
+  return (data as { email: string }[]).map(r => r.email);
+}
+
 export default function AdminSalespeople() {
   const toast = useToast();
   const confirm = useConfirm();
@@ -40,14 +46,29 @@ export default function AdminSalespeople() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
+  const [unadded, setUnadded] = useState<string[]>([]);
+  const [editing, setEditing] = useState<{ id: string; name: string; phone: string; address: string } | null>(null);
 
   const load = () =>
-    fetchSalespeople()
-      .then(rows => { setPeople(rows); setLoadError(false); })
+    Promise.all([fetchSalespeople(), fetchUnadded()])
+      .then(([rows, logins]) => { setPeople(rows); setUnadded(logins); setLoadError(false); })
       .catch(err => { console.error(err); setLoadError(true); })
       .finally(() => setLoading(false));
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    void load();
+    // Pick up logins created in the Supabase tab as soon as the admin returns.
+    const refresh = () => { void load(); };
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, []);
+
+  const saveEdit = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!editing || busy) return;
+    const { id, name: p_name, phone: p_phone, address: p_address } = editing;
+    if (await run('admin_update_salesperson', { p_id: id, p_name, p_phone, p_address }, 'Saved.')) setEditing(null);
+  };
 
   const run = async (fn: string, args: Record<string, unknown>, done: string) => {
     setBusy(true);
@@ -80,7 +101,7 @@ export default function AdminSalespeople() {
   };
 
   const remove = async (p: Salesperson) => {
-    if (!(await confirm({ message: `Remove ${p.name}? Their access and details are deleted.`, confirmLabel: 'Remove' }))) return;
+    if (!(await confirm({ message: `Remove ${p.name}? Their login is deleted from Supabase, along with their details.`, confirmLabel: 'Remove' }))) return;
     await run('admin_remove_salesperson', { p_id: p.id }, 'Salesperson removed.');
   };
 
@@ -115,6 +136,10 @@ export default function AdminSalespeople() {
                 </p>
               )}
               <div className="flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" disabled={busy}
+                  onClick={() => setEditing({ id: p.id, name: p.name, phone: p.phone ?? '', address: p.address ?? '' })}>
+                  Edit
+                </Button>
                 <Button variant="outline" size="sm" disabled={busy} onClick={() => void toggle(p)}>
                   {p.active ? 'Disable' : 'Enable'}
                 </Button>
@@ -124,6 +149,57 @@ export default function AdminSalespeople() {
           ))}
         </ul>
       )}
+
+      {!loading && !loadError && unadded.length > 0 && (
+        <section className="mt-6">
+          <h2 className="text-sm font-medium text-dark-muted mb-2">Logins in Supabase without access</h2>
+          <ul className="space-y-2">
+            {unadded.map(login => (
+              <li key={login} className="bg-white rounded-lg shadow-warm-lg p-4 flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm text-dark break-all">{login}</span>
+                <Button variant="outline" size="sm" disabled={busy}
+                  onClick={() => { setEmail(login); setName(''); setAdding(true); }}>
+                  Give sales access
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <Modal
+        isOpen={editing !== null}
+        onClose={() => { if (!busy) setEditing(null); }}
+        title="Edit salesperson"
+        size="sm"
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" size="md" onClick={() => setEditing(null)} disabled={busy}>Cancel</Button>
+            <Button variant="primary" size="md" onClick={() => void saveEdit()} loading={busy}>Save</Button>
+          </div>
+        }
+      >
+        {editing && (
+          <form onSubmit={saveEdit} className="space-y-4">
+            <div>
+              <label htmlFor="se-name" className="block text-sm font-medium text-dark mb-1">Name</label>
+              <input id="se-name" value={editing.name} maxLength={100} className={inputClass}
+                onChange={e => setEditing({ ...editing, name: e.target.value })} />
+            </div>
+            <div>
+              <label htmlFor="se-phone" className="block text-sm font-medium text-dark mb-1">Mobile number</label>
+              <input id="se-phone" type="tel" value={editing.phone} className={inputClass}
+                onChange={e => setEditing({ ...editing, phone: e.target.value })} />
+            </div>
+            <div>
+              <label htmlFor="se-address" className="block text-sm font-medium text-dark mb-1">Address</label>
+              <textarea id="se-address" rows={3} maxLength={500} value={editing.address} className={inputClass}
+                onChange={e => setEditing({ ...editing, address: e.target.value })} />
+            </div>
+            <button type="submit" className="hidden" tabIndex={-1} aria-hidden="true" />
+          </form>
+        )}
+      </Modal>
 
       <Modal
         isOpen={adding}
