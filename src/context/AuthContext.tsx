@@ -13,6 +13,7 @@ import type { AdminRole } from './permissions';
 //   1. the password is valid                               (Supabase Auth)
 //   2. the account is on the admin allowlist, with a role  (admin_role)
 //   3. a TOTP code was verified for this session (AAL2)    (Supabase MFA)
+//      (admins only: a sales login stops after step 2.)
 // `role` says which kind of login it is ('admin' or the restricted 'sales');
 // see permissions.ts for what each may do.
 // Between 2 and 3 `user` stays null and `mfa` says which prompt to show, so
@@ -91,6 +92,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       allowlistedId.current = session.user.id;
       knownRole.current = found;
+    }
+
+    // Sales logins sign in with email + password only: no authenticator step.
+    // (The database applies the same rule, see add_sales_role.sql.)
+    if (knownRole.current === 'sales') {
+      finish(session.user, null);
+      return;
     }
 
     const { data: aal, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();

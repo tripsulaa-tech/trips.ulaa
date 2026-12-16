@@ -31,7 +31,7 @@
 -- ORDER OF DEPLOYMENT
 --   1. Run add_admin_mfa_step2_enforce.sql first if you haven't (this file
 --      keeps whatever MFA setting is live: if is_admin() already demands an
---      authenticator code, so do sales and staff).
+--      authenticator code, so do admins; sales never need it).
 --   2. Run THIS file.
 --   3. Deploy the front end.
 --   4. Create the sales login (see step 7 at the bottom).
@@ -86,6 +86,8 @@ as $$
      and (not public.staff_mfa_required() or coalesce(auth.jwt() ->> 'aal', 'aal1') = 'aal2');
 $$;
 
+-- Sales logins use email + password only: no authenticator code is asked for or
+-- required. Only full admins need the second factor.
 create or replace function public.is_sales()
 returns boolean
 language sql
@@ -93,8 +95,7 @@ stable
 security definer
 set search_path = public
 as $$
-  select exists (select 1 from public.admins where user_id = auth.uid() and role = 'sales')
-     and (not public.staff_mfa_required() or coalesce(auth.jwt() ->> 'aal', 'aal1') = 'aal2');
+  select exists (select 1 from public.admins where user_id = auth.uid() and role = 'sales');
 $$;
 
 create or replace function public.is_staff()
@@ -104,8 +105,7 @@ stable
 security definer
 set search_path = public
 as $$
-  select exists (select 1 from public.admins where user_id = auth.uid())
-     and (not public.staff_mfa_required() or coalesce(auth.jwt() ->> 'aal', 'aal1') = 'aal2');
+  select public.is_admin() or public.is_sales();
 $$;
 
 -- For the front end: which kind of login is this? Deliberately does NOT look at
@@ -419,8 +419,8 @@ end $$;
 --       select id, 'sales' from auth.users where email = 'sales@example.com'
 --       on conflict (user_id) do update set role = 'sales';
 --
---    c) They sign in at /admin and are walked through setting up an
---       authenticator app on first login.
+--    c) They sign in at /admin with just that email and password (no
+--       authenticator app). Give them a strong, unique password.
 --
 --    To remove their access:   delete from public.admins where user_id = (select id from auth.users where email = 'sales@example.com');
 --    To make someone a full admin again:  update public.admins set role = 'admin' where user_id = ...;

@@ -21,22 +21,18 @@
 --      where user_id = (select id from auth.users where email = 'admin@example.com');
 -- They then get the "set up two-factor" screen at their next sign-in.
 --
--- ROLLBACK (back to allowlist-only):
+-- ROLLBACK if the sales role is installed:
+--     create or replace function public.staff_mfa_required() returns boolean language sql immutable as 'select false';
+-- ROLLBACK (back to allowlist-only, no sales role):
 --     create or replace function public.is_admin() returns boolean
 --     language sql stable security definer set search_path = public as $$
 --       select exists (select 1 from public.admins where user_id = auth.uid());
 --     $$;
 
--- Once add_sales_role.sql has been run, is_admin() means "role = 'admin'" and this file would
--- overwrite it with a version that lets sales logins in as admins. Refuse to do that.
--- (add_sales_role.sql keeps whatever MFA setting is live, and can be re-run safely.)
-do $$
-begin
-  if exists (select 1 from information_schema.columns
-              where table_schema = 'public' and table_name = 'admins' and column_name = 'role') then
-    raise exception 'Not run: the sales role is installed (admins.role exists), and this file would reset is_admin() so sales logins count as admins. Re-run add_sales_role.sql instead.';
-  end if;
-end $$;
+-- Works before or after add_sales_role.sql. If the sales role is installed, this
+-- switches the second-factor requirement ON for every admin
+-- (admins only, not sales) without touching who counts as an admin; otherwise it
+-- redefines is_admin() as before.
 
 do $$
 declare
@@ -45,7 +41,8 @@ begin
   select string_agg(coalesce(u.email, a.user_id::text), ', ') into missing
   from public.admins a
   left join auth.users u on u.id = a.user_id
-  where not exists (
+  where to_jsonb(a) ->> 'role' is distinct from 'sales'  -- sales logins don't use an authenticator
+    and not exists (
     select 1 from auth.mfa_factors f
     where f.user_id = a.user_id and f.status = 'verified' and f.factor_type = 'totp'
   );
@@ -54,15 +51,19 @@ begin
   end if;
 end $$;
 
-create or replace function public.is_admin()
-returns boolean
-language sql
-stable
-security definer
-set search_path = public
-as $$
-  select exists (select 1 from public.admins where user_id = auth.uid())
-     and coalesce(auth.jwt() ->> 'aal', 'aal1') = 'aal2';
-$$;
-
-grant execute on function public.is_admin() to anon, authenticated;
+do $$
+begin
+  if to_regprocedure('public.staff_mfa_required()') is not null then
+    -- add_sales_role.sql is installed: is_admin / is_sales / is_staff all read this switch.
+    create or replace function public.staff_mfa_required() returns boolean language sql immutable as 'select true';
+  else
+    create or replace function public.is_admin()
+    returns boolean
+    language sql
+    stable
+    security definer
+    set search_path = public
+    as 'select exists (select 1 from public.admins where user_id = auth.uid()) and coalesce(auth.jwt() ->> ''aal'', ''aal1'') = ''aal2'';';
+    grant execute on function public.is_admin() to anon, authenticated;
+  end if;
+end $$;
