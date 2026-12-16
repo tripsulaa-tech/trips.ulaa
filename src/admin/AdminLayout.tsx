@@ -22,12 +22,15 @@ import {
   Coins,
   IdentificationCard,
   GameController,
+  Key,
 } from '@phosphor-icons/react';
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { useAuth } from '../context/useAuth';
 import { SALES_NAV_LABELS } from '../context/permissions';
 import type { AdminRole } from '../context/permissions';
 import NotificationsPanel from './NotificationsPanel';
+import ChangePasswordModal from './ChangePasswordModal';
+import { peekPasswordResetFlag, clearPasswordResetFlag } from '../context/passwordReset';
 import PushNotificationToggle from './PushNotificationToggle';
 import ScrollToTopButton from '../components/layout/ScrollToTopButton';
 import { useScrollRestoration } from '../hooks/useScrollRestoration';
@@ -531,7 +534,7 @@ function SidebarContent({ userEmail, initial, onNavigate, collapsed = false, onT
 const SIDEBAR_COLLAPSED_KEY = 'admin-sidebar-collapsed';
 
 export default function AdminLayout({ children, title, subtitle, hasUnsavedChanges, fixedHeight = false, scrollRestorationReady = true }: AdminLayoutProps) {
-  const { user, signOut } = useAuth();
+  const { user, role, signOut } = useAuth();
   const navigate = useNavigate();
   const confirm = useConfirm();
   const location = useLocation();
@@ -588,6 +591,11 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
     return () => window.removeEventListener('keydown', handler);
   }, [sidebarOpen]);
   const [profileOpen, setProfileOpen] = useState(false);
+  // Change-password dialog. Opens from the profile menu, and by itself when the
+  // person arrives from a "forgot password" email (see context/passwordReset.ts).
+  const [pwFromEmail, setPwFromEmail] = useState(() => peekPasswordResetFlag());
+  const [pwOpen, setPwOpen] = useState(pwFromEmail);
+  useEffect(() => { clearPasswordResetFlag(); }, []);
   // Desktop sidebar collapse — remembered across visits so the admin's
   // preferred layout sticks around after a refresh or new session.
   const [collapsed, setCollapsed] = useState(() => {
@@ -741,7 +749,7 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
                 <div className="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center text-sm font-display font-semibold flex-shrink-0">
                   {initial}
                 </div>
-                <span className="text-sm font-medium text-dark hidden sm:inline">Admin</span>
+                <span className="text-sm font-medium text-dark hidden sm:inline">{role === 'sales' ? 'Sales' : 'Admin'}</span>
                 <ChevronDown size={16} className="text-dark-muted hidden sm:inline" aria-hidden="true" />
               </button>
 
@@ -750,6 +758,14 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
                   <div className="fixed inset-0 z-10" onClick={() => setProfileOpen(false)} />
                   <div role="menu" aria-label="Admin account" className="absolute right-0 top-full mt-2 w-56 bg-white rounded-md shadow-card-hover border border-background-warm py-2 z-20">
                     <p className="px-4 py-2 text-xs text-dark-muted truncate border-b border-background-warm mb-1">{user?.email}</p>
+                    <button
+                      role="menuitem"
+                      onClick={() => { setProfileOpen(false); setPwFromEmail(false); setPwOpen(true); }}
+                      className="flex items-center gap-2 px-4 py-2 text-sm text-dark hover:bg-primary/5 hover:text-primary w-full transition-colors"
+                    >
+                      <Key size={16} aria-hidden="true" />
+                      Change password
+                    </button>
                     <button
                       role="menuitem"
                       onClick={handleSignOut}
@@ -771,6 +787,11 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
       </div>
 
       <ScrollToTopButton leftClass="left-6" />
+      <ChangePasswordModal
+        isOpen={pwOpen}
+        onClose={() => setPwOpen(false)}
+        intro={pwFromEmail ? 'You followed a reset link. Choose a new password to finish.' : undefined}
+      />
     </div>
   );
 }

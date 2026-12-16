@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/useAuth';
+import { supabase } from '../services/supabase';
+import { passwordResetRedirectUrl } from '../context/passwordReset';
 import { useBranding, brandingImgFallback } from '../hooks/useBranding';
 import Button from '../components/ui/Button';
 import AdminMfaStep from './AdminMfaStep';
@@ -34,6 +36,9 @@ export default function AdminLogin({
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  // "Forgot password?" turns the same card into an email-only form.
+  const [mode, setMode] = useState<'signin' | 'forgot'>('signin');
+  const [resetSent, setResetSent] = useState(false);
 
   // Email-domain suggestions — once the admin's typed "@", offer the
   // common domains (Gmail first) that match whatever's typed after it,
@@ -92,6 +97,35 @@ export default function AdminLogin({
     }
   };
 
+  const handleReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      setLoading(true);
+      setError('');
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: passwordResetRedirectUrl(),
+      });
+      if (resetError && (resetError.status === 429 || /rate limit|too many/i.test(resetError.message))) {
+        setError('Too many requests. Please wait a few minutes and try again.');
+        return;
+      }
+      // Same message whether or not the address has an account, so this form
+      // can't be used to find out who is on the admin list.
+      setResetSent(true);
+    } catch (err) {
+      console.error(err);
+      setError("Couldn't send the reset email right now. Please try again shortly.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const switchMode = (next: 'signin' | 'forgot') => {
+    setMode(next);
+    setError('');
+    setResetSent(false);
+  };
+
   const inputClass = `w-full px-4 py-3 rounded-md border-2 border-background-warm bg-background font-body text-dark placeholder-dark-muted/75 transition-all duration-200 outline-none focus:border-primary focus:bg-white`;
 
   return (
@@ -109,7 +143,10 @@ export default function AdminLogin({
 
         {mfa ? <AdminMfaStep mfa={mfa} /> : (
         <div className="bg-white rounded-lg shadow-warm-lg p-8">
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={mode === 'forgot' ? handleReset : handleSubmit} className="space-y-5">
+            {mode === 'forgot' && (
+              <p className="text-sm text-dark-muted">Enter your account email and we'll send you a link to choose a new password.</p>
+            )}
             <div className="relative">
               <label htmlFor="admin-email" className="block text-sm font-medium text-dark mb-1">Email</label>
               <input
@@ -129,6 +166,7 @@ export default function AdminLogin({
                 <KeyboardNavSuggestionDropdown items={emailSuggestions} activeIndex={emailSuggestionIndex} onSelect={selectEmailSuggestion} />
               )}
             </div>
+            {mode === 'signin' && (
             <div>
               <label htmlFor="admin-password" className="block text-sm font-medium text-dark mb-1">Password</label>
               <input
@@ -144,6 +182,7 @@ export default function AdminLogin({
                 aria-describedby={error ? 'admin-login-error' : undefined}
               />
             </div>
+            )}
 
             {error && (
               <div id="admin-login-error" role="alert" className="flex items-center gap-2 text-danger-fg bg-danger-bg rounded-md p-3">
@@ -152,9 +191,25 @@ export default function AdminLogin({
               </div>
             )}
 
+            {resetSent && (
+              <p role="status" className="text-sm text-success-fg bg-success-bg rounded-md p-3">
+                If that email has an account, a reset link is on its way. Check your inbox (and spam), then open the link on this device.
+              </p>
+            )}
+
             <Button type="submit" variant="primary" size="lg" fullWidth loading={loading}>
-              Sign In
+              {mode === 'forgot' ? 'Send reset link' : 'Sign In'}
             </Button>
+
+            <p className="text-center">
+              <button
+                type="button"
+                onClick={() => switchMode(mode === 'forgot' ? 'signin' : 'forgot')}
+                className="text-sm text-primary underline underline-offset-2 hover:text-primary-dark"
+              >
+                {mode === 'forgot' ? 'Back to sign in' : 'Forgot password?'}
+              </button>
+            </p>
           </form>
         </div>
         )}

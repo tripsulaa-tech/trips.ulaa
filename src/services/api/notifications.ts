@@ -4,9 +4,13 @@ import type { AdminNotification } from '../../types/types-index';
 // =============================================
 // Notifications
 // =============================================
+// Read state is per person: `my_notifications` is the notifications table with
+// is_read meaning "read by the signed-in user", and each person's read marks
+// live in `notification_reads` (see add_activity_actor_and_notification_reads.sql).
+// One person opening a notification no longer marks it read for anyone else.
 export async function getNotifications(limit = 20): Promise<AdminNotification[]> {
   const { data, error } = await supabase
-    .from('notifications')
+    .from('my_notifications')
     .select('*')
     .order('created_at', { ascending: false })
     .limit(limit);
@@ -16,7 +20,7 @@ export async function getNotifications(limit = 20): Promise<AdminNotification[]>
 
 export async function getUnreadNotificationCount(): Promise<number> {
   const { count, error } = await supabase
-    .from('notifications')
+    .from('my_notifications')
     .select('*', { count: 'exact', head: true })
     .eq('is_read', false);
   if (error) throw error;
@@ -24,11 +28,22 @@ export async function getUnreadNotificationCount(): Promise<number> {
 }
 
 export async function markNotificationRead(id: string): Promise<void> {
-  const { error } = await supabase.from('notifications').update({ is_read: true }).eq('id', id);
+  const { error } = await supabase
+    .from('notification_reads')
+    .upsert({ notification_id: id }, { onConflict: 'notification_id,user_id', ignoreDuplicates: true });
   if (error) throw error;
 }
 
 export async function markAllNotificationsRead(): Promise<void> {
-  const { error } = await supabase.from('notifications').update({ is_read: true }).eq('is_read', false);
+  const { data, error } = await supabase
+    .from('my_notifications')
+    .select('id')
+    .eq('is_read', false);
   if (error) throw error;
+  const rows = (data || []).map(r => ({ notification_id: r.id as string }));
+  if (rows.length === 0) return;
+  const { error: upsertError } = await supabase
+    .from('notification_reads')
+    .upsert(rows, { onConflict: 'notification_id,user_id', ignoreDuplicates: true });
+  if (upsertError) throw upsertError;
 }

@@ -148,6 +148,17 @@ export default function AdminEnquiryActivityTimeline({ activityLog, loading }: A
                   {entry.details && <p className="text-dark-muted text-xs mt-0.5">{withPremiumHighlight(entry.details)}</p>}
                   <p className="text-dark-muted text-2xs mt-0.5">
                     {formatDate(entry.created_at, { day: 'numeric', month: 'short', year: 'numeric' })} · {formatTime(entry.created_at)}
+                    {entry.actor_email && (
+                      <>
+                        {' · by '}
+                        <span className="font-medium text-dark" title={entry.actor_email}>{entry.actor_email.split('@')[0]}</span>
+                        {entry.actor_role && (
+                          <span className={`ml-1.5 inline-block rounded px-1.5 py-px text-[10px] font-semibold leading-tight align-middle ${entry.actor_role === 'sales' ? 'bg-secondary/15 text-secondary' : 'bg-primary/10 text-primary'}`}>
+                            {entry.actor_role === 'sales' ? 'Sales' : 'Admin'}
+                          </span>
+                        )}
+                      </>
+                    )}
                   </p>
                 </div>
               </li>

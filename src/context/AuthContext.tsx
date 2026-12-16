@@ -5,6 +5,7 @@ import { AuthContext } from './useAuth';
 import type { MfaState } from './useAuth';
 import { dropLeftoverPushSubscription, removePushSubscriptionOnSignOut } from '../services/push';
 import { setSessionRole } from './permissions';
+import './passwordReset';
 import type { AdminRole } from './permissions';
 
 // `user` means "a signed-in ADMIN (or sales login) who has completed two-factor

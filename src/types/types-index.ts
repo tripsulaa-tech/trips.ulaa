@@ -730,6 +730,10 @@ export interface ActivityLogEntry {
   action: string;
   details?: string | null;
   created_at: string;
+  // Who caused it, stamped by the database (see add_activity_actor_and_notification_reads.sql).
+  // Empty for website submissions and for rows written before that migration.
+  actor_email?: string | null;
+  actor_role?: 'admin' | 'sales' | null;
 }
 
 export interface AdminNotification {
