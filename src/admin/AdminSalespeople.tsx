@@ -7,6 +7,7 @@ import { useToast } from '../components/ui/useToast';
 import { useConfirm } from '../components/ui/useConfirm';
 import { FORM_INPUT_CLASS as inputClass } from '../constants/formStyles';
 import { supabase } from '../services/supabase';
+import { isValidAadhaar } from '../utils/aadhaar';
 
 interface Salesperson {
   id: string;
@@ -47,7 +48,7 @@ export default function AdminSalespeople() {
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [unadded, setUnadded] = useState<string[]>([]);
-  const [editing, setEditing] = useState<{ id: string; name: string; phone: string; address: string } | null>(null);
+  const [editing, setEditing] = useState<{ id: string; name: string; phone: string; address: string; aadhaar: string; last4: string | null } | null>(null);
 
   const load = () =>
     Promise.all([fetchSalespeople(), fetchUnadded()])
@@ -67,7 +68,10 @@ export default function AdminSalespeople() {
     e?.preventDefault();
     if (!editing || busy) return;
     const { id, name: p_name, phone: p_phone, address: p_address } = editing;
-    if (await run('admin_update_salesperson', { p_id: id, p_name, p_phone, p_address }, 'Saved.')) setEditing(null);
+    const aadhaar = editing.aadhaar.replace(/\s/g, '');
+    if (aadhaar && !isValidAadhaar(aadhaar)) return toast.error("That Aadhaar number isn't valid. Please check all 12 digits.");
+    const p_aadhaar_last4 = aadhaar ? aadhaar.slice(-4) : null;
+    if (await run('admin_update_salesperson', { p_id: id, p_name, p_phone, p_address, p_aadhaar_last4 }, 'Saved.')) setEditing(null);
   };
 
   const run = async (fn: string, args: Record<string, unknown>, done: string) => {
@@ -137,7 +141,7 @@ export default function AdminSalespeople() {
               )}
               <div className="flex flex-wrap gap-2">
                 <Button variant="outline" size="sm" disabled={busy}
-                  onClick={() => setEditing({ id: p.id, name: p.name, phone: p.phone ?? '', address: p.address ?? '' })}>
+                  onClick={() => setEditing({ id: p.id, name: p.name, phone: p.phone ?? '', address: p.address ?? '', aadhaar: '', last4: p.aadhaar_last4 })}>
                   Edit
                 </Button>
                 <Button variant="outline" size="sm" disabled={busy} onClick={() => void toggle(p)}>
@@ -195,6 +199,14 @@ export default function AdminSalespeople() {
               <label htmlFor="se-address" className="block text-sm font-medium text-dark mb-1">Address</label>
               <textarea id="se-address" rows={3} maxLength={500} value={editing.address} className={inputClass}
                 onChange={e => setEditing({ ...editing, address: e.target.value })} />
+            </div>
+            <div>
+              <label htmlFor="se-aadhaar" className="block text-sm font-medium text-dark mb-1">Aadhaar number</label>
+              <input id="se-aadhaar" inputMode="numeric" autoComplete="off" maxLength={14} value={editing.aadhaar} className={inputClass}
+                onChange={e => setEditing({ ...editing, aadhaar: e.target.value })} />
+              <p className="text-xs text-dark-muted mt-1">
+                {editing.last4 ? `Saved: XXXX XXXX ${editing.last4}. Leave blank to keep it.` : 'Only the last 4 digits are saved.'}
+              </p>
             </div>
             <button type="submit" className="hidden" tabIndex={-1} aria-hidden="true" />
           </form>

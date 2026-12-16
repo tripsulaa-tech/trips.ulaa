@@ -31,9 +31,6 @@ begin
 
   insert into public.salespeople (user_id, email, name) values (v_id, v_email, trim(p_name));
   insert into public.admins (user_id, role) values (v_id, 'sales') on conflict (user_id) do nothing;
-  update auth.users
-     set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || jsonb_build_object('display_name', trim(p_name))
-   where id = v_id;
 end;
 $$;
 
@@ -74,9 +71,10 @@ begin
 end;
 $$;
 
--- Edits from the admin page. The name also shows as Display name in Supabase.
+-- Edits from the admin page.
+drop function if exists public.admin_update_salesperson(uuid, text, text, text);
 create or replace function public.admin_update_salesperson(
-  p_id uuid, p_name text, p_phone text, p_address text
+  p_id uuid, p_name text, p_phone text, p_address text, p_aadhaar_last4 text default null
 ) returns void
 language plpgsql security definer set search_path = public
 as $$
@@ -93,12 +91,10 @@ begin
   if char_length(trim(p_address)) > 500 then raise exception 'The address is too long.'; end if;
 
   update public.salespeople
-     set name = trim(p_name), phone = nullif(trim(p_phone), ''), address = nullif(trim(p_address), '')
+     set name = trim(p_name), phone = nullif(trim(p_phone), ''), address = nullif(trim(p_address), ''),
+         aadhaar_last4 = coalesce(p_aadhaar_last4, aadhaar_last4)  -- null keeps the saved one
    where id = p_id returning user_id into v_user;
   if v_user is null then raise exception 'Salesperson not found.'; end if;
-  update auth.users
-     set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || jsonb_build_object('display_name', trim(p_name))
-   where id = v_user;
 end;
 $$;
 
@@ -121,10 +117,39 @@ grant execute on function public.admin_add_salesperson(text, text) to authentica
 grant execute on function public.admin_set_salesperson_active(uuid, boolean) to authenticated;
 grant execute on function public.admin_remove_salesperson(uuid) to authenticated;
 
-revoke execute on function public.admin_update_salesperson(uuid, text, text, text) from public, anon;
+revoke execute on function public.admin_update_salesperson(uuid, text, text, text, text) from public, anon;
 revoke execute on function public.admin_list_unadded_logins() from public, anon;
-grant execute on function public.admin_update_salesperson(uuid, text, text, text) to authenticated;
+grant execute on function public.admin_update_salesperson(uuid, text, text, text, text) to authenticated;
 grant execute on function public.admin_list_unadded_logins() to authenticated;
 
 -- Only the old invite function used this.
 drop function if exists public.user_id_by_email(text);
+
+-- Name and phone are copied to the Supabase Users screen, whether they were
+-- changed by an admin or filled in by the salesperson at first sign-in.
+create or replace function public.sync_salesperson_to_auth()
+returns trigger
+language plpgsql security definer set search_path = public
+as $$
+begin
+  update auth.users
+     set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || jsonb_build_object('display_name', new.name)
+   where id = new.user_id;
+  if new.phone is not null then
+    update auth.users set phone = '91' || new.phone where id = new.user_id;
+  elsif tg_op = 'UPDATE' and old.phone is not null then
+    update auth.users set phone = null where id = new.user_id;
+  end if;
+  return new;
+exception when unique_violation then
+  raise exception 'That mobile number is already used by another login.';
+end;
+$$;
+
+drop trigger if exists sync_salesperson_to_auth on public.salespeople;
+create trigger sync_salesperson_to_auth
+  after insert or update of name, phone on public.salespeople
+  for each row execute function public.sync_salesperson_to_auth();
+
+-- Copy what is already saved.
+update public.salespeople set name = name, phone = phone;
