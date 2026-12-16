@@ -6,6 +6,7 @@ import type { ActionMenuItem } from '../../components/ui/ActionsMenu';
 import type { Enquiry } from '../../types/types-index';
 import { isNotInterested, canSetFollowUp, canSetBookingFollowUp, canCancelBooking } from './AdminEnquiryCommon';
 import type { InvoiceAction } from './AdminEnquiryCommon';
+import { usePermissions } from '../../context/useAuth';
 
 /** Consolidates every per-row action that used to be a separate icon button
  *  (or, for Cancel/Delete, still is on narrower layouts) into one kebab
@@ -50,6 +51,9 @@ export function useRowActions(params: {
     handleToggleNoShow, handleUndoCheckIn, handleClearFollowUp, handleClearBookingFollowUp,
     handleReopenEnquiry, handleMarkNotInterested, handleCancelToggle, handleDelete,
   } = params;
+  // A sales login only gets the lead-handling items (follow-ups, Not Interested /
+  // Reopen). Invoices, emails, no-show, check-in, cancel and delete are admin-only.
+  const { can } = usePermissions();
 
   const buildRowActions = (e: Enquiry): ActionMenuItem[] => {
     // Edit Details deliberately NOT in this menu anymore — it now lives
@@ -58,7 +62,7 @@ export function useRowActions(params: {
     // instead of two. `openEdit` is kept as a param for callers that still
     // pass it in, but this menu no longer calls it.
     const items: ActionMenuItem[] = [];
-    if (e.booking_id) {
+    if (e.booking_id && can('payments')) {
       // Each of the three checks below is scoped to its own action — a
       // Download in flight only disables "Download Invoice" here, not
       // "Share Invoice" or "Email Booking Confirmation" on the same row.
@@ -69,7 +73,7 @@ export function useRowActions(params: {
       // Only offered once there's an email address to send the confirmation
       // to — same "don't show an action that would fail" reasoning as the
       // rest of this menu.
-      if (e.email) {
+      if (e.email && can('sendEmails')) {
         items.push({ label: 'Email Booking Confirmation', icon: EnvelopeSimple, onClick: () => handleSendBookingEmail(e), disabled: invoiceBusy?.id === e.id && invoiceBusy.action === 'email' });
       }
     }
@@ -81,7 +85,9 @@ export function useRowActions(params: {
     // active, Fully Paid booking whose Attendance hasn't started yet (not
     // checked in), and only once the trip date has actually arrived. Undo
     // No Show has no such gate — it's a correction path.
-    if (e.is_no_show) {
+    if (!can('cancelBookings')) {
+      // no-show handling is admin-only
+    } else if (e.is_no_show) {
       items.push({ label: 'Undo No Show', icon: UserCheck, onClick: () => handleToggleNoShow(e, false) });
     } else if (
       !e.cancelled_at && e.journey_stage === 'fully_paid' && !e.checked_in_at
@@ -89,7 +95,7 @@ export function useRowActions(params: {
     ) {
       items.push({ label: 'Mark No Show', icon: UserX, onClick: () => handleToggleNoShow(e, true) });
     }
-    if (e.journey_stage === 'checked_in') {
+    if (can('lifecycle') && e.journey_stage === 'checked_in') {
       items.push({ label: 'Undo Check In', icon: LogIn, onClick: () => handleUndoCheckIn(e) });
     }
     // Setting/editing the follow-up date is handled by the "Set Follow-up"
@@ -124,14 +130,16 @@ export function useRowActions(params: {
     // guards in services/api.ts. Omit the action entirely rather than
     // showing it disabled or letting the click round-trip into an error
     // alert.
-    if (e.cancelled_at || canCancelBooking(e)) {
+    if (can('cancelBookings') && (e.cancelled_at || canCancelBooking(e))) {
       items.push(
         e.cancelled_at
           ? { label: 'Reactivate Booking', icon: RefreshCw, onClick: () => handleCancelToggle(e) }
           : { label: 'Cancel Booking', icon: XCircle, danger: true, onClick: () => handleCancelToggle(e) }
       );
     }
-    items.push({ label: 'Delete', icon: Trash2, danger: true, onClick: () => handleDelete(e) });
+    if (can('cancelBookings')) {
+      items.push({ label: 'Delete', icon: Trash2, danger: true, onClick: () => handleDelete(e) });
+    }
     return items;
   };
 

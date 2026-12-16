@@ -21,6 +21,7 @@ import { getPackageBase, isPackageSoldOut, packagePriceLabel, packageQuote } fro
 import { formatPrice } from '../../utils/utils-index';
 import SuggestionDropdown from '../../components/ui/SuggestionDropdown';
 import { useSuggestionField, useIndexedSuggestionField } from '../useSuggestionField';
+import { usePermissions } from '../../context/useAuth';
 
 type ConvertingWaitlist = { id: string; name: string; groupId: string | null; groupSize: number | null; groupSeq: number; slots: number };
 
@@ -57,6 +58,7 @@ export default function AddEnquiryModal({
   onSave: () => void;
   saving: boolean;
 }) {
+  const { can } = usePermissions();
   const confirm = useConfirm();
   const errorClass = 'text-danger-fg text-xs mt-1';
 
@@ -521,6 +523,7 @@ export default function AddEnquiryModal({
               placeholder="e.g. 15000"
             />
           </div>
+          {can('payments') && (
           <div>
             <label htmlFor="ge-amount-paid" className="block text-sm font-medium text-dark mb-1">Amount Paid (₹)</label>
             <input
@@ -537,7 +540,8 @@ export default function AddEnquiryModal({
             <p id="ge-amount-paid-hint" className="text-2xs text-dark-muted mt-1">Any amount books the seat. Paying the full amount closes the enquiry.</p>
             {soloErrorsVisible.amount_paid && <p id="ge-amount-paid-error" role="alert" className={errorClass}>{soloErrorsVisible.amount_paid}</p>}
           </div>
-          {(Number(form.amount_paid) || 0) > 0 && (
+          )}
+          {can('payments') && (Number(form.amount_paid) || 0) > 0 && (
             <div className="col-span-2 grid grid-cols-2 gap-4">
               <MethodReferenceFields
                 idPrefix="ge"

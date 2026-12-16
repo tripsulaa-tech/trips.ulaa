@@ -809,7 +809,9 @@ export function closedReasonBreakdown(
 // Management has handed off to Booking Journey (per the CRM spec, Lead
 // Management "exists before a booking starts"), and Cancel Booking /
 // Payment actions are the right tools instead.
-export function nextManualAction(e: Enquiry): { label: string; icon: typeof Clock } | null {
+// canLifecycle=false (a sales login) hides Check In / Mark Completed, which are
+// admin-only.
+export function nextManualAction(e: Enquiry, canLifecycle = true): { label: string; icon: typeof Clock } | null {
   if (e.cancelled_at) return null;
   switch (e.journey_stage) {
     case 'new_enquiry':
@@ -817,9 +819,9 @@ export function nextManualAction(e: Enquiry): { label: string; icon: typeof Cloc
     case 'contacted':
       return { label: 'Log Call Outcome', icon: RefreshCw };
     case 'fully_paid':
-      return { label: 'Check In', icon: LogIn };
+      return canLifecycle ? { label: 'Check In', icon: LogIn } : null;
     case 'checked_in':
-      return { label: 'Mark Completed', icon: PartyPopper };
+      return canLifecycle ? { label: 'Mark Completed', icon: PartyPopper } : null;
     default:
       return null;
   }

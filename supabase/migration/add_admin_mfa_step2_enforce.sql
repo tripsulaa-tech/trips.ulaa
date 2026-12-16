@@ -27,6 +27,17 @@
 --       select exists (select 1 from public.admins where user_id = auth.uid());
 --     $$;
 
+-- Once add_sales_role.sql has been run, is_admin() means "role = 'admin'" and this file would
+-- overwrite it with a version that lets sales logins in as admins. Refuse to do that.
+-- (add_sales_role.sql keeps whatever MFA setting is live, and can be re-run safely.)
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+              where table_schema = 'public' and table_name = 'admins' and column_name = 'role') then
+    raise exception 'Not run: the sales role is installed (admins.role exists), and this file would reset is_admin() so sales logins count as admins. Re-run add_sales_role.sql instead.';
+  end if;
+end $$;
+
 do $$
 declare
   missing text;

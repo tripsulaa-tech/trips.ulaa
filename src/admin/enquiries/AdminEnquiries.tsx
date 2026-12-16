@@ -50,6 +50,7 @@ import AdminEnquiryFilterPanel from './AdminEnquiryFilterPanel';
 import { KpiCards, KpiCarousel } from '../../components/ui/KpiCards';
 import AddEnquiryModal from './AdminAddEnquiryModal';
 import BulkEnquiryModal from './AdminBulkEnquiryModal';
+import { usePermissions } from '../../context/useAuth';
 import DetailsModal from './AdminDetailsModal';
 import MarkPaidModal from './AdminMarkPaidModal';
 import NotInterestedModal from './AdminNotInterestedModal';
@@ -65,6 +66,7 @@ import { useToast } from '../../components/ui/useToast';
 import LoadErrorState from '../../components/ui/LoadErrorState';
 
 export default function AdminEnquiries() {
+  const { can } = usePermissions();
   const [searchParams, setSearchParams] = useSearchParams();
   const { enquiries, trips, completedTrips, loading, loadError, load, retry: retryLoad, setTrips } = useEnquiryData();
   // Scroll restoration for this page (restoring where the admin was after
@@ -779,8 +781,8 @@ export default function AdminEnquiries() {
             {/* Section 3 — payments collected/pending + link to the trip, button vertically centered against the full card height */}
             <div className="flex items-center gap-4 p-4 flex-1 min-w-0 md:basis-1/3">
               <div className="min-w-0 flex-1">
-                <p className="text-dark-muted text-xs font-medium mb-1.5">Payments</p>
-                {(() => {
+                {can('payments') && <p className="text-dark-muted text-xs font-medium mb-1.5">Payments</p>}
+                {can('payments') && (() => {
                   // Total Amount = what we should collect from booked travellers.
                   // Collected + Pending split that total. Cancellation charges
                   // are extra money kept from cancelled / no-show bookings
@@ -1007,7 +1009,7 @@ export default function AdminEnquiries() {
         ) : (
           <>
             {/* Bulk actions toolbar — appears once at least one enquiry is selected */}
-            {selectedIds.size > 0 && (
+            {can('bulkEnquiries') && selectedIds.size > 0 && (
               <div className="flex flex-wrap items-center gap-3 bg-white rounded-lg shadow-card px-4 py-3">
                 <p className="text-sm font-medium text-dark" aria-live="polite">
                   {selectedIds.size} selected

@@ -6,6 +6,7 @@ import { moveObject } from '../imageStorage';
 import { publicUrlForPath } from '../../utils/storageUrls';
 
 import { STORAGE_BUCKET } from '../../constants/storage';
+import { getSessionRole } from '../../context/permissions';
 
 // =============================================
 // Trip lifecycle
@@ -150,6 +151,13 @@ const PUBLIC_UPCOMING_TRIP_COLUMNS = [
 const PUBLIC_UPCOMING_TRIP_SELECT = `${PUBLIC_UPCOMING_TRIP_COLUMNS}, trip_leader:trip_leaders(*)`;
 const UPCOMING_TRIP_SELECT = '*, trip_leader:trip_leaders(*)';
 
+// What the admin screens select. A sales login gets the same column list the
+// public site uses, so internal trip finance (ad spend, agency and organiser
+// costs) never reaches its browser; admins still get every column.
+function adminTripSelect(): string {
+  return getSessionRole() === 'sales' ? PUBLIC_UPCOMING_TRIP_SELECT : UPCOMING_TRIP_SELECT;
+}
+
 export async function getUpcomingTrips(): Promise<UpcomingTrip[]> {
   const today = new Date().toISOString().slice(0, 10);
   const [{ data, error }, reservedCounts, earlyTaken] = await Promise.all([
@@ -218,23 +226,25 @@ export async function renameUpcomingTripSlug(id: string, newSlug: string): Promi
 /** Admin-only: one trip by id regardless of status (draft included), for the
  *  admin "Preview page" view. The public getUpcomingTripBySlug hides drafts. */
 export async function getUpcomingTripByIdAdmin(id: string): Promise<UpcomingTrip | null> {
-  const [{ data, error }, reservedCounts, earlyTaken] = await Promise.all([
+  const [{ data: raw, error }, reservedCounts, earlyTaken] = await Promise.all([
     supabase
       .from('upcoming_trips')
-      .select(UPCOMING_TRIP_SELECT)
+      .select(adminTripSelect())
       .eq('id', id)
       .single(),
     getWaitlistReservedCounts(),
     getEarlyBirdSeatsTaken(),
   ]);
+  // The select string is chosen at runtime (see adminTripSelect), so Supabase can't infer the row type.
+  const data = raw as unknown as (Record<string, unknown> & { id: string }) | null;
   if (error || !data) return null;
-  return { ...data, waitlist_reserved: reservedCounts[data.id] || 0, early_bird_seats_taken: earlyTaken[data.id] || 0 } as UpcomingTrip;
+  return { ...data, waitlist_reserved: reservedCounts[data.id] || 0, early_bird_seats_taken: earlyTaken[data.id] || 0 } as unknown as UpcomingTrip;
 }
 
 export async function getAllUpcomingTripsAdmin(): Promise<UpcomingTrip[]> {
   const { data, error } = await supabase
     .from('upcoming_trips')
-    .select(UPCOMING_TRIP_SELECT)
+    .select(adminTripSelect())
     // Matches the public ordering (see getUpcomingTrips above) so the
     // admin table's row order is what the ↑/↓ reorder controls are acting
     // on — moving a trip up here is what moves its card earlier on the
@@ -243,7 +253,8 @@ export async function getAllUpcomingTripsAdmin(): Promise<UpcomingTrip[]> {
     .order('created_at', { ascending: false });
   if (error) throw error;
   const earlyTaken = await getEarlyBirdSeatsTaken();
-  return (data || []).map(trip => ({ ...trip, early_bird_seats_taken: earlyTaken[trip.id] || 0 })) as unknown as UpcomingTrip[];
+  const rows = (data || []) as unknown as (Record<string, unknown> & { id: string })[];
+  return rows.map(trip => ({ ...trip, early_bird_seats_taken: earlyTaken[trip.id] || 0 })) as unknown as UpcomingTrip[];
 }
 
 export async function createUpcomingTrip(trip: Partial<UpcomingTrip>): Promise<UpcomingTrip> {

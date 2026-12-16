@@ -47,6 +47,7 @@ import type { ContactOutcomeResult } from './AdminContactOutcomeModal';
 import MarkPaidModal from './AdminMarkPaidModal';
 import { useMarkInvoicePaid } from './useMarkInvoicePaid';
 import AdminEnquiryHeaderCard from './AdminEnquiryHeaderCard';
+import { usePermissions } from '../../context/useAuth';
 import AdminEnquiryJourneyCard from './AdminEnquiryJourneyCard';
 import AdminEnquiryInvoicesCard from './AdminEnquiryInvoicesCard';
 import AdminEnquiryTravellerCard from './AdminEnquiryTravellerCard';
@@ -64,6 +65,7 @@ const emptyPaymentForm: PaymentForm = {
 };
 
 export default function AdminEnquiryDetail() {
+  const { can } = usePermissions();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const confirm = useConfirm();
@@ -921,7 +923,11 @@ export default function AdminEnquiryDetail() {
   // active, Fully Paid booking whose Attendance hasn't started yet (not
   // checked in), and only once the trip date has actually arrived. Undo
   // No Show has no such gate — it's a correction path.
-  if (enquiry.is_no_show) {
+  // Sales logins keep only the lead-handling items above: no-show, check-in,
+  // cancel and delete are admin-only (the database refuses them too).
+  if (!can('cancelBookings')) {
+    // nothing more for sales
+  } else if (enquiry.is_no_show) {
     rowActions.push({ label: 'Undo No Show', icon: UserCheck, onClick: () => handleToggleNoShow(false) });
   } else if (
     !enquiry.cancelled_at && enquiry.journey_stage === 'fully_paid' && !enquiry.checked_in_at
@@ -929,7 +935,7 @@ export default function AdminEnquiryDetail() {
   ) {
     rowActions.push({ label: 'Mark No Show', icon: UserX, onClick: () => handleToggleNoShow(true) });
   }
-  if (enquiry.journey_stage === 'checked_in') {
+  if (can('lifecycle') && enquiry.journey_stage === 'checked_in') {
     rowActions.push({ label: 'Undo Check In', icon: LogIn, onClick: handleUndoCheckIn });
   }
   // A Completed booking can't be cancelled, and neither can one that's
@@ -940,14 +946,16 @@ export default function AdminEnquiryDetail() {
   // guards in services/api.ts. Omit the action entirely rather than
   // showing it disabled or letting the click round-trip into an error
   // alert.
-  if (enquiry.cancelled_at || canCancelBooking(enquiry)) {
+  if (can('cancelBookings') && (enquiry.cancelled_at || canCancelBooking(enquiry))) {
     rowActions.push(
       enquiry.cancelled_at
         ? { label: 'Reactivate Booking', icon: RefreshCw, onClick: handleCancelToggle }
         : { label: 'Cancel Booking', icon: XCircle, danger: true, onClick: handleCancelToggle }
     );
   }
-  rowActions.push({ label: 'Delete', icon: Trash2, danger: true, onClick: handleDelete });
+  if (can('cancelBookings')) {
+    rowActions.push({ label: 'Delete', icon: Trash2, danger: true, onClick: handleDelete });
+  }
 
   return (
     <AdminLayout title="Enquiry Details" scrollRestorationReady>
@@ -977,14 +985,15 @@ export default function AdminEnquiryDetail() {
           onMarkNotInterested={handleMarkNotInterested}
           onOpenFollowUp={handleOpenFollowUp}
           rowActions={rowActions}
-          onDownloadInvoice={enquiry.booking_id ? handleDownloadInvoice : undefined}
-          onShareInvoice={enquiry.booking_id ? handleShareInvoice : undefined}
-          onEmailBooking={enquiry.booking_id && realEmail(enquiry.email) ? handleSendBookingEmail : undefined}
+          onDownloadInvoice={can('payments') && enquiry.booking_id ? handleDownloadInvoice : undefined}
+          onShareInvoice={can('payments') && enquiry.booking_id ? handleShareInvoice : undefined}
+          onEmailBooking={can('sendEmails') && enquiry.booking_id && realEmail(enquiry.email) ? handleSendBookingEmail : undefined}
           emailStat={bookingEmailStatFromLog(activityLog)}
-          onPreviewEmail={enquiry.booking_id && realEmail(enquiry.email) ? handlePreviewEmail : undefined}
+          onPreviewEmail={can('sendEmails') && enquiry.booking_id && realEmail(enquiry.email) ? handlePreviewEmail : undefined}
           invoiceBusyAction={invoiceBusyAction}
         />
 
+        {can('payments') && (
         <AdminEnquiryJourneyCard
           enquiry={enquiry}
           busyAction={busyAction}
@@ -1003,7 +1012,9 @@ export default function AdminEnquiryDetail() {
           getTripPrice={getTripPrice}
           getTripChildFareAmount={getTripChildFareAmount}
         />
+        )}
 
+        {can('payments') && (
         <AdminEnquiryInvoicesCard
           enquiry={enquiry}
           payments={payments}
@@ -1014,6 +1025,7 @@ export default function AdminEnquiryDetail() {
           onMarkPaid={inv => markPaid.open(inv)}
           markPaidBusyId={markPaid.busyId}
         />
+        )}
 
         </div>{/* /main column */}
 

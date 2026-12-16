@@ -1,3 +1,4 @@
+import { usePermissions } from '../../context/useAuth';
 import { motion } from 'framer-motion';
 import {
   Trash as Trash2,
@@ -52,6 +53,7 @@ export default function AdminWaitlistMobileCards({
   queueRank, updating, onStatusChange, onDelete, onConvert,
 }: AdminWaitlistMobileCardsProps) {
   const navigate = useNavigate();
+  const { can } = usePermissions();
 
   return (
     <>
@@ -160,7 +162,7 @@ export default function AdminWaitlistMobileCards({
                 )}
               </div>
 
-              {canConvert(e) && (
+              {canConvert(e) && can('cancelBookings') && (
                 <button
                   onClick={() => onConvert(e)}
                   className={`w-full inline-flex items-center justify-center gap-1.5 text-sm font-button font-semibold py-2 rounded border transition-colors ${
@@ -195,6 +197,7 @@ export default function AdminWaitlistMobileCards({
                     />
                   </div>
                 )}
+                {can('deleteWaitlist') && (
                 <button
                   onClick={() => onDelete(e)}
                   disabled={updating === e.id}
@@ -203,6 +206,7 @@ export default function AdminWaitlistMobileCards({
                 >
                   <Trash2 size={14} aria-hidden="true" />
                 </button>
+                )}
               </div>
             </motion.div>
           );

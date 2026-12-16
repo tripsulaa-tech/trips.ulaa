@@ -9,6 +9,7 @@ import { ToastProvider } from '../components/ui/ToastProvider';
 import UpdateToast from '../components/ui/UpdateToast';
 import InstallAppBanner from '../components/ui/InstallAppBanner';
 import AdminLogin from '../admin/AdminLogin';
+import Button from '../components/ui/Button';
 import { JiniLogoMark } from './JustJiniLayout';
 
 const JustJiniPage = lazy(() => import('./JustJiniPage'));
@@ -28,7 +29,7 @@ const PageLoader = () => (
 // Supabase session lives in this browser's storage, so someone already signed
 // in to /admin on this device is signed in here too.
 function Gate() {
-  const { user, loading } = useAuth();
+  const { user, role, loading, signOut } = useAuth();
   if (loading) return <PageLoader />;
   if (!user) {
     return (
@@ -38,6 +39,25 @@ function Gate() {
           title="justjini_"
           subtitle="Sign in to manage invoices and creator rates."
         />
+      </div>
+    );
+  }
+  // Invoices and creator rates are owner-only: a sales login is signed in but
+  // gets no access to them (the database refuses it as well).
+  if (role !== 'admin') {
+    return (
+      <div className="jini-surface">
+        <div className="min-h-screen bg-background flex items-center justify-center px-4">
+          <div className="w-full max-w-md bg-white rounded-lg shadow-warm-lg p-8 text-center space-y-4">
+            <JiniLogoMark className="h-16 w-16 mx-auto" />
+            <h1 className="font-display text-2xl font-bold text-dark">No access</h1>
+            <p className="text-dark-muted text-sm">This app is only for Ulaa admins. Your account can use the Ulaa admin panel for enquiries instead.</p>
+            <div className="flex flex-col sm:flex-row gap-2 justify-center">
+              <a href="/admin/dashboard"><Button variant="primary" size="md">Go to admin panel</Button></a>
+              <Button variant="outline" size="md" onClick={() => { void signOut(); }}>Sign out</Button>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }

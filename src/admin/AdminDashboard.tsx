@@ -15,6 +15,7 @@ import {
   ChartBar as BarChart3,
 } from '@phosphor-icons/react';
 import AdminLayout from './AdminLayout';
+import { usePermissions } from '../context/useAuth';
 import {
   getAllUpcomingTripsAdmin, getAllCompletedTripsAdmin, getEnquiries, getWaitlistEntries,
   syncStartedTripAlbums,
@@ -92,6 +93,10 @@ function truncateText(text: string, maxLen: number) {
 }
 
 export default function AdminDashboard() {
+  // A sales login gets a lighter dashboard: enquiries, waitlist and the trips
+  // being sold. No albums, no website shortcuts, no reports, and it must not
+  // run the album sync below (that writes to trips/albums).
+  const { isSales } = usePermissions();
   const [upcoming, setUpcoming] = useState<UpcomingTrip[]>([]);
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
   const [completedCount, setCompletedCount] = useState(0);
@@ -105,10 +110,10 @@ export default function AdminDashboard() {
     // Best-effort: catch its own errors so a sync failure never blocks the
     // dashboard from loading. Awaited first so any trip that just started
     // is already moved over by the time the lists below are fetched.
-    syncStartedTripAlbums().catch(console.error).finally(() => {
+    (isSales ? Promise.resolve() : syncStartedTripAlbums().catch(console.error)).finally(() => {
       Promise.all([
         getAllUpcomingTripsAdmin(),
-        getAllCompletedTripsAdmin(),
+        isSales ? Promise.resolve([]) : getAllCompletedTripsAdmin(),
         getEnquiries(),
         getWaitlistEntries(),
       ]).then(([upcomingTrips, completed, allEnquiries, waitlistEntries]) => {
@@ -124,7 +129,7 @@ export default function AdminDashboard() {
       }).finally(() => setLoading(false));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reloadKey]);
+  }, [reloadKey, isSales]);
 
   const retryLoad = () => { setLoading(true); setReloadKey(k => k + 1); };
 
@@ -143,19 +148,25 @@ export default function AdminDashboard() {
 
   const statCards: { label: string; value: number; icon: typeof Briefcase; to: string }[] = [
     { label: 'Upcoming Trips', value: upcoming.length, icon: Briefcase, to: '/admin/trips' },
-    { label: 'Completed Albums', value: completedCount, icon: BookOpen, to: '/admin/albums' },
+    ...(isSales ? [] : [{ label: 'Completed Albums', value: completedCount, icon: BookOpen, to: '/admin/albums' }]),
     { label: 'Waiting List', value: waitingCount, icon: ListChecks, to: '/admin/waitlist' },
   ];
 
-  const quickActions: { label: string; desc: string; icon: typeof PlusCircle; to: string }[] = [
-    { label: 'Add New Trip', desc: 'Create and publish a new trip', icon: PlusCircle, to: '/admin/trips' },
-    { label: 'Create Album', desc: 'Add a new completed trip album', icon: FolderPlus, to: '/admin/albums' },
-    { label: 'Upload Photos', desc: 'Add photos to Instagram Moments', icon: ImagePlus, to: '/admin/home' },
-    { label: 'View Enquiries', desc: 'Manage booking requests', icon: Users, to: '/admin/enquiries' },
-    { label: 'View Waitlist', desc: "See who's waiting for a seat", icon: ListChecks, to: '/admin/waitlist' },
-    { label: 'View Reports', desc: 'Business-wide KPIs and trends', icon: BarChart3, to: '/admin/reports' },
-    { label: 'Button Naming', desc: 'Rename trip booking CTA buttons', icon: Type, to: '/admin/home' },
-  ];
+  const quickActions: { label: string; desc: string; icon: typeof PlusCircle; to: string }[] = isSales
+    ? [
+        { label: 'View Enquiries', desc: 'Follow up and log new enquiries', icon: Users, to: '/admin/enquiries' },
+        { label: 'View Waitlist', desc: "See who's waiting for a seat", icon: ListChecks, to: '/admin/waitlist' },
+        { label: 'View Trips', desc: 'Dates, prices and seats left', icon: Briefcase, to: '/admin/trips' },
+      ]
+    : [
+        { label: 'Add New Trip', desc: 'Create and publish a new trip', icon: PlusCircle, to: '/admin/trips' },
+        { label: 'Create Album', desc: 'Add a new completed trip album', icon: FolderPlus, to: '/admin/albums' },
+        { label: 'Upload Photos', desc: 'Add photos to Instagram Moments', icon: ImagePlus, to: '/admin/home' },
+        { label: 'View Enquiries', desc: 'Manage booking requests', icon: Users, to: '/admin/enquiries' },
+        { label: 'View Waitlist', desc: "See who's waiting for a seat", icon: ListChecks, to: '/admin/waitlist' },
+        { label: 'View Reports', desc: 'Business-wide KPIs and trends', icon: BarChart3, to: '/admin/reports' },
+        { label: 'Button Naming', desc: 'Rename trip booking CTA buttons', icon: Type, to: '/admin/home' },
+      ];
 
   const recentEnquiries = enquiries.slice(0, 5);
   const nextTrips = [...upcoming]
@@ -210,7 +221,7 @@ export default function AdminDashboard() {
           variants={gridVariants}
           initial="hidden"
           animate="show"
-          className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 items-stretch"
+          className={`grid grid-cols-2 gap-3 sm:gap-5 items-stretch ${isSales ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}
         >
           {statCards.map(({ label, value, icon: Icon, to }) => {
             const t = BADGE;
@@ -269,7 +280,7 @@ export default function AdminDashboard() {
             variants={gridVariants}
             initial="hidden"
             animate="show"
-            className="grid grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-5"
+            className={`grid grid-cols-2 gap-3 sm:gap-5 ${isSales ? 'lg:grid-cols-3' : 'lg:grid-cols-6'}`}
           >
             {quickActions.map(({ label, desc, icon: Icon, to }) => {
               const t = BADGE;

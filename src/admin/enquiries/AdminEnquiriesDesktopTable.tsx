@@ -30,6 +30,7 @@ import {
 } from './AdminEnquiriesShared';
 import type { EnquirySortKey } from './useEnquiryFilters';
 import { realEmail } from '../../utils/placeholderEmail';
+import { usePermissions } from '../../context/useAuth';
 
 interface AdminEnquiriesDesktopTableProps {
   // Data for the current page
@@ -127,6 +128,7 @@ export default function AdminEnquiriesDesktopTable({
   updating, completingId, openPayment, openFollowUpModal, setBookingFollowUpTarget,
   handleAdvance, buildRowActions,
 }: AdminEnquiriesDesktopTableProps) {
+  const { can } = usePermissions();
   // Only used for the "Open Full CRM Page" link below — the desktop table
   // otherwise has zero navigation behavior of its own (see the component
   // doc comment). Mirrors AdminEnquiriesMobileCards' "View Full CRM"
@@ -147,7 +149,7 @@ export default function AdminEnquiriesDesktopTable({
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}
         searchPlaceholder="Search name, phone, email, trip..."
-        onExport={() => onExportCsv(sortedFiltered, activeGroupTitle, groupLabel, activeGroup?.trip)}
+        onExport={can('exportEnquiries') ? () => onExportCsv(sortedFiltered, activeGroupTitle, groupLabel, activeGroup?.trip) : undefined}
         exportLabel="Export CSV"
         exportVariant="primary"
       />
@@ -189,7 +191,7 @@ export default function AdminEnquiriesDesktopTable({
             {paginatedEnquiries.map((e, pageIdx) => {
               const idx = (enquiriesSafePage - 1) * pageSize + pageIdx;
               const jb = listStatusBadge(e);
-              const nma = nextManualAction(e);
+              const nma = nextManualAction(e, can('lifecycle'));
               const seat = seatStatus(e);
               const srcCfg = SOURCE_CONFIG[e.source] || SOURCE_CONFIG.other;
               const isHighlighted = highlightId === e.id;
@@ -300,8 +302,8 @@ export default function AdminEnquiriesDesktopTable({
                         modal. Rendered plain (no button, no hover, no
                         click) with a title nudging toward Mark Contacted
                         instead of just silently doing nothing on click. */}
-                    {e.journey_stage === 'new_enquiry' ? (
-                      <div title="Mark this enquiry Contacted first to record a payment">
+                    {e.journey_stage === 'new_enquiry' || !can('payments') ? (
+                      <div title={can('payments') ? 'Mark this enquiry Contacted first to record a payment' : 'Payments are handled by the admins'}>
                         <PaymentSummaryLine e={e} />
                       </div>
                     ) : (

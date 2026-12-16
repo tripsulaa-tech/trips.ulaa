@@ -42,6 +42,7 @@ import type { InvoiceAction } from './AdminEnquiryCommon';
 import { isGeneralContactMessage, groupColorFor } from './enquiryGrouping';
 import { paymentStatus, paymentBalance, paymentFilterKey, refundStatus } from './AdminEnquiriesShared';
 import { realEmail } from '../../utils/placeholderEmail';
+import { usePermissions } from '../../context/useAuth';
 
 // Phosphor doesn't ship a real WhatsApp glyph (ChatCircle/ChatsCircle are
 // generic speech-bubble icons, not the recognizable WhatsApp mark) — same
@@ -107,6 +108,7 @@ export default function AdminEnquiriesMobileCards({
   updating, invoiceBusy, handleDownloadInvoice, handleShareInvoice, handleSendBookingEmail,
   openPayment, openFollowUpModal, setBookingFollowUpTarget, handleAdvance, buildRowActions,
 }: AdminEnquiriesMobileCardsProps) {
+  const { can } = usePermissions();
   const navigate = useNavigate();
 
   return (
@@ -115,7 +117,7 @@ export default function AdminEnquiriesMobileCards({
       <div className="sm:hidden space-y-3">
         {paginatedEnquiries.map((e, idx) => {
           const jb = listStatusBadge(e);
-          const nma = nextManualAction(e);
+          const nma = nextManualAction(e, can('lifecycle'));
           const srcCfg = SOURCE_CONFIG[e.source] || SOURCE_CONFIG.other;
           const isOpen = expandedId === e.id;
           const isHighlighted = highlightId === e.id;
@@ -408,9 +410,9 @@ export default function AdminEnquiriesMobileCards({
                       tile can't silently bypass the Contact Outcome step
                       the kebab's "Add Payment" item already guards against
                       just below. */}
-                  {e.journey_stage === 'new_enquiry' ? (
+                  {e.journey_stage === 'new_enquiry' || !can('payments') ? (
                     <div
-                      title="Mark this enquiry Contacted first to record a payment"
+                      title={can('payments') ? 'Mark this enquiry Contacted first to record a payment' : 'Payments are handled by the admins'}
                       className="w-full bg-background-warm/50 rounded-md px-3 py-2.5 flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
@@ -579,7 +581,7 @@ export default function AdminEnquiriesMobileCards({
                           // already logged the outcome can still add a
                           // payment from the kebab instead of opening the
                           // full CRM page.
-                          ...(e.journey_stage === 'new_enquiry' ? [] : [{
+                          ...(e.journey_stage === 'new_enquiry' || !can('payments') ? [] : [{
                             // Labelled the same as the equivalent button on
                             // the enquiry detail page (AdminEnquiryJourneyCard):
                             // 'Add Payment' implies a balance still owed,

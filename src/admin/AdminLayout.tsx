@@ -25,6 +25,8 @@ import {
 } from '@phosphor-icons/react';
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { useAuth } from '../context/useAuth';
+import { SALES_NAV_LABELS } from '../context/permissions';
+import type { AdminRole } from '../context/permissions';
 import NotificationsPanel from './NotificationsPanel';
 import PushNotificationToggle from './PushNotificationToggle';
 import ScrollToTopButton from '../components/layout/ScrollToTopButton';
@@ -93,10 +95,15 @@ interface NavOrder {
 // for everyone who had ever opened the admin.
 const NAV_ORDER_STORAGE_KEY = 'admin-sidebar-order-v3';
 
-function defaultNavOrder(): NavOrder {
+// A sales login only gets a handful of sidebar items (see permissions.ts), and
+// keeps its own saved order so it never mixes with an admin's on a shared device.
+const navKeyFor = (role: AdminRole | null) => (role === 'sales' ? `${NAV_ORDER_STORAGE_KEY}-sales` : NAV_ORDER_STORAGE_KEY);
+const navLabelAllowed = (role: AdminRole | null, label: string) => role !== 'sales' || SALES_NAV_LABELS.has(label);
+
+function defaultNavOrder(role: AdminRole | null): NavOrder {
   return {
-    top: [...DEFAULT_TOP_ITEMS],
-    groups: Object.fromEntries(NAV_GROUPS.map(g => [g.id, [...g.items]])),
+    top: DEFAULT_TOP_ITEMS.filter(l => navLabelAllowed(role, l)),
+    groups: Object.fromEntries(NAV_GROUPS.map(g => [g.id, g.items.filter(l => navLabelAllowed(role, l))])),
   };
 }
 
@@ -104,14 +111,14 @@ function defaultNavOrder(): NavOrder {
 // exist (e.g. a page was removed in a later update) and putting any new ones
 // back into their default spot — so a stale saved order never hides a real
 // nav item.
-function loadNavOrder(): NavOrder {
+function loadNavOrder(role: AdminRole | null): NavOrder {
   try {
-    const raw = window.localStorage.getItem(NAV_ORDER_STORAGE_KEY);
-    if (!raw) return defaultNavOrder();
+    const raw = window.localStorage.getItem(navKeyFor(role));
+    if (!raw) return defaultNavOrder(role);
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed?.top) || typeof parsed?.groups !== 'object' || !parsed.groups) return defaultNavOrder();
+    if (!Array.isArray(parsed?.top) || typeof parsed?.groups !== 'object' || !parsed.groups) return defaultNavOrder(role);
 
-    const known = new Set(Object.keys(NAV_ITEM_DEFS));
+    const known = new Set(Object.keys(NAV_ITEM_DEFS).filter(l => navLabelAllowed(role, l)));
     const seen = new Set<string>();
     const dedupeKnown = (labels: unknown): string[] =>
       Array.isArray(labels)
@@ -132,7 +139,7 @@ function loadNavOrder(): NavOrder {
     }
     return order;
   } catch {
-    return defaultNavOrder();
+    return defaultNavOrder(role);
   }
 }
 
@@ -140,9 +147,9 @@ function loadNavOrder(): NavOrder {
 // corrupted saved order somehow lost it.
 const GROUP_FALLBACK_TOP = 'Dashboard';
 
-function saveNavOrder(order: NavOrder) {
+function saveNavOrder(order: NavOrder, role: AdminRole | null) {
   try {
-    window.localStorage.setItem(NAV_ORDER_STORAGE_KEY, JSON.stringify(order));
+    window.localStorage.setItem(navKeyFor(role), JSON.stringify(order));
   } catch {
     // Storage unavailable (private browsing, etc.) — order still works for
     // this session, it just won't persist.
@@ -224,6 +231,7 @@ interface DragTarget {
 
 function SidebarContent({ userEmail, initial, onNavigate, collapsed = false, onToggleCollapse, guardNavigate, onSignOut }: SidebarContentProps) {
   const { urls: brand } = useBranding();
+  const { role } = useAuth();
   // The mobile drawer (no collapse toggle) gets larger, touch-friendly sizing;
   // the desktop sidebar stays compact so every tab fits.
   const roomy = !onToggleCollapse;
@@ -241,7 +249,7 @@ function SidebarContent({ userEmail, initial, onNavigate, collapsed = false, onT
       el.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' });
     }
   }, []);
-  const [navOrder, setNavOrder] = useState<NavOrder>(loadNavOrder);
+  const [navOrder, setNavOrder] = useState<NavOrder>(() => loadNavOrder(role));
 
   const [draggedLabel, setDraggedLabel] = useState<string | null>(null);
   // Every row (item, plus each section's end-of-list drop slot) registers its
@@ -254,7 +262,7 @@ function SidebarContent({ userEmail, initial, onNavigate, collapsed = false, onT
   const updateOrder = (updater: (order: NavOrder) => NavOrder) => {
     setNavOrder(prev => {
       const next = updater(prev);
-      saveNavOrder(next);
+      saveNavOrder(next, role);
       return next;
     });
   };
@@ -452,6 +460,8 @@ function SidebarContent({ userEmail, initial, onNavigate, collapsed = false, onT
 
         {NAV_GROUPS.map(group => {
           const items = navOrder.groups[group.id] ?? [];
+          // A sales login has no use for whole sections it can't open.
+          if (role === 'sales' && items.length === 0) return null;
 
           // Collapsed icon rail has no room for section labels, so every
           // section's items are shown flat, with a thin divider between
@@ -499,7 +509,7 @@ function SidebarContent({ userEmail, initial, onNavigate, collapsed = false, onT
           </div>
           {!collapsed && (
             <div className="min-w-0 flex-1">
-              <p className={`${roomy ? 'text-xs' : 'text-[11px]'} leading-tight text-dark-muted`}>Admin</p>
+              <p className={`${roomy ? 'text-xs' : 'text-[11px]'} leading-tight text-dark-muted`}>{role === 'sales' ? 'Sales' : 'Admin'}</p>
               <p className={`${roomy ? 'text-sm' : 'text-xs'} font-semibold leading-tight text-dark truncate`}>{userEmail}</p>
             </div>
           )}

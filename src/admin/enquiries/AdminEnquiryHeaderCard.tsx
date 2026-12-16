@@ -19,6 +19,7 @@ import {
 } from './AdminEnquiryCommon';
 import type { InvoiceAction } from './AdminEnquiryCommon';
 import { isCancelled, bookingStateBadge, attendanceBadge } from './AdminEnquiriesShared';
+import { usePermissions } from '../../context/useAuth';
 
 interface AdminEnquiryHeaderCardProps {
   enquiry: Enquiry;
@@ -60,8 +61,9 @@ export default function AdminEnquiryHeaderCard({
   onAdvance, onMarkNotInterested, onOpenFollowUp, rowActions,
   onDownloadInvoice, onShareInvoice, onEmailBooking, onPreviewEmail, invoiceBusyAction, emailStat,
 }: AdminEnquiryHeaderCardProps) {
+  const { can } = usePermissions();
   const jb = journeyBadge(enquiry);
-  const nma = nextManualAction(enquiry);
+  const nma = nextManualAction(enquiry, can('lifecycle'));
   const food = foodBadge(enquiry);
 
   return (

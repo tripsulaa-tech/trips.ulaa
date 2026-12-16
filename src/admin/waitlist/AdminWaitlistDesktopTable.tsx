@@ -1,3 +1,4 @@
+import { usePermissions } from '../../context/useAuth';
 import type { RefObject } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -61,6 +62,7 @@ export default function AdminWaitlistDesktopTable({
   queueRank, updating, onStatusChange, onDelete, onConvert,
 }: AdminWaitlistDesktopTableProps) {
   const navigate = useNavigate();
+  const { can } = usePermissions();
 
   return (
     <div className="hidden sm:block bg-white rounded-lg shadow-card overflow-hidden">
@@ -74,7 +76,7 @@ export default function AdminWaitlistDesktopTable({
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}
         searchPlaceholder="Search name, trip, contact..."
-        onExport={onExport}
+        onExport={can('exportEnquiries') ? onExport : undefined}
         exportLabel="Export CSV"
       />
       <div
@@ -183,7 +185,7 @@ export default function AdminWaitlistDesktopTable({
                 </td>
                 <td className="px-2 py-4 text-right">
                   <div className="flex items-center justify-end gap-2">
-                    {canConvert(e) && (
+                    {canConvert(e) && can('cancelBookings') && (
                       <button
                         onClick={() => onConvert(e)}
                         title="Convert to enquiry"
@@ -197,6 +199,7 @@ export default function AdminWaitlistDesktopTable({
                         Convert
                       </button>
                     )}
+                    {can('deleteWaitlist') && (
                     <button
                       onClick={() => onDelete(e)}
                       disabled={updating === e.id}
@@ -206,6 +209,7 @@ export default function AdminWaitlistDesktopTable({
                     >
                       <Trash2 size={13} aria-hidden="true" />
                     </button>
+                    )}
                   </div>
                 </td>
               </motion.tr>

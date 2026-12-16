@@ -4,13 +4,17 @@ import type { Session, User } from '@supabase/supabase-js';
 import { AuthContext } from './useAuth';
 import type { MfaState } from './useAuth';
 import { dropLeftoverPushSubscription, removePushSubscriptionOnSignOut } from '../services/push';
+import { setSessionRole } from './permissions';
+import type { AdminRole } from './permissions';
 
-// `user` means "a signed-in ADMIN who has completed two-factor (AAL2)", not
-// just "someone with a Supabase session". Getting there takes three server
-// confirmed steps:
+// `user` means "a signed-in ADMIN (or sales login) who has completed two-factor
+// (AAL2)", not just "someone with a Supabase session". Getting there takes three
+// server confirmed steps:
 //   1. the password is valid                               (Supabase Auth)
-//   2. the account is on the admin allowlist               (is_admin_allowlisted)
+//   2. the account is on the admin allowlist, with a role  (admin_role)
 //   3. a TOTP code was verified for this session (AAL2)    (Supabase MFA)
+// `role` says which kind of login it is ('admin' or the restricted 'sales');
+// see permissions.ts for what each may do.
 // Between 2 and 3 `user` stays null and `mfa` says which prompt to show, so
 // the route guards in AppRouter (which only look at `user`) keep working.
 // The database enforces the same rule independently: is_admin() requires an
@@ -23,18 +27,38 @@ async function checkAllowlisted(): Promise<boolean | null> {
   return data === true;
 }
 
+// Which role this account has: 'admin' | 'sales', 'none' = definitely not on the
+// allowlist, null = couldn't tell (e.g. offline) — callers must not sign anyone
+// out on it. Falls back to the plain allowlist check (everyone on it is an
+// admin) on a database that hasn't had add_sales_role.sql run yet.
+async function fetchRole(): Promise<AdminRole | 'none' | null> {
+  const { data, error } = await supabase.rpc('admin_role');
+  if (!error) return data === 'admin' || data === 'sales' ? data : 'none';
+  if (error.code === 'PGRST202' || /could not find the function/i.test(error.message ?? '')) {
+    const ok = await checkAllowlisted();
+    return ok === null ? null : ok ? 'admin' : 'none';
+  }
+  return null;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [mfa, setMfa] = useState<MfaState>(null);
+  const [role, setRole] = useState<AdminRole | null>(null);
   const [loading, setLoading] = useState(true);
-  // Id of the user already confirmed as allowlisted, so token refreshes don't
-  // repeat the server check.
+  // Id (and role) of the user already confirmed as allowlisted, so token
+  // refreshes don't repeat the server check.
   const allowlistedId = useRef<string | null>(null);
+  const knownRole = useRef<AdminRole | null>(null);
   const cancelled = useRef(false);
 
   const resolve = useCallback(async (session: Session | null) => {
     const finish = (u: User | null, m: MfaState) => {
       if (cancelled.current) return;
+      // The role is only exposed once sign-in is complete, like `user`.
+      const r = u ? knownRole.current : null;
+      setSessionRole(r);
+      setRole(r);
       setUser(u);
       setMfa(m);
       setLoading(false);
@@ -42,6 +66,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     if (!session) {
       allowlistedId.current = null;
+      knownRole.current = null;
       // Nobody is signed in: make sure this browser isn't still subscribed to
       // admin push notifications from an earlier session.
       void dropLeftoverPushSubscription();
@@ -50,20 +75,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     if (allowlistedId.current !== session.user.id) {
-      const ok = await checkAllowlisted();
+      const found = await fetchRole();
       if (cancelled.current) return;
-      if (ok === false) {
+      if (found === 'none') {
         // Definitely not an admin: drop the session.
         allowlistedId.current = null;
+        knownRole.current = null;
         void supabase.auth.signOut();
         finish(null, null);
         return;
       }
-      if (ok === null) {
+      if (found === null) {
         finish(null, null); // unknown: keep the session, show the login screen
         return;
       }
       allowlistedId.current = session.user.id;
+      knownRole.current = found;
     }
 
     const { data: aal, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -110,8 +137,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // allowlist. Fail like a wrong password so the login screen doesn't reveal
     // that some other (non-admin) account exists. The MFA prompt that follows
     // is driven by the auth-state listener above.
-    const ok = await checkAllowlisted();
-    if (ok !== true) {
+    const found = await fetchRole();
+    if (found !== 'admin' && found !== 'sales') {
       await supabase.auth.signOut();
       throw new Error('Invalid login credentials');
     }
@@ -130,7 +157,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, mfa, signIn, signOut, completeMfa }}>
+    <AuthContext.Provider value={{ user, role, loading, mfa, signIn, signOut, completeMfa }}>
       {children}
     </AuthContext.Provider>
   );

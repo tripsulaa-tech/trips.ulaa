@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from '../context/AuthContext';
 import { useAuth } from '../context/useAuth';
+import { roleCanOpenPath } from '../context/permissions';
 import { motion } from 'framer-motion';
 import InstallAppBanner from '../components/ui/InstallAppBanner';
 import BottomNav from '../components/layout/BottomNav';
@@ -131,6 +132,7 @@ const FindMyTwinJoinPage = lazy(() => import('../pages/FindMyTwinJoinPage'));
 const AdminLogin = lazy(() => import('../admin/AdminLogin'));
 const AdminDashboard = lazy(() => import('../admin/AdminDashboard'));
 const AdminTrips = lazy(() => import('../admin/AdminTrips'));
+const AdminSalesTrips = lazy(() => import('../admin/AdminSalesTrips'));
 const AdminAlbums = lazy(() => import('../admin/AdminAlbums'));
 const AdminTripFinance = lazy(() => import('../admin/AdminTripFinance'));
 const AdminEnquiries = lazy(() => import('../admin/enquiries/AdminEnquiries'));
@@ -169,11 +171,23 @@ function JustJiniRedirect({ tab }: { tab?: 'invoice' | 'rate' }) {
   return <PageLoader />;
 }
 
+// Signed-in admins pass; a sales login additionally only gets the few pages in
+// permissions.ts (dashboard, trips list, enquiries, waitlist) and is sent back
+// to the dashboard from anywhere else under /admin.
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, role, loading } = useAuth();
+  const { pathname } = useLocation();
   if (loading) return <PageLoader />;
   if (!user) return <Navigate to="/admin" replace />;
+  if (!roleCanOpenPath(role, pathname)) return <Navigate to="/admin/dashboard" replace />;
   return <>{children}</>;
+}
+
+// Admins get the full trip editor; a sales login gets a read-only list of the
+// trips they are selling (dates, price, seats left, share link).
+function TripsRoute() {
+  const { role } = useAuth();
+  return role === 'sales' ? <AdminSalesTrips /> : <AdminTrips />;
 }
 
 function AdminRoute({ children }: { children: React.ReactNode }) {
@@ -219,7 +233,7 @@ export default function AppRouter() {
               <ProtectedRoute><AdminDashboard /></ProtectedRoute>
             } />
             <Route path="/admin/trips" element={
-              <ProtectedRoute><AdminTrips /></ProtectedRoute>
+              <ProtectedRoute><TripsRoute /></ProtectedRoute>
             } />
             <Route path="/admin/trips/:id/preview" element={
               <ProtectedRoute><TripDetailPage /></ProtectedRoute>
