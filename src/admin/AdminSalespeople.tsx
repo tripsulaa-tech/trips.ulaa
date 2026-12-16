@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import AdminLayout from './AdminLayout';
+import SalespersonActivityModal from './SalespersonActivityModal';
 import Button from '../components/ui/Button';
 import Modal from '../components/ui/Modal';
 import LoadErrorState from '../components/ui/LoadErrorState';
@@ -11,6 +12,7 @@ import { isValidAadhaar } from '../utils/aadhaar';
 
 interface Salesperson {
   id: string;
+  user_id: string;
   name: string;
   email: string;
   active: boolean;
@@ -48,6 +50,7 @@ export default function AdminSalespeople() {
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [unadded, setUnadded] = useState<string[]>([]);
+  const [viewing, setViewing] = useState<Salesperson | null>(null);
   const [editing, setEditing] = useState<{ id: string; name: string; phone: string; address: string; aadhaar: string; last4: string | null } | null>(null);
 
   const load = () =>
@@ -140,6 +143,7 @@ export default function AdminSalespeople() {
                 </p>
               )}
               <div className="flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" onClick={() => setViewing(p)}>Activity</Button>
                 <Button variant="outline" size="sm" disabled={busy}
                   onClick={() => setEditing({ id: p.id, name: p.name, phone: p.phone ?? '', address: p.address ?? '', aadhaar: '', last4: p.aadhaar_last4 })}>
                   Edit
@@ -170,6 +174,8 @@ export default function AdminSalespeople() {
           </ul>
         </section>
       )}
+
+      {viewing && <SalespersonActivityModal key={viewing.id} person={viewing} onClose={() => setViewing(null)} />}
 
       <Modal
         isOpen={editing !== null}
