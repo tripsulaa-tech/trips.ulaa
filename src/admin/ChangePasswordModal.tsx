@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { supabase } from '../services/supabase';
 import Modal from '../components/ui/Modal';
 import Button from '../components/ui/Button';
+import PasswordInput from '../components/ui/PasswordInput';
 import { useToast } from '../components/ui/useToast';
 
 const MIN_LENGTH = 10;
@@ -96,27 +97,25 @@ export default function ChangePasswordModal({ isOpen, onClose, intro }: ChangePa
         {intro && <p className="text-sm text-dark-muted">{intro}</p>}
         <div>
           <label htmlFor="cp-new" className="block text-sm font-medium text-dark mb-1">New password</label>
-          <input
+          <PasswordInput
             id="cp-new"
-            type="password"
             value={password}
-            onChange={e => { setPassword(e.target.value); setError(''); }}
+            onChange={v => { setPassword(v); setError(''); }}
             autoComplete="new-password"
             className={inputClass}
-            aria-invalid={!!error}
+            invalid={!!error}
           />
           <p className="text-xs text-dark-muted mt-1">At least {MIN_LENGTH} characters, with a letter and a number.</p>
         </div>
         <div>
           <label htmlFor="cp-confirm" className="block text-sm font-medium text-dark mb-1">Confirm new password</label>
-          <input
+          <PasswordInput
             id="cp-confirm"
-            type="password"
             value={confirm}
-            onChange={e => { setConfirm(e.target.value); setError(''); }}
+            onChange={v => { setConfirm(v); setError(''); }}
             autoComplete="new-password"
             className={inputClass}
-            aria-invalid={!!error}
+            invalid={!!error}
           />
         </div>
         {error && <p role="alert" className="text-sm text-danger-fg bg-danger-bg rounded-md px-3 py-2">{error}</p>}

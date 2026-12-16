@@ -5,6 +5,7 @@ import { supabase } from '../services/supabase';
 import { passwordResetRedirectUrl } from '../context/passwordReset';
 import { useBranding, brandingImgFallback } from '../hooks/useBranding';
 import Button from '../components/ui/Button';
+import PasswordInput from '../components/ui/PasswordInput';
 import AdminMfaStep from './AdminMfaStep';
 import { getEmailDomainSuggestions } from '../constants/emailDomains';
 import KeyboardNavSuggestionDropdown from '../components/ui/KeyboardNavSuggestionDropdown';
@@ -169,17 +170,16 @@ export default function AdminLogin({
             {mode === 'signin' && (
             <div>
               <label htmlFor="admin-password" className="block text-sm font-medium text-dark mb-1">Password</label>
-              <input
+              <PasswordInput
                 id="admin-password"
-                type="password"
                 value={password}
-                onChange={e => setPassword(e.target.value)}
+                onChange={setPassword}
                 required
                 placeholder="••••••••"
                 className={inputClass}
                 autoComplete="current-password"
-                aria-invalid={!!error}
-                aria-describedby={error ? 'admin-login-error' : undefined}
+                invalid={!!error}
+                describedBy={error ? 'admin-login-error' : undefined}
               />
             </div>
             )}
