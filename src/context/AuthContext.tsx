@@ -43,6 +43,14 @@ async function fetchRole(): Promise<AdminRole | 'none' | null> {
   return null;
 }
 
+// Where a sales login stands (see add_salespeople.sql). A database that hasn't
+// had that file run yet has no such function: treat the login as active.
+async function fetchSalesStatus(): Promise<'active' | 'pending' | 'disabled' | null> {
+  const { data, error } = await supabase.rpc('my_sales_status');
+  if (!error) return data === 'active' || data === 'pending' ? data : 'disabled';
+  return error.code === 'PGRST202' ? 'active' : null;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [mfa, setMfa] = useState<MfaState>(null);
@@ -98,7 +106,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Sales logins sign in with email + password only: no authenticator step.
     // (The database applies the same rule, see add_sales_role.sql.)
     if (knownRole.current === 'sales') {
-      finish(session.user, null);
+      const status = await fetchSalesStatus();
+      if (cancelled.current) return;
+      if (status === 'disabled') {
+        allowlistedId.current = null;
+        knownRole.current = null;
+        void supabase.auth.signOut();
+        finish(null, null);
+      } else if (status === 'pending') {
+        finish(null, { kind: 'onboard' });
+      } else {
+        finish(status === 'active' ? session.user : null, null);
+      }
       return;
     }
 

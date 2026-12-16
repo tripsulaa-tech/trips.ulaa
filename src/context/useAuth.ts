@@ -8,6 +8,7 @@ import type { AdminRole, Capability } from './permissions';
 export type MfaState =
   | { kind: 'verify'; factorId: string }  // has an authenticator: ask for the code
   | { kind: 'enroll' }                    // none yet: must set one up first
+  | { kind: 'onboard' }                   // new salesperson: first-time setup
   | null;
 
 interface AuthContextType {

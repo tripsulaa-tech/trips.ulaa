@@ -7,6 +7,7 @@ import { useBranding, brandingImgFallback } from '../hooks/useBranding';
 import Button from '../components/ui/Button';
 import PasswordInput from '../components/ui/PasswordInput';
 import AdminMfaStep from './AdminMfaStep';
+import SalesOnboardingStep from './SalesOnboardingStep';
 import { getEmailDomainSuggestions } from '../constants/emailDomains';
 import KeyboardNavSuggestionDropdown from '../components/ui/KeyboardNavSuggestionDropdown';
 import { handleSuggestionKeyDown } from '../components/ui/suggestionKeyNav';
@@ -142,7 +143,7 @@ export default function AdminLogin({
           <p className="text-dark-muted text-sm mt-1">{subtitle}</p>
         </div>
 
-        {mfa ? <AdminMfaStep mfa={mfa} /> : (
+        {mfa?.kind === 'onboard' ? <SalesOnboardingStep /> : mfa ? <AdminMfaStep mfa={mfa} /> : (
         <div className="bg-white rounded-lg shadow-warm-lg p-8">
           <form onSubmit={mode === 'forgot' ? handleReset : handleSubmit} className="space-y-5">
             {mode === 'forgot' && (

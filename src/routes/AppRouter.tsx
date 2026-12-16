@@ -146,6 +146,7 @@ const AdminTripLeaders = lazy(() => import('../admin/AdminTripLeaders'));
 const AdminTravelCards = lazy(() => import('../admin/AdminTravelCards'));
 const AdminLogoStudio = lazy(() => import('../admin/AdminLogoStudio'));
 const AdminGames = lazy(() => import('../admin/AdminGames'));
+const AdminSalespeople = lazy(() => import('../admin/AdminSalespeople'));
 
 const PageLoader = () => (
   <div className="fixed inset-0 bg-background flex items-center justify-center z-50">
@@ -255,6 +256,9 @@ export default function AppRouter() {
             } />
             <Route path="/admin/travellers" element={
               <ProtectedRoute><AdminTravellers /></ProtectedRoute>
+            } />
+            <Route path="/admin/salespeople" element={
+              <ProtectedRoute><AdminSalespeople /></ProtectedRoute>
             } />
             <Route path="/admin/reports" element={
               <ProtectedRoute><AdminReports /></ProtectedRoute>

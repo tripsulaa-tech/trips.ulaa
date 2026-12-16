@@ -43,6 +43,15 @@
 -- =============================================================================
 
 
+-- add_salespeople.sql tightens is_sales(); re-running this file would undo it.
+do $$
+begin
+  if to_regclass('public.salespeople') is not null then
+    raise exception 'add_salespeople.sql has already been applied: do not re-run add_sales_role.sql.';
+  end if;
+end $$;
+
+
 -- -----------------------------------------------------------------------------
 -- 1. Role column
 -- -----------------------------------------------------------------------------

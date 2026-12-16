@@ -8,7 +8,7 @@ import { WarningCircle as AlertCircle } from '@phosphor-icons/react';
 // Second step of the admin login: asks for the 6-digit code from an
 // authenticator app, or (first time only) shows a QR code to set one up.
 
-type Props = { mfa: NonNullable<MfaState> };
+type Props = { mfa: Exclude<NonNullable<MfaState>, { kind: 'onboard' }> };
 
 const inputClass =
   'w-full px-4 py-3 rounded-md border-2 border-background-warm bg-background font-body text-dark text-center text-2xl tracking-[0.4em] placeholder-dark-muted/75 transition-all duration-200 outline-none focus:border-primary focus:bg-white';
