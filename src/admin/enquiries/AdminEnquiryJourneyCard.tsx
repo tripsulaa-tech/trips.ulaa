@@ -38,12 +38,16 @@ interface AdminEnquiryJourneyCardProps {
   onToggleNoShow: (isNoShow: boolean) => void;
   getTripPrice: (tripId: string | undefined, packageType: Enquiry['package_type'], tripPackageId?: string | null) => number | undefined;
   getTripChildFareAmount: (tripId: string | undefined) => number | undefined;
+  // A sales login sees the journey and the money figures but can't act on them:
+  // no Add Payment / Complete Trip buttons and no Track Payment form.
+  readOnly?: boolean;
 }
 
 export default function AdminEnquiryJourneyCard({
   enquiry, busyAction, onOpenPayment, onMarkCompleted,
   paymentForm, setPaymentForm, paymentErrors, hasPaymentErrors, savingPayment, onSavePayment,
   payments, paymentsLoading, togglingNoShow, onToggleNoShow, getTripPrice, getTripChildFareAmount,
+  readOnly = false,
 }: AdminEnquiryJourneyCardProps) {
   if (enquiry.booking_id) {
     const totalAmount = enquiry.total_amount || 0;
@@ -196,7 +200,7 @@ export default function AdminEnquiryJourneyCard({
 
           {/* Nothing to add on a forfeited no-show: no refund is allowed and
               it can't be completed. */}
-          {!forfeited && (
+          {!forfeited && !readOnly && (
           <div className={`grid gap-2 ${canComplete ? 'grid-cols-2' : 'grid-cols-1'}`}>
             <Button
               variant={pendingAmount > 0 ? 'primary' : 'outline'}
@@ -235,6 +239,25 @@ export default function AdminEnquiryJourneyCard({
   // paid an advance is exactly a "Contact Outcome: Interested" moment —
   // it just means Mark Contacted gets clicked first, right before Track
   // Payment, instead of the two being reachable in either order.
+  if (readOnly) {
+    return (
+      <div className="bg-white rounded-lg shadow-card p-4 sm:p-5 space-y-2">
+        <div>
+          <p className="text-dark text-base font-display font-bold flex items-center gap-2">
+            <Wallet size={18} className="shrink-0 text-primary" aria-hidden="true" /> No Booking Yet
+          </p>
+          <p className="text-dark-muted text-xs mt-1">No payment has been recorded on this enquiry.</p>
+        </div>
+        <p className="text-dark-muted text-xs flex items-start gap-1.5 bg-cream rounded-md p-2.5">
+          <RefreshCw size={14} className="shrink-0 mt-0.5 text-primary" aria-hidden="true" />
+          {enquiry.journey_stage === 'new_enquiry'
+            ? 'Mark this enquiry Contacted first - use the button above and log the call outcome. Bookings and payments are recorded by the admins.'
+            : 'Keep the follow-up date up to date. Once the customer pays, the admins record the payment and the booking journey shows here.'}
+        </p>
+      </div>
+    );
+  }
+
   if (enquiry.journey_stage === 'new_enquiry') {
     return (
       <div className="bg-white rounded-lg shadow-card p-4 sm:p-5 space-y-2">

@@ -993,7 +993,6 @@ export default function AdminEnquiryDetail() {
           invoiceBusyAction={invoiceBusyAction}
         />
 
-        {can('payments') && (
         <AdminEnquiryJourneyCard
           enquiry={enquiry}
           busyAction={busyAction}
@@ -1011,8 +1010,8 @@ export default function AdminEnquiryDetail() {
           onToggleNoShow={handleToggleNoShow}
           getTripPrice={getTripPrice}
           getTripChildFareAmount={getTripChildFareAmount}
+          readOnly={!can('payments')}
         />
-        )}
 
         {can('payments') && (
         <AdminEnquiryInvoicesCard
