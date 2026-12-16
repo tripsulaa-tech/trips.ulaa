@@ -9,6 +9,7 @@ import { useConfirm } from '../components/ui/useConfirm';
 import { FORM_INPUT_CLASS as inputClass } from '../constants/formStyles';
 import { supabase } from '../services/supabase';
 import { isValidAadhaar } from '../utils/aadhaar';
+import { formatDate, formatTime } from '../utils/utils-index';
 
 interface Salesperson {
   id: string;
@@ -39,6 +40,19 @@ async function fetchUnadded(): Promise<string[]> {
   return (data as { email: string }[]).map(r => r.email);
 }
 
+const PAGE = 20;
+const FILTERS = ['All', 'Active', 'Setup pending', 'Disabled'] as const;
+
+const statusOf = (p: Salesperson) => (!p.active ? 'Disabled' : p.onboarded_at ? 'Active' : 'Setup pending');
+
+async function fetchLastActive(): Promise<Record<string, string>> {
+  const { data, error } = await supabase.rpc('admin_salesperson_last_active');
+  // Before add_salesperson_history.sql has been run, the list still works.
+  if (error) return {};
+  const rows = data as { user_id: string; last_active: string | null }[];
+  return Object.fromEntries(rows.flatMap(r => (r.last_active ? [[r.user_id, r.last_active]] : [])));
+}
+
 export default function AdminSalespeople() {
   const toast = useToast();
   const confirm = useConfirm();
@@ -51,11 +65,15 @@ export default function AdminSalespeople() {
   const [busy, setBusy] = useState(false);
   const [unadded, setUnadded] = useState<string[]>([]);
   const [viewing, setViewing] = useState<Salesperson | null>(null);
+  const [lastActive, setLastActive] = useState<Record<string, string>>({});
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
+  const [limit, setLimit] = useState(PAGE);
   const [editing, setEditing] = useState<{ id: string; name: string; phone: string; address: string; aadhaar: string; last4: string | null } | null>(null);
 
   const load = () =>
-    Promise.all([fetchSalespeople(), fetchUnadded()])
-      .then(([rows, logins]) => { setPeople(rows); setUnadded(logins); setLoadError(false); })
+    Promise.all([fetchSalespeople(), fetchUnadded(), fetchLastActive()])
+      .then(([rows, logins, seen]) => { setPeople(rows); setUnadded(logins); setLastActive(seen); setLoadError(false); })
       .catch(err => { console.error(err); setLoadError(true); })
       .finally(() => setLoading(false));
 
@@ -112,6 +130,12 @@ export default function AdminSalespeople() {
     await run('admin_remove_salesperson', { p_id: p.id }, 'Salesperson removed.');
   };
 
+  const needle = query.trim().toLowerCase();
+  const matches = people
+    .filter(p => (filter === 'All' || statusOf(p) === filter)
+      && [p.name, p.email, p.phone ?? ''].some(v => v.toLowerCase().includes(needle)))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
   return (
     <AdminLayout title="Salespeople" subtitle="Only the people listed here can sign in as sales.">
       <div className="flex justify-end mb-4">
@@ -125,37 +149,60 @@ export default function AdminSalespeople() {
       ) : people.length === 0 ? (
         <p className="text-dark-muted text-sm">No salespeople yet.</p>
       ) : (
-        <ul className="space-y-3">
-          {people.map(p => (
-            <li key={p.id} className="bg-white rounded-lg shadow-warm-lg p-4 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="font-medium text-dark">{p.name}</p>
-                  <p className="text-sm text-dark-muted break-all">{p.email}</p>
-                </div>
-                <span className="text-xs font-medium text-dark-muted">
-                  {!p.active ? 'Disabled' : p.onboarded_at ? 'Active' : 'Setup pending'}
-                </span>
-              </div>
-              {(p.phone || p.address || p.aadhaar_last4) && (
-                <p className="text-sm text-dark-muted break-words">
-                  {[p.phone, p.address, p.aadhaar_last4 && `Aadhaar XXXX XXXX ${p.aadhaar_last4}`].filter(Boolean).join(' · ')}
-                </p>
-              )}
-              <div className="flex flex-wrap gap-2">
-                <Button variant="outline" size="sm" onClick={() => setViewing(p)}>Activity</Button>
-                <Button variant="outline" size="sm" disabled={busy}
-                  onClick={() => setEditing({ id: p.id, name: p.name, phone: p.phone ?? '', address: p.address ?? '', aadhaar: '', last4: p.aadhaar_last4 })}>
-                  Edit
-                </Button>
-                <Button variant="outline" size="sm" disabled={busy} onClick={() => void toggle(p)}>
-                  {p.active ? 'Disable' : 'Enable'}
-                </Button>
-                <Button variant="outline" size="sm" disabled={busy} onClick={() => void remove(p)}>Remove</Button>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <>
+          <div className="space-y-3 mb-4">
+            <input type="search" value={query} aria-label="Search salespeople" placeholder="Search name, email or phone"
+              onChange={e => { setQuery(e.target.value); setLimit(PAGE); }} className={inputClass} />
+            <div className="flex flex-wrap gap-2">
+              {FILTERS.map(f => (
+                <button key={f} type="button" aria-pressed={filter === f}
+                  onClick={() => { setFilter(f); setLimit(PAGE); }}
+                  className={`rounded-full border px-3 py-1.5 text-sm font-medium ${filter === f ? 'bg-primary border-primary text-white' : 'bg-white border-background-warm text-dark'}`}>
+                  {f} ({f === 'All' ? people.length : people.filter(p => statusOf(p) === f).length})
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {matches.length === 0 ? (
+            <p className="text-dark-muted text-sm">No one matches.</p>
+          ) : (
+            <ul className="bg-white rounded-lg shadow-warm-lg divide-y divide-background-warm">
+              {matches.slice(0, limit).map(p => (
+                <li key={p.id} className="p-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                  <div className="min-w-0">
+                    <p className="font-medium text-dark">
+                      {p.name}
+                      <span className="ml-2 text-xs font-medium text-dark-muted">{statusOf(p)}</span>
+                    </p>
+                    <p className="text-sm text-dark-muted break-all">{[p.email, p.phone].filter(Boolean).join(' · ')}</p>
+                    <p className="text-xs text-dark-muted">
+                      {lastActive[p.user_id]
+                        ? `Last active ${formatDate(lastActive[p.user_id])}, ${formatTime(lastActive[p.user_id])}`
+                        : 'No activity yet'}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2 shrink-0">
+                    <Button variant="outline" size="sm" onClick={() => setViewing(p)}>Activity</Button>
+                    <Button variant="outline" size="sm" disabled={busy}
+                      onClick={() => setEditing({ id: p.id, name: p.name, phone: p.phone ?? '', address: p.address ?? '', aadhaar: '', last4: p.aadhaar_last4 })}>
+                      Edit
+                    </Button>
+                    <Button variant="outline" size="sm" disabled={busy} onClick={() => void toggle(p)}>
+                      {p.active ? 'Disable' : 'Enable'}
+                    </Button>
+                    <Button variant="outline" size="sm" disabled={busy} onClick={() => void remove(p)}>Remove</Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          {matches.length > limit && (
+            <div className="mt-4 text-center">
+              <Button variant="outline" size="sm" onClick={() => setLimit(n => n + PAGE)}>Show more</Button>
+            </div>
+          )}
+        </>
       )}
 
       {!loading && !loadError && unadded.length > 0 && (

@@ -27,6 +27,7 @@ import {
 } from '@phosphor-icons/react';
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { useAuth } from '../context/useAuth';
+import { useSalesName } from './useSalesName';
 import { SALES_NAV_LABELS } from '../context/permissions';
 import type { AdminRole } from '../context/permissions';
 import NotificationsPanel from './NotificationsPanel';
@@ -220,6 +221,7 @@ interface AdminLayoutProps {
 
 interface SidebarContentProps {
   userEmail?: string;
+  salesName: string | null;
   initial: string;
   onNavigate: () => void;
   collapsed?: boolean;
@@ -234,7 +236,7 @@ interface DragTarget {
   label?: string;
 }
 
-function SidebarContent({ userEmail, initial, onNavigate, collapsed = false, onToggleCollapse, guardNavigate, onSignOut }: SidebarContentProps) {
+function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed = false, onToggleCollapse, guardNavigate, onSignOut }: SidebarContentProps) {
   const { urls: brand } = useBranding();
   const { role } = useAuth();
   // The mobile drawer (no collapse toggle) gets larger, touch-friendly sizing;
@@ -507,7 +509,7 @@ function SidebarContent({ userEmail, initial, onNavigate, collapsed = false, onT
       <div className={`border-t border-background-warm ${collapsed ? 'p-2 flex flex-col items-center gap-2' : roomy ? 'px-4 py-4' : 'px-4 py-2.5'}`}>
         <div className={`flex items-center ${collapsed ? 'flex-col gap-2' : 'gap-2.5'}`}>
           <div
-            title={collapsed ? userEmail : undefined}
+            title={collapsed ? salesName ?? userEmail : undefined}
             className={`${roomy ? 'w-10 h-10 text-base' : 'w-7 h-7 text-xs'} rounded-full bg-primary text-white flex items-center justify-center font-display font-semibold shrink-0`}
           >
             {initial}
@@ -515,7 +517,7 @@ function SidebarContent({ userEmail, initial, onNavigate, collapsed = false, onT
           {!collapsed && (
             <div className="min-w-0 flex-1">
               <p className={`${roomy ? 'text-xs' : 'text-[11px]'} leading-tight text-dark-muted`}>{role === 'sales' ? 'Sales' : 'Admin'}</p>
-              <p className={`${roomy ? 'text-sm' : 'text-xs'} font-semibold leading-tight text-dark truncate`}>{userEmail}</p>
+              <p className={`${roomy ? 'text-sm' : 'text-xs'} font-semibold leading-tight text-dark truncate`}>{salesName ?? userEmail}</p>
             </div>
           )}
           <button
@@ -678,7 +680,8 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
     navigate('/admin');
   };
 
-  const initial = 'A';
+  const salesName = useSalesName();
+  const initial = salesName?.charAt(0).toUpperCase() ?? (role === 'sales' ? 'S' : 'A');
 
   return (
     <div className={`bg-background flex ${fixedHeight ? 'h-screen overflow-hidden' : 'min-h-screen'}`}>
@@ -688,7 +691,7 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
         className={`hidden lg:flex ${collapsed ? 'w-16' : 'w-60'} bg-white border-r border-background-warm flex-col fixed inset-y-0 z-30 transition-all duration-200`}
       >
         <SidebarContent
-          userEmail={user?.email}
+          userEmail={user?.email} salesName={salesName}
           initial={initial}
           onNavigate={() => setSidebarOpen(false)}
           collapsed={collapsed}
@@ -712,7 +715,7 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
             >
               <X size={20} aria-hidden="true" />
             </button>
-            <SidebarContent userEmail={user?.email} initial={initial} onNavigate={() => setSidebarOpen(false)} guardNavigate={guardNavigate} onSignOut={handleSignOut} />
+            <SidebarContent userEmail={user?.email} salesName={salesName} initial={initial} onNavigate={() => setSidebarOpen(false)} guardNavigate={guardNavigate} onSignOut={handleSignOut} />
           </div>
         </div>
       )}
@@ -751,7 +754,7 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
                 <div className="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center text-sm font-display font-semibold flex-shrink-0">
                   {initial}
                 </div>
-                <span className="text-sm font-medium text-dark hidden sm:inline">{role === 'sales' ? 'Sales' : 'Admin'}</span>
+                <span className="text-sm font-medium text-dark hidden sm:inline">{role === 'sales' ? salesName ?? 'Sales' : 'Admin'}</span>
                 <ChevronDown size={16} className="text-dark-muted hidden sm:inline" aria-hidden="true" />
               </button>
 

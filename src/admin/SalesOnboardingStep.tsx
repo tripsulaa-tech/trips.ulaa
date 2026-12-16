@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../services/supabase';
 import { useAuth } from '../context/useAuth';
 import { clearPasswordResetFlag } from '../context/passwordReset';
@@ -15,6 +15,11 @@ export default function SalesOnboardingStep() {
   const [form, setForm] = useState({ password: '', confirm: '', phone: '', address: '', aadhaar: '' });
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [name, setName] = useState('');
+
+  useEffect(() => {
+    void supabase.rpc('my_sales_name').then(({ data }) => setName((data as string | null) ?? ''));
+  }, []);
 
   const set = (key: keyof typeof form) => (value: string) => {
     setForm(f => ({ ...f, [key]: value }));
@@ -70,7 +75,7 @@ export default function SalesOnboardingStep() {
   return (
     <div className="bg-white rounded-lg shadow-warm-lg p-8">
       <form onSubmit={submit} className="space-y-4" noValidate>
-        <p className="text-sm text-dark-muted">Welcome! Set up your account once to get started.</p>
+        <p className="text-sm text-dark-muted">Welcome{name && `, ${name}`}! Set up your account once to get started.</p>
         <div>
           <label htmlFor="so-phone" className={label}>Mobile number</label>
           <input id="so-phone" type="tel" autoComplete="tel" value={form.phone}
