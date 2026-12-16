@@ -153,20 +153,20 @@ function DeskField({
   align?: 'left' | 'right';
 }) {
   return (
-    <div className={`relative w-auto ${className}`}>
-      <label htmlFor={id} className="block text-2xs font-button font-bold text-dark-muted uppercase tracking-wide mb-1">{label}</label>
+    <div className={`relative min-w-0 ${className}`}>
       <button
         id={id}
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={onToggle}
-        className={`w-full flex items-center justify-between gap-2 rounded border-2 px-3 py-2 bg-white transition-colors ${
-          open ? 'border-primary/50' : 'border-background-warm hover:border-primary/30'
+        className={`max-w-full flex items-center gap-1.5 h-[38px] rounded-md border-2 px-2.5 transition-colors ${
+          open ? 'border-primary/50 bg-white' : value !== 'all' ? 'border-primary/40 bg-primary/5' : 'border-background-warm bg-white hover:border-primary/30'
         }`}
       >
+        <span className="text-xs text-dark-muted whitespace-nowrap">{label}</span>
         <span className="text-sm font-button font-medium text-primary truncate">{display}</span>
-        <ChevronDown size={14} className={`text-dark-muted shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+        <ChevronDown size={12} className={`text-dark-muted shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
       {open && <FilterDropdown align={align} value={value} onSelect={onSelect} options={options} />}
     </div>
@@ -294,7 +294,7 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-card p-4">
+    <div className="bg-white rounded-lg shadow-card p-4 sm:p-2.5">
       {/* ───────────────────────── Phone ───────────────────────── */}
       <div className="sm:hidden space-y-3">
         {(tripOpen) && <div className="fixed inset-0 z-20" onClick={() => setTripOpen(false)} />}
@@ -436,20 +436,10 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
       <div className="hidden sm:block">
         {openDesk && <div className="fixed inset-0 z-20" onClick={() => setOpenDesk(null)} />}
 
-        <div className="flex items-center gap-2">
-          <SlidersHorizontal size={16} className="text-dark shrink-0" aria-hidden="true" />
-          <span className="font-button font-bold text-dark text-base whitespace-nowrap flex-1 text-left">Filters</span>
-          {p.activeCount > 0 && (
-            <span className="shrink-0 inline-flex items-center justify-center px-2 h-[22px] rounded-md bg-primary/10 text-primary text-2xs font-button font-semibold">
-              {p.activeCount} active
-            </span>
-          )}
-        </div>
-
-        <div className="flex flex-row items-end gap-3 mt-4">
-          <div className="flex flex-wrap items-end gap-2 flex-1 min-w-0">
+        <div className="flex items-start gap-2">
+          <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
             <DeskField
-              id="enq-filter-trip" label="Trip" className="min-w-[150px]"
+              id="enq-filter-trip" label="Trip" className="max-w-[20rem]"
               value={p.trip.selectedKey ?? 'all'}
               display={p.trip.selectedLabel ?? 'All'}
               options={p.trip.options}
@@ -480,13 +470,13 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
             )}
 
             {([
-              ['query', 'Lead Status', p.leadStatus, 'min-w-[140px]'],
-              ['journey', 'Booking Journey', p.journey, 'min-w-[160px]'],
-              ['pay', 'Payment', p.payment, 'min-w-[140px]'],
-              ['booked', 'Booking', p.booking, 'min-w-[140px]'],
-            ] as const).map(([key, label, set, minW]) => (
+              ['query', 'Lead Status', p.leadStatus],
+              ['journey', 'Booking Journey', p.journey],
+              ['pay', 'Payment', p.payment],
+              ['booked', 'Booking', p.booking],
+            ] as const).map(([key, label, set]) => (
               <DeskField
-                key={key} id={`enq-filter-${key}`} label={label} className={minW}
+                key={key} id={`enq-filter-${key}`} label={label}
                 value={set.value} display={labelOf(set)} options={set.options}
                 onSelect={k => { set.onChange(k); setOpenDesk(null); }}
                 open={openDesk === key}
@@ -499,7 +489,7 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
                 type="button"
                 onClick={p.followUp.onToggle}
                 title="Contacted leads with a follow-up reminder due today or overdue"
-                className={`shrink-0 inline-flex items-center gap-1.5 text-xs font-button font-semibold rounded-md border-2 px-3 h-[38px] transition-colors whitespace-nowrap self-end ${
+                className={`shrink-0 inline-flex items-center gap-1.5 text-xs font-button font-semibold rounded-md border-2 px-3 h-[38px] transition-colors whitespace-nowrap ${
                   p.followUp.active
                     ? 'bg-primary text-white border-primary'
                     : 'border-background-warm text-dark hover:border-primary/30'
@@ -521,7 +511,7 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
               ['package', 'Price Tier', p.pkg],
             ] as const).map(([key, label, set]) => (
               <DeskField
-                key={key} id={`enq-filter-${key}`} label={label} className="min-w-[140px]"
+                key={key} id={`enq-filter-${key}`} label={label}
                 value={set.value} display={labelOf(set)} options={set.options}
                 onSelect={k => { set.onChange(k); setOpenDesk(null); }}
                 open={openDesk === key}
@@ -530,7 +520,7 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
             ))}
 
             <DeskField
-              id="enq-filter-more" label="Source" className="min-w-[140px]" align="right"
+              id="enq-filter-more" label="Source" align="right"
               value={p.source.value} display={labelOf(p.source)}
               options={p.source.options.map(o => (o.key === 'all' ? { ...o, label: 'All sources' } : o))}
               onSelect={k => { p.source.onChange(k); setOpenDesk(null); }}
@@ -543,13 +533,13 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
             type="button"
             onClick={p.onClearAll}
             disabled={p.activeCount === 0}
-            className={`shrink-0 inline-flex items-center justify-center gap-1.5 text-xs font-button font-semibold rounded-md border-2 px-3 py-2 transition-colors whitespace-nowrap ${
+            className={`shrink-0 inline-flex items-center justify-center gap-1.5 text-xs font-button font-semibold rounded-md border-2 px-3 h-[38px] transition-colors whitespace-nowrap ${
               p.activeCount === 0
                 ? 'border-background-warm text-dark-muted/40 cursor-default'
                 : 'border-background-warm text-dark hover:border-primary/30'
             }`}
           >
-            <RefreshCw size={13} aria-hidden="true" /> Clear All
+            <RefreshCw size={13} aria-hidden="true" /> Clear{p.activeCount > 0 ? ` (${p.activeCount})` : ''}
           </button>
         </div>
       </div>

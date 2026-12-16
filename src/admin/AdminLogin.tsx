@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { useAuth } from '../context/useAuth';
 import { supabase } from '../services/supabase';
 import { passwordResetRedirectUrl } from '../context/passwordReset';
+import { greeting, rememberedName } from '../utils/rememberedNames';
 import { useBranding, brandingImgFallback } from '../hooks/useBranding';
 import Button from '../components/ui/Button';
 import PasswordInput from '../components/ui/PasswordInput';
@@ -19,7 +20,7 @@ import {
 const MAX_EMAIL_SUGGESTIONS = 6;
 
 interface AdminLoginProps {
-  /** Heading; defaults to the admin panel's. */
+  /** Heading; defaults to a time-of-day greeting. */
   title?: string;
   subtitle?: string;
   /** Replaces the Ulaa logo above the heading (used by the standalone Just Jini app,
@@ -28,7 +29,7 @@ interface AdminLoginProps {
 }
 
 export default function AdminLogin({
-  title = 'Admin Panel',
+  title,
   subtitle = 'Sign in to manage Ulaa trips and enquiries.',
   logo,
 }: AdminLoginProps = {}) {
@@ -41,6 +42,10 @@ export default function AdminLogin({
   // "Forgot password?" turns the same card into an email-only form.
   const [mode, setMode] = useState<'signin' | 'forgot'>('signin');
   const [resetSent, setResetSent] = useState(false);
+
+  // Filled in as soon as the typed email matches someone who has signed in here.
+  const name = rememberedName(email);
+  const heading = title ?? (name ? `${greeting()}, ${name}` : `${greeting()}!`);
 
   // Email-domain suggestions — once the admin's typed "@", offer the
   // common domains (Gmail first) that match whatever's typed after it,
@@ -139,7 +144,7 @@ export default function AdminLogin({
       >
         <div className="text-center mb-8">
           {logo ?? <img src={brand.admin_logo} onError={brandingImgFallback('admin_logo')} alt="Ulaa" className="h-28 mx-auto mb-4" />}
-          <h1 className="font-display text-3xl font-bold text-dark">{title}</h1>
+          <h1 aria-live="polite" className="font-display text-3xl font-bold text-dark break-words">{heading}</h1>
           <p className="text-dark-muted text-sm mt-1">{subtitle}</p>
         </div>
 

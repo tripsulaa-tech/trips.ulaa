@@ -4,6 +4,7 @@ import type { Session, User } from '@supabase/supabase-js';
 import { AuthContext } from './useAuth';
 import type { MfaState } from './useAuth';
 import { dropLeftoverPushSubscription, removePushSubscriptionOnSignOut } from '../services/push';
+import { rememberName } from '../utils/rememberedNames';
 import { setSessionRole } from './permissions';
 import './passwordReset';
 import type { AdminRole } from './permissions';
@@ -159,7 +160,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [resolve]);
 
   const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
     // Valid credentials are not enough — the account must be on the admin
     // allowlist. Fail like a wrong password so the login screen doesn't reveal
@@ -170,6 +171,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await supabase.auth.signOut();
       throw new Error('Invalid login credentials');
     }
+    // For the greeting on the next visit. Salespeople's names are copied here
+    // from the Salespeople page (see add_salesperson_admin_actions.sql).
+    rememberName(email, data.user?.user_metadata?.display_name);
   };
 
   const signOut = async () => {

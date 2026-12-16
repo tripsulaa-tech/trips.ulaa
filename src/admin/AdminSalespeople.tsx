@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react';
+import {
+  CheckCircle, ClockCounterClockwise, MagnifyingGlass, PencilSimple, Plus, Prohibit, Trash,
+} from '@phosphor-icons/react';
 import AdminLayout from './AdminLayout';
 import SalespersonActivityModal from './SalespersonActivityModal';
 import Button from '../components/ui/Button';
 import Modal from '../components/ui/Modal';
+import ActionsMenu from '../components/ui/ActionsMenu';
 import LoadErrorState from '../components/ui/LoadErrorState';
 import { useToast } from '../components/ui/useToast';
 import { useConfirm } from '../components/ui/useConfirm';
 import { FORM_INPUT_CLASS as inputClass } from '../constants/formStyles';
 import { supabase } from '../services/supabase';
 import { isValidAadhaar } from '../utils/aadhaar';
-import { formatDate, formatTime } from '../utils/utils-index';
+import { formatDate, formatTime, getInitials } from '../utils/utils-index';
 
 interface Salesperson {
   id: string;
@@ -44,6 +48,16 @@ const PAGE = 20;
 const FILTERS = ['All', 'Active', 'Setup pending', 'Disabled'] as const;
 
 const statusOf = (p: Salesperson) => (!p.active ? 'Disabled' : p.onboarded_at ? 'Active' : 'Setup pending');
+
+const STATUS_STYLE = {
+  Active: { dot: 'bg-green-600', pill: 'bg-green-50 text-green-800' },
+  'Setup pending': { dot: 'bg-amber-500', pill: 'bg-amber-50 text-amber-800' },
+  Disabled: { dot: 'bg-gray-400', pill: 'bg-gray-100 text-gray-700' },
+};
+
+const COLUMNS = 'xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_11rem_12.5rem] xl:items-center xl:gap-4';
+
+const ICON_BUTTON = 'h-9 min-w-9 px-2 inline-flex items-center justify-center gap-1.5 rounded-md text-sm font-button font-semibold text-primary hover:bg-background-warm active:bg-background-warm disabled:opacity-50 transition-colors';
 
 async function fetchLastActive(): Promise<Record<string, string>> {
   const { data, error } = await supabase.rpc('admin_salesperson_last_active');
@@ -138,79 +152,105 @@ export default function AdminSalespeople() {
 
   return (
     <AdminLayout title="Salespeople" subtitle="Only the people listed here can sign in as sales.">
-      <div className="flex justify-end mb-4">
-        <Button variant="primary" size="md" onClick={() => setAdding(true)}>Add salesperson</Button>
-      </div>
-
       {loading ? (
         <p className="text-dark-muted text-sm">Loading…</p>
       ) : loadError ? (
         <LoadErrorState what="the salespeople" onRetry={() => { setLoading(true); void load(); }} />
-      ) : people.length === 0 ? (
-        <p className="text-dark-muted text-sm">No salespeople yet.</p>
       ) : (
-        <>
-          <div className="space-y-3 mb-4">
-            <input type="search" value={query} aria-label="Search salespeople" placeholder="Search name, email or phone"
-              onChange={e => { setQuery(e.target.value); setLimit(PAGE); }} className={inputClass} />
-            <div className="flex flex-wrap gap-2">
+        <div className="bg-white rounded-lg shadow-warm-lg overflow-hidden">
+          <div className="flex flex-wrap items-center gap-2 p-3 border-b border-background-warm">
+            <div className="relative flex-1 min-w-[14rem]">
+              <MagnifyingGlass size={16} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted pointer-events-none" />
+              <input type="search" value={query} aria-label="Search salespeople" placeholder="Search name, email or phone"
+                onChange={e => { setQuery(e.target.value); setLimit(PAGE); }} className={`${inputClass} pl-9`} />
+            </div>
+            <div className="flex max-w-full overflow-x-auto scrollbar-hide rounded-md bg-background p-1">
               {FILTERS.map(f => (
                 <button key={f} type="button" aria-pressed={filter === f}
                   onClick={() => { setFilter(f); setLimit(PAGE); }}
-                  className={`rounded-full border px-3 py-1.5 text-sm font-medium ${filter === f ? 'bg-primary border-primary text-white' : 'bg-white border-background-warm text-dark'}`}>
-                  {f} ({f === 'All' ? people.length : people.filter(p => statusOf(p) === f).length})
+                  className={`shrink-0 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${filter === f ? 'bg-primary text-white' : 'text-dark-muted hover:text-dark'}`}>
+                  {f} <span className="tabular-nums opacity-70">{f === 'All' ? people.length : people.filter(p => statusOf(p) === f).length}</span>
                 </button>
               ))}
             </div>
+            <Button variant="primary" size="sm" className="ml-auto" onClick={() => setAdding(true)}>
+              <Plus size={16} weight="bold" aria-hidden="true" /> Add salesperson
+            </Button>
           </div>
 
           {matches.length === 0 ? (
-            <p className="text-dark-muted text-sm">No one matches.</p>
+            <p className="text-dark-muted text-sm text-center px-4 py-10">
+              {people.length === 0 ? 'No salespeople yet. Add one to give them sales access.' : 'No one matches. Try another search or filter.'}
+            </p>
           ) : (
-            <ul className="bg-white rounded-lg shadow-warm-lg divide-y divide-background-warm">
-              {matches.slice(0, limit).map(p => (
-                <li key={p.id} className="p-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                  <div className="min-w-0">
-                    <p className="font-medium text-dark">
-                      {p.name}
-                      <span className="ml-2 text-xs font-medium text-dark-muted">{statusOf(p)}</span>
-                    </p>
-                    <p className="text-sm text-dark-muted break-all">{[p.email, p.phone].filter(Boolean).join(' · ')}</p>
-                    <p className="text-xs text-dark-muted">
-                      {lastActive[p.user_id]
-                        ? `Last active ${formatDate(lastActive[p.user_id])}, ${formatTime(lastActive[p.user_id])}`
-                        : 'No activity yet'}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2 shrink-0">
-                    <Button variant="outline" size="sm" onClick={() => setViewing(p)}>Activity</Button>
-                    <Button variant="outline" size="sm" disabled={busy}
-                      onClick={() => setEditing({ id: p.id, name: p.name, phone: p.phone ?? '', address: p.address ?? '', aadhaar: '', last4: p.aadhaar_last4 })}>
-                      Edit
-                    </Button>
-                    <Button variant="outline" size="sm" disabled={busy} onClick={() => void toggle(p)}>
-                      {p.active ? 'Disable' : 'Enable'}
-                    </Button>
-                    <Button variant="outline" size="sm" disabled={busy} onClick={() => void remove(p)}>Remove</Button>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <>
+              <div aria-hidden="true" className={`hidden ${COLUMNS} px-4 py-2 bg-background-warm/50 text-xs font-medium text-dark-muted`}>
+                <span>Salesperson</span>
+                <span>Contact</span>
+                <span>Last active</span>
+                <span className="text-right">Actions</span>
+              </div>
+              <ul className="divide-y divide-background-warm">
+                {matches.slice(0, limit).map(p => {
+                  const status = statusOf(p);
+                  const seen = lastActive[p.user_id];
+                  return (
+                    <li key={p.id} className={`${COLUMNS} flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 hover:bg-background/60 transition-colors`}>
+                      <div className="flex flex-1 items-center gap-3 min-w-0">
+                        <span aria-hidden="true" className="relative shrink-0 w-10 h-10 rounded-full bg-background-warm text-primary font-semibold text-sm flex items-center justify-center">
+                          {getInitials(p.name)}
+                          <span className={`absolute -right-0.5 -bottom-0.5 w-3 h-3 rounded-full border-2 border-white ${STATUS_STYLE[status].dot}`} />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-dark truncate">{p.name}</p>
+                          <span className={`inline-block rounded-full px-2 text-xs font-medium ${STATUS_STYLE[status].pill}`}>{status}</span>
+                        </div>
+                      </div>
+
+                      <div className="order-last xl:order-none w-full xl:w-auto pl-[3.25rem] xl:pl-0 min-w-0 text-sm">
+                        <p className="text-dark truncate" title={p.email}>{p.email}</p>
+                        {p.phone && <p className="text-dark-muted tabular-nums">{p.phone}</p>}
+                      </div>
+
+                      <p className="order-last xl:order-none w-full xl:w-auto pl-[3.25rem] xl:pl-0 text-xs text-dark-muted">
+                        <span className="xl:hidden">{seen ? 'Last active ' : ''}</span>
+                        {seen ? `${formatDate(seen, { month: 'short' })}, ${formatTime(seen)}` : 'No activity yet'}
+                      </p>
+
+                      <div className="flex items-center justify-end gap-1 shrink-0">
+                        <button type="button" className={ICON_BUTTON} title="Activity" aria-label={`Activity of ${p.name}`} onClick={() => setViewing(p)}>
+                          <ClockCounterClockwise size={18} aria-hidden="true" />
+                          <span className="hidden xl:inline">Activity</span>
+                        </button>
+                        <button type="button" className={ICON_BUTTON} title="Edit" aria-label={`Edit ${p.name}`} disabled={busy}
+                          onClick={() => setEditing({ id: p.id, name: p.name, phone: p.phone ?? '', address: p.address ?? '', aadhaar: '', last4: p.aadhaar_last4 })}>
+                          <PencilSimple size={18} aria-hidden="true" />
+                        </button>
+                        <ActionsMenu variant="plain" disabled={busy} label={`More actions for ${p.name}`} items={[
+                          { label: p.active ? 'Disable access' : 'Enable access', icon: p.active ? Prohibit : CheckCircle, onClick: () => void toggle(p) },
+                          { label: 'Remove', icon: Trash, danger: true, onClick: () => void remove(p) },
+                        ]} />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
           )}
           {matches.length > limit && (
-            <div className="mt-4 text-center">
+            <div className="p-3 text-center border-t border-background-warm">
               <Button variant="outline" size="sm" onClick={() => setLimit(n => n + PAGE)}>Show more</Button>
             </div>
           )}
-        </>
+        </div>
       )}
 
       {!loading && !loadError && unadded.length > 0 && (
-        <section className="mt-6">
-          <h2 className="text-sm font-medium text-dark-muted mb-2">Logins in Supabase without access</h2>
-          <ul className="space-y-2">
+        <section className="mt-4 bg-white rounded-lg shadow-warm-lg overflow-hidden">
+          <h2 className="text-sm font-medium text-dark px-4 py-2.5 bg-background-warm/50">Logins in Supabase without access</h2>
+          <ul className="divide-y divide-background-warm">
             {unadded.map(login => (
-              <li key={login} className="bg-white rounded-lg shadow-warm-lg p-4 flex flex-wrap items-center justify-between gap-2">
+              <li key={login} className="px-4 py-2 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-sm text-dark break-all">{login}</span>
                 <Button variant="outline" size="sm" disabled={busy}
                   onClick={() => { setEmail(login); setName(''); setAdding(true); }}>

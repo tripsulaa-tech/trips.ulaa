@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Plus,
-  UsersThree,
   Trash as Trash2,
   Users,
   Pencil,
@@ -30,7 +29,6 @@ import { useEnquiryFilters } from './useEnquiryFilters';
 import { useEnquirySelection } from './useEnquirySelection';
 import { useEnquiryLifecycle } from './useEnquiryLifecycle';
 import { useAddEnquiry } from './useAddEnquiry';
-import { useBulkEnquiry } from './useBulkEnquiry';
 import { useEnquiryPayment } from './useEnquiryPayment';
 import { useEnquiryDetailsModal } from './useEnquiryDetailsModal';
 import { useEnquiryStatusActions } from './useEnquiryStatusActions';
@@ -47,9 +45,8 @@ import {
   BOOKING_FILTER_LABELS, GROUP_FILTER_LABELS, PACKAGE_FILTER_LABELS, packageFilterKey,
 } from './AdminEnquiriesShared';
 import AdminEnquiryFilterPanel from './AdminEnquiryFilterPanel';
-import { KpiCards, KpiCarousel } from '../../components/ui/KpiCards';
+import { KpiCarousel } from '../../components/ui/KpiCards';
 import AddEnquiryModal from './AdminAddEnquiryModal';
-import BulkEnquiryModal from './AdminBulkEnquiryModal';
 import { usePermissions } from '../../context/useAuth';
 import DetailsModal from './AdminDetailsModal';
 import MarkPaidModal from './AdminMarkPaidModal';
@@ -262,19 +259,6 @@ export default function AdminEnquiries() {
     handleSave,
   } = useAddEnquiry({ trips, enquiries, setTrips, load, loadWaitlistCounts, showToast });
 
-  // Owns the "Bulk Enquiry" modal — batch-logging a list of manually-sourced
-  // leads (WhatsApp/Instagram/walk-in names) against one trip/source at once.
-  const {
-    modalOpen: bulkEnquiryModalOpen,
-    form: bulkEnquiryForm, setForm: setBulkEnquiryForm,
-    saving: bulkEnquirySaving,
-    activeTrips: bulkEnquiryActiveTrips,
-    pastTrips: bulkEnquiryPastTrips,
-    entries: bulkEnquiryEntries,
-    openBulkAdd: openBulkEnquiry,
-    closeBulkModal: closeBulkEnquiryModal,
-    handleBulkSave: handleBulkEnquirySave,
-  } = useBulkEnquiry({ trips, completedTrips, setTrips, load, showToast });
 
   // Keep sessionStorage in sync so a later mount (e.g. coming back from the
   // full CRM detail page) can restore this exact card as expanded.
@@ -636,7 +620,7 @@ export default function AdminEnquiries() {
 
   return (
     <AdminLayout title="Enquiries" scrollRestorationReady={!loading}>
-      <div className="space-y-4 sm:space-y-6">
+      <div className="space-y-3">
         <JourneyLifecycleLegend />
 
         {/* A website enquiry arrived while this page was open. Stays until
@@ -679,29 +663,34 @@ export default function AdminEnquiries() {
           </div>
         )}
 
-        <div className="flex justify-between items-center gap-3">
-          <p className="text-dark-muted text-sm hidden sm:block">Log a WhatsApp, phone, or walk-in enquiry that didn't come through the website.</p>
+        <div className="hidden sm:flex items-center justify-between gap-3">
+          <p className="text-dark-muted text-sm">Log a WhatsApp, phone, or walk-in enquiry that didn't come through the website.</p>
           {/* Desktop/tablet keeps the inline button pair — plenty of room
               and it's the expected pattern there. Mobile gets a floating
               "+" action button instead (rendered further down, fixed to
               the viewport) so this row doesn't cost mobile a full width
               of vertical space above the fold. */}
           <div className="hidden sm:flex items-center gap-2 ml-auto">
-            <Button variant="outline" size="sm" onClick={openBulkEnquiry}>
-              <UsersThree size={16} aria-hidden="true" /> Bulk Enquiry
-            </Button>
             <Button variant="primary" size="sm" onClick={openAdd}>
               <Plus size={16} aria-hidden="true" /> Add Enquiry
             </Button>
           </div>
         </div>
 
-        <AdminEnquiriesFab onAddEnquiry={openAdd} onBulkEnquiry={openBulkEnquiry} />
+        <AdminEnquiriesFab onAddEnquiry={openAdd} />
 
         {/* KPI summary — desktop grid + mobile carousel, both scoped to
             whichever trip is selected in the Trip filter below (or
             business-wide when "All trips" is selected). */}
-        <KpiCards cards={buildKpiCards(scopedEnquiries)} />
+        <div className="hidden sm:grid sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          {buildKpiCards(scopedEnquiries).map(card => (
+            <div key={card.label} className="flex items-center gap-3 bg-white rounded-lg shadow-card px-4 py-3 min-w-0">
+              <card.icon size={20} className="shrink-0 text-primary" aria-hidden="true" />
+              <span className="font-display text-2xl font-bold text-dark tabular-nums">{card.value}</span>
+              <span className="text-dark-muted text-xs font-medium truncate" title={card.label}>{card.label}</span>
+            </div>
+          ))}
+        </div>
         <KpiCarousel cards={buildKpiCards(scopedEnquiries)} />
 
         {/* Mobile-only search bar — sits right under the KPI carousel so
@@ -736,8 +725,8 @@ export default function AdminEnquiries() {
         <div className="bg-white rounded-lg shadow-card overflow-hidden">
           <div className="flex flex-col md:flex-row">
             {/* Section 1 — trip photo + name / date / seats booked · food split */}
-            <div className="flex items-center gap-3 p-4 pr-0 md:pr-4 flex-1 min-w-0 md:basis-1/3 border-b md:border-b-0 border-background-warm mx-4 md:mx-0 md:my-4 md:border-r">
-              <div className="w-14 h-14 rounded-md overflow-hidden bg-background-warm shrink-0">
+            <div className="flex items-center gap-3 py-2.5 md:px-3 flex-1 min-w-0 md:basis-1/3 border-b md:border-b-0 border-background-warm mx-3 md:mx-0 md:my-1 md:border-r">
+              <div className="w-12 h-12 rounded-md overflow-hidden bg-background-warm shrink-0">
                 {activeGroup?.trip?.cover_image && (
                   <img src={activeGroup.trip.cover_image} alt={activeGroup.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                 )}
@@ -783,7 +772,7 @@ export default function AdminEnquiries() {
 
             {/* Section 2 — seat utilization bar (only meaningful once a specific trip is picked) */}
             {activeGroup?.trip && (
-              <div className="flex flex-col justify-center gap-1.5 p-4 flex-1 min-w-0 md:basis-1/3 border-b md:border-b-0 border-background-warm mx-4 md:mx-0 md:my-4 md:border-r">
+              <div className="flex flex-col justify-center gap-1 py-2.5 md:px-4 flex-1 min-w-0 md:basis-1/3 border-b md:border-b-0 border-background-warm mx-3 md:mx-0 md:my-1 md:border-r">
                 <p className="text-dark-muted text-xs font-medium">Seat Utilization</p>
                 <div className="flex items-center gap-2">
                   <div className="flex-1 h-2 rounded-full bg-background-warm overflow-hidden">
@@ -796,13 +785,12 @@ export default function AdminEnquiries() {
                     {activeGroup.trip.total_seats ? Math.min(100, Math.round((activeGroup.trip.seats_booked / activeGroup.trip.total_seats) * 100)) : 0}%
                   </span>
                 </div>
-                <p className="text-dark-muted text-xs">{activeGroup.trip.seats_booked} of {activeGroup.trip.total_seats} seats</p>
               </div>
             )}
 
             {/* Section 3 — payments collected/pending + link to the trip, button vertically centered against the full card height */}
-            <div className="flex items-center gap-4 p-4 flex-1 min-w-0 md:basis-1/3">
-              <div className="min-w-0 flex-1">
+            <div className={`flex items-center gap-4 px-4 py-2.5 min-w-0 ${can('payments') ? 'flex-1 md:basis-1/3' : 'justify-end'}`}>
+              <div className={can('payments') ? 'min-w-0 flex-1' : 'hidden'}>
                 {can('payments') && <p className="text-dark-muted text-xs font-medium mb-1.5">Payments</p>}
                 {can('payments') && (() => {
                   // Total Amount = what we should collect from booked travellers.
@@ -1157,18 +1145,6 @@ export default function AdminEnquiries() {
         applyDuplicate={applyDuplicate}
         onSave={handleSave}
         saving={saving}
-      />
-
-      <BulkEnquiryModal
-        isOpen={bulkEnquiryModalOpen}
-        onClose={closeBulkEnquiryModal}
-        form={bulkEnquiryForm}
-        setForm={setBulkEnquiryForm}
-        activeTrips={bulkEnquiryActiveTrips}
-        pastTrips={bulkEnquiryPastTrips}
-        entries={bulkEnquiryEntries}
-        onSave={handleBulkEnquirySave}
-        saving={bulkEnquirySaving}
       />
 
       <DetailsModal
