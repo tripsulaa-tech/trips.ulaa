@@ -48,7 +48,7 @@ export default function ActionsMenu({ items, disabled, label = 'Actions', varian
     const btn = buttonRef.current;
     if (!btn) return;
     const rect = btn.getBoundingClientRect();
-    const menuHeight = menuRef.current?.offsetHeight ?? visibleItems.length * 33 + 8;
+    const menuHeight = menuRef.current?.offsetHeight ?? Math.max(visibleItems.length, 1) * 33 + 8;
     const spaceBelow = window.innerHeight - rect.bottom;
     const openUp = spaceBelow < menuHeight + MENU_MARGIN && rect.top > menuHeight + MENU_MARGIN;
     const left = Math.min(
@@ -113,6 +113,12 @@ export default function ActionsMenu({ items, disabled, label = 'Actions', varian
           style={{ position: 'fixed', top: coords.top, left: coords.left, width: MENU_WIDTH }}
           className="z-50 bg-white rounded-lg shadow-lg border border-background-warm py-1"
         >
+          {/* A role can have nothing left to do on a row (e.g. a sales login on a
+              booked enquiry: payments, invoices and cancellation are admin-only),
+              so say so instead of showing an empty box. */}
+          {visibleItems.length === 0 && (
+            <p className="px-3 py-2 text-xs text-dark-muted">No actions available for this enquiry.</p>
+          )}
           {visibleItems.map((item, i) => {
             const prevItem = visibleItems[i - 1];
             const showDivider = item.danger && prevItem && !prevItem.danger;
