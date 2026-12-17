@@ -46,11 +46,11 @@ export function useWaitlistFilters(
 ) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [persisted] = useState(() => loadPersisted<PersistedWaitlistFilters>(FILTERS_STORAGE_KEY));
-  const [statusFilter, setStatusFilter] = useState<'all' | WaitlistEntry['status']>(persisted.statusFilter ?? 'all');
+  const [statusFilter, setStatusFilter] = useState<'all' | WaitlistEntry['status']>(searchParams.has('entry') ? 'all' : persisted.statusFilter ?? 'all');
   // ?trip= (an explicit incoming link, e.g. from the Dashboard) wins over a
   // restored session value, which in turn wins over the plain default.
   const [tripFilter, setTripFilter] = useState<string>(searchParams.get('trip') || persisted.tripFilter || 'all');
-  const [searchQuery, setSearchQuery] = useState(persisted.searchQuery ?? '');
+  const [searchQuery, setSearchQuery] = useState(searchParams.has('entry') ? '' : persisted.searchQuery ?? '');
   // Which single filter's dropdown is open — only one at a time, same
   // pattern as the Enquiries page's filter bar. Not persisted — a
   // transient "is this popover open" UI flag, not part of the filtered
@@ -60,7 +60,7 @@ export function useWaitlistFilters(
   // in the Filters header — same pattern as the Enquiries page. Also not
   // persisted, for the same reason as openFilterPanel above.
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  const [currentPage, setCurrentPage] = useState(persisted.currentPage ?? 1);
+  const [currentPage, setCurrentPage] = useState(searchParams.has('entry') ? 1 : persisted.currentPage ?? 1);
   const [sortKey, setSortKey] = useState<WaitlistSortKey | null>(persisted.sortKey ?? null);
   const [sortDir, setSortDir] = useState<SortDirection>(persisted.sortDir ?? 'asc');
   const handleSort = (key: WaitlistSortKey) => {
@@ -125,6 +125,10 @@ export function useWaitlistFilters(
     }
   }) : filtered;
 
+  // Keep the linked traveller visible without trapping the user in a hidden filter.
+  const linked = sortedFiltered.findIndex(e => e.id === searchParams.get('entry'));
+  if (linked > 0) sortedFiltered.unshift(...sortedFiltered.splice(linked, 1));
+
   const [waitlistPageSize] = useAdminPageSize('waitlist');
   const {
     pageItems: paginatedEntries,
@@ -161,6 +165,7 @@ export function useWaitlistFilters(
   const clearAllFilters = () => {
     setStatusFilter('all');
     setTripFilter('all');
+    setSearchParams({}, { replace: true });
     setSearchQuery('');
     setOpenFilterPanel(null);
   };

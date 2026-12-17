@@ -21,23 +21,7 @@ export default function PushNotificationToggle() {
     let mounted = true;
 
     getPushSubscriptionStatus()
-      .then(async (current) => {
-        if (!mounted) return;
-
-        // Push notifications should be on by default for admins — if the
-        // browser supports it and the admin hasn't explicitly denied
-        // permission, opt them in automatically instead of waiting for a
-        // manual toggle click.
-        if (current === 'not-subscribed') {
-          try {
-            await subscribeToPush();
-            if (mounted) setStatus('subscribed');
-            return;
-          } catch (err) {
-            console.error('Failed to auto-enable push notifications:', err);
-          }
-        }
-
+      .then(current => {
         if (mounted) setStatus(current);
       })
       .catch(() => {
@@ -73,13 +57,15 @@ export default function PushNotificationToggle() {
 
   if (status === 'denied') {
     return (
-      <span
-        title="Notifications are blocked in your browser settings"
+      <button
+        type="button"
+        onClick={() => alert('Allow notifications in the browser’s site settings, then reload Ulaa. In-app alerts still appear in your inbox.')}
+        title="Notifications are blocked in your browser settings" 
         aria-label="Notifications are blocked in your browser settings"
         className="p-2 rounded-md text-dark-muted"
       >
         <BellOff size={18} aria-hidden="true" />
-      </span>
+      </button>
     );
   }
 
@@ -90,9 +76,10 @@ export default function PushNotificationToggle() {
       title={status === 'subscribed' ? 'Disable push notifications on this device' : 'Enable push notifications on this device'}
       aria-label={status === 'subscribed' ? 'Disable push notifications on this device' : 'Enable push notifications on this device'}
       aria-pressed={status === 'subscribed'}
-      className="p-2 rounded-md text-dark hover:bg-background-warm transition-colors disabled:opacity-50"
+      className="flex items-center gap-1 text-xs p-2 rounded-md text-dark hover:bg-background-warm transition-colors disabled:opacity-50"
     >
       {status === 'subscribed' ? <BellRing size={18} className="text-primary" aria-hidden="true" /> : <BellOff size={18} aria-hidden="true" />}
+      <span className="hidden lg:inline">{status === 'subscribed' ? 'Push on' : 'Enable alerts'}</span>
     </button>
   );
 }

@@ -51,6 +51,7 @@ async function persistSubscription(subscription: PushSubscription): Promise<void
 export async function getPushSubscriptionStatus(): Promise<'unsupported' | 'denied' | 'subscribed' | 'not-subscribed'> {
   if (!isPushSupported()) return 'unsupported';
   if (Notification.permission === 'denied') return 'denied';
+  if (localStorage.getItem('ulaa-push-disabled') === 'yes') return 'not-subscribed';
   // Permission was never granted in this browser — nothing to restore.
   if (Notification.permission !== 'granted') return 'not-subscribed';
 
@@ -71,8 +72,9 @@ export async function getPushSubscriptionStatus(): Promise<'unsupported' | 'deni
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
       });
-      await persistSubscription(subscription);
     }
+    // A browser subscription alone doesn't confirm the server has this device.
+    if (subscription) await persistSubscription(subscription);
 
     return subscription ? 'subscribed' : 'not-subscribed';
   } catch (err) {
@@ -85,14 +87,13 @@ export async function subscribeToPush(): Promise<void> {
   if (!isPushSupported()) throw new Error('Push notifications are not supported on this device/browser.');
   if (!VAPID_PUBLIC_KEY) throw new Error('Missing VITE_VAPID_PUBLIC_KEY env var.');
 
-  const registration = await navigator.serviceWorker.register('/sw.js');
-  await navigator.serviceWorker.ready;
-
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') {
     throw new Error('Notification permission was not granted.');
   }
 
+  await navigator.serviceWorker.register('/sw.js');
+  const registration = await navigator.serviceWorker.ready;
   let subscription = await registration.pushManager.getSubscription();
   if (!subscription) {
     subscription = await registration.pushManager.subscribe({
@@ -102,9 +103,11 @@ export async function subscribeToPush(): Promise<void> {
   }
 
   await persistSubscription(subscription);
+  localStorage.removeItem('ulaa-push-disabled');
 }
 
 export async function unsubscribeFromPush(): Promise<void> {
+  localStorage.setItem('ulaa-push-disabled', 'yes');
   const reg = await navigator.serviceWorker.getRegistration();
   const subscription = await reg?.pushManager.getSubscription();
   if (!subscription) return;

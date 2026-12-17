@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Briefcase,
@@ -14,6 +14,8 @@ import {
   TextT as Type,
   ChartBar as BarChart3,
 } from '@phosphor-icons/react';
+import SalesDesk from './SalesDesk';
+import { loadSalesEnquiries, salesQueues, localDay } from './salesQueues';
 import AdminLayout from './AdminLayout';
 import { usePermissions } from '../context/useAuth';
 import {
@@ -21,7 +23,7 @@ import {
   syncStartedTripAlbums,
 } from '../services/api';
 import { formatDate as formatDateBase, formatDuration } from '../utils/utils-index';
-import type { UpcomingTrip, Enquiry } from '../types/types-index';
+import type { UpcomingTrip, Enquiry, WaitlistEntry } from '../types/types-index';
 import bannerImg from '../assets/hero.webp';
 import { useToast } from '../components/ui/useToast';
 import LoadErrorState from '../components/ui/LoadErrorState';
@@ -92,7 +94,7 @@ function truncateText(text: string, maxLen: number) {
   return text.length > maxLen ? `${text.slice(0, maxLen)}...` : text;
 }
 
-export default function AdminDashboard() {
+export default function AdminDashboard({ deskOnly = false }: { deskOnly?: boolean }) {
   // A sales login gets a lighter dashboard: enquiries, waitlist and the trips
   // being sold. No albums, no website shortcuts, no reports, and it must not
   // run the album sync below (that writes to trips/albums).
@@ -100,6 +102,7 @@ export default function AdminDashboard() {
   const [upcoming, setUpcoming] = useState<UpcomingTrip[]>([]);
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
   const [completedCount, setCompletedCount] = useState(0);
+  const [waitlist, setWaitlist] = useState<WaitlistEntry[]>([]);
   const [waitingCount, setWaitingCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -107,6 +110,7 @@ export default function AdminDashboard() {
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    let active = true;
     // Best-effort: catch its own errors so a sync failure never blocks the
     // dashboard from loading. Awaited first so any trip that just started
     // is already moved over by the time the lists below are fetched.
@@ -114,25 +118,55 @@ export default function AdminDashboard() {
       Promise.all([
         getAllUpcomingTripsAdmin(),
         isSales ? Promise.resolve([]) : getAllCompletedTripsAdmin(),
-        getEnquiries(),
+        isSales ? loadSalesEnquiries() : getEnquiries(),
         getWaitlistEntries(),
       ]).then(([upcomingTrips, completed, allEnquiries, waitlistEntries]) => {
+        if (!active) return;
         setUpcoming(upcomingTrips);
         setCompletedCount(completed.length);
         setEnquiries(allEnquiries);
+        setWaitlist(waitlistEntries);
         setWaitingCount(waitlistEntries.filter(w => w.status === 'waiting').length);
         setLoadError(false);
       }).catch(err => {
+        if (!active) return;
         console.error(err);
         setLoadError(true);
         toast.error("Couldn't load the dashboard. Please try again.");
-      }).finally(() => setLoading(false));
+      }).finally(() => { if (active) setLoading(false); });
     });
+    return () => { active = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reloadKey, isSales]);
 
   const retryLoad = () => { setLoading(true); setReloadKey(k => k + 1); };
 
+  useEffect(() => {
+    if (!isSales || loading || loadError) return;
+    const refresh = () => {
+      if (document.visibilityState === 'visible' && !document.querySelector('[role="dialog"]')) {
+        setReloadKey(k => k + 1);
+      }
+    };
+    const timer = window.setInterval(refresh, 60000);
+    window.addEventListener('focus', refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [isSales, loading, loadError]);
+
+  if (deskOnly) {
+    if (!isSales) return <Navigate to="/admin/dashboard" replace />;
+    return (
+      <AdminLayout title="Sales Desk" scrollRestorationReady={!loading}>
+        {loadError ? <LoadErrorState what="the sales desk" onRetry={retryLoad} /> :
+          <SalesDesk enquiries={enquiries} trips={upcoming} waitlist={waitlist} loading={loading} reload={retryLoad} />}
+      </AdminLayout>
+    );
+  }
+
+  const counts = isSales && !loadError && !loading ? salesQueues(enquiries, localDay(new Date()), upcoming) : null;
   // Compare against local-midnight timestamps rather than toDateString(),
   // so "today" is computed once from a single reference point (the browser's
   // local calendar day) instead of re-deriving it per-entry via string
@@ -176,7 +210,24 @@ export default function AdminDashboard() {
   return (
     <AdminLayout title="Dashboard" scrollRestorationReady={!loading}>
       <div className="space-y-5 sm:space-y-8">
-        {/* Welcome banner */}
+        {isSales ? (
+          counts && (
+            <section className="bg-white rounded-lg shadow-card p-3 sm:p-4" aria-labelledby="desk-summary">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <h3 id="desk-summary" className="font-display text-base sm:text-lg font-bold text-dark">Today on your desk</h3>
+                <Link to="/admin/sales-desk" className="text-primary text-xs sm:text-sm font-medium hover:underline">Open Sales Desk</Link>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {([['today', 'Due today'], ['new', 'New leads'], ['reminders', 'Reminders'], ['payment', 'Unpaid']] as const).map(([key, label]) => (
+                  <Link key={key} to={'/admin/sales-desk?queue=' + key} className="rounded-md border-2 border-background-warm px-3 py-2 hover:border-primary/40 transition-colors">
+                    <span className="block text-2xl font-bold leading-tight text-dark tabular-nums">{counts[key].length}</span>
+                    <span className="block text-xs font-medium text-dark-muted">{label}</span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )
+        ) : (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -202,6 +253,8 @@ export default function AdminDashboard() {
             </div>
           </div>
         </motion.div>
+
+        )}
 
         {/* Stats */}
         {loading ? (

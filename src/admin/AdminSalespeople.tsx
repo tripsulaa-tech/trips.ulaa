@@ -50,9 +50,9 @@ const FILTERS = ['All', 'Active', 'Setup pending', 'Disabled'] as const;
 const statusOf = (p: Salesperson) => (!p.active ? 'Disabled' : p.onboarded_at ? 'Active' : 'Setup pending');
 
 const STATUS_STYLE = {
-  Active: { dot: 'bg-green-600', pill: 'bg-green-50 text-green-800' },
-  'Setup pending': { dot: 'bg-amber-500', pill: 'bg-amber-50 text-amber-800' },
-  Disabled: { dot: 'bg-gray-400', pill: 'bg-gray-100 text-gray-700' },
+  Active: { dot: 'bg-success-fg', pill: 'bg-success-bg text-success-fg' },
+  'Setup pending': { dot: 'bg-amber-500', pill: 'bg-warning-bg text-warning-fg' },
+  Disabled: { dot: 'bg-neutral-400', pill: 'bg-neutral-200 text-neutral-700' },
 };
 
 const COLUMNS = 'xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_11rem_12.5rem] xl:items-center xl:gap-4';
@@ -157,7 +157,7 @@ export default function AdminSalespeople() {
       ) : loadError ? (
         <LoadErrorState what="the salespeople" onRetry={() => { setLoading(true); void load(); }} />
       ) : (
-        <div className="bg-white rounded-lg shadow-warm-lg overflow-hidden">
+        <div className="bg-white rounded-lg shadow-card overflow-hidden">
           <div className="flex flex-wrap items-center gap-2 p-3 border-b border-background-warm">
             <div className="relative flex-1 min-w-[14rem]">
               <MagnifyingGlass size={16} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted pointer-events-none" />
@@ -246,7 +246,7 @@ export default function AdminSalespeople() {
       )}
 
       {!loading && !loadError && unadded.length > 0 && (
-        <section className="mt-4 bg-white rounded-lg shadow-warm-lg overflow-hidden">
+        <section className="mt-4 bg-white rounded-lg shadow-card overflow-hidden">
           <h2 className="text-sm font-medium text-dark px-4 py-2.5 bg-background-warm/50">Logins in Supabase without access</h2>
           <ul className="divide-y divide-background-warm">
             {unadded.map(login => (

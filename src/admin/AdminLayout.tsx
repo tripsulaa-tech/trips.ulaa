@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
+  CalendarCheck,
   House as Home,
   Briefcase,
   BookOpen,
@@ -462,6 +463,13 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
         ref={navRef}
         onScroll={e => writeNavScroll(e.currentTarget.scrollTop)}
         className={`flex-1 space-y-0.5 overflow-y-auto app-scroll ${collapsed ? 'px-2' : 'px-4'}`}>
+        {role === 'sales' && (
+          <NavLink to="/admin/sales-desk" title="Sales Desk" aria-label="Sales Desk"
+            onClick={e => { guardNavigate?.(e, onNavigate); if (!e.defaultPrevented) onNavigate(); }}
+            className={({ isActive }) => `flex items-center rounded-md font-medium gap-3 py-3 ${collapsed ? 'justify-center' : 'px-3 ml-5'} ${isActive ? 'bg-primary text-white' : 'text-dark hover:bg-background-warm'}`}>
+            <CalendarCheck size={20} />{!collapsed && 'Sales Desk'}
+          </NavLink>
+        )}
         {/* Ungrouped items (Dashboard by default). */}
         {navOrder.top.map(label => renderRow(label, 'top'))}
 

@@ -192,9 +192,9 @@ function TripsRoute() {
 }
 
 function AdminRoute({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, role, loading } = useAuth();
   if (loading) return <PageLoader />;
-  if (user) return <Navigate to="/admin/dashboard" replace />;
+  if (user) return <Navigate to={role === 'sales' ? '/admin/sales-desk' : '/admin/dashboard'} replace />;
   return <>{children}</>;
 }
 
@@ -229,6 +229,9 @@ export default function AppRouter() {
             {/* Admin Routes */}
             <Route path="/admin" element={
               <AdminRoute><AdminLogin /></AdminRoute>
+            } />
+            <Route path="/admin/sales-desk" element={
+              <ProtectedRoute><AdminDashboard deskOnly /></ProtectedRoute>
             } />
             <Route path="/admin/dashboard" element={
               <ProtectedRoute><AdminDashboard /></ProtectedRoute>

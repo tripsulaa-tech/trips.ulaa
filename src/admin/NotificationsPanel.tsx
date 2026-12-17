@@ -5,6 +5,7 @@ import {
   EnvelopeSimpleOpen as MailCheck,
   Tray as Inbox,
 } from '@phosphor-icons/react';
+import { useToast } from '../components/ui/useToast';
 import { supabase } from '../services/supabase';
 import { getNotifications, getUnreadNotificationCount, markNotificationRead, markAllNotificationsRead } from '../services/api';
 import { formatDate } from '../utils/utils-index';
@@ -24,6 +25,7 @@ function timeAgo(dateStr: string): string {
 
 export default function NotificationsPanel() {
   const navigate = useNavigate();
+  const toast = useToast();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<AdminNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -49,18 +51,33 @@ export default function NotificationsPanel() {
   // Initial unread count + realtime subscription (new rows and read-state changes)
   useEffect(() => {
     loadCount();
+    window.addEventListener('focus', loadCount);
+    const timer = window.setInterval(loadCount, 60000);
 
     const channel = supabase
       .channel('admin-notifications')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, () => {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, payload => {
+        if (payload.eventType === 'INSERT') {
+          const item = payload.new as AdminNotification;
+          if (item.type === 'lead_follow_up_due' || item.type === 'booking_follow_up_due') {
+            toast.warning(item.body || 'Follow-up due', {
+              title: item.title, duration: 15000,
+              action: { label: 'Open', onClick: () => navigate(item.link || '/admin/enquiries') },
+            });
+          }
+        }
         loadCount();
         // Keep an already-open panel in sync too
         if (panelRef.current) loadList();
       })
       .subscribe();
 
-    return () => { supabase.removeChannel(channel); };
-  }, []);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', loadCount);
+      supabase.removeChannel(channel);
+    };
+  }, [navigate, toast]);
 
   // Fetch the list the first time the panel is opened
   useEffect(() => {

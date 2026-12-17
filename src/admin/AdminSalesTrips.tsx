@@ -145,7 +145,7 @@ export default function AdminSalesTrips() {
           <p className="text-sm text-dark-muted mt-1">New trips show up here as soon as they're published.</p>
         </div>
       ) : (
-        <ul className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-5">
+        <ul className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-3 sm:gap-4">
           {sellable.map(trip => {
             const { activePrice, isEarlyBird, isSpecialOffer } = getActivePrice(
               trip.price,
@@ -162,7 +162,7 @@ export default function AdminSalesTrips() {
             return (
               <li key={trip.id} className="bg-white rounded-lg shadow-card p-3 sm:p-4 flex flex-col gap-3">
                 <div className="flex gap-3 sm:gap-4">
-                  <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-md overflow-hidden bg-background-warm shrink-0">
+                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-md overflow-hidden bg-background-warm shrink-0">
                     {trip.cover_image && (
                       <img src={trip.cover_image} alt="" className="w-full h-full object-cover" loading="lazy" decoding="async" />
                     )}
@@ -171,7 +171,7 @@ export default function AdminSalesTrips() {
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="font-display text-base sm:text-lg font-bold text-dark leading-snug">{trip.title}</h3>
                       {comingSoon && (
-                        <span className="shrink-0 text-2xs font-semibold px-2 py-0.5 rounded-md bg-secondary/15 text-secondary whitespace-nowrap">
+                        <span className="shrink-0 text-2xs font-semibold px-2 py-0.5 rounded-md bg-warning-bg text-warning-fg whitespace-nowrap">
                           Coming soon
                         </span>
                       )}
@@ -210,6 +210,12 @@ export default function AdminSalesTrips() {
                     )}
                   </div>
                 </div>
+
+                {!!trip.total_seats && (
+                  <div className="mt-auto h-1.5 rounded-full bg-background-warm overflow-hidden" aria-hidden="true">
+                    <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, 100 - (left / trip.total_seats) * 100)}%` }} />
+                  </div>
+                )}
 
                 <div className="flex gap-2">
                   <a
