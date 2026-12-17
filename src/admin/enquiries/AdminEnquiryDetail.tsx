@@ -1108,6 +1108,7 @@ export default function AdminEnquiryDetail() {
 
       <AdminEnquiryCancelModal
         isOpen={cancelOpen}
+        enquiry={enquiry}
         onClose={() => setCancelOpen(false)}
         cancelReason={cancelReason}
         setCancelReason={setCancelReason}

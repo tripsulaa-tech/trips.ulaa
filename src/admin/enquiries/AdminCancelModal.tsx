@@ -8,8 +8,8 @@ import Select from '../../components/ui/Select';
 import { useConfirm } from '../../components/ui/useConfirm';
 import { parseNonNegative, CANCELLATION_REASON_OPTIONS } from './AdminEnquiryCommon';
 import type { CancellationReason, Enquiry } from '../../types/types-index';
-import { formatPrice } from '../../utils/utils-index';
 import { inputClass } from './AdminEnquiriesShared';
+import AdminCancelRefundSummary from './AdminCancelRefundSummary';
 
 export default function CancelModal({
   cancelTarget,
@@ -69,7 +69,7 @@ export default function CancelModal({
           </div>
 
           <p className="text-sm text-dark-muted">
-            This frees the seat immediately. {cancelTarget.amount_paid > 0 && `Paid so far: ${formatPrice(cancelTarget.amount_paid)}. `}
+            This frees the seat immediately.
             Amount paid stays on record; track refunds from the Payment screen.
           </p>
 
@@ -126,6 +126,8 @@ export default function CancelModal({
               <span className="block text-2xs text-dark-muted">No-shows forfeit the full amount per policy. Refund is locked at ₹0.</span>
             </span>
           </label>
+
+          <AdminCancelRefundSummary enquiry={cancelTarget} thirdPartyCharges={cancelCharges} isNoShow={cancelIsNoShow} />
 
           <div>
             <label htmlFor="cancel-notes" className="block text-sm font-medium text-dark mb-1">Notes (optional)</label>

@@ -2,11 +2,13 @@
 import Modal from '../../components/ui/Modal';
 import Button from '../../components/ui/Button';
 import Select from '../../components/ui/Select';
-import type { CancellationReason } from '../../types/types-index';
+import AdminCancelRefundSummary from './AdminCancelRefundSummary';
+import type { CancellationReason, Enquiry } from '../../types/types-index';
 import { parseNonNegative, CANCELLATION_REASON_OPTIONS } from './AdminEnquiryCommon';
 
 interface AdminEnquiryCancelModalProps {
   isOpen: boolean;
+  enquiry: Enquiry;
   onClose: () => void;
   cancelReason: CancellationReason | '';
   setCancelReason: (reason: CancellationReason | '') => void;
@@ -21,7 +23,7 @@ interface AdminEnquiryCancelModalProps {
 }
 
 export default function AdminEnquiryCancelModal({
-  isOpen, onClose, cancelReason, setCancelReason, cancelCharges, setCancelCharges,
+  isOpen, enquiry, onClose, cancelReason, setCancelReason, cancelCharges, setCancelCharges,
   cancelIsNoShow, setCancelIsNoShow, cancelNotes, setCancelNotes, cancelling, onConfirm,
 }: AdminEnquiryCancelModalProps) {
   return (
@@ -57,6 +59,7 @@ export default function AdminEnquiryCancelModal({
             <span className="block text-2xs text-dark-muted">No refund is given for no-shows, per policy.</span>
           </span>
         </label>
+        {isOpen && <AdminCancelRefundSummary enquiry={enquiry} thirdPartyCharges={cancelCharges} isNoShow={cancelIsNoShow} />}
         <div>
           <label htmlFor="ed-cancel-notes" className="block text-sm font-medium text-dark mb-1">Notes (optional)</label>
           <textarea
