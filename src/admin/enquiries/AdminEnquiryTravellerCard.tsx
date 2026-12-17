@@ -1,3 +1,4 @@
+import { usePermissions } from '../../context/useAuth';
 // Traveller & Trip info sidebar card — split out of AdminEnquiryDetail.tsx.
 // The pencil icon turns Full Name/Phone/Email/City/Age/Trip into inline
 // inputs right in their existing spots (same layout as the read-only view,
@@ -63,6 +64,8 @@ export default function AdminEnquiryTravellerCard({
   enquiry, isGeneralContactMessage, editing, editForm, setEditForm, editTouched, setEditTouched,
   trips, savingEdit, onStartEdit, onCancelEdit, onSaveEdit,
 }: AdminEnquiryTravellerCardProps) {
+  const { can } = usePermissions();
+  const canChangeTrip = can('payments') || (!enquiry.booking_id && !enquiry.has_payment);
   const srcCfg = SOURCE_CONFIG[enquiry.source] || SOURCE_CONFIG.other;
 
   // Same validators (and error copy) as the public BookingForm — see
@@ -249,7 +252,7 @@ export default function AdminEnquiryTravellerCard({
             </span>
             <div className="min-w-0 flex-1">
               <label htmlFor="eq-detail-edit-trip" className="text-dark-muted text-xs">Trip</label>
-              {editing ? (
+              {editing && canChangeTrip ? (
                 <div className="mt-0.5">
                   <Select
                     inputId="eq-detail-edit-trip"
@@ -260,7 +263,7 @@ export default function AdminEnquiryTravellerCard({
                   />
                   {editForm.trip_id !== (enquiry.trip_id || '') && (
                     <p className="text-2xs text-warning-fg bg-warning-bg rounded px-2 py-1.5 mt-1.5">
-                      Changing the trip doesn't update an already-tracked total amount - open Payment afterwards to re-check the price for the new trip.
+                      {can('payments') ? 'Check the price in Payment after changing the trip.' : 'The new trip’s price will apply automatically.'}
                     </p>
                   )}
                 </div>
@@ -399,7 +402,7 @@ export default function AdminEnquiryTravellerCard({
             </span>
             <div className="min-w-0 flex-1">
               <label htmlFor="eq-detail-edit-package" className="text-dark-muted text-xs">Price Tier</label>
-              {editing && !enquiry.booking_id ? (
+              {editing && can('payments') && !enquiry.booking_id ? (
                 <div className="mt-0.5">
                   <Select
                     inputId="eq-detail-edit-package"
@@ -437,7 +440,7 @@ export default function AdminEnquiryTravellerCard({
                 </span>
                 <div className="min-w-0 flex-1">
                   <label htmlFor="eq-detail-edit-trip-package" className="text-dark-muted text-xs">Trip Package</label>
-                  {editing && tripPackages.length > 0 ? (
+                  {editing && canChangeTrip && tripPackages.length > 0 ? (
                     <div className="mt-0.5">
                       <Select
                         inputId="eq-detail-edit-trip-package"

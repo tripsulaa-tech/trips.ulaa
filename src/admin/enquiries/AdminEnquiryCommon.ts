@@ -488,7 +488,7 @@ export function listStatusBadge(e: Enquiry) {
 // journey_stage hasn't been refreshed since that migration landed.
 export function isNotInterested(e: Enquiry): boolean {
   if (e.journey_stage === 'not_interested') return true;
-  return e.status === 'closed' && !e.cancelled_at && (e.amount_paid || 0) <= 0 && !e.booking_id;
+  return e.status === 'closed' && !e.cancelled_at && !(e.has_payment ?? e.amount_paid > 0) && !e.booking_id;
 }
 
 // Whether "Not Interested" is a valid action on this enquiry right now —
@@ -499,7 +499,7 @@ export function isNotInterested(e: Enquiry): boolean {
 // inline quick-action button in both AdminEnquiries.tsx and
 // AdminEnquiryDetail.tsx so the eligibility rule can't drift between them.
 export function canMarkNotInterested(e: Enquiry): boolean {
-  return !e.cancelled_at && !e.booking_id && (e.amount_paid || 0) <= 0 && !isNotInterested(e);
+  return !e.cancelled_at && !e.booking_id && !(e.has_payment ?? e.amount_paid > 0) && !isNotInterested(e);
 }
 
 // Whether a follow-up reminder can be set on this enquiry right now — while
@@ -518,9 +518,38 @@ export function canSetFollowUp(e: Enquiry): boolean {
   return e.journey_stage === 'contacted' || e.journey_stage === 'advance_pending' || e.journey_stage === 'advance_paid';
 }
 
+const indiaDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' });
+
+// The filter is a daily worklist. Count each customer once even if both
+// reminders are due. Timed push delivery is handled by the scheduler.
+export function hasDueFollowUp(e: Enquiry): boolean {
+  const next = nextReminderDate(e);
+  return !!next && next <= indiaDate.format(new Date());
+}
+
+function activeReminder(e: Enquiry): boolean {
+  return !e.deleted_at && !e.cancelled_at && !e.is_no_show && e.booking_state !== 'cancelled' &&
+    !['cancelled', 'completed', 'not_interested'].includes(e.journey_stage) &&
+    !['completed', 'cancelled'].includes(e.booking_status ?? '');
+}
+
+function bookingReminderDate(e: Enquiry) {
+  if (!e.booking_follow_up_at || !activeReminder(e)) return null;
+  const settled = e.is_paid || e.sales_payment_status === 'paid' || e.booking_status === 'fully_paid' ||
+    ['fully_paid', 'checked_in'].includes(e.journey_stage) ||
+    (Number(e.total_amount) > 0 && e.amount_paid >= Number(e.total_amount));
+  return settled && e.booking_follow_up_type === 'balance_payment' ? null : e.booking_follow_up_at;
+}
+
+export function nextReminderDate(e: Enquiry) {
+  const lead = e.status === 'contacted' && activeReminder(e) ? e.follow_up_at : null;
+  const booking = bookingReminderDate(e);
+  return lead && booking ? (lead < booking ? lead : booking) : lead || booking;
+}
+
 // Shared escalating-urgency computation behind both followUpStatus() and
 // bookingFollowUpStatus() below: parses a `YYYY-MM-DD` date-only string
-// (no time component) as a local date, compares it to today at midnight,
+// (no time component) against today's date in India,
 // and returns the overdue/due-today/upcoming color + isDue/isOverdue flags
 // both chips render with. Callers layer their own label text (a bare date
 // vs. a Booking Follow-up type + date) on top via `labels`. Pulled out so
@@ -529,12 +558,8 @@ function computeDueStatus(
   dateStr: string,
   labels: { overdue: (dateLabel: string) => string; today: string; upcoming: (dateLabel: string) => string }
 ): { label: string; color: string; isDue: boolean; isOverdue: boolean } {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const [y, m, d] = dateStr.split('-').map(Number);
-  const target = new Date(y, (m || 1) - 1, d || 1);
-  const diffDays = Math.round((target.getTime() - today.getTime()) / 86400000);
-  const dateLabel = formatDate(dateStr, { day: 'numeric', month: 'short', year: undefined });
+  const diffDays = (Date.parse(dateStr) - Date.parse(indiaDate.format(new Date()))) / 86400000;
+  const dateLabel = formatDate(dateStr, { day: 'numeric', month: 'short', year: undefined, timeZone: 'Asia/Kolkata' });
   if (diffDays < 0) return { label: labels.overdue(dateLabel), color: 'bg-danger-bg text-danger-fg', isDue: true, isOverdue: true };
   if (diffDays === 0) return { label: labels.today, color: 'bg-warning-bg text-warning-fg', isDue: true, isOverdue: false };
   return { label: labels.upcoming(dateLabel), color: 'bg-info-bg text-info-fg', isDue: false, isOverdue: false };
@@ -547,7 +572,7 @@ function computeDueStatus(
 // today regardless of what time the admin looks. Returns null when there's
 // no reminder set, so callers can skip rendering the chip entirely.
 export function followUpStatus(e: Enquiry): { label: string; color: string; icon: typeof CalendarClock; isDue: boolean; isOverdue: boolean } | null {
-  if (!e.follow_up_at) return null;
+  if (!e.follow_up_at || e.status !== 'contacted' || !activeReminder(e)) return null;
   const status = computeDueStatus(e.follow_up_at, {
     overdue: (dateLabel) => `Overdue · ${dateLabel}`,
     today: 'Follow up today',
@@ -620,7 +645,7 @@ export function availableBookingFollowUpTypes(e: Enquiry): BookingFollowUpType[]
 // of a bare date, since that's the whole point of carrying a type here.
 // Returns null when no Booking Follow-up is set.
 export function bookingFollowUpStatus(e: Enquiry): { label: string; color: string; icon: typeof CalendarClock; isDue: boolean; isOverdue: boolean } | null {
-  if (!e.booking_follow_up_at) return null;
+  if (!bookingReminderDate(e) || !e.booking_follow_up_at) return null;
   const typeLabel = e.booking_follow_up_type ? BOOKING_FOLLOW_UP_TYPE_CONFIG[e.booking_follow_up_type].label : 'Booking Follow-up';
   const status = computeDueStatus(e.booking_follow_up_at, {
     overdue: (dateLabel) => `${typeLabel} · Overdue · ${dateLabel}`,

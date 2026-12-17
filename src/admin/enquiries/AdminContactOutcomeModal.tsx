@@ -4,6 +4,7 @@ import Modal from '../../components/ui/Modal';
 import Select from '../../components/ui/Select';
 import DatePicker from '../../components/ui/DatePicker';
 import TimePicker from '../../components/ui/TimePicker';
+import { usePermissions } from '../../context/useAuth';
 import { useConfirm } from '../../components/ui/useConfirm';
 import {
   CONTACT_OUTCOME_CONFIG, CONTACT_OUTCOME_OPTIONS, NOT_INTERESTED_REASON_OPTIONS,
@@ -37,6 +38,7 @@ export default function ContactOutcomeModal({
   saving: boolean;
 }) {
   const confirm = useConfirm();
+  const { can } = usePermissions();
   const [outcome, setOutcome] = useState<ContactOutcome>('interested');
   const [notes, setNotes] = useState('');
   const [followUpAt, setFollowUpAt] = useState('');
@@ -96,7 +98,9 @@ export default function ContactOutcomeModal({
               onChange={val => setOutcome(val as ContactOutcome)}
               options={CONTACT_OUTCOME_OPTIONS}
             />
-            <p className="text-2xs text-dark-muted mt-1">{config.description}</p>
+            <p className="text-2xs text-dark-muted mt-1">{outcome === 'interested' && !can('payments')
+              ? 'Save to continue in the customer record. An admin handles payment.'
+              : config.description}</p>
           </div>
 
           {needsClosedReason && (

@@ -484,7 +484,7 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
               />
             ))}
 
-            {p.followUp.count > 0 && (
+            {(p.followUp.count > 0 || p.followUp.active) && (
               <button
                 type="button"
                 onClick={p.followUp.onToggle}

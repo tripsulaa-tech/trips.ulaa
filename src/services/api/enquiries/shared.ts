@@ -1,3 +1,4 @@
+import { getSessionRole } from '../../../context/permissions';
 import { supabase } from '../../supabase';
 import type { Enquiry, JourneyStage } from '../../../types/types-index';
 
@@ -153,15 +154,28 @@ export function computeJourneyStage(e: {
 // 'cancelled') calls this once it's done, instead of trying to compute the
 // new stage inline from values that might not reflect what a DB trigger
 // just wrote.
+// Direct table access is reserved for admin workflows. Never fall back
+// to a full enquiry read if the sales view is unavailable.
+export function enquirySource() {
+  return getSessionRole() === 'sales' ? 'sales_enquiries' : 'enquiries';
+}
+
 export async function refreshJourneyStage(enquiryId: string): Promise<Enquiry> {
   const { data: e, error } = await supabase
-    .from('enquiries')
+    .from(enquirySource())
     .select('*')
     .eq('id', enquiryId)
     .single();
   if (error) throw error;
 
-  const stage = computeJourneyStage(e);
+  // A sales action can only move unpaid leads between pre-booking stages.
+  // Never derive an existing booking's stage from redacted money fields.
+  if (e.sales_payment_status && e.has_payment) return e;
+  const stage = e.sales_payment_status
+    ? e.status === 'closed' ? 'not_interested'
+      : e.status === 'contacted' ? (e.sales_payment_status === 'not_set' ? 'contacted' : 'advance_pending')
+      : 'new_enquiry'
+    : computeJourneyStage(e);
   // booking_state is normally kept in sync by the on_enquiry_cancelled DB
   // trigger the moment cancelled_at changes (see add_booking_state.sql).
   // Recomputed here too, defensively, so a row read before that trigger
@@ -211,7 +225,7 @@ export async function refreshJourneyStage(enquiryId: string): Promise<Enquiry> {
   }
 
   const { data, error: updateError } = await supabase
-    .from('enquiries')
+    .from(enquirySource())
     .update(patch)
     .eq('id', enquiryId)
     .select()

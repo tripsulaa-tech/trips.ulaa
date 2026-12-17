@@ -536,6 +536,10 @@ export type BookingFollowUpType =
   | 'medical_declaration' | 'final_itinerary' | 'other';
 
 export interface Enquiry {
+  // The sales view supplies these flags in place of financial columns.
+  sales_payment_status?: 'not_set' | 'unpaid' | 'partial' | 'paid';
+  has_payment?: boolean;
+  advance_short?: boolean;
   id: string;
   full_name: string;
   age?: number;

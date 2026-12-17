@@ -5,6 +5,7 @@
 import type { CSSProperties } from 'react';
 import type { CoverImageCrop } from '../types/types-index';
 
+import { whatsAppUrl } from './formatPhone';
 import { WHATSAPP_DEFAULT_MESSAGE } from '../constants/site';
 import { isManagedUrl } from './storageUrls';
 /** Format a number as Indian Rupees, e.g. 39999 -> "₹39,999" */
@@ -355,14 +356,7 @@ export function getCoverImageStyle(crop?: CoverImageCrop | null): CSSProperties 
 
 /** WhatsApp link */
 export function getWhatsAppLink(phone: string, message?: string): string {
-  // wa.me only accepts digits. The hardcoded business number this was
-  // originally written for is already digits-only, but phone numbers
-  // pulled from enquiry/waitlist rows can contain '+', spaces, or dashes
-  // (see the phone input patterns in BookingForm/WaitlistForm), which
-  // would otherwise produce a broken link.
-  const digitsOnly = phone.replace(/\D/g, '');
-  const encoded = encodeURIComponent(message || WHATSAPP_DEFAULT_MESSAGE);
-  return `https://wa.me/${digitsOnly}?text=${encoded}`;
+  return whatsAppUrl(phone, encodeURIComponent(message || WHATSAPP_DEFAULT_MESSAGE));
 }
 
 /**

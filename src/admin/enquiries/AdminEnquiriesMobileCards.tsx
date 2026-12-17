@@ -133,7 +133,7 @@ export default function AdminEnquiriesMobileCards({
               }`}
             >
               <div className={`w-full flex items-center gap-1.5 px-3 py-2.5 ${clr ? clr.row : ''}`}>
-                <label className="shrink-0 flex items-center justify-center w-11 h-11 cursor-pointer">
+                {can('bulkEnquiries') && (<label className="shrink-0 flex items-center justify-center w-11 h-11 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={selectedIds.has(e.id)}
@@ -141,7 +141,7 @@ export default function AdminEnquiriesMobileCards({
                     aria-label={`Select ${e.full_name}`}
                     className="w-5 h-5 rounded border-background-warm accent-primary cursor-pointer"
                   />
-                </label>
+                </label>)}
               <button
                 onClick={() => setExpandedId(isOpen ? null : e.id)}
                 aria-expanded={isOpen}
@@ -193,11 +193,12 @@ export default function AdminEnquiriesMobileCards({
                 </div>
                 <p className="text-dark-muted text-xs truncate mt-0.5">{e.phone}</p>
                 <div className="w-full flex items-center flex-nowrap gap-1.5 mt-1.5 overflow-x-auto no-scrollbar">
-                  {paymentFilterKey(e) === 'partial' && paymentBalance(e) != null && (
+                  {can('payments') && paymentFilterKey(e) === 'partial' && paymentBalance(e) != null && (
                     <span className="inline-flex items-center text-2xs font-button font-semibold px-1.5 py-0.5 rounded-md whitespace-nowrap bg-success-bg text-success-fg shrink-0">
                       Due {formatPrice(paymentBalance(e)!)}
                     </span>
                   )}
+                  {!can('payments') && <span className={`text-xs rounded-md px-2 py-1 ${paymentStatus(e).color}`}>{paymentStatus(e).label}</span>}
                   {e.group_size && e.group_size > 1 ? (
                     <span
                       title={`${groupLabel(e)} - part of a group booking of ${e.group_size}`}
@@ -417,9 +418,9 @@ export default function AdminEnquiriesMobileCards({
                     >
                       <div className="min-w-0">
                         <p className="text-dark-muted text-xs">Payment</p>
-                        <p className="text-dark text-sm font-medium truncate">
+                        {can('payments') && (<p className="text-dark text-sm font-medium truncate">
                           {formatPrice(e.amount_paid || 0)}{e.total_amount ? ` / ${formatPrice(e.total_amount)}` : ''}
-                        </p>
+                        </p>)}
                       </div>
                       <span className={`shrink-0 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${paymentStatus(e).color}`}>
                         {paymentStatus(e).label}
@@ -432,9 +433,9 @@ export default function AdminEnquiriesMobileCards({
                     >
                       <div className="min-w-0">
                         <p className="text-dark-muted text-xs">Payment</p>
-                        <p className="text-dark text-sm font-medium truncate">
+                        {can('payments') && (<p className="text-dark text-sm font-medium truncate">
                           {formatPrice(e.amount_paid || 0)}{e.total_amount ? ` / ${formatPrice(e.total_amount)}` : ''}
-                        </p>
+                        </p>)}
                       </div>
                       <span className={`shrink-0 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${paymentStatus(e).color}`}>
                         {paymentStatus(e).label}
@@ -449,13 +450,13 @@ export default function AdminEnquiriesMobileCards({
                     </div>
                   )}
 
-                  {paymentFilterKey(e) === 'partial' && paymentBalance(e) != null && (
+                  {can('payments') && paymentFilterKey(e) === 'partial' && paymentBalance(e) != null && (
                     <div className="bg-warning-bg rounded-md px-3 py-2">
                       <p className="text-warning-fg text-xs font-medium">Balance due: {formatPrice(paymentBalance(e)!)}</p>
                     </div>
                   )}
 
-                  {refundStatus(e) && (
+                  {can('payments') && refundStatus(e) && (
                     <div className={`rounded-md px-3 py-2 ${refundStatus(e)!.color}`}>
                       <p className="text-xs font-medium">{refundStatus(e)!.label}</p>
                     </div>
@@ -531,20 +532,20 @@ export default function AdminEnquiriesMobileCards({
                       into an unreadable row. Kebab stays shrink-0 so it
                       never grows/shrinks with the wrap. */}
                   <div className="flex items-center gap-2 pt-3 flex-wrap">
-                    {(followUpStatus(e) || canSetFollowUp(e) || bookingFollowUpStatus(e) || canSetBookingFollowUp(e)) && (
-                      <Button
-                        variant={
-                          followUpStatus(e)?.isOverdue || bookingFollowUpStatus(e)?.isOverdue ? 'outlineDanger'
-                          : followUpStatus(e) || bookingFollowUpStatus(e) ? 'secondary'
-                          : 'primary'
-                        }
-                        size="sm"
-                        onClick={() => (followUpStatus(e) || canSetFollowUp(e) ? openFollowUpModal(e) : setBookingFollowUpTarget(e))}
-                        disabled={updating === e.id}
-                        className="flex-1 min-w-[140px] text-xs !gap-1.5 whitespace-nowrap"
-                      >
-                        <CalendarClock size={14}  aria-hidden="true" />
-                        {followUpStatus(e)?.label || bookingFollowUpStatus(e)?.label || 'Set Follow-up'}
+                    {(followUpStatus(e) || canSetFollowUp(e)) && (
+                      <Button variant={followUpStatus(e)?.isOverdue ? 'outlineDanger' : 'secondary'} size="sm"
+                        onClick={() => openFollowUpModal(e)} disabled={updating === e.id}
+                        className="flex-1 min-w-[140px] text-xs !gap-1.5">
+                        <CalendarClock size={14} aria-hidden="true" />
+                        {followUpStatus(e)?.label || 'Set callback'}
+                      </Button>
+                    )}
+                    {(bookingFollowUpStatus(e) || canSetBookingFollowUp(e)) && (
+                      <Button variant={bookingFollowUpStatus(e)?.isOverdue ? 'outlineDanger' : 'secondary'} size="sm"
+                        onClick={() => setBookingFollowUpTarget(e)} disabled={updating === e.id}
+                        className="flex-1 min-w-[140px] text-xs !gap-1.5 !whitespace-normal">
+                        <CalendarClock size={14} aria-hidden="true" />
+                        {bookingFollowUpStatus(e)?.label || 'Set booking reminder'}
                       </Button>
                     )}
                     {nma && (

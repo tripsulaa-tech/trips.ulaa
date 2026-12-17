@@ -8,7 +8,8 @@ import { TableHeaderBar, TablePagination } from '../components/ui/DataTableChrom
 import { WhatsAppIcon } from '../components/icons/WhatsAppIcon';
 import type { Enquiry, UpcomingTrip, WaitlistEntry } from '../types/types-index';
 import { salesQueues, localDay, localClock, daysAway, waitlistTasks, tabs, type Tab } from './salesQueues';
-import { getWhatsAppLink } from '../utils/utils-index';
+import { whatsAppUrl } from '../utils/formatPhone';
+
 import { useConfirm } from '../components/ui/useConfirm';
 import { useEnquiryStatusActions } from './enquiries/useEnquiryStatusActions';
 import ContactOutcomeModal from './enquiries/AdminContactOutcomeModal';
@@ -16,6 +17,10 @@ import FollowUpModal, { BookingFollowUpModal } from './enquiries/AdminEnquiryFol
 import {
   BOOKING_FOLLOW_UP_TYPE_CONFIG, canSetBookingFollowUp, canSetFollowUp,
 } from './enquiries/AdminEnquiryCommon';
+
+function getWhatsAppLink(phone: string, message: string) {
+  return whatsAppUrl(phone, encodeURIComponent(message));
+}
 
 const PAGE = 10;
 const ICONS = { today: Sun, new: UserPlus, follow: PhoneCall, reminders: Bell, waitlist: ListChecks, payment: CurrencyInr };
@@ -147,7 +152,7 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
             const period = gap < 0 ? 'Overdue' : gap === 0 ? 'Today' : gap <= 7 ? 'Next 7 days' : 'Later';
             const untilDue = e.balance_due_date ? daysAway(e.balance_due_date, today) : 0;
             const waiting = now.getTime() - Date.parse(e.created_at) >= 86400000;
-            const log = !e.amount_paid && ['new_enquiry', 'contacted', 'advance_pending'].includes(e.journey_stage);
+            const log = !(e.has_payment ?? e.amount_paid > 0) && ['new_enquiry', 'contacted', 'advance_pending'].includes(e.journey_stage);
             const callback = canSetFollowUp(e);
             const booking = canSetBookingFollowUp(e);
             const subject = e.trip_title || 'your trip';
@@ -169,7 +174,7 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
                     <Link className="font-semibold text-dark hover:text-primary truncate" to={'/admin/enquiries/' + e.id}>{e.full_name}</Link>
                     {(tab === 'follow' || tab === 'reminders') && !unscheduled && <span className={chip + (gap < 0 ? 'bg-danger-bg text-danger-fg' : 'bg-info-bg text-info-fg')}>{period}</span>}
                     {e.status === 'new' && <span className={chip + (waiting ? 'bg-danger-bg text-danger-fg' : 'bg-success-bg text-success-fg')}>{waiting ? 'Waiting 24h+' : 'New'}</span>}
-                    {payment && <span className={chip + 'bg-warning-bg text-warning-fg'}>{payment === 'Part paid' && e.amount_paid < e.booking_amount ? 'Advance part paid' : payment === 'Unpaid' ? 'Advance pending' : payment}</span>}
+                    {payment && <span className={chip + 'bg-warning-bg text-warning-fg'}>{payment === 'Part paid' && (e.advance_short ?? e.amount_paid < e.booking_amount) ? 'Advance part paid' : payment === 'Unpaid' ? 'Advance pending' : payment}</span>}
                   </div>
                   <p className="text-xs text-dark break-words">{e.trip_title || 'General enquiry'}{e.departure_date && ', departs ' + dateFormat.format(new Date(e.departure_date + 'T12:00:00'))}</p>
                   <p className="text-xs text-dark-muted break-words">{e.phone || 'No phone'}{e.booking_id && ', ' + e.booking_id}</p>

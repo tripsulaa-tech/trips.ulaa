@@ -12,7 +12,7 @@ import { CheckCircle as CheckCircle2, Clock, CurrencyInr as IndianRupee, FileTex
 import Button from '../../components/ui/Button';
 import type { Enquiry, Payment } from '../../types/types-index';
 import { formatPrice } from '../../utils/utils-index';
-import { isForfeited } from './AdminEnquiriesShared';
+import { isForfeited, paymentStatus } from './AdminEnquiriesShared';
 import { BookingLifecycleStepper } from './AdminEnquiryLifecycle';
 import PaymentFormFields from './PaymentFormFields';
 import type { PaymentErrors } from './PaymentFormFields';
@@ -49,6 +49,20 @@ export default function AdminEnquiryJourneyCard({
   payments, paymentsLoading, togglingNoShow, onToggleNoShow, getTripPrice, getTripChildFareAmount,
   readOnly = false,
 }: AdminEnquiryJourneyCardProps) {
+  if (readOnly && (enquiry.booking_id || enquiry.has_payment || enquiry.amount_paid > 0)) {
+    return (
+      <section className="bg-white rounded-lg shadow-card p-4 sm:p-5 space-y-3">
+        <h3 className="font-display font-bold text-dark">Booking Journey</h3>
+        <BookingLifecycleStepper enquiry={enquiry} />
+        <p className="text-sm text-dark">
+          {enquiry.cancelled_at ? 'Cancelled' : paymentStatus(enquiry).label}
+          {!enquiry.cancelled_at && enquiry.balance_due_date && !enquiry.is_paid &&
+            ['partial', 'unpaid'].includes(enquiry.sales_payment_status ?? '') &&
+            ' · Balance due ' + enquiry.balance_due_date}
+        </p>
+      </section>
+    );
+  }
   if (enquiry.booking_id) {
     const totalAmount = enquiry.total_amount || 0;
     const paidAmount = enquiry.amount_paid || 0;

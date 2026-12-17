@@ -66,6 +66,7 @@ const emptyPaymentForm: PaymentForm = {
 
 export default function AdminEnquiryDetail() {
   const { can } = usePermissions();
+  const canViewPayments = can('payments');
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const confirm = useConfirm();
@@ -157,9 +158,10 @@ export default function AdminEnquiryDetail() {
   }, [id]);
 
   useEffect(() => {
-    if (!enquiry) {
+    if (!enquiry || !canViewPayments) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- clearing stale payments immediately on enquiry change, ahead of the async fetch below
       setPayments([]);
+      setPaymentsLoading(false);
       return;
     }
     let cancelled = false;
@@ -172,7 +174,7 @@ export default function AdminEnquiryDetail() {
       })
       .finally(() => { if (!cancelled) setPaymentsLoading(false); });
     return () => { cancelled = true; };
-  }, [enquiry?.id]); // eslint-disable-line react-hooks/exhaustive-deps -- only enquiry.id is read; re-fetching on every enquiry reference change (e.g. every load() call) would refetch unnecessarily
+  }, [enquiry?.id, canViewPayments]); // eslint-disable-line react-hooks/exhaustive-deps -- only enquiry.id is read; re-fetching on every enquiry reference change (e.g. every load() call) would refetch unnecessarily
 
   // Activity Timeline (CRM spec section 14) — re-fetched every time `load()`
   // sets a fresh `enquiry` object, same trigger as the payments effect
@@ -731,7 +733,7 @@ export default function AdminEnquiryDetail() {
       // Interested is the one outcome that moves towards a booking — open
       // Track Payment right away so the admin can record the advance in
       // one flow, same as the old auto-open-on-Contacted behaviour.
-      if (result.outcome === 'interested') {
+      if (canViewPayments && result.outcome === 'interested') {
         openPayment();
       }
     } catch (err) {
@@ -1052,7 +1054,7 @@ export default function AdminEnquiryDetail() {
       </div>
 
       <AdminEnquiryPaymentModal
-        isOpen={paymentOpen}
+        isOpen={canViewPayments && paymentOpen}
         onClose={() => setPaymentOpen(false)}
         enquiry={enquiry}
         paymentForm={paymentForm}

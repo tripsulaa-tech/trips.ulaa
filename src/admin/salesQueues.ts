@@ -7,7 +7,7 @@ export async function loadSalesEnquiries(): Promise<Enquiry[]> {
   const rows: Enquiry[] = [];
   const size = 500;
   for (;;) {
-    const { data, error } = await supabase.from('enquiries').select('*')
+    const { data, error } = await supabase.from('sales_enquiries').select('*')
       .is('deleted_at', null).order('created_at', { ascending: false }).order('id')
       .range(rows.length, rows.length + size - 1);
     if (error) throw error;
@@ -73,17 +73,18 @@ export function salesQueues(enquiries: Enquiry[], today: string, trips: Upcoming
     if (e.deleted_at || e.cancelled_at || e.is_no_show || e.booking_state === 'cancelled' ||
         ['cancelled', 'completed'].includes(e.booking_status ?? '') ||
         ['not_interested', 'cancelled', 'completed'].includes(e.journey_stage)) continue;
-    const paid = e.is_paid || e.booking_status === 'fully_paid' ||
+    const received = e.has_payment ?? e.amount_paid > 0;
+    const paid = e.sales_payment_status === 'paid' || e.is_paid || e.booking_status === 'fully_paid' ||
       ['fully_paid', 'checked_in'].includes(e.journey_stage) ||
       (Number(e.total_amount) > 0 && Number(e.amount_paid) >= Number(e.total_amount));
-    if (e.status === 'closed' && !paid && !e.amount_paid) continue;
-    const fresh = !paid && !e.amount_paid && e.status === 'new';
+    if (e.status === 'closed' && !paid && !received) continue;
+    const fresh = !paid && !received && e.status === 'new';
     const departure = e.departure_date || starts.get(e.trip_id || '');
-    const payment = (!departure || departure >= today) && !paid && !fresh && (Number(e.total_amount) > 0 ||
+    const payment = (!departure || departure >= today) && !paid && !fresh && (e.sales_payment_status === 'unpaid' || e.sales_payment_status === 'partial' || Number(e.total_amount) > 0 ||
       ['advance_pending', 'balance_pending'].includes(e.journey_stage))
-      ? (e.amount_paid > 0 ? 'Part paid' : 'Unpaid') : '';
+      ? (received ? 'Part paid' : 'Unpaid') : '';
     const lead = !paid && !fresh && canSetFollowUp(e);
-    const unscheduled = lead && !e.follow_up_at && !e.booking_follow_up_at && !e.amount_paid;
+    const unscheduled = lead && !e.follow_up_at && !e.booking_follow_up_at && !received;
     const callback = e.follow_up_at ? e.follow_up_at + (e.follow_up_time || '') : '';
     // Payment can clear before a saved collection reminder. Keep document
     // reminders on paid bookings, but don't prompt another payment call.

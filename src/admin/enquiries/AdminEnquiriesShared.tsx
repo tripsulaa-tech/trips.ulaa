@@ -180,17 +180,18 @@ export const BULK_FOOD_OPTIONS = [
 // per policy), so it's "Forfeited" rather than a partial payment with a
 // balance still due.
 export function isForfeited(e: Enquiry): boolean {
-  return !!e.cancelled_at && !!e.is_no_show && (e.amount_paid || 0) > 0;
+  return !!e.cancelled_at && !!e.is_no_show && (e.has_payment ?? (e.amount_paid || 0) > 0);
 }
 
 export function paymentStatus(e: Enquiry): { label: string; color: string } {
   if (isForfeited(e)) return { label: 'Forfeited', color: 'bg-orange-100 text-orange-700' };
-  if (!e.total_amount) {
+  const key = paymentFilterKey(e);
+  if (key === 'not_set') {
     if (e.journey_stage === 'contacted') return { label: 'Needs Pricing', color: 'bg-danger-bg text-danger-fg' };
     return { label: 'Not set', color: 'bg-slate-100 text-dark-muted' };
   }
-  if (e.amount_paid <= 0) return { label: 'Unpaid', color: 'bg-danger-bg text-danger-fg' };
-  if (e.amount_paid >= e.total_amount) return { label: 'Paid in full', color: 'bg-success-bg text-success-fg' };
+  if (key === 'unpaid') return { label: 'Unpaid', color: 'bg-danger-bg text-danger-fg' };
+  if (key === 'paid') return { label: 'Paid in full', color: 'bg-success-bg text-success-fg' };
   return { label: 'Partial', color: 'bg-warning-bg text-warning-fg' };
 }
 
@@ -200,6 +201,7 @@ export function paymentBalance(e: Enquiry): number | null {
 }
 
 export function paymentFilterKey(e: Enquiry): 'paid' | 'partial' | 'unpaid' | 'not_set' {
+  if (e.sales_payment_status) return e.sales_payment_status;
   if (!e.total_amount) return 'not_set';
   if (e.amount_paid <= 0) return 'unpaid';
   if (e.amount_paid >= e.total_amount) return 'paid';
@@ -211,7 +213,7 @@ export function paymentFilterKey(e: Enquiry): 'paid' | 'partial' | 'unpaid' | 'n
 // cancellation — it's the historical record of what they paid — so
 // "booked" can't just check amount_paid > 0 anymore.
 export function isBooked(e: Enquiry): boolean {
-  return !e.cancelled_at && e.amount_paid > 0;
+  return !e.cancelled_at && (e.has_payment ?? e.amount_paid > 0);
 }
 
 // Cancelled is its own booking-filter bucket now (previously folded into

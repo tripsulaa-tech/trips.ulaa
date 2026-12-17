@@ -1,6 +1,6 @@
 import { supabase } from '../../supabase';
 import type { Enquiry, ContactOutcome, BookingFollowUpType } from '../../../types/types-index';
-import { refreshJourneyStage } from './shared';
+import { enquirySource, refreshJourneyStage } from './shared';
 import { logActivity, tripContext } from './activity';
 import { formatPrice } from '../../../utils/utils-index';
 
@@ -10,7 +10,7 @@ import { formatPrice } from '../../../utils/utils-index';
 
 export async function getEnquiries(): Promise<Enquiry[]> {
   const { data, error } = await supabase
-    .from('enquiries')
+    .from(enquirySource())
     .select('*')
     .is('deleted_at', null)
     .order('created_at', { ascending: false });
@@ -28,7 +28,7 @@ export async function updateEnquiryStatus(
   closedReason?: Enquiry['closed_reason']
 ): Promise<void> {
   const { error } = await supabase
-    .from('enquiries')
+    .from(enquirySource())
     .update({ status, closed_reason: status === 'closed' ? (closedReason ?? null) : null })
     .eq('id', id);
   if (error) throw error;
@@ -84,7 +84,7 @@ export async function recordContactOutcome(
     last_contact_notes: args.notes?.trim() || null,
     last_contact_at: new Date().toISOString(),
   };
-  const { error } = await supabase.from('enquiries').update(patch).eq('id', id);
+  const { error } = await supabase.from(enquirySource()).update(patch).eq('id', id);
   if (error) throw error;
   const updated = await refreshJourneyStage(id);
   const outcomeLabel = args.outcome.replace(/_/g, ' ');
@@ -210,7 +210,7 @@ export async function updateEnquiryDetails(
     track('Food Preference', oldLabel, newLabel);
     patch.food_preference = fields.food_preference;
   }
-  if (fields.package_type !== undefined) {
+  if (enquirySource() === 'enquiries' && fields.package_type !== undefined) {
     track('Package', PACKAGE_LABEL[current.package_type] || current.package_type, PACKAGE_LABEL[fields.package_type] || fields.package_type);
     patch.package_type = fields.package_type;
   }
@@ -222,13 +222,13 @@ export async function updateEnquiryDetails(
     }
     if (fields.selected_option_ids !== undefined) patch.selected_option_ids = fields.selected_option_ids;
   }
-  if (fields.total_amount !== undefined) {
+  if (enquirySource() === 'enquiries' && fields.total_amount !== undefined) {
     track('List Price', current.total_amount != null ? formatPrice(current.total_amount) : '', fields.total_amount != null ? formatPrice(fields.total_amount) : '');
     patch.total_amount = fields.total_amount;
   }
 
   const { data, error } = await supabase
-    .from('enquiries')
+    .from(enquirySource())
     .update(patch)
     .eq('id', id)
     .select()
@@ -260,7 +260,7 @@ export async function setEnquiryFollowUp(
   followUpTime?: string | null
 ): Promise<void> {
   const { error } = await supabase
-    .from('enquiries')
+    .from(enquirySource())
     // Clearing the date must also clear the time (see
     // enquiries_follow_up_time_requires_date in add_contact_outcome.sql).
     // followUpTime is optional — undefined leaves whatever time is already
@@ -291,7 +291,7 @@ export async function setBookingFollowUp(
   fields?: { time?: string | null; type?: BookingFollowUpType | null; notes?: string | null }
 ): Promise<void> {
   const { error } = await supabase
-    .from('enquiries')
+    .from(enquirySource())
     .update(
       at
         ? {

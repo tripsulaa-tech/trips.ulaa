@@ -1,7 +1,7 @@
 import { supabase } from '../../supabase';
 import type { Enquiry, BookingFormData } from '../../../types/types-index';
 import { getWaitlistReservedCounts } from '../trips';
-import { isRateLimitedError, isSeatsUnavailableError, computeAutoStatus, computeBookingStatus, computeJourneyStage, refreshJourneyStage } from './shared';
+import { enquirySource, isRateLimitedError, isSeatsUnavailableError, computeAutoStatus, computeBookingStatus, computeJourneyStage, refreshJourneyStage } from './shared';
 
 // =============================================
 // Enquiries — creation / intake
@@ -157,6 +157,18 @@ export async function createManualEnquiry(
   enquiry: Partial<Enquiry>,
   paymentOptions?: { payment_method?: string; utr_number?: string }
 ): Promise<Enquiry> {
+  if (enquirySource() === 'sales_enquiries') {
+    // Send only lead fields. The existing insert trigger quotes linked trips.
+    const { full_name, phone, email, age, city, trip_id, trip_title, source, message,
+      food_preference, package_id, package_name, selected_option_ids } = enquiry;
+    const { data, error } = await supabase.from('sales_enquiries').insert({
+      full_name, phone, email, age, city, trip_id, trip_title, source, message,
+      food_preference, package_id, package_name, selected_option_ids,
+    }).select().single();
+    if (error?.code === '23505') throw new Error('DUPLICATE_ENQUIRY');
+    if (error) throw error;
+    return data;
+  }
   const amountPaid = enquiry.amount_paid || 0;
   const totalAmount = enquiry.total_amount ?? null;
   if (amountPaid < 0) {

@@ -112,7 +112,7 @@ export function useRowActions(params: {
     // changed hands — once there's a booking_id or a payment on record,
     // closing the lead out is a Cancel Booking decision instead (different
     // consequences: refunds, seat release, etc).
-    if (!e.cancelled_at && !e.booking_id && (e.amount_paid || 0) <= 0) {
+    if (!e.cancelled_at && !e.booking_id && !(e.has_payment ?? e.amount_paid > 0)) {
       items.push(
         isNotInterested(e)
           ? { label: 'Reopen Enquiry', icon: RefreshCw, onClick: () => handleReopenEnquiry(e) }

@@ -168,7 +168,7 @@ export default function AdminEnquiriesDesktopTable({
         <table className="w-full min-w-[1100px] text-sm">
           <thead className="sticky top-0 z-10 bg-background-warm text-dark font-medium">
             <tr>
-              <th className="px-3 py-3 text-left w-[3%]">
+              {can('bulkEnquiries') && (<th className="px-3 py-3 text-left w-[3%]">
                 <input
                   type="checkbox"
                   checked={paginatedEnquiries.length > 0 && paginatedEnquiries.every(e => selectedIds.has(e.id))}
@@ -176,7 +176,7 @@ export default function AdminEnquiriesDesktopTable({
                   aria-label="Select all"
                   className="w-4 h-4 rounded border-background-warm accent-primary cursor-pointer"
                 />
-              </th>
+              </th>)}
               <th className="px-3 py-3 text-left hidden md:table-cell w-[4%]">S.No</th>
               <SortableTh label="Name" sortKey="name" activeKey={sortKey} direction={sortDir} onSort={handleSort} className="px-3 py-3 text-left w-[25%]" />
               <th className="px-3 py-3 text-left hidden sm:table-cell whitespace-nowrap w-[19%]">Contact</th>
@@ -207,7 +207,7 @@ export default function AdminEnquiriesDesktopTable({
                     isHighlighted ? 'bg-warning-bg ring-2 ring-inset ring-primary/40' : clr ? clr.row : 'hover:bg-background/50'
                   }`}
                 >
-                  <td className="px-3 py-3">
+                  {can('bulkEnquiries') && (<td className="px-3 py-3">
                     <input
                       type="checkbox"
                       checked={selectedIds.has(e.id)}
@@ -215,7 +215,7 @@ export default function AdminEnquiriesDesktopTable({
                       aria-label={`Select ${e.full_name}`}
                       className="w-4 h-4 rounded border-background-warm accent-primary cursor-pointer"
                     />
-                  </td>
+                  </td>)}
                   <td className="px-3 py-3 text-dark-muted hidden md:table-cell whitespace-nowrap">{idx + 1}</td>
                   <td className="px-3 py-3">
                     <button
@@ -302,7 +302,11 @@ export default function AdminEnquiriesDesktopTable({
                         modal. Rendered plain (no button, no hover, no
                         click) with a title nudging toward Mark Contacted
                         instead of just silently doing nothing on click. */}
-                    {e.journey_stage === 'new_enquiry' || !can('payments') ? (
+                    {!can('payments') ? (
+                      <span className={`text-xs font-semibold px-2 py-1 rounded-md ${paymentStatus(e).color}`}>
+                        {paymentStatus(e).label}
+                      </span>
+                    ) : e.journey_stage === 'new_enquiry' ? (
                       <div title={can('payments') ? 'Mark this enquiry Contacted first to record a payment' : 'Payments are handled by the admins'}>
                         <PaymentSummaryLine e={e} />
                       </div>
@@ -315,7 +319,7 @@ export default function AdminEnquiriesDesktopTable({
                         <PaymentSummaryLine e={e} />
                       </button>
                     )}
-                    {refundStatus(e, true) && (
+                    {can('payments') && refundStatus(e, true) && (
                       <p className={`text-xs font-medium mt-1 px-2 py-0.5 rounded-md inline-block whitespace-nowrap ${refundStatus(e, true)!.color}`}>
                         {refundStatus(e, true)!.label}
                       </p>
@@ -341,65 +345,21 @@ export default function AdminEnquiriesDesktopTable({
                     </div>
                   </td>
                   <td className="px-3 py-3 text-left whitespace-nowrap hidden md:table-cell">
-                    {(() => {
-                      const fu = followUpStatus(e);
-                      if (fu) {
-                        return (
-                          <button
-                            onClick={() => openFollowUpModal(e)}
-                            disabled={updating === e.id}
-                            title="Click to change the follow-up date"
-                            className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap hover:opacity-80 transition-opacity disabled:opacity-50 ${fu.color}`}
-                          >
-                            <fu.icon size={12} className="shrink-0" aria-hidden="true" />
-                            {fu.label}
-                          </button>
-                        );
-                      }
-                      if (canSetFollowUp(e)) {
-                        return (
-                          <button
-                            onClick={() => openFollowUpModal(e)}
-                            disabled={updating === e.id}
-                            title="Set a follow-up reminder"
-                            className="inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-md border border-background-warm text-dark-muted hover:bg-background-warm transition-colors whitespace-nowrap disabled:opacity-50"
-                          >
-                            <CalendarClock size={12} className="shrink-0" aria-hidden="true" /> Set
-                          </button>
-                        );
-                      }
-                      // Booking Follow-up — the post-booking
-                      // counterpart, only reachable once the lead
-                      // window above no longer applies (the two
-                      // never overlap on the same row).
-                      const bfu = bookingFollowUpStatus(e);
-                      if (bfu) {
-                        return (
-                          <button
-                            onClick={() => setBookingFollowUpTarget(e)}
-                            disabled={updating === e.id}
-                            title="Click to change the booking follow-up"
-                            className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap hover:opacity-80 transition-opacity disabled:opacity-50 ${bfu.color}`}
-                          >
-                            <bfu.icon size={12} className="shrink-0" aria-hidden="true" />
-                            {bfu.label}
-                          </button>
-                        );
-                      }
-                      if (canSetBookingFollowUp(e)) {
-                        return (
-                          <button
-                            onClick={() => setBookingFollowUpTarget(e)}
-                            disabled={updating === e.id}
-                            title="Set a booking follow-up reminder"
-                            className="inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-md border border-background-warm text-dark-muted hover:bg-background-warm transition-colors whitespace-nowrap disabled:opacity-50"
-                          >
-                            <CalendarClock size={12} className="shrink-0" aria-hidden="true" /> Set
-                          </button>
-                        );
-                      }
-                      return <span className="text-dark-muted/50 text-xs">-</span>;
-                    })()}
+                    <div className="flex flex-col items-start gap-1">
+                      {(followUpStatus(e) || canSetFollowUp(e)) && (
+                        <button type="button" onClick={() => openFollowUpModal(e)} disabled={updating === e.id}
+                          className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-md hover:opacity-80 ${followUpStatus(e)?.color ?? 'border border-dark/20 text-dark'}`}>
+                          <CalendarClock size={12} />{followUpStatus(e)?.label || 'Set callback'}
+                        </button>
+                      )}
+                      {(bookingFollowUpStatus(e) || canSetBookingFollowUp(e)) && (
+                        <button type="button" onClick={() => setBookingFollowUpTarget(e)} disabled={updating === e.id}
+                          className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-md hover:opacity-80 ${bookingFollowUpStatus(e)?.color ?? 'border border-dark/20 text-dark'}`}>
+                          <CalendarClock size={12} />{bookingFollowUpStatus(e)?.label || 'Set booking reminder'}
+                        </button>
+                      )}
+                      {!followUpStatus(e) && !bookingFollowUpStatus(e) && !canSetFollowUp(e) && !canSetBookingFollowUp(e) && '-'}
+                    </div>
                   </td>
                   <td className="px-3 py-3 text-right">
                     <div className="flex items-center justify-end gap-1.5">

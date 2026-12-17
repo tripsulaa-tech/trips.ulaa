@@ -502,7 +502,7 @@ export default function AddEnquiryModal({
             />
           </div>
           {tripPackageField('ge')}
-          <div>
+          {can('payments') && (<div>
             <label htmlFor="ge-package" className="block text-sm font-medium text-dark mb-1">Price Tier</label>
             <Select
               inputId="ge-package"
@@ -510,7 +510,8 @@ export default function AddEnquiryModal({
               onChange={val => onPriceTierChange(val as Enquiry['package_type'])}
               options={PACKAGE_OPTIONS}
             />
-          </div>
+          </div>)}
+          {can('payments') ? (
           <div>
             <label htmlFor="ge-total" className="block text-sm font-medium text-dark mb-1">Total Amount (₹)</label>
             <input
@@ -523,6 +524,11 @@ export default function AddEnquiryModal({
               placeholder="e.g. 15000"
             />
           </div>
+          ) : (
+            <p className="text-xs text-dark-muted self-center">
+              {form.trip_id ? 'Trip pricing is applied automatically.' : 'An admin can set the price after you save.'}
+            </p>
+          )}
           {can('payments') && (
           <div>
             <label htmlFor="ge-amount-paid" className="block text-sm font-medium text-dark mb-1">Amount Paid (₹)</label>

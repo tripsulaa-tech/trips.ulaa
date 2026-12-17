@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useCallback, useState, useEffect, useRef } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Plus,
   Trash as Trash2,
@@ -19,7 +19,7 @@ import { retainedFromCancellations } from '../../utils/tripFinance';
 import type { GroupUnit } from '../../utils/utils-index';
 import {
   foodPreferenceKey, SOURCE_CONFIG, JOURNEY_STAGE_CONFIG,
-  closedReasonBreakdown, followUpStatus, validatePaymentForm,
+  closedReasonBreakdown, hasDueFollowUp, nextReminderDate, validatePaymentForm,
   getTripPrice as getTripPriceCommon, getTripChildFareAmount as getTripChildFareAmountCommon,
 } from './AdminEnquiryCommon';
 import { JourneyLifecycleLegend } from './AdminEnquiryLifecycle';
@@ -64,6 +64,7 @@ import LoadErrorState from '../../components/ui/LoadErrorState';
 
 export default function AdminEnquiries() {
   const { can } = usePermissions();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { enquiries, trips, completedTrips, loading, loadError, load, retry: retryLoad, setTrips, newArrivals, dismissNewArrivals } = useEnquiryData();
   // Scroll restoration for this page (restoring where the admin was after
@@ -210,12 +211,12 @@ export default function AdminEnquiries() {
     load();
   });
 
-  const loadWaitlistCounts = () => fetchWaitlistCounts(setWaitlistEntriesForGroups, setWaitlistWaitingCounts, () =>
-    toast.error("Couldn't check who is on the waitlist, so waitlist warnings may be missing. Please refresh."));
+  const loadWaitlistCounts = useCallback(() => fetchWaitlistCounts(setWaitlistEntriesForGroups, setWaitlistWaitingCounts, () =>
+    toast.error("Couldn't check who is on the waitlist, so waitlist warnings may be missing. Please refresh.")), [toast]);
 
   useEffect(() => {
     loadWaitlistCounts();
-  }, []);
+  }, [loadWaitlistCounts]);
 
   // Syncs local state FROM the URL's ?trip=/?enquiry= params (external
   // system) rather than deriving state from a prop, so this genuinely
@@ -336,7 +337,10 @@ export default function AdminEnquiries() {
     handleSaveBookingFollowUp,
     handleClearBookingFollowUp,
     handleReopenEnquiry,
-  } = useEnquiryStatusActions({ load, setUpdating, openPayment, handleCheckIn, handleMarkCompleted });
+  } = useEnquiryStatusActions({
+    load, setUpdating, handleCheckIn, handleMarkCompleted,
+    openPayment: can('payments') ? openPayment : e => navigate('/admin/enquiries/' + e.id),
+  });
 
   // Builds the per-row kebab menu (Mark/Undo No Show, invoice
   // download/share, Cancel/Reactivate, Delete, etc.) by
@@ -525,7 +529,7 @@ export default function AdminEnquiries() {
     .filter(e => foodFilter === 'all' || foodPreferenceKey(e) === foodFilter)
     .filter(e => packageFilter === 'all' || packageFilterKey(e) === packageFilter)
     .filter(e => sourceFilter === 'all' || e.source === sourceFilter)
-    .filter(e => !followUpDueOnly || !!followUpStatus(e)?.isDue)
+    .filter(e => !followUpDueOnly || hasDueFollowUp(e))
     .filter(e => !trimmedSearch
       || e.full_name?.toLowerCase().includes(trimmedSearch)
       || e.phone?.toLowerCase().includes(trimmedSearch)
@@ -541,16 +545,16 @@ export default function AdminEnquiries() {
       case 'source': return dir * (a.source || '').localeCompare(b.source || '');
       case 'date': return dir * (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0);
       case 'package': return dir * ((a.package_name || '').localeCompare(b.package_name || '') || (a.package_type || 'normal').localeCompare(b.package_type || 'normal'));
-      case 'payment': return dir * ((a.amount_paid || 0) - (b.amount_paid || 0));
+      case 'payment': return can('payments') ? dir * ((a.amount_paid || 0) - (b.amount_paid || 0)) : dir * paymentFilterKey(a).localeCompare(paymentFilterKey(b));
       case 'status': return dir * (a.status || '').localeCompare(b.status || '');
       // Nulls (no reminder set) always sort to the end regardless of
       // direction — an admin sorting this column wants due/upcoming dates
       // grouped together, not chasing them past a block of blanks.
       case 'follow_up': {
-        if (!a.follow_up_at && !b.follow_up_at) return 0;
-        if (!a.follow_up_at) return 1;
-        if (!b.follow_up_at) return -1;
-        return dir * (a.follow_up_at < b.follow_up_at ? -1 : a.follow_up_at > b.follow_up_at ? 1 : 0);
+        const left = nextReminderDate(a);
+        const right = nextReminderDate(b);
+        if (!left || !right) return Number(!!right) - Number(!!left);
+        return dir * left.localeCompare(right);
       }
       default: return 0;
     }
@@ -616,7 +620,7 @@ export default function AdminEnquiries() {
     acc[key] = scopedEnquiries.filter(e => e.source === key).length;
     return acc;
   }, { all: scopedEnquiries.length } as Record<string, number>);
-  const followUpDueCount = scopedEnquiries.filter(e => !!followUpStatus(e)?.isDue).length;
+  const followUpDueCount = scopedEnquiries.filter(e => hasDueFollowUp(e)).length;
 
   return (
     <AdminLayout title="Enquiries" scrollRestorationReady={!loading}>
@@ -1165,7 +1169,7 @@ export default function AdminEnquiries() {
         onMarkInvoicePaid={markPaid.open}
       />
 
-      {paymentTarget && (
+      {can('payments') && paymentTarget && (
         <AdminEnquiryPaymentModal
           isOpen={!!paymentTarget}
           onClose={() => setPaymentTarget(null)}

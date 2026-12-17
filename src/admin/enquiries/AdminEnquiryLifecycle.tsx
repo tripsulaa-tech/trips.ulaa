@@ -107,7 +107,7 @@ export function BookingLifecycleStepper({ enquiry }: { enquiry: Enquiry }) {
   // money side is finished. Once the total is fully received, show it as
   // Done and mark the Completed step as "Next" (the only thing left is
   // pressing Complete Trip).
-  const paymentSettled = effectiveStatus === 'fully_paid' && totalAmount > 0 && paidAmount >= totalAmount;
+  const paymentSettled = effectiveStatus === 'fully_paid' && (enquiry.sales_payment_status === 'paid' || (totalAmount > 0 && paidAmount >= totalAmount));
 
   return (
     <div className="relative bg-background-warm/60 border border-background-warm rounded-lg px-4 pt-9 pb-4 sm:px-6 sm:pt-10 sm:pb-5">

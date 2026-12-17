@@ -218,7 +218,7 @@ export default function AdminDashboard({ deskOnly = false }: { deskOnly?: boolea
                 <Link to="/admin/sales-desk" className="text-primary text-xs sm:text-sm font-medium hover:underline">Open Sales Desk</Link>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {([['today', 'Due today'], ['new', 'New leads'], ['reminders', 'Reminders'], ['payment', 'Unpaid']] as const).map(([key, label]) => (
+                {([['today', 'Today’s worklist'], ['new', 'New leads'], ['reminders', 'Reminders'], ['payment', 'Unpaid']] as const).map(([key, label]) => (
                   <Link key={key} to={'/admin/sales-desk?queue=' + key} className="rounded-md border-2 border-background-warm px-3 py-2 hover:border-primary/40 transition-colors">
                     <span className="block text-2xl font-bold leading-tight text-dark tabular-nums">{counts[key].length}</span>
                     <span className="block text-xs font-medium text-dark-muted">{label}</span>

@@ -1,3 +1,4 @@
+import { usePermissions } from '../../context/useAuth';
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { createManualEnquiry, markWaitlistConverted, getAllUpcomingTripsAdmin } from '../../services/api';
@@ -42,6 +43,7 @@ export function useAddEnquiry(params: {
   const alert = useAlert();
   const toast = useToast();
   const location = useLocation();
+  const { can } = usePermissions();
   const navigate = useNavigate();
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -93,7 +95,7 @@ export function useAddEnquiry(params: {
   // simple prop-driven reset.
   useEffect(() => {
     const incoming = (location.state as { convertWaitlist?: { id: string; full_name: string; phone: string; email: string; age?: number | null; city?: string | null; food_preference?: 'veg' | 'non_veg' | null; trip_id?: string; trip_title?: string; message?: string; group_size?: number | null; already_converted?: number; slots?: number } } | null)?.convertWaitlist;
-    if (!incoming) return;
+    if (!incoming || !can('cancelBookings')) return;
     // This can now be a partial group conversion — some of the group may
     // already have been converted in an earlier pass (see
     // AdminWaitlist.handleConvert / markWaitlistConverted), so the note
@@ -291,7 +293,7 @@ export function useAddEnquiry(params: {
   const handleSaveWaitlistGroup = async () => {
     if (!convertingWaitlist) return;
 
-    const totalAmount = form.total_amount === '' ? undefined : Number(form.total_amount);
+    const totalAmount = !can('payments') || form.total_amount === '' ? undefined : Number(form.total_amount);
     // Same shared validator the modal uses live for each seat's card — this
     // is the defense-in-depth save-time gate, checked here up front so a
     // bad row partway through the batch doesn't fail after some people are
@@ -386,8 +388,8 @@ export function useAddEnquiry(params: {
       alert(firstError);
       return;
     }
-    const totalAmount = form.total_amount === '' ? undefined : Number(form.total_amount);
-    const amountPaid = form.amount_paid === '' ? 0 : Number(form.amount_paid);
+    const totalAmount = !can('payments') || form.total_amount === '' ? undefined : Number(form.total_amount);
+    const amountPaid = !can('payments') || form.amount_paid === '' ? 0 : Number(form.amount_paid);
     try {
       setSaving(true);
       const created = await createManualEnquiry({
