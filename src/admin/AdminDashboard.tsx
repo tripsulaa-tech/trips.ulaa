@@ -205,8 +205,8 @@ export default function AdminDashboard() {
 
         {/* Stats */}
         {loading ? (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-            {[0, 1, 2, 3].map(i => (
+          <div className={`grid gap-2 sm:gap-5 ${isSales ? 'grid-cols-3' : 'grid-cols-2 lg:grid-cols-4'}`}>
+            {(isSales ? [0, 1, 2] : [0, 1, 2, 3]).map(i => (
               <div key={i} className="bg-white rounded-md sm:rounded-lg p-3 sm:p-4 shadow-card space-y-2">
                 <SkeletonBlock className="w-8 h-8 sm:w-12 sm:h-12 rounded-md" />
                 <SkeletonBlock className="h-6 w-12" />
@@ -221,7 +221,7 @@ export default function AdminDashboard() {
           variants={gridVariants}
           initial="hidden"
           animate="show"
-          className={`grid grid-cols-2 gap-3 sm:gap-5 items-stretch ${isSales ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}
+          className={`grid sm:gap-5 items-stretch ${isSales ? 'grid-cols-3 gap-2' : 'grid-cols-2 lg:grid-cols-4 gap-3'}`}
         >
           {statCards.map(({ label, value, icon: Icon, to }) => {
             const t = BADGE;
@@ -229,7 +229,7 @@ export default function AdminDashboard() {
               <motion.div key={label} variants={tileVariants} whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
                 <Link
                   to={to}
-                  className="bg-white rounded-md sm:rounded-lg p-3 sm:p-4 shadow-card hover:shadow-card-hover transition-shadow flex items-center justify-between gap-2 h-full"
+                  className="bg-white rounded-md sm:rounded-lg p-2.5 sm:p-4 shadow-card hover:shadow-card-hover transition-shadow flex items-center justify-between gap-1 sm:gap-2 h-full"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 sm:gap-3">
@@ -242,7 +242,7 @@ export default function AdminDashboard() {
                     </div>
                     <p className="text-dark-muted text-xs sm:text-sm mt-1">{label}</p>
                   </div>
-                  <ChevronRight size={18} className="sm:w-6 sm:h-6 text-primary flex-shrink-0" aria-hidden="true" />
+                  <ChevronRight size={18} className={`sm:w-6 sm:h-6 text-primary flex-shrink-0 ${isSales ? 'max-sm:hidden' : ''}`} aria-hidden="true" />
                 </Link>
               </motion.div>
             );
@@ -251,7 +251,7 @@ export default function AdminDashboard() {
           <motion.div variants={tileVariants} whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
             <Link
               to="/admin/enquiries"
-              className="relative bg-white rounded-md sm:rounded-lg p-3 sm:p-4 shadow-card hover:shadow-card-hover transition-shadow flex items-center justify-between gap-2 h-full"
+              className="relative bg-white rounded-md sm:rounded-lg p-2.5 sm:p-4 shadow-card hover:shadow-card-hover transition-shadow flex items-center justify-between gap-1 sm:gap-2 h-full"
             >
               {newToday > 0 && (
                 <span className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 w-2 h-2 rounded-full bg-primary animate-pulse" aria-hidden="true" />
@@ -267,7 +267,7 @@ export default function AdminDashboard() {
                 </div>
                 <p className="text-dark-muted text-xs sm:text-sm mt-1">New Enquiries Today</p>
               </div>
-              <ChevronRight size={18} className="sm:w-6 sm:h-6 text-primary flex-shrink-0" aria-hidden="true" />
+              <ChevronRight size={18} className={`sm:w-6 sm:h-6 text-primary flex-shrink-0 ${isSales ? 'max-sm:hidden' : ''}`} aria-hidden="true" />
             </Link>
           </motion.div>
         </motion.div>
@@ -280,7 +280,7 @@ export default function AdminDashboard() {
             variants={gridVariants}
             initial="hidden"
             animate="show"
-            className={`grid grid-cols-2 gap-3 sm:gap-5 ${isSales ? 'lg:grid-cols-3' : 'lg:grid-cols-6'}`}
+            className={`grid sm:gap-5 ${isSales ? 'grid-cols-3 gap-2' : 'grid-cols-2 lg:grid-cols-6 gap-3'}`}
           >
             {quickActions.map(({ label, desc, icon: Icon, to }) => {
               const t = BADGE;
@@ -288,13 +288,13 @@ export default function AdminDashboard() {
                 <motion.div key={label} variants={tileVariants} whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
                   <Link
                     to={to}
-                    className="bg-white rounded-md sm:rounded-lg p-3 sm:p-4 shadow-card hover:shadow-card-hover transition-shadow flex items-center gap-2 sm:gap-3 group h-full"
+                    className={`bg-white rounded-md sm:rounded-lg p-3 sm:p-4 shadow-card hover:shadow-card-hover transition-shadow flex items-center gap-2 sm:gap-3 group h-full ${isSales ? 'max-sm:flex-col max-sm:text-center max-sm:!px-1.5' : ''}`}
                   >
                     <div className={`w-8 h-8 sm:w-12 sm:h-12 rounded-md sm:rounded-lg flex items-center justify-center flex-shrink-0 ${t.bg}`}>
                       <Icon size={20} className={`sm:w-7 sm:h-7 ${t.text}`} aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-dark text-xs sm:text-base truncate">{label}</p>
+                      <p className={`font-semibold text-dark text-xs sm:text-base ${isSales ? 'sm:truncate' : 'truncate'}`}>{label}</p>
                       <p className="hidden sm:block text-dark-muted text-sm truncate">{desc}</p>
                     </div>
                   </Link>

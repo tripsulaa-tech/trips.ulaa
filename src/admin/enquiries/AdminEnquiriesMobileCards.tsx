@@ -553,9 +553,9 @@ export default function AdminEnquiriesMobileCards({
                         size="sm"
                         onClick={() => handleAdvance(e)}
                         disabled={updating === e.id}
-                        className="flex-1 min-w-[140px] text-xs !gap-1.5 whitespace-nowrap"
+                        className="flex-1 min-w-[140px] text-xs !gap-1.5 !px-2 whitespace-nowrap"
                       >
-                        <nma.icon size={14} aria-hidden="true" />
+                        <nma.icon size={14} className="shrink-0" aria-hidden="true" />
                         {nma.label}
                       </Button>
                     )}

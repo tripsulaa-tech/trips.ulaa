@@ -25,6 +25,7 @@ import {
   Globe,
   ChatCircle as MessageCircle,
   Phone,
+  PhoneCall,
   Camera,
   MapPin,
   Question as HelpCircle,
@@ -815,7 +816,7 @@ export function nextManualAction(e: Enquiry, canLifecycle = true): { label: stri
   if (e.cancelled_at) return null;
   switch (e.journey_stage) {
     case 'new_enquiry':
-      return { label: 'Mark Contacted', icon: RefreshCw };
+      return { label: 'Mark Contacted', icon: PhoneCall };
     case 'contacted':
       return { label: 'Log Call Outcome', icon: RefreshCw };
     case 'fully_paid':

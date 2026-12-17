@@ -1,8 +1,7 @@
-import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { useMemo, useState } from 'react';
 import {
-  Eye,
-  LinkSimple,
+  FilePdf,
+  ShareNetwork,
   WhatsappLogo,
   CalendarBlank,
   MapPin,
@@ -14,7 +13,9 @@ import LoadErrorState from '../components/ui/LoadErrorState';
 import { useToast } from '../components/ui/useToast';
 import { useTripsData } from './trips/useTripsData';
 import { SITE_ORIGIN } from '../constants/site';
-import { formatPrice, formatDateRange, getActivePrice } from '../utils/utils-index';
+import { formatPrice, formatDate, formatDateRange, getActivePrice } from '../utils/utils-index';
+import { DEFAULT_CANCELLATION_POLICY } from '../constants/cancellationPolicy';
+import { canShareItineraryPdf, downloadTripItineraryPdf, shareTripItineraryPdf } from '../utils/tripItineraryPdf';
 import type { UpcomingTrip } from '../types/types-index';
 
 /** Upcoming Trips as a sales login sees it: read-only. Everything the person
@@ -33,9 +34,39 @@ function seatsLeft(trip: UpcomingTrip) {
   return Math.max(0, total - taken - held);
 }
 
+/** When the balance is due, from the same per-trip setting the customer sees
+ *  on the trip page and itinerary PDF. */
+function balanceDue(trip: UpcomingTrip) {
+  const days = trip.cancellation_policy?.payment_due_days ?? DEFAULT_CANCELLATION_POLICY.payment_due_days;
+  const [y, m, d] = trip.start_date.slice(0, 10).split('-').map(Number);
+  const due = new Date(y, m - 1, d - days);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  if (due <= today) return 'Full payment due at booking';
+  const iso = `${due.getFullYear()}-${String(due.getMonth() + 1).padStart(2, '0')}-${String(due.getDate()).padStart(2, '0')}`;
+  return `Balance due by ${formatDate(iso, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+}
+
+function shareMessage(trip: UpcomingTrip, price: number | null | undefined) {
+  const soldOut = seatsLeft(trip) === 0;
+  return [
+    `*${trip.title}*`,
+    trip.destination,
+    `${formatDateRange(trip.start_date, trip.end_date)}${trip.duration ? ` · ${trip.duration}` : ''}`,
+    price ? `${formatPrice(price)} per person` : null,
+    soldOut ? 'Sold out - join the waitlist' : null,
+    !soldOut && trip.advance_amount ? `Book with ${formatPrice(trip.advance_amount)} advance` : null,
+    !soldOut ? balanceDue(trip) : null,
+    '',
+    tripUrl(trip),
+  ].filter(line => line !== null).join('\n');
+}
+
 export default function AdminSalesTrips() {
   const toast = useToast();
   const { trips, loading, loadError, retry } = useTripsData();
+
+  const [pdfTripId, setPdfTripId] = useState<string | null>(null);
 
   // Only trips that can be sold: live or coming soon, and not already over.
   const sellable = useMemo(() => {
@@ -46,18 +77,45 @@ export default function AdminSalesTrips() {
       .sort((a, b) => a.start_date.localeCompare(b.start_date));
   }, [trips]);
 
-  const copyLink = async (trip: UpcomingTrip) => {
+  // Opens the device's share menu; browsers without one copy the message instead.
+  const shareTrip = async (trip: UpcomingTrip, price: number | null | undefined) => {
+    const text = shareMessage(trip, price);
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: trip.title, text });
+        return;
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') return; // menu closed
+        console.error(err);
+      }
+    }
     try {
-      await navigator.clipboard.writeText(tripUrl(trip));
-      toast.success('Trip link copied.');
+      await navigator.clipboard.writeText(text);
+      toast.success('Trip details and link copied.');
     } catch {
-      toast.error("Couldn't copy the link. Please copy it from the trip page instead.");
+      toast.error("Couldn't share the trip. Please try again.");
     }
   };
 
-  const whatsappShareUrl = (trip: UpcomingTrip) => {
-    const text = `${trip.title} · ${formatDateRange(trip.start_date, trip.end_date)}\n${tripUrl(trip)}`;
-    return `https://wa.me/?text=${encodeURIComponent(text)}`;
+  // Phones get the share sheet; elsewhere (or if sharing is refused) the PDF downloads.
+  const sendItinerary = async (trip: UpcomingTrip) => {
+    setPdfTripId(trip.id);
+    try {
+      if (canShareItineraryPdf()) {
+        try {
+          await shareTripItineraryPdf(trip);
+          return;
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      await downloadTripItineraryPdf(trip);
+    } catch (err) {
+      console.error(err);
+      toast.error("Couldn't create the itinerary PDF. Please try again.");
+    } finally {
+      setPdfTripId(null);
+    }
   };
 
   return (
@@ -144,26 +202,39 @@ export default function AdminSalesTrips() {
                         {left === 0 ? 'Sold out' : `${left} of ${trip.total_seats} seats left`}
                       </p>
                     </div>
+                    <p className="mt-1 text-xs text-dark-muted">
+                      {trip.advance_amount ? `Book with ${formatPrice(trip.advance_amount)} · ` : ''}{balanceDue(trip)}
+                    </p>
                     {trip.price && activePrice && activePrice !== trip.price && (
                       <p className="mt-0.5 text-xs text-dark-muted">Regular price {formatPrice(trip.price)}</p>
                     )}
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
-                  <Link to={`/admin/trips/${trip.id}/preview`}>
-                    <Button variant="outline" size="sm">
-                      <Eye size={16} aria-hidden="true" /> Preview
-                    </Button>
-                  </Link>
-                  <Button variant="outline" size="sm" onClick={() => copyLink(trip)}>
-                    <LinkSimple size={16} aria-hidden="true" /> Copy link
-                  </Button>
-                  <a href={whatsappShareUrl(trip)} target="_blank" rel="noopener noreferrer">
-                    <Button variant="outline" size="sm">
-                      <WhatsappLogo size={16} aria-hidden="true" /> Share
+                <div className="flex gap-2">
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(shareMessage(trip, activePrice))}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 flex"
+                  >
+                    <Button variant="primary" size="sm" className="flex-1 whitespace-nowrap !px-3">
+                      <WhatsappLogo size={16} aria-hidden="true" /> WhatsApp
                     </Button>
                   </a>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1 whitespace-nowrap !px-3"
+                    onClick={() => void sendItinerary(trip)}
+                    loading={pdfTripId === trip.id}
+                    disabled={pdfTripId !== null}
+                  >
+                    <FilePdf size={16} aria-hidden="true" /> Itinerary PDF
+                  </Button>
+                  <Button variant="outline" size="sm" className="shrink-0 !px-3" onClick={() => void shareTrip(trip, activePrice)} aria-label="Share trip" title="Share trip">
+                    <ShareNetwork size={16} aria-hidden="true" />
+                  </Button>
                 </div>
               </li>
             );
