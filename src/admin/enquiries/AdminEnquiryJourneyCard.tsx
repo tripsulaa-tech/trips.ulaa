@@ -17,6 +17,7 @@ import { BookingLifecycleStepper } from './AdminEnquiryLifecycle';
 import PaymentFormFields from './PaymentFormFields';
 import type { PaymentErrors } from './PaymentFormFields';
 import type { PaymentForm } from './AdminEnquiryCommon';
+import { isNotInterested } from './AdminEnquiryCommon';
 
 interface AdminEnquiryJourneyCardProps {
   enquiry: Enquiry;
@@ -240,6 +241,30 @@ export default function AdminEnquiryJourneyCard({
           )}
         </div>
       </>
+    );
+  }
+
+  // A lead that was closed as "Not Interested" (status 'closed', no booking, no
+  // money): don't offer the Track Payment form on it. Recording a payment on a
+  // closed lead would silently bypass the close and the Contact Outcome step.
+  // Reopen the enquiry first (Reopen Enquiry in the menu above), then it moves
+  // back through Contacted and Track Payment opens as normal.
+  if (isNotInterested(enquiry)) {
+    return (
+      <div className="bg-white rounded-lg shadow-card p-4 sm:p-5 space-y-2">
+        <div>
+          <p className="text-dark text-base font-display font-bold flex items-center gap-2">
+            <Wallet size={18} className="shrink-0 text-primary" aria-hidden="true" /> Enquiry Closed
+          </p>
+          <p className="text-dark-muted text-xs mt-1">This lead was closed as Not Interested, so no payment can be recorded on it.</p>
+        </div>
+        {!readOnly && (
+          <p className="text-dark-muted text-xs flex items-start gap-1.5 bg-cream rounded-md p-2.5">
+            <RefreshCw size={14} className="shrink-0 mt-0.5 text-primary" aria-hidden="true" />
+            If the customer is interested again, use Reopen Enquiry in the menu at the top of this page, then log the contact outcome and Track Payment opens up.
+          </p>
+        )}
+      </div>
     );
   }
 

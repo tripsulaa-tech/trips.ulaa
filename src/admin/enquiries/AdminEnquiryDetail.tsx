@@ -49,6 +49,7 @@ import type { ContactOutcomeResult } from './AdminContactOutcomeModal';
 import MarkPaidModal from './AdminMarkPaidModal';
 import { useMarkInvoicePaid } from './useMarkInvoicePaid';
 import AdminEnquiryHeaderCard from './AdminEnquiryHeaderCard';
+import AdminEnquiryNavigator from './AdminEnquiryNavigator';
 import { usePermissions } from '../../context/useAuth';
 import CustomerSales from '../CustomerSales';
 import AdminEnquiryJourneyCard from './AdminEnquiryJourneyCard';
@@ -77,6 +78,9 @@ export default function AdminEnquiryDetail() {
   const toast = useToast();
 
   const [enquiry, setEnquiry] = useState<Enquiry | null>(null);
+  // Everyone loaded with the page (getEnquiries returns the whole list), kept so the
+  // previous / next arrows and the traveller dropdown can switch person without a refetch.
+  const [allEnquiries, setAllEnquiries] = useState<Enquiry[]>([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [loadError, setLoadError] = useState(false);
@@ -139,6 +143,7 @@ export default function AdminEnquiryDetail() {
     getEnquiries()
       .then(list => {
         const found = list.find(e => e.id === id) || null;
+        setAllEnquiries(list);
         setEnquiry(found);
         setNotFound(!found);
         setLoadError(false);
@@ -214,6 +219,7 @@ export default function AdminEnquiryDetail() {
       const [list, tripList] = await Promise.all([getEnquiries(), getAllUpcomingTripsAdmin()]);
       const found = list.find(e => e.id === id) || null;
       setTrips(tripList);
+      setAllEnquiries(list);
       setEnquiry(found);
       setNotFound(!found);
       if (!found) return;
@@ -941,6 +947,17 @@ export default function AdminEnquiryDetail() {
 
   const isGeneralContactMessage = !enquiry.trip_id && enquiry.source === 'website';
 
+  // Previous / next arrow and the traveller dropdown. Shows the chosen person straight
+  // away from the list already loaded (clearing the old person's payments and timeline
+  // so they never flash under the new name), then the [id] effect re-reads it fresh.
+  const handleSelectEnquiry = (target: Enquiry) => {
+    setEnquiry(target);
+    setPayments([]);
+    setActivityLog([]);
+    setShowAllInvoices(false);
+    navigate('/admin/enquiries/' + target.id);
+  };
+
   const rowActions: ActionMenuItem[] = [];
   // "Reopen" only makes sense before any money's changed hands — once
   // there's a booking_id or a payment on record, closing the lead out is a
@@ -1010,12 +1027,15 @@ export default function AdminEnquiryDetail() {
   return (
     <AdminLayout title="Enquiry Details" scrollRestorationReady>
       <div className="w-full space-y-4">
-        <button
-          onClick={() => navigate('/admin/enquiries')}
-          className="inline-flex items-center gap-1.5 text-sm font-button font-medium text-dark-muted hover:text-primary transition-colors"
-        >
-          <ArrowLeft size={15} aria-hidden="true" /> Back to Enquiries
-        </button>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <button
+            onClick={() => navigate('/admin/enquiries')}
+            className="inline-flex items-center gap-1.5 text-sm font-button font-medium text-dark-muted hover:text-primary transition-colors"
+          >
+            <ArrowLeft size={15} aria-hidden="true" /> Back to Enquiries
+          </button>
+          <AdminEnquiryNavigator current={enquiry} all={allEnquiries} onSelect={handleSelectEnquiry} />
+        </div>
 
         {/* Desktop: main record (header, journey, ledger) on the left ~2/3,
             a fixed-context sidebar (who/what + history) on the right ~1/3 —
