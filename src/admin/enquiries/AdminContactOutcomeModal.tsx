@@ -11,7 +11,7 @@ import {
 } from './AdminEnquiryCommon';
 import type { ClosedReason, ContactOutcome, Enquiry } from '../../types/types-index';
 import { getSessionRole } from '../../context/permissions';
-import { CLAIM_SOURCES, CLAIM_WHEN, useOwnership } from './ownership';
+import { CLAIM_SOURCES, useOwnership } from './ownership';
 import type { ClaimInput } from './ownership';
 import { inputClass } from './AdminEnquiriesShared';
 
@@ -49,10 +49,11 @@ export default function ContactOutcomeModal({
   const [followUpTime, setFollowUpTime] = useState('');
   const [closedReason, setClosedReason] = useState<ClosedReason>('no_response');
   const [claimSource, setClaimSource] = useState('');
-  const [claimWhen, setClaimWhen] = useState('');
   const [claimNote, setClaimNote] = useState('');
   const owner = useOwnership(target?.id);
-  const canClaim = getSessionRole() === 'sales' && !!owner && !owner.seller && !owner.pending && outcome !== 'not_interested';
+  const isSales = getSessionRole() === 'sales' && !!owner && outcome !== 'not_interested';
+  // A lead that arrived with a referral code already has its credit sorted, so nobody is asked to claim it.
+  const canClaim = isSales && !owner.seller && !owner.pending && !owner.coded;
 
   // Reset to a blank slate each time a different lead is opened — never
   // carry over a previous target's half-filled form. Only target?.id is
@@ -67,7 +68,6 @@ export default function ContactOutcomeModal({
     setFollowUpTime('');
     setClosedReason('no_response');
     setClaimSource('');
-    setClaimWhen('');
     setClaimNote('');
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only target?.id is read; reset values below are fixed constants, not derived from target
   }, [target?.id]);
@@ -92,7 +92,7 @@ export default function ContactOutcomeModal({
   };
 
   const claiming = canClaim && !!claimSource;
-  const claimOk = !claiming || (!!claimWhen && (claimSource !== 'Other' || claimNote.trim().length >= 3));
+  const claimOk = !claiming || claimSource !== 'Other' || claimNote.trim().length >= 3;
   const canSave = (needsFollowUp ? !!followUpAt : true) && claimOk;
 
   return (
@@ -161,14 +161,18 @@ export default function ContactOutcomeModal({
                 options={CLAIM_SOURCES.map(v => ({ value: v, label: v }))} />
               {claimSource && (
                 <>
-                  <Select inputId="co-claim-when" value={claimWhen} placeholder="When did they first reach you?" onChange={setClaimWhen}
-                    options={CLAIM_WHEN.map(v => ({ value: v, label: v }))} />
                   <input className={inputClass} maxLength={200} value={claimNote} onChange={ev => setClaimNote(ev.target.value)}
                     placeholder={claimSource === 'Other' ? 'Describe how (required)' : 'Add a note (optional)'} aria-label="Claim note" />
                   <p className="text-2xs text-dark-muted">Sent to the admin for approval when you save.</p>
                 </>
               )}
             </div>
+          )}
+
+          {isSales && owner.coded && !owner.seller && !owner.pending && (
+            <p className="rounded-md bg-background-warm px-3 py-2 text-xs text-dark-muted">
+              This traveller came with a referral code, so there is nothing to claim.
+            </p>
           )}
 
           <div className="flex gap-3 pt-2">
@@ -179,7 +183,7 @@ export default function ContactOutcomeModal({
               className="flex-1"
               disabled={!canSave}
               loading={saving}
-              onClick={() => onSave({ outcome, notes, followUpAt, followUpTime, closedReason, claim: claiming ? { source: claimSource, when: claimWhen, note: claimNote } : undefined })}
+              onClick={() => onSave({ outcome, notes, followUpAt, followUpTime, closedReason, claim: claiming ? { source: claimSource, note: claimNote } : undefined })}
             >
               Save
             </Button>

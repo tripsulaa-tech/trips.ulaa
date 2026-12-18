@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../services/supabase';
 import type { Enquiry, Payment } from '../types/types-index';
 import { downloadInvoicePdf, invoiceAsFile } from '../utils/invoicePdf';
-import { CLAIM_SOURCES, CLAIM_WHEN } from './enquiries/ownership';
+import { CLAIM_SOURCES, useOwnership } from './enquiries/ownership';
 import { CaretDown } from '@phosphor-icons/react';
 import { action, card, field, money, outlineBtn, primary } from './salesCredit';
 
@@ -44,8 +44,8 @@ export default function CustomerSales({
   const [revision, reload] = useState(0);
   const [claimOpen, setClaimOpen] = useState(false);
   const [src, setSrc] = useState('');
-  const [when, setWhen] = useState('');
-  const setClaim = (a: string, b: string, note = proof.split(' · ').slice(2).join(' · ')) => { setSrc(a); setWhen(b); setProof([a, b, note.trim()].filter(Boolean).join(' · ')); };
+  const owner = useOwnership(e.id);
+  const setClaim = (a: string, note = proof.split(' · ').slice(1).join(' · ')) => { setSrc(a); setProof([a, note.trim()].filter(Boolean).join(' · ')); };
   const [receiptsOpen, setReceiptsOpen] = useState(false);
   useEffect(() => {
     let active = true;
@@ -141,7 +141,7 @@ export default function CustomerSales({
     }
   }
   const chip = 'inline-flex items-center rounded-md px-2 py-0.5 text-xs font-button font-semibold ';
-  const canClaim = sales && !account.claim_pending && !account.seller && !e.cancelled_at && !e.is_no_show && e.journey_stage !== 'not_interested' && !!e.trip_id;
+  const canClaim = sales && !account.claim_pending && !account.seller && !owner?.coded && !e.cancelled_at && !e.is_no_show && e.journey_stage !== 'not_interested' && !!e.trip_id;
   const due = account.total_amount && !e.cancelled_at && !e.is_no_show ? money(balance) : '—';
   return (
     <section className={card}>
@@ -152,7 +152,9 @@ export default function CustomerSales({
             ? <span className={chip + 'bg-success-bg text-success-fg'}>Referred by {account.seller}</span>
             : account.claim_pending
               ? <span className={chip + 'bg-warning-bg text-warning-fg'}>Claim under review</span>
-              : <span className={chip + 'bg-background-warm text-dark-muted'}>No referral</span>}
+              : owner?.coded
+                ? <span className={chip + 'bg-info-bg text-info-fg'}>Referral code used</span>
+                : <span className={chip + 'bg-background-warm text-dark-muted'}>No referral</span>}
           <span className="text-dark-muted">Handler · {account.handler || 'Team'}</span>
         </div>
         <Link className={action} to={sales && !account.seller && !account.claim_pending ? '/admin/referrals' : '/admin/referrals?customer=' + e.id}>
@@ -167,18 +169,14 @@ export default function CustomerSales({
           </button>
           {claimOpen && (
             <form className="flex flex-wrap gap-2" onSubmit={(ev) => { ev.preventDefault(); void submit('Claim'); }}>
-              <AppSelect className="w-full sm:w-56" aria-label="Source" value={src} onChange={ev => setClaim(ev.target.value, when)}>
+              <AppSelect className="w-full sm:w-56" aria-label="Source" value={src} onChange={ev => setClaim(ev.target.value)}>
                 <option value="">How did they reach you?</option>
                 {CLAIM_SOURCES.map(v => <option key={v}>{v}</option>)}
               </AppSelect>
-              <AppSelect className="w-full sm:w-56" aria-label="First contact" value={when} onChange={ev => setClaim(src, ev.target.value)}>
-                <option value="">When?</option>
-                {CLAIM_WHEN.map(v => <option key={v}>{v}</option>)}
-              </AppSelect>
               <input className={field + ' flex-1 min-w-[10rem]'} maxLength={200} aria-label="Note"
                 placeholder={src === 'Other' ? 'Describe how (required)' : 'Note (optional)'}
-                onChange={ev => setClaim(src, when, ev.target.value)} />
-              <button disabled={busy || !src || !when || (src === 'Other' && proof.split(' · ').length < 3)} className={outlineBtn}>Send for approval</button>
+                onChange={ev => setClaim(src, ev.target.value)} />
+              <button disabled={busy || !src || (src === 'Other' && proof.split(' · ').length < 2)} className={outlineBtn}>Send for approval</button>
             </form>
           )}
         </div>
