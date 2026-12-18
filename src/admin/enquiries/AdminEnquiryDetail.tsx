@@ -739,7 +739,8 @@ export default function AdminEnquiryDetail() {
       }
     } catch (err) {
       console.error(err);
-      toast.error('Failed to record contact outcome.');
+      const reason = err instanceof Error ? err.message.trim() : '';
+      toast.error(reason ? `Failed to record contact outcome: ${reason}` : 'Failed to record contact outcome.');
     } finally {
       setSavingContactOutcome(false);
     }

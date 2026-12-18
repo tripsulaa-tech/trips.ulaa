@@ -584,7 +584,7 @@ export default function AdminEnquiriesMobileCards({
                           // already logged the outcome can still add a
                           // payment from the kebab instead of opening the
                           // full CRM page.
-                          ...(e.journey_stage === 'new_enquiry' || !can('payments') ? [] : [{
+                          ...(e.journey_stage === 'new_enquiry' || (!can('payments') && (e.cancelled_at || e.is_no_show)) ? [] : [{
                             // Labelled the same as the equivalent button on
                             // the enquiry detail page (AdminEnquiryJourneyCard):
                             // 'Add Payment' implies a balance still owed,
@@ -592,7 +592,7 @@ export default function AdminEnquiriesMobileCards({
                             // where this same action only ever adds a fresh
                             // charge (a hotel upgrade, etc), never fills a
                             // balance.
-                            label: paymentFilterKey(e) === 'paid' ? 'Add Charge' : 'Add Payment',
+                            label: !can('payments') ? 'Record Payment' : paymentFilterKey(e) === 'paid' ? 'Add Charge' : 'Add Payment',
                             icon: IndianRupee,
                             onClick: () => openPayment(e),
                           }]),

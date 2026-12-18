@@ -8,6 +8,7 @@ import { supabase } from '../services/supabase';
 import { SITE_ORIGIN } from '../constants/site';
 import { formatDate, formatTime } from '../utils/utils-index';
 import { useConfirm } from '../components/ui/useConfirm';
+import { CLAIM_AFTER_PAYMENT_HINT, CLAIM_SOURCES, REFERRAL_UPDATE_EVENT, claimEnquiry, claimInputOk } from './enquiries/ownership';
 import { useToast } from '../components/ui/useToast';
 import {
   action,
@@ -259,6 +260,58 @@ const shows = (r: Credit) =>
 
 type NameOf = (id: string) => string;
 
+/** A salesperson asks for credit on an uncredited customer, same claim (and same admin approval) as in Log Call Outcome. */
+function AskCredit({ r, refresh }: { r: Credit; refresh: () => void }) {
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [source, setSource] = useState('');
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function send() {
+    setBusy(true);
+    try {
+      await claimEnquiry(r.id, { source, note });
+      toast.success('Claim sent to the admin for approval.');
+      setOpen(false);
+      refresh();
+    } catch (err) {
+      toast.error((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (!open)
+    return (
+      <button type="button" className={outlineBtn + ' mt-2'} onClick={() => setOpen(true)}>
+        Ask for credit
+      </button>
+    );
+  return (
+    <form
+      className="mt-2 flex flex-wrap gap-2 rounded-md bg-background-warm p-3"
+      onSubmit={(e) => { e.preventDefault(); void send(); }}
+    >
+      <p className="w-full text-xs text-dark-muted">Did you bring {r.full_name}? Tell the admin how, and they will review it.</p>
+      <AppSelect className={field + ' w-full sm:w-56'} aria-label="How did they reach you" value={source} onChange={(e) => setSource(e.target.value)}>
+        <option value="">How did they reach you?</option>
+        {CLAIM_SOURCES.map((v) => <option key={v}>{v}</option>)}
+      </AppSelect>
+      <input
+        className={field + ' flex-1 min-w-[10rem]'}
+        maxLength={200}
+        aria-label="Note"
+        placeholder={source === 'Other' ? 'Describe how (required)' : 'Note (optional)'}
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+      />
+      <button disabled={busy || !claimInputOk(source, note)} className={primary}>
+        {busy ? 'Sending…' : 'Send for approval'}
+      </button>
+      <button type="button" className={action} onClick={() => setOpen(false)}>Cancel</button>
+    </form>
+  );
+}
+
 /** One booking, kept to a few lines. Everything else sits behind "Manage". */
 function RecordRow({
   r,
@@ -312,6 +365,12 @@ function RecordRow({
         </span>{' '}
         · {r.origin}
       </p>
+      {!hub.admin && r.state === 'Uncredited' && !!r.trip_id && r.decision !== 'Pending'
+        && !['Referral', 'Duplicate withheld', 'Waitlist'].includes(r.origin) && (
+        r.fully_paid
+          ? <AskCredit r={r} refresh={refresh} />
+          : <p className="mt-1 text-xs text-dark-muted">{CLAIM_AFTER_PAYMENT_HINT}</p>
+      )}
       {r.claimant && (
         <p className="mt-1 text-xs break-words">
           Claim {r.decision?.toLowerCase()} · {name(r.claimant)} · {r.claim}
@@ -356,6 +415,82 @@ function RecordRow({
         </div>
       )}
     </article>
+  );
+}
+
+type ClaimContext = {
+  phone: string | null;
+  email: string | null;
+  journey_stage: string | null;
+  status: string | null;
+  enquired: string;
+  total_amount: number | null;
+  amount_paid: number;
+  origin: string | null;
+  claimed_at: string | null;
+  claimant_approved: number;
+  claimant_rejected: number;
+  same_contact_credited: boolean;
+  same_contact_other_bookings: number;
+  activity: { action: string; details: string | null; at: string }[];
+};
+const STAGE_LABEL: Record<string, string> = {
+  new_enquiry: 'New enquiry',
+  contacted: 'Contacted',
+  advance_paid: 'Advance paid',
+  confirmed: 'Confirmed',
+  balance_pending: 'Balance pending',
+  fully_paid: 'Fully paid',
+  checked_in: 'Checked in',
+};
+const when = (d: string) => new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+
+/** Everything an admin wants to know before approving, loaded when the claim card opens. */
+function ClaimFacts({ r, name }: { r: Credit; name: NameOf }) {
+  const [ctx, setCtx] = useState<ClaimContext | null>();
+  useEffect(() => {
+    let active = true;
+    supabase.rpc('claim_review_context', { p_id: r.id }).then(({ data, error }) => {
+      if (active) setCtx(error ? null : (data as ClaimContext));
+    });
+    return () => { active = false; };
+  }, [r.id]);
+  if (ctx === undefined) return <p className="text-xs text-dark-muted">Loading details…</p>;
+  if (ctx === null) return null;
+  const rows: [string, string][] = [
+    ['Traveller stage', (STAGE_LABEL[ctx.journey_stage ?? ''] ?? ctx.journey_stage ?? '—') + (ctx.amount_paid > 0 ? ' · paid ' + money(ctx.amount_paid) + (ctx.total_amount ? ' of ' + money(ctx.total_amount) : '') : ' · nothing paid yet')],
+    ['Contact', [ctx.phone, ctx.email].filter((v) => v && !v.endsWith('@ulaa.local')).join(' · ') || '—'],
+    ['Enquiry came in', when(ctx.enquired) + ' · ' + (ctx.origin === 'Direct' ? 'no referral code used' : ctx.origin ?? '—')],
+    ['Claim sent', ctx.claimed_at ? when(ctx.claimed_at) : '—'],
+    [name(r.claimant) + "'s record", ctx.claimant_approved + ' approved · ' + ctx.claimant_rejected + ' rejected before'],
+  ];
+  return (
+    <div className="space-y-2 text-xs">
+      {(ctx.same_contact_credited || ctx.same_contact_other_bookings > 0) && (
+        <p className="rounded-md bg-warning-bg px-2 py-1.5 text-warning-fg">
+          {ctx.same_contact_credited
+            ? 'Another booking for this same contact on this trip is already credited to a salesperson. Approving will be refused.'
+            : `This contact has ${ctx.same_contact_other_bookings} other booking${ctx.same_contact_other_bookings === 1 ? '' : 's'} on this trip. Check it is not a duplicate.`}
+        </p>
+      )}
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+        {rows.map(([k, v]) => (
+          <div key={k} className="contents">
+            <dt className="text-dark-muted">{k}</dt>
+            <dd className="break-words text-dark">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      {!!ctx.activity.length && (
+        <Disclosure title={<>What the team did on this enquiry</>}>
+          {ctx.activity.map((a, i) => (
+            <p className="mt-1.5 break-words" key={i}>
+              {when(a.at)} · {a.action}{a.details ? ' · ' + a.details : ''}
+            </p>
+          ))}
+        </Disclosure>
+      )}
+    </div>
   );
 }
 
@@ -418,6 +553,7 @@ function ClaimCard({
         <span className="text-xs text-dark-muted">Their evidence: </span>
         {r.claim}
       </p>
+      <ClaimFacts r={r} name={name} />
       <div className="flex flex-wrap items-center gap-2">
         <input
           className={field + ' flex-auto'}
@@ -830,6 +966,19 @@ export default function Referrals() {
       setWork(byPerson);
     });
   }, [version]);
+  // New claims and decisions show up without pressing Refresh: the bell announces them, and we also
+  // re-read when the tab regains focus and every 45s while it is visible (a safety net if realtime drops).
+  useEffect(() => {
+    const reload = () => setVersion((v) => v + 1);
+    const tick = window.setInterval(() => { if (document.visibilityState === 'visible') reload(); }, 45000);
+    window.addEventListener(REFERRAL_UPDATE_EVENT, reload);
+    window.addEventListener('focus', reload);
+    return () => {
+      window.clearInterval(tick);
+      window.removeEventListener(REFERRAL_UPDATE_EVENT, reload);
+      window.removeEventListener('focus', reload);
+    };
+  }, []);
   useEffect(() => {
     let active = true;
     supabase.rpc('sales_hub').then(({ data, error }) => {

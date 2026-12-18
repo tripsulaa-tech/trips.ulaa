@@ -74,7 +74,15 @@ export function useEnquiryStatusActions(params: {
       }
     } catch (err) {
       console.error(err);
-      toast.error(err instanceof Error && err.message.startsWith('Already') ? err.message : 'Failed to record contact outcome.');
+      // Show the real reason (e.g. a permission or validation message) rather than a bare
+      // "Failed", so a problem like this can be diagnosed from the screen. 'Already handled by X'
+      // is shown as-is.
+      const reason = err instanceof Error ? err.message.trim() : '';
+      toast.error(
+        reason.startsWith('Already') ? reason
+          : reason ? `Failed to record contact outcome: ${reason}`
+          : 'Failed to record contact outcome.'
+      );
     } finally {
       setSavingContactOutcome(false);
     }

@@ -9,6 +9,7 @@ import { useToast } from '../components/ui/useToast';
 import { supabase } from '../services/supabase';
 import { getNotifications, getUnreadNotificationCount, markNotificationRead, markAllNotificationsRead } from '../services/api';
 import { formatDate } from '../utils/utils-index';
+import { REFERRAL_UPDATE_EVENT } from './enquiries/ownership';
 import type { AdminNotification } from '../types/types-index';
 
 function timeAgo(dateStr: string): string {
@@ -53,12 +54,30 @@ export default function NotificationsPanel() {
     loadCount();
     window.addEventListener('focus', loadCount);
     const timer = window.setInterval(loadCount, 60000);
+    // Who is signed in, so an alert addressed to one person is only popped up for that person.
+    let me = '';
+    supabase.auth.getSession().then(({ data }) => { me = data.session?.user.id ?? ''; });
 
     const channel = supabase
       .channel('admin-notifications')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, payload => {
         if (payload.eventType === 'INSERT') {
-          const item = payload.new as AdminNotification;
+          const item = payload.new as AdminNotification & { recipient?: string | null };
+          if (item.type === 'referral_claim' || item.type === 'referral_decision') {
+            // Referral pages (Referral Payouts, My Earnings, the customer page) listen for this and reload.
+            window.dispatchEvent(new Event(REFERRAL_UPDATE_EVENT));
+            if (item.type === 'referral_decision' && item.recipient === me) {
+              toast.success(item.body || '', {
+                title: item.title, duration: 15000,
+                action: { label: 'Open', onClick: () => navigate(item.link || '/admin/referrals') },
+              });
+            } else if (item.type === 'referral_claim') {
+              toast.warning(item.body || 'A salesperson sent a referral claim', {
+                title: item.title, duration: 15000,
+                action: { label: 'Review', onClick: () => navigate(item.link || '/admin/referrals') },
+              });
+            }
+          }
           if (item.type === 'lead_follow_up_due' || item.type === 'booking_follow_up_due') {
             toast.warning(item.body || 'Follow-up due', {
               title: item.title, duration: 15000,

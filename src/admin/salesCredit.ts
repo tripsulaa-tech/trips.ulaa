@@ -2,7 +2,7 @@ export const money = (n: number) =>
   n.toLocaleString('en-IN', {
     style: 'currency',
     currency: 'INR',
-    maximumFractionDigits: 2,
+    maximumFractionDigits: 0,
     minimumFractionDigits: 0,
   });
 export const field =
@@ -46,6 +46,7 @@ export type Credit = {
   decision: string;
   origin: string;
   state: string;
+  fully_paid: boolean;
   amount: number;
   paid: number;
   settled: string;

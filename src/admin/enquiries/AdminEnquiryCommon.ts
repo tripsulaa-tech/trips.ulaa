@@ -49,7 +49,8 @@ export function parseNonNegative(raw: string): number | '' {
   if (raw === '') return '';
   const n = Number(raw);
   if (Number.isNaN(n)) return '';
-  return Math.max(0, n);
+  // Whole rupees only: a typed or pasted decimal is rounded to the nearest rupee.
+  return Math.round(Math.max(0, n));
 }
 
 // Placeholder for a payment/refund reference-number field: disabled with

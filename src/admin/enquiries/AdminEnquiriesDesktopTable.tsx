@@ -305,9 +305,15 @@ export default function AdminEnquiriesDesktopTable({
                         click) with a title nudging toward Mark Contacted
                         instead of just silently doing nothing on click. */}
                     {!can('payments') ? (
-                      <button onClick={() => openPayment(e)} title="View receipts or record payment" className={`text-xs font-semibold px-2 py-1 rounded-md ${paymentStatus(e).color}`}>
-                        {paymentStatus(e).label}
-                      </button>
+                      e.journey_stage === 'new_enquiry' ? (
+                        <span title="Log the call outcome first, then record the payment" className={`inline-block text-xs font-semibold px-2 py-1 rounded-md ${paymentStatus(e).color}`}>
+                          {paymentStatus(e).label}
+                        </span>
+                      ) : (
+                        <button onClick={() => openPayment(e)} title="Open the payment form to record a payment" className={`text-xs font-semibold px-2 py-1 rounded-md hover:opacity-75 transition-opacity ${paymentStatus(e).color}`}>
+                          {paymentStatus(e).label}
+                        </button>
+                      )
                     ) : e.journey_stage === 'new_enquiry' ? (
                       <div title="Mark this enquiry Contacted first to record a payment">
                         <PaymentSummaryLine e={e} />

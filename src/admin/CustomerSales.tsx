@@ -1,12 +1,18 @@
 import AppSelect from '../components/ui/AppSelect';
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '../services/supabase';
 import type { Enquiry, Payment } from '../types/types-index';
 import { downloadInvoicePdf, invoiceAsFile } from '../utils/invoicePdf';
-import { CLAIM_SOURCES, useOwnership } from './enquiries/ownership';
+import { CLAIM_AFTER_PAYMENT_HINT, CLAIM_SOURCES, REFERRAL_UPDATE_EVENT, canClaimReferral, claimEnquiry, claimInputOk, useOwnership } from './enquiries/ownership';
 import { CaretDown } from '@phosphor-icons/react';
 import { action, card, field, money, outlineBtn, primary } from './salesCredit';
+// The same payment building blocks the admin Payment form is made of, so sales and admin see one model.
+import Select from '../components/ui/Select';
+import MethodReferenceFields from './enquiries/MethodReferenceFields';
+import { INVOICE_TYPE_LABEL, PAYMENT_METHOD_OPTIONS, parseNonNegative, reconcilePaymentType } from './enquiries/AdminEnquiryCommon';
+import { FORM_INPUT_CLASS } from '../constants/formStyles';
+import { useConfirm } from '../components/ui/useConfirm';
 
 type Account = Pick<
   Enquiry,
@@ -34,9 +40,11 @@ export default function CustomerSales({
 }) {
   const [account, setAccount] = useState<Account>();
   const [message, setMessage] = useState('');
-  const [amount, setAmount] = useState('');
-  const [method, setMethod] = useState('UPI');
-  const [proof, setProof] = useState('');
+  const confirm = useConfirm();
+  const [amount, setAmount] = useState<number | ''>('');
+  const [cappedAt, setCappedAt] = useState<number | null>(null);
+  const [typePick, setTypePick] = useState<string | null>(null);
+  const [method, setMethod] = useState('');
   const [ref, setRef] = useState('');
   const [invoice, setInvoice] = useState('');
   const [busy, setBusy] = useState(false);
@@ -44,8 +52,10 @@ export default function CustomerSales({
   const [revision, reload] = useState(0);
   const [claimOpen, setClaimOpen] = useState(false);
   const [src, setSrc] = useState('');
+  const [claimNote, setClaimNote] = useState('');
   const owner = useOwnership(e.id);
-  const setClaim = (a: string, note = proof.split(' · ').slice(1).join(' · ')) => { setSrc(a); setProof([a, note.trim()].filter(Boolean).join(' · ')); };
+  const [params] = useSearchParams();
+  const payRef = useRef<HTMLFormElement>(null);
   const [receiptsOpen, setReceiptsOpen] = useState(false);
   useEffect(() => {
     let active = true;
@@ -58,6 +68,17 @@ export default function CustomerSales({
       active = false;
     };
   }, [e, revision]);
+  // An admin's decision on a claim (approved / not approved) updates this card straight away.
+  useEffect(() => {
+    const again = () => reload((v) => v + 1);
+    window.addEventListener(REFERRAL_UPDATE_EVENT, again);
+    return () => window.removeEventListener(REFERRAL_UPDATE_EVENT, again);
+  }, []);
+  // Arriving from the enquiries table's payment button (?pay=1): take the salesperson straight to the form.
+  const wantsPay = params.get('pay') === '1';
+  useEffect(() => {
+    if (wantsPay && account) payRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [wantsPay, account]);
   if (!account) return <p role="status">{message || 'Loading account…'}</p>;
   const balance =
     (Math.round((account.total_amount || 0) * 100) -
@@ -78,42 +99,49 @@ export default function CustomerSales({
     if (busy) return;
     if (
       kind === 'Payment' &&
-      !confirm(
-        'Record ' +
-          money(Number(amount)) +
-          ' received from ' +
-          e.full_name +
-          ' by ' +
-          method +
+      !(await confirm({
+        title: 'Record payment?',
+        message:
+          'Record ' + money(Number(amount)) + ' received from ' + e.full_name + ' by ' + method +
           '? Only an admin can correct this.',
-      )
+        confirmLabel: 'Record payment',
+        variant: 'default',
+      }))
     )
       return;
     setBusy(true);
-    const { error } =
-      kind === 'Claim'
-        ? await supabase.rpc('sales_action', {
-            p_id: e.id,
-            p_note: proof,
-            p_action: kind,
-          })
-        : await supabase.rpc('sales_collect_payment', {
-            p_id: e.id,
-            p_amount: Number(amount),
-            p_method: method,
-            p_utr: ref,
-            p_request: request,
-            p_invoice: invoice || null,
-          });
+    // A claim goes through the exact same function as the claim in Log Call Outcome, so the two
+    // screens write identical data (same note format, same RPC) and refresh the same ownership cache.
+    let failure = '';
+    if (kind === 'Claim') {
+      try { await claimEnquiry(e.id, { source: src, note: claimNote }); }
+      catch (err) { failure = (err as Error).message; }
+    } else {
+      const { error } = await supabase.rpc('sales_collect_payment', {
+        p_id: e.id,
+        p_amount: Number(amount),
+        p_method: method,
+        p_utr: ref,
+        p_request: request,
+        p_invoice: invoice || null,
+      });
+      failure = error?.message ?? '';
+    }
     setBusy(false);
-    if (error) {
-      setMessage(error.message);
+    if (failure) {
+      setMessage(failure);
       return;
     }
     setRequest(crypto.randomUUID());
     setAmount('');
+    setCappedAt(null);
+    setTypePick(null);
+    setMethod('');
     setRef('');
     setInvoice('');
+    setSrc('');
+    setClaimNote('');
+    setClaimOpen(false);
     setMessage(
       kind === 'Claim' ? 'Claim sent for admin review.' : 'Payment recorded.',
     );
@@ -141,7 +169,31 @@ export default function CustomerSales({
     }
   }
   const chip = 'inline-flex items-center rounded-md px-2 py-0.5 text-xs font-button font-semibold ';
-  const canClaim = sales && !account.claim_pending && !account.seller && !owner?.coded && !e.cancelled_at && !e.is_no_show && e.journey_stage !== 'not_interested' && !!e.trip_id;
+  // Credit can be requested only once the booking is paid in full.
+  const paidInFull = (account.total_amount || 0) > 0 && account.amount_paid - (account.refund_amount || 0) >= (account.total_amount || 0);
+  // Same rule as the Log Call Outcome popup (canClaimReferral), fed with the live account state.
+  const canClaim = canClaimReferral(sales, e, owner && { seller: account.seller, pending: account.claim_pending, coded: owner.coded, paid: paidInFull });
+  const amountNum = amount === '' ? 0 : amount;
+  const selectedInvoice = pending.find((p) => p.id === invoice);
+  // Payment Type works like the admin form: pick it by hand, or let it follow the amount
+  // (the whole total = Full Payment, less = Advance; exactly what's owed = Balance, less = Installment).
+  const firstPayment = account.amount_paid <= 0;
+  const typeOptions = firstPayment
+    ? [{ value: 'full_payment', label: 'Full Payment' }, { value: 'advance', label: 'Advance' }]
+    : [{ value: 'balance', label: 'Balance' }, { value: 'installment', label: 'Installment' }];
+  const payKind = selectedInvoice
+    ? selectedInvoice.payment_type
+    : reconcilePaymentType((typePick ?? (firstPayment ? 'advance' : 'installment')) as 'advance' | 'installment', amountNum, account.total_amount || null, account.amount_paid) as keyof typeof INVOICE_TYPE_LABEL;
+  const switchedNote = !selectedInvoice && typePick && amountNum > 0 && payKind !== typePick
+    ? ({
+        balance: 'Switched to Balance - this payment clears the full amount owed.',
+        installment: 'Switched to Installment - this is less than the balance owed.',
+        full_payment: 'Switched to Full Payment - this payment covers the whole total.',
+        advance: 'Switched to Advance - this is less than the full total.',
+      } as Record<string, string>)[payKind]
+    : '';
+  const refShort = method !== '' && method !== 'Cash' && ref.trim().length > 0 && ref.trim().length < 3;
+  const canRecord = !busy && amountNum > 0 && amountNum <= balance && !!method && (method === 'Cash' || ref.trim().length >= 3) && (!pending.length || !!invoice);
   const due = account.total_amount && !e.cancelled_at && !e.is_no_show ? money(balance) : '—';
   return (
     <section className={card}>
@@ -161,6 +213,9 @@ export default function CustomerSales({
           {sales ? 'My earnings' : 'Manage credit & handler'}
         </Link>
       </div>
+      {sales && !paidInFull && !account.seller && !account.claim_pending && !owner?.coded && !e.cancelled_at && !e.is_no_show && e.journey_stage !== 'not_interested' && !!e.trip_id && (
+        <p className="rounded-md bg-background-warm px-3 py-2 text-xs text-dark-muted">{CLAIM_AFTER_PAYMENT_HINT}</p>
+      )}
       {canClaim && (
         <div className="rounded-md bg-background-warm p-3 space-y-2">
           <button type="button" className="flex w-full items-center justify-between font-button font-semibold text-primary" aria-expanded={claimOpen} onClick={() => setClaimOpen(v => !v)}>
@@ -169,14 +224,14 @@ export default function CustomerSales({
           </button>
           {claimOpen && (
             <form className="flex flex-wrap gap-2" onSubmit={(ev) => { ev.preventDefault(); void submit('Claim'); }}>
-              <AppSelect className="w-full sm:w-56" aria-label="Source" value={src} onChange={ev => setClaim(ev.target.value)}>
+              <AppSelect className="w-full sm:w-56" aria-label="Source" value={src} onChange={ev => setSrc(ev.target.value)}>
                 <option value="">How did they reach you?</option>
                 {CLAIM_SOURCES.map(v => <option key={v}>{v}</option>)}
               </AppSelect>
               <input className={field + ' flex-1 min-w-[10rem]'} maxLength={200} aria-label="Note"
                 placeholder={src === 'Other' ? 'Describe how (required)' : 'Note (optional)'}
-                onChange={ev => setClaim(src, ev.target.value)} />
-              <button disabled={busy || !src || (src === 'Other' && proof.split(' · ').length < 2)} className={outlineBtn}>Send for approval</button>
+                value={claimNote} onChange={ev => setClaimNote(ev.target.value)} />
+              <button disabled={busy || !claimInputOk(src, claimNote)} className={outlineBtn}>Send for approval</button>
             </form>
           )}
         </div>
@@ -192,24 +247,76 @@ export default function CustomerSales({
             ))}
           </div>
           {open && (
-            <form className="grid grid-cols-2 sm:grid-cols-4 gap-2" onSubmit={(ev) => { ev.preventDefault(); void submit('Payment'); }}>
+            <form ref={payRef} className="space-y-4 rounded-md bg-background-warm/60 p-3" onSubmit={(ev) => { ev.preventDefault(); if (canRecord) void submit('Payment'); }}>
+              <p className="font-display font-bold text-dark">Record payment</p>
               {!!pending.length && (
-                <AppSelect required className="col-span-2 sm:col-span-4" aria-label="Pending invoice" value={invoice}
-                  onChange={(ev) => { setInvoice(ev.target.value); setAmount(String(pending.find((p) => p.id === ev.target.value)?.amount ?? '')); }}>
-                  <option value="">Choose open invoice</option>
-                  {pending.map((p) => <option key={p.id} value={p.id}>{p.invoice_number} · {money(p.amount)}</option>)}
-                </AppSelect>
+                <div>
+                  <span className="block text-sm font-medium text-dark mb-1">Open Invoice</span>
+                  <AppSelect aria-label="Pending invoice" required className="w-full" value={invoice}
+                    onChange={(ev) => { setInvoice(ev.target.value); setCappedAt(null); setAmount(pending.find((p) => p.id === ev.target.value)?.amount ?? ''); }}>
+                    <option value="">Choose open invoice</option>
+                    {pending.map((p) => <option key={p.id} value={p.id}>{p.invoice_number} · {money(p.amount)}</option>)}
+                  </AppSelect>
+                </div>
               )}
-              <input className={field + ' [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none'} aria-label="Amount received" type="number" min="0.01" max={balance} required step="0.01"
-                readOnly={!!pending.length} placeholder="Amount ₹" value={amount} onChange={(ev) => setAmount(ev.target.value)} />
-              <AppSelect aria-label="Method" value={method} onChange={(ev) => setMethod(ev.target.value)}>
-                {['UPI', 'Bank', 'Cash', 'Other'].map((m) => <option key={m}>{m}</option>)}
-              </AppSelect>
-              {method !== 'Cash' && (
-                <input className={field + ' col-span-2'} required minLength={3} maxLength={100} placeholder="UTR / reference"
-                  aria-label="Transaction reference" value={ref} onChange={(ev) => setRef(ev.target.value)} />
-              )}
-              <button disabled={busy} className={primary + ' col-span-2 sm:col-span-4'}>Record payment</button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="cs-pay-amount-paid" className="block text-sm font-medium text-dark mb-1">Amount Being Paid Now (₹)</label>
+                  <input
+                    id="cs-pay-amount-paid"
+                    type="number"
+                    min={0}
+                    max={balance}
+                    step={1}
+                    inputMode="numeric"
+                    value={amount}
+                    readOnly={!!pending.length}
+                    className={FORM_INPUT_CLASS + (pending.length ? ' opacity-60 cursor-not-allowed' : '')}
+                    placeholder="e.g. 5000"
+                    onChange={(ev) => {
+                      const typed = parseNonNegative(ev.target.value);
+                      if (typed !== '' && typed > balance) { setCappedAt(balance); setAmount(balance); }
+                      else { setCappedAt(null); setAmount(typed); }
+                    }}
+                  />
+                  {cappedAt != null && cappedAt === balance && (
+                    <p className="text-2xs text-dark-muted mt-1">Limited to the {account.amount_paid > 0 ? 'balance owed' : 'total amount'} of {money(balance)}.</p>
+                  )}
+                </div>
+                <div>
+                  <label htmlFor="cs-pay-type" className="block text-sm font-medium text-dark mb-1">Payment Type</label>
+                  {selectedInvoice ? (
+                    <div className="w-full px-3 py-2 rounded-md border-2 border-background-warm bg-white text-sm text-dark-muted">{INVOICE_TYPE_LABEL[payKind] ?? '—'}</div>
+                  ) : (
+                    <Select
+                      inputId="cs-pay-type"
+                      value={payKind}
+                      options={typeOptions}
+                      onChange={(val) => {
+                        setTypePick(val);
+                        // Full Payment / Balance mean "collect everything still owed", so fill that in.
+                        if ((val === 'full_payment' || val === 'balance') && balance > 0) { setCappedAt(null); setAmount(balance); }
+                      }}
+                    />
+                  )}
+                  {switchedNote && <p role="status" className="text-2xs text-dark-muted mt-1">{switchedNote}</p>}
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <MethodReferenceFields
+                  idPrefix="cs-pay"
+                  methodLabel="Payment Method"
+                  value={method}
+                  onChange={(val) => { setMethod(val); if (val === 'Cash') setRef(''); }}
+                  utrValue={ref}
+                  onUtrChange={setRef}
+                  options={PAYMENT_METHOD_OPTIONS}
+                  utrPlaceholderExample="e.g. 426817XXXXXX"
+                  inputClassName="w-full px-3 py-2 rounded-md border-2 border-background-warm bg-white text-sm focus:border-primary outline-none"
+                  utrError={refShort ? 'Enter the transaction reference (at least 3 characters).' : undefined}
+                />
+              </div>
+              <button disabled={!canRecord} className={primary + ' w-full'}>Record payment</button>
             </form>
           )}
           {account.booking_id && (

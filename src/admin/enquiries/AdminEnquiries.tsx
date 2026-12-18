@@ -154,6 +154,12 @@ export default function AdminEnquiries() {
     openPayment,
     handleSavePayment,
   } = useEnquiryPayment({ setTrips, load, getTripPrice });
+  // Admins get the payment popup right here. A sales login has no popup (the database only lets it record
+  // money through its own form), so the same click takes it to that customer's payment form instead.
+  const openPaymentForRole = (e: Enquiry) => {
+    if (can('payments')) openPayment(e);
+    else navigate('/admin/enquiries/' + e.id + '?pay=1');
+  };
   // Live, field-level errors for the modal — same shared validator the
   // detail page's own Track Payment modal uses.
   const paymentErrors = paymentTarget ? validatePaymentForm(paymentForm, paymentTarget.amount_paid || 0) : {};
@@ -339,7 +345,7 @@ export default function AdminEnquiries() {
     handleReopenEnquiry,
   } = useEnquiryStatusActions({
     load, setUpdating, handleCheckIn, handleMarkCompleted,
-    openPayment: can('payments') ? openPayment : e => navigate('/admin/enquiries/' + e.id),
+    openPayment: openPaymentForRole,
   });
 
   // Builds the per-row kebab menu (Mark/Undo No Show, invoice
@@ -1094,7 +1100,7 @@ export default function AdminEnquiries() {
               isDragging={isDragging}
               updating={updating}
               completingId={completingId}
-              openPayment={openPayment}
+              openPayment={openPaymentForRole}
               openFollowUpModal={openFollowUpModal}
               setBookingFollowUpTarget={setBookingFollowUpTarget}
               handleAdvance={handleAdvance}
@@ -1123,7 +1129,7 @@ export default function AdminEnquiries() {
               handleDownloadInvoice={handleDownloadInvoice}
               handleShareInvoice={handleShareInvoice}
               handleSendBookingEmail={handleSendBookingEmail}
-              openPayment={openPayment}
+              openPayment={openPaymentForRole}
               openFollowUpModal={openFollowUpModal}
               setBookingFollowUpTarget={setBookingFollowUpTarget}
               handleAdvance={handleAdvance}

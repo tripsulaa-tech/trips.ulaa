@@ -160,6 +160,31 @@ export function enquirySource() {
   return getSessionRole() === 'sales' ? 'sales_enquiries' : 'enquiries';
 }
 
+// The one way to change fields on an enquiry row. Sales logins go through a
+// server-side function that only accepts the fields they are allowed to edit
+// (see add_sales_record_contact_outcome.sql); admins write to the table as
+// before. Returns the updated row when `returnRow` is set.
+export async function patchEnquiry(id: string, patch: Record<string, unknown>): Promise<void>;
+export async function patchEnquiry(id: string, patch: Record<string, unknown>, returnRow: true): Promise<Enquiry>;
+export async function patchEnquiry(id: string, patch: Record<string, unknown>, returnRow?: boolean): Promise<Enquiry | void> {
+  if (getSessionRole() === 'sales') {
+    const { error } = await supabase.rpc('sales_update_enquiry', { p_id: id, p_patch: patch });
+    if (error) throw error;
+    if (!returnRow) return;
+    const { data, error: readError } = await supabase.from('sales_enquiries').select('*').eq('id', id).single();
+    if (readError) throw readError;
+    return data as Enquiry;
+  }
+  if (!returnRow) {
+    const { error } = await supabase.from('enquiries').update(patch).eq('id', id);
+    if (error) throw error;
+    return;
+  }
+  const { data, error } = await supabase.from('enquiries').update(patch).eq('id', id).select().single();
+  if (error) throw error;
+  return data as Enquiry;
+}
+
 export async function refreshJourneyStage(enquiryId: string): Promise<Enquiry> {
   const { data: e, error } = await supabase
     .from(enquirySource())
@@ -224,14 +249,7 @@ export async function refreshJourneyStage(enquiryId: string): Promise<Enquiry> {
     patch.booking_follow_up_notes = null;
   }
 
-  const { data, error: updateError } = await supabase
-    .from(enquirySource())
-    .update(patch)
-    .eq('id', enquiryId)
-    .select()
-    .single();
-  if (updateError) throw updateError;
-  return data;
+  return patchEnquiry(enquiryId, patch, true);
 }
 
 // Any payment — full or partial — reserves a seat, since a deposit is a

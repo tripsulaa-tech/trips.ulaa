@@ -10,7 +10,7 @@ import { WHATSAPP_DEFAULT_MESSAGE } from '../constants/site';
 import { isManagedUrl } from './storageUrls';
 /** Format a number as Indian Rupees, e.g. 39999 -> "₹39,999" */
 export function formatPrice(amount: number): string {
-  return `₹${amount.toLocaleString('en-IN')}`;
+  return `₹${amount.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 }
 
 /**

@@ -11,7 +11,7 @@ import {
 } from './AdminEnquiryCommon';
 import type { ClosedReason, ContactOutcome, Enquiry } from '../../types/types-index';
 import { getSessionRole } from '../../context/permissions';
-import { CLAIM_SOURCES, useOwnership } from './ownership';
+import { CLAIM_AFTER_PAYMENT_HINT, CLAIM_SOURCES, canClaimReferral, claimInputOk, isPaidInFull, useOwnership } from './ownership';
 import type { ClaimInput } from './ownership';
 import { inputClass } from './AdminEnquiriesShared';
 
@@ -52,8 +52,10 @@ export default function ContactOutcomeModal({
   const [claimNote, setClaimNote] = useState('');
   const owner = useOwnership(target?.id);
   const isSales = getSessionRole() === 'sales' && !!owner && outcome !== 'not_interested';
-  // A lead that arrived with a referral code already has its credit sorted, so nobody is asked to claim it.
-  const canClaim = isSales && !owner.seller && !owner.pending && !owner.coded;
+  // Same rule as the customer page (canClaimReferral): a lead that arrived with a referral code, or is already
+  // credited / under review, is never asked to claim, so both screens always agree.
+  const paidInFull = !!target && isPaidInFull(target);
+  const canClaim = !!target && canClaimReferral(isSales, target, owner && { ...owner, paid: paidInFull });
 
   // Reset to a blank slate each time a different lead is opened — never
   // carry over a previous target's half-filled form. Only target?.id is
@@ -92,7 +94,7 @@ export default function ContactOutcomeModal({
   };
 
   const claiming = canClaim && !!claimSource;
-  const claimOk = !claiming || claimSource !== 'Other' || claimNote.trim().length >= 3;
+  const claimOk = !claiming || claimInputOk(claimSource, claimNote);
   const canSave = (needsFollowUp ? !!followUpAt : true) && claimOk;
 
   return (
@@ -167,6 +169,10 @@ export default function ContactOutcomeModal({
                 </>
               )}
             </div>
+          )}
+
+          {isSales && !paidInFull && !owner.coded && !owner.seller && !owner.pending && (
+            <p className="rounded-md bg-background-warm px-3 py-2 text-xs text-dark-muted">{CLAIM_AFTER_PAYMENT_HINT}</p>
           )}
 
           {isSales && owner.coded && !owner.seller && !owner.pending && (

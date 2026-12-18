@@ -1,8 +1,9 @@
 import { supabase } from '../../supabase';
 import type { Enquiry, ContactOutcome, BookingFollowUpType } from '../../../types/types-index';
-import { enquirySource, refreshJourneyStage } from './shared';
+import { enquirySource, patchEnquiry, refreshJourneyStage } from './shared';
 import { logActivity, tripContext } from './activity';
 import { formatPrice } from '../../../utils/utils-index';
+import { getSessionRole } from '../../../context/permissions';
 
 // =============================================
 // Enquiries — status / lifecycle
@@ -27,11 +28,7 @@ export async function updateEnquiryStatus(
   status: Enquiry['status'],
   closedReason?: Enquiry['closed_reason']
 ): Promise<void> {
-  const { error } = await supabase
-    .from(enquirySource())
-    .update({ status, closed_reason: status === 'closed' ? (closedReason ?? null) : null })
-    .eq('id', id);
-  if (error) throw error;
+  await patchEnquiry(id, { status, closed_reason: status === 'closed' ? (closedReason ?? null) : null });
   await refreshJourneyStage(id);
   await logActivity(
     id,
@@ -72,6 +69,30 @@ export async function recordContactOutcome(
     closedReason?: Enquiry['closed_reason'];
   }
 ): Promise<Enquiry> {
+  // Sales logins save through one server-side function instead of PATCHing the
+  // sales_enquiries view. It updates status, follow-up, last-contact fields and
+  // journey stage together, and writes the timeline entry itself, so there is
+  // no half-saved state and no second PATCH / activity insert from the browser
+  // (see add_sales_record_contact_outcome.sql).
+  if (getSessionRole() === 'sales') {
+    const { error: rpcError } = await supabase.rpc('sales_record_contact_outcome', {
+      p_id: id,
+      p_outcome: args.outcome,
+      p_notes: args.notes?.trim() || null,
+      p_follow_up_at: args.followUpAt || null,
+      p_follow_up_time: args.followUpTime || null,
+      p_closed_reason: args.closedReason ?? null,
+    });
+    if (rpcError) throw new Error(rpcError.message || 'Failed to record contact outcome.');
+    const { data: fresh, error: readError } = await supabase
+      .from(enquirySource())
+      .select('*')
+      .eq('id', id)
+      .single();
+    if (readError) throw readError;
+    return fresh as Enquiry;
+  }
+
   const isClosed = args.outcome === 'not_interested' || args.outcome === 'wrong_number';
   const patch: Record<string, unknown> = {
     status: isClosed ? 'closed' : 'contacted',
@@ -227,18 +248,16 @@ export async function updateEnquiryDetails(
     patch.total_amount = fields.total_amount;
   }
 
-  const { data, error } = await supabase
-    .from(enquirySource())
-    .update(patch)
-    .eq('id', id)
-    .select()
-    .single();
-  if (error) {
+  let data: Enquiry;
+  try {
+    data = await patchEnquiry(id, patch, true);
+  } catch (err) {
+    const error = err as { code?: string; message?: string; details?: string; hint?: string };
     console.error('updateEnquiryDetails failed:', error.code, error.message, error.details, error.hint);
     if (error.code === '23505') {
-      throw new Error('DUPLICATE_ENQUIRY');
+      throw new Error('DUPLICATE_ENQUIRY', { cause: err });
     }
-    throw new Error(error.message || 'Failed to update enquiry details.');
+    throw new Error(error.message || 'Failed to update enquiry details.', { cause: err });
   }
   if (changes.length > 0) {
     await logActivity(id, 'Details updated', changes.join('; '));
@@ -259,20 +278,17 @@ export async function setEnquiryFollowUp(
   followUpAt: string | null,
   followUpTime?: string | null
 ): Promise<void> {
-  const { error } = await supabase
-    .from(enquirySource())
-    // Clearing the date must also clear the time (see
-    // enquiries_follow_up_time_requires_date in add_contact_outcome.sql).
-    // followUpTime is optional — undefined leaves whatever time is already
-    // on the row untouched (e.g. a caller that only ever meant to edit the
-    // date), while null explicitly clears it.
-    .update(
-      followUpAt
-        ? { follow_up_at: followUpAt, ...(followUpTime !== undefined ? { follow_up_time: followUpTime || null } : {}) }
-        : { follow_up_at: null, follow_up_time: null }
-    )
-    .eq('id', id);
-  if (error) throw error;
+  // Clearing the date must also clear the time (see
+  // enquiries_follow_up_time_requires_date in add_contact_outcome.sql).
+  // followUpTime is optional — undefined leaves whatever time is already
+  // on the row untouched (e.g. a caller that only ever meant to edit the
+  // date), while null explicitly clears it.
+  await patchEnquiry(
+    id,
+    followUpAt
+      ? { follow_up_at: followUpAt, ...(followUpTime !== undefined ? { follow_up_time: followUpTime || null } : {}) }
+      : { follow_up_at: null, follow_up_time: null }
+  );
 }
 
 // Sets or clears the Booking Follow-up reminder (CRM spec section 8B) —
@@ -290,25 +306,22 @@ export async function setBookingFollowUp(
   at: string | null,
   fields?: { time?: string | null; type?: BookingFollowUpType | null; notes?: string | null }
 ): Promise<void> {
-  const { error } = await supabase
-    .from(enquirySource())
-    .update(
-      at
-        ? {
-            booking_follow_up_at: at,
-            booking_follow_up_time: fields?.time || null,
-            booking_follow_up_type: fields?.type || null,
-            booking_follow_up_notes: fields?.notes || null,
-          }
-        : {
-            booking_follow_up_at: null,
-            booking_follow_up_time: null,
-            booking_follow_up_type: null,
-            booking_follow_up_notes: null,
-          }
-    )
-    .eq('id', id);
-  if (error) throw error;
+  await patchEnquiry(
+    id,
+    at
+      ? {
+          booking_follow_up_at: at,
+          booking_follow_up_time: fields?.time || null,
+          booking_follow_up_type: fields?.type || null,
+          booking_follow_up_notes: fields?.notes || null,
+        }
+      : {
+          booking_follow_up_at: null,
+          booking_follow_up_time: null,
+          booking_follow_up_type: null,
+          booking_follow_up_notes: null,
+        }
+  );
 }
 
 // Manually advances an enquiry to 'checked_in' — the one journey stage with
