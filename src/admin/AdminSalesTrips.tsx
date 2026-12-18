@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { supabase } from '../services/supabase';
+import { useEffect, useMemo, useState } from 'react';
 import {
   FilePdf,
   ShareNetwork,
@@ -23,8 +24,8 @@ import type { UpcomingTrip } from '../types/types-index';
  *  seats left) plus one-tap ways to share it. Adding, editing, publishing and
  *  deleting trips stays with the admins (AdminTrips). */
 
-function tripUrl(trip: UpcomingTrip) {
-  return `${SITE_ORIGIN}/trips/${trip.slug}`;
+function tripUrl(trip: UpcomingTrip, code: string) {
+  return `${SITE_ORIGIN}/trips/${trip.slug}?ref=${encodeURIComponent(code)}`;
 }
 
 function seatsLeft(trip: UpcomingTrip) {
@@ -47,7 +48,7 @@ function balanceDue(trip: UpcomingTrip) {
   return `Balance due by ${formatDate(iso, { day: 'numeric', month: 'short', year: 'numeric' })}`;
 }
 
-function shareMessage(trip: UpcomingTrip, price: number | null | undefined) {
+function shareMessage(trip: UpcomingTrip, price: number | null | undefined, code: string) {
   const soldOut = seatsLeft(trip) === 0;
   return [
     `*${trip.title}*`,
@@ -58,12 +59,16 @@ function shareMessage(trip: UpcomingTrip, price: number | null | undefined) {
     !soldOut && trip.advance_amount ? `Book with ${formatPrice(trip.advance_amount)} advance` : null,
     !soldOut ? balanceDue(trip) : null,
     '',
-    tripUrl(trip),
+    tripUrl(trip, code),
   ].filter(line => line !== null).join('\n');
 }
 
 export default function AdminSalesTrips() {
   const toast = useToast();
+  const [code, setCode] = useState('');
+  useEffect(() => {
+    supabase.rpc('my_referral_code').then(({ data }) => { if (data) setCode(data); });
+  }, []);
   const { trips, loading, loadError, retry } = useTripsData();
 
   const [pdfTripId, setPdfTripId] = useState<string | null>(null);
@@ -79,7 +84,7 @@ export default function AdminSalesTrips() {
 
   // Opens the device's share menu; browsers without one copy the message instead.
   const shareTrip = async (trip: UpcomingTrip, price: number | null | undefined) => {
-    const text = shareMessage(trip, price);
+    const text = shareMessage(trip, price, code);
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ title: trip.title, text });
@@ -124,6 +129,7 @@ export default function AdminSalesTrips() {
       subtitle="The trips you're selling: dates, today's price and seats left."
       scrollRestorationReady={!loading}
     >
+      {!loading && !code && <p className="mb-3 text-sm">Sharing requires an active referral code. Check Referrals &amp; earnings.</p>}
       {loading ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-5">
           {[0, 1, 2].map(i => (
@@ -219,12 +225,12 @@ export default function AdminSalesTrips() {
 
                 <div className="flex gap-2">
                   <a
-                    href={`https://wa.me/?text=${encodeURIComponent(shareMessage(trip, activePrice))}`}
+                    href={code ? `https://wa.me/?text=${encodeURIComponent(shareMessage(trip, activePrice, code))}` : undefined}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex-1 flex"
                   >
-                    <Button variant="primary" size="sm" className="flex-1 whitespace-nowrap !px-3">
+                    <Button variant="primary" size="sm" disabled={!code} className="flex-1 whitespace-nowrap !px-3">
                       <WhatsappLogo size={16} aria-hidden="true" /> WhatsApp
                     </Button>
                   </a>
@@ -238,7 +244,7 @@ export default function AdminSalesTrips() {
                   >
                     <FilePdf size={16} aria-hidden="true" /> Itinerary PDF
                   </Button>
-                  <Button variant="outline" size="sm" className="shrink-0 !px-3" onClick={() => void shareTrip(trip, activePrice)} aria-label="Share trip" title="Share trip">
+                  <Button variant="outline" size="sm" className="shrink-0 !px-3" disabled={!code} onClick={() => void shareTrip(trip, activePrice)} aria-label="Share trip" title="Share trip">
                     <ShareNetwork size={16} aria-hidden="true" />
                   </Button>
                 </div>

@@ -51,6 +51,7 @@ export const SALES_NAV_LABELS: ReadonlySet<string> = new Set([
 // (the full editor for admins) and "/admin/trips/:id/preview" is the public
 // trip page preview.
 const SALES_PATHS: readonly RegExp[] = [
+  /^\/admin\/referrals\/?$/,
   /^\/admin\/sales-desk\/?$/,
   /^\/admin\/dashboard\/?$/,
   /^\/admin\/trips\/?$/,

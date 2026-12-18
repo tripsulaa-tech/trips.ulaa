@@ -99,7 +99,7 @@ export default function ContactOutcomeModal({
               options={CONTACT_OUTCOME_OPTIONS}
             />
             <p className="text-2xs text-dark-muted mt-1">{outcome === 'interested' && !can('payments')
-              ? 'Save to continue in the customer record. An admin handles payment.'
+              ? 'Save to continue in the customer record. Record payment there once received.'
               : config.description}</p>
           </div>
 

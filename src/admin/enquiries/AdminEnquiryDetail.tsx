@@ -48,6 +48,7 @@ import MarkPaidModal from './AdminMarkPaidModal';
 import { useMarkInvoicePaid } from './useMarkInvoicePaid';
 import AdminEnquiryHeaderCard from './AdminEnquiryHeaderCard';
 import { usePermissions } from '../../context/useAuth';
+import CustomerSales from '../CustomerSales';
 import AdminEnquiryJourneyCard from './AdminEnquiryJourneyCard';
 import AdminEnquiryInvoicesCard from './AdminEnquiryInvoicesCard';
 import AdminEnquiryTravellerCard from './AdminEnquiryTravellerCard';
@@ -995,6 +996,7 @@ export default function AdminEnquiryDetail() {
           invoiceBusyAction={invoiceBusyAction}
         />
 
+        <CustomerSales key={enquiry.id} enquiry={enquiry} sales={!canViewPayments} refresh={load} />
         <AdminEnquiryJourneyCard
           enquiry={enquiry}
           busyAction={busyAction}

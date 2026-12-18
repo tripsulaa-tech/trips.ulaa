@@ -130,6 +130,7 @@ const FindMyTwinJoinPage = lazy(() => import('../pages/FindMyTwinJoinPage'));
 
 // Admin Pages
 const AdminLogin = lazy(() => import('../admin/AdminLogin'));
+const Referrals = lazy(() => import('../admin/Referrals'));
 const AdminDashboard = lazy(() => import('../admin/AdminDashboard'));
 const AdminTrips = lazy(() => import('../admin/AdminTrips'));
 const AdminSalesTrips = lazy(() => import('../admin/AdminSalesTrips'));
@@ -230,6 +231,7 @@ export default function AppRouter() {
             <Route path="/admin" element={
               <AdminRoute><AdminLogin /></AdminRoute>
             } />
+            <Route path="/admin/referrals" element={<ProtectedRoute><Referrals /></ProtectedRoute>} />
             <Route path="/admin/sales-desk" element={
               <ProtectedRoute><AdminDashboard deskOnly /></ProtectedRoute>
             } />

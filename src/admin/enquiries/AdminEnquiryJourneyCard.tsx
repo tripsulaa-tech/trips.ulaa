@@ -265,8 +265,8 @@ export default function AdminEnquiryJourneyCard({
         <p className="text-dark-muted text-xs flex items-start gap-1.5 bg-cream rounded-md p-2.5">
           <RefreshCw size={14} className="shrink-0 mt-0.5 text-primary" aria-hidden="true" />
           {enquiry.journey_stage === 'new_enquiry'
-            ? 'Mark this enquiry Contacted first - use the button above and log the call outcome. Bookings and payments are recorded by the admins.'
-            : 'Keep the follow-up date up to date. Once the customer pays, the admins record the payment and the booking journey shows here.'}
+            ? 'Mark this enquiry Contacted first - use the button above and log the call outcome. Record any payment received above.'
+            : 'Keep the follow-up date up to date. Once the customer pays, record the payment above.'}
         </p>
       </div>
     );

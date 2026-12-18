@@ -470,6 +470,11 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
             <CalendarCheck size={20} />{!collapsed && 'Sales Desk'}
           </NavLink>
         )}
+          <NavLink to="/admin/referrals" title="Referrals & earnings" aria-label="Referrals & earnings"
+            onClick={e => { guardNavigate?.(e, onNavigate); if (!e.defaultPrevented) onNavigate(); }}
+            className={({ isActive }) => `flex items-center rounded-md font-medium gap-3 py-3 ${collapsed ? 'justify-center' : 'px-3 ml-5'} ${isActive ? 'bg-primary text-white' : 'text-dark hover:bg-background-warm'}`}>
+            <CalendarCheck size={20} />{!collapsed && 'Referrals & earnings'}
+          </NavLink>
         {/* Ungrouped items (Dashboard by default). */}
         {navOrder.top.map(label => renderRow(label, 'top'))}
 

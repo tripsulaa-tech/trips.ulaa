@@ -819,6 +819,7 @@ export interface CancellationPolicy {
 }
 
 export interface BookingFormData {
+  referral_code?: string;
   full_name: string;
   age: number;
   phone: string;
@@ -909,6 +910,7 @@ export interface WaitlistEntry {
 }
 
 export interface WaitlistFormData {
+  referral_code?: string;
   full_name: string;
   phone: string;
   email: string;

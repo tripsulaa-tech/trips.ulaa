@@ -172,6 +172,8 @@ function financeFormFor(row: TripFinanceRow): FinanceForm {
 /** Admin → Trips → Trip Finance. One place for every trip's Finances & Profit
  *  and Pricing — upcoming and completed — so the numbers don't disappear once
  *  a trip has finished and its upcoming-trip row is gone. */
+import PublishFinance from './PublishFinance';
+
 export default function AdminTripFinance() {
   const [upcoming, setUpcoming] = useState<UpcomingTrip[]>([]);
   const [completed, setCompleted] = useState<CompletedTrip[]>([]);
@@ -500,14 +502,15 @@ export default function AdminTripFinance() {
                     <div className="border-t border-background-warm p-4 grid gap-4 lg:grid-cols-2">
                       <section>
                         <div className="flex items-center justify-between gap-2 mb-2">
-                          <h3 className="text-xs font-medium text-dark-muted">Finances & Profit <span className="text-dark-muted/75">(internal only)</span></h3>
+                          <h3 className="text-xs font-medium text-dark-muted">Finances & Profit</h3>
                           <Button variant="outline" size="sm" onClick={() => openEdit(r)}>
                             <PencilSimple size={14} aria-hidden="true" /> {r.finance ? 'Edit finances' : 'Add finances'}
                           </Button>
                         </div>
                         <div className="bg-background rounded-md p-3 space-y-1.5 text-sm">
                           {r.finance && s
-                            ? <TripFinanceBreakdown finance={r.finance} summary={s} />
+                            ? <><TripFinanceBreakdown finance={r.finance} summary={s} />
+                              <PublishFinance trip={r.id} revenue={s.grossRevenue} costs={s.totalCosts} seats={r.revenue?.bookedCount ?? 0} /></>
                             : <p className="text-dark-muted">No finances were entered for this trip.</p>}
                         </div>
                       </section>

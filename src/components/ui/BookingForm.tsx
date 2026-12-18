@@ -162,6 +162,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
     message: `${uid}-message`,
   };
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [referral, setReferral] = useState(() => new URLSearchParams(window.location.search).get('ref')?.trim().toUpperCase() ?? '');
   const [errorMsg, setErrorMsg] = useState('');
   const [termsOpen, setTermsOpen] = useState(false);
   // Best-effort bot mitigation (honeypot field + minimum fill time) — see
@@ -427,6 +428,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
     // index sees.
     const d: BookingFormData = {
       ...data,
+      referral_code: referral.trim() || undefined,
       full_name: data.full_name.trim(),
       phone: data.phone.trim(),
       email: data.email.trim(),
@@ -492,6 +494,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
           : '';
         const foodNote = `${groupVegCountClamped} veg / ${groupSize - groupVegCountClamped} non-veg.${packageNote ? ` Packages: ${packageNote}` : ''}`;
         const waitlistPayload = {
+          referral_code: d.referral_code,
           full_name: d.full_name,
           phone: d.phone,
           email: d.email,
@@ -514,6 +517,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
         const chosenPackage = packagesOn ? tripOptions!.packages.find(p => p.id === packageId) ?? tripOptions!.packages[0] : null;
         const soloPackageNote = chosenPackage ? `Package: ${chosenPackage.name}.` : '';
         const waitlistPayload = {
+          referral_code: d.referral_code,
           full_name: d.full_name,
           phone: d.phone,
           email: d.email,
@@ -565,7 +569,9 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
       onSuccess?.();
     } catch (err) {
       setStatus('error');
-      if (err instanceof Error && err.message === 'DUPLICATE_ENQUIRY') {
+      if ((err as {message?: string})?.message?.includes('Invalid or inactive referral code')) {
+        setErrorMsg('Check your referral code or clear it to continue without a referral.');
+      } else if (err instanceof Error && err.message === 'DUPLICATE_ENQUIRY') {
         setErrorMsg("Looks like you've already submitted an enquiry for this trip with these exact details. We'll be in touch shortly - or message us on WhatsApp if you need to change something.");
       } else if (err instanceof Error && err.message === 'DUPLICATE_WAITLIST_ENTRY') {
         setErrorMsg("You're already on the waitlist for this trip with these exact details - we'll reach out the moment enough seats open up.");
@@ -1057,6 +1063,12 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
         />
       )}
 
+      <label className="block text-sm font-medium text-dark">
+        Referral code <span className="text-xs text-dark-muted">Optional</span>
+        <input className="mt-1 w-full rounded-md border border-stone-200 px-3 py-2" value={referral}
+          maxLength={24} autoComplete="off" placeholder="Enter a code if someone referred you"
+          onChange={e => setReferral(e.target.value.toUpperCase())} />
+      </label>
       {/* Message */}
       <div>
         <label htmlFor={ids.message} className="block text-sm font-medium text-dark mb-1">Message <span className="text-xs font-normal text-dark-muted/75">Optional</span></label>

@@ -411,9 +411,9 @@ export default function AdminEnquiriesMobileCards({
                       tile can't silently bypass the Contact Outcome step
                       the kebab's "Add Payment" item already guards against
                       just below. */}
-                  {e.journey_stage === 'new_enquiry' || !can('payments') ? (
+                  {e.journey_stage === 'new_enquiry' && can('payments') ? (
                     <div
-                      title={can('payments') ? 'Mark this enquiry Contacted first to record a payment' : 'Payments are handled by the admins'}
+                      title="Mark this enquiry Contacted first to record a payment"
                       className="w-full bg-background-warm/50 rounded-md px-3 py-2.5 flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">

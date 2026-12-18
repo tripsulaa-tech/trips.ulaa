@@ -61,7 +61,7 @@ export const tabs = {
   follow: ['Follow-ups', 'Lead callbacks and contacted leads that still need a date.'],
   reminders: ['Reminders', 'All scheduled calls and booking reminders, including future dates.'],
   waitlist: ['Waitlist', 'Review open offers and available seats in signup order. Confirm availability in Waitlist before making an offer.'],
-  payment: ['Unpaid', 'Pending advances and partial payments. Confirm receipt with an admin before following up.'],
+  payment: ['Unpaid', 'Pending advances and partial payments. Open Details to check receipts or record a payment.'],
 };
 export type Tab = keyof typeof tabs;
 
