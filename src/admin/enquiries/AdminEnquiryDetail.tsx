@@ -53,6 +53,7 @@ import AdminEnquiryNavigator from './AdminEnquiryNavigator';
 import { usePermissions } from '../../context/useAuth';
 import CustomerSales from '../CustomerSales';
 import AdminEnquiryJourneyCard from './AdminEnquiryJourneyCard';
+import AdminEnquiryQuickInfo from './AdminEnquiryQuickInfo';
 import AdminEnquiryInvoicesCard from './AdminEnquiryInvoicesCard';
 import AdminEnquiryTravellerCard from './AdminEnquiryTravellerCard';
 import AdminEnquiryActivityTimeline from './AdminEnquiryActivityTimeline';
@@ -62,6 +63,9 @@ import AdminEnquiryCancelModal from './AdminEnquiryCancelModal';
 import AdminEnquiryNotInterestedModal from './AdminEnquiryNotInterestedModal';
 import AdminEnquiryFollowUpModal from './AdminEnquiryFollowUpModal';
 import { realEmail } from '../../utils/placeholderEmail';
+import { pillGroup, pillBtn } from '../../components/ui/pillTabs';
+
+type DetailTabKey = 'journey' | 'payments' | 'traveller' | 'activity';
 
 const emptyPaymentForm: PaymentForm = {
   package_type: 'normal', total_amount: '', discount_amount: '', discount_reason: '', amount_paid: '', payment_type: 'advance', status: 'paid', payment_method: '', payment_utr: '', refund_amount: '',
@@ -82,6 +86,9 @@ export default function AdminEnquiryDetail() {
   // previous / next arrows and the traveller dropdown can switch person without a refetch.
   const [allEnquiries, setAllEnquiries] = useState<Enquiry[]>([]);
   const [loading, setLoading] = useState(true);
+  // Which tab of the details below the header card is open. Kept when switching traveller
+  // with the arrows, so an admin can compare the same tab across people.
+  const [activeTab, setActiveTab] = useState<DetailTabKey>('journey');
   const [notFound, setNotFound] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [trips, setTrips] = useState<UpcomingTrip[]>([]);
@@ -1024,6 +1031,16 @@ export default function AdminEnquiryDetail() {
     rowActions.push({ label: 'Delete', icon: Trash2, danger: true, onClick: handleDelete });
   }
 
+  // Four short tabs so the bar fits a phone screen without sideways scrolling.
+  // Payments holds referral/credit and (for logins that can see payments) the invoices.
+  const detailTabs: { key: DetailTabKey; label: string }[] = [
+    { key: 'journey', label: 'Journey' },
+    { key: 'payments', label: 'Payments' },
+    { key: 'traveller', label: 'Traveller' },
+    { key: 'activity', label: 'Activity' },
+  ];
+  const visibleTab: DetailTabKey = detailTabs.some(t => t.key === activeTab) ? activeTab : 'journey';
+
   return (
     <AdminLayout title="Enquiry Details" scrollRestorationReady>
       <div className="w-full space-y-4">
@@ -1036,14 +1053,6 @@ export default function AdminEnquiryDetail() {
           </button>
           <AdminEnquiryNavigator current={enquiry} all={allEnquiries} onSelect={handleSelectEnquiry} />
         </div>
-
-        {/* Desktop: main record (header, journey, ledger) on the left ~2/3,
-            a fixed-context sidebar (who/what + history) on the right ~1/3 —
-            the sidebar column never needs to scroll past the main column to
-            check who you're talking to. Collapses to a single stacked
-            column below the lg breakpoint. */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
-        <div className="lg:col-span-2 space-y-4 min-w-0">
 
         <AdminEnquiryHeaderCard
           enquiry={enquiry}
@@ -1063,63 +1072,96 @@ export default function AdminEnquiryDetail() {
           invoiceBusyAction={invoiceBusyAction}
         />
 
-        <CustomerSales key={enquiry.id} enquiry={enquiry} sales={!canViewPayments} refresh={load} />
-        <AdminEnquiryJourneyCard
-          enquiry={enquiry}
-          busyAction={busyAction}
-          onOpenPayment={openPayment}
-          onMarkCompleted={handleMarkCompleted}
-          paymentForm={paymentForm}
-          setPaymentForm={setPaymentForm}
-          paymentErrors={paymentErrors}
-          hasPaymentErrors={hasPaymentErrors}
-          savingPayment={savingPayment}
-          onSavePayment={handleSavePayment}
-          payments={payments}
-          paymentsLoading={paymentsLoading}
-          togglingNoShow={togglingNoShow}
-          onToggleNoShow={handleToggleNoShow}
-          getTripPrice={getTripPrice}
-          getTripChildFareAmount={getTripChildFareAmount}
-          readOnly={!can('payments')}
-        />
+        {/* Everything below the header card is split into tabs, one group per
+            topic, so the page isn't one long scroll. Only the open tab renders. */}
+        <div>
+          <div role="tablist" aria-label="Enquiry details sections" className={pillGroup + ' flex w-full'}>
+            {detailTabs.map(t => (
+              <button
+                key={t.key}
+                type="button"
+                role="tab"
+                id={`enquiry-tab-${t.key}`}
+                aria-selected={visibleTab === t.key}
+                aria-controls={`enquiry-panel-${t.key}`}
+                onClick={() => setActiveTab(t.key)}
+                className={pillBtn(visibleTab === t.key) + ' flex-1 !px-1 text-center'}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
 
-        {can('payments') && (
-        <AdminEnquiryInvoicesCard
-          enquiry={enquiry}
-          payments={payments}
-          paymentsLoading={paymentsLoading}
-          showAllInvoices={showAllInvoices}
-          setShowAllInvoices={setShowAllInvoices}
-          onAddInvoice={openPayment}
-          onMarkPaid={inv => markPaid.open(inv)}
-          markPaidBusyId={markPaid.busyId}
-        />
-        )}
+        <div
+          role="tabpanel"
+          id={`enquiry-panel-${visibleTab}`}
+          aria-labelledby={`enquiry-tab-${visibleTab}`}
+          className="space-y-4 min-w-0"
+        >
+          {visibleTab === 'journey' && <AdminEnquiryQuickInfo enquiry={enquiry} />}
 
-        </div>{/* /main column */}
+          {visibleTab === 'journey' && (
+            <AdminEnquiryJourneyCard
+              enquiry={enquiry}
+              busyAction={busyAction}
+              onOpenPayment={openPayment}
+              onMarkCompleted={handleMarkCompleted}
+              paymentForm={paymentForm}
+              setPaymentForm={setPaymentForm}
+              paymentErrors={paymentErrors}
+              hasPaymentErrors={hasPaymentErrors}
+              savingPayment={savingPayment}
+              onSavePayment={handleSavePayment}
+              payments={payments}
+              paymentsLoading={paymentsLoading}
+              togglingNoShow={togglingNoShow}
+              onToggleNoShow={handleToggleNoShow}
+              getTripPrice={getTripPrice}
+              getTripChildFareAmount={getTripChildFareAmount}
+              readOnly={!can('payments')}
+            />
+          )}
 
-        <div className="lg:col-span-1 space-y-4 min-w-0">
+          {visibleTab === 'payments' && (
+            <>
+              <CustomerSales key={enquiry.id} enquiry={enquiry} sales={!canViewPayments} refresh={load} />
+              {can('payments') && (
+                <AdminEnquiryInvoicesCard
+                  enquiry={enquiry}
+                  payments={payments}
+                  paymentsLoading={paymentsLoading}
+                  showAllInvoices={showAllInvoices}
+                  setShowAllInvoices={setShowAllInvoices}
+                  onAddInvoice={openPayment}
+                  onMarkPaid={inv => markPaid.open(inv)}
+                  markPaidBusyId={markPaid.busyId}
+                />
+              )}
+            </>
+          )}
 
-        <AdminEnquiryTravellerCard
-          enquiry={enquiry}
-          isGeneralContactMessage={isGeneralContactMessage}
-          editing={!!editTarget}
-          editForm={editForm}
-          setEditForm={setEditForm}
-          editTouched={editTouched}
-          setEditTouched={setEditTouched}
-          trips={trips}
-          savingEdit={savingEdit}
-          onStartEdit={() => openEdit(enquiry)}
-          onCancelEdit={() => setEditTarget(null)}
-          onSaveEdit={handleSaveEdit}
-        />
+          {visibleTab === 'traveller' && (
+            <AdminEnquiryTravellerCard
+              enquiry={enquiry}
+              isGeneralContactMessage={isGeneralContactMessage}
+              editing={!!editTarget}
+              editForm={editForm}
+              setEditForm={setEditForm}
+              editTouched={editTouched}
+              setEditTouched={setEditTouched}
+              trips={trips}
+              savingEdit={savingEdit}
+              onStartEdit={() => openEdit(enquiry)}
+              onCancelEdit={() => setEditTarget(null)}
+              onSaveEdit={handleSaveEdit}
+            />
+          )}
 
-        <AdminEnquiryActivityTimeline activityLog={activityLog} loading={activityLogLoading} />
-
-        </div>{/* /sidebar column */}
-        </div>{/* /grid */}
+          {visibleTab === 'activity' && (
+            <AdminEnquiryActivityTimeline activityLog={activityLog} loading={activityLogLoading} />
+          )}
+        </div>
       </div>
 
       <AdminEnquiryPaymentModal
