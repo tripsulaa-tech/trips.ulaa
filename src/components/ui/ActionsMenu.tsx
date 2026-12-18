@@ -38,8 +38,10 @@ const MENU_MARGIN = 4; // gap between button and menu, and menu and viewport edg
 //
 // Closes on outside click / scroll / resize; each item closes the menu
 // before running its own onClick.
-export default function ActionsMenu({ items, disabled, label = 'Actions', variant = 'default', mobileSheet = true, sheetTitle }: {
+export default function ActionsMenu({ items, disabled, label = 'Actions', variant = 'default', size = 'md', mobileSheet = true, sheetTitle }: {
   items: ActionMenuItem[]; disabled?: boolean; label?: string; variant?: 'default' | 'plain';
+  /** 'lg' makes the trigger a 40px tap target (same size as IconButton) for rows with call / WhatsApp buttons. */
+  size?: 'md' | 'lg';
   /** On phones the menu opens as a bottom sheet (slides up from the screen edge, like the
    *  Filters sheet) instead of a small dropdown — on by default. Tablet/desktop keep the dropdown. */
   mobileSheet?: boolean;
@@ -112,12 +114,13 @@ export default function ActionsMenu({ items, disabled, label = 'Actions', varian
         // was a pale 28px square whose border nearly matched the card
         // background, so it read as barely there.
         className={
-          variant === 'plain'
-            ? 'w-9 h-9 min-h-[36px] flex items-center justify-center rounded-md text-primary hover:bg-background-warm active:bg-background-warm disabled:opacity-50 transition-colors shrink-0'
-            : 'w-9 h-9 min-h-[36px] flex items-center justify-center rounded-md border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary active:bg-primary active:text-white disabled:opacity-50 transition-colors shrink-0'
+          (size === 'lg' ? 'w-10 h-10 min-h-[40px] ' : 'w-9 h-9 min-h-[36px] ') +
+          (variant === 'plain'
+            ? 'flex items-center justify-center rounded-md text-primary hover:bg-background-warm active:bg-background-warm disabled:opacity-50 transition-colors shrink-0'
+            : 'flex items-center justify-center rounded-md border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary active:bg-primary active:text-white disabled:opacity-50 transition-colors shrink-0')
         }
       >
-        <MoreVertical size={15} aria-hidden="true" />
+        <MoreVertical size={size === 'lg' ? 20 : 15} weight={size === 'lg' ? 'bold' : undefined} aria-hidden="true" />
       </button>
       {open && !asSheet && coords && createPortal(
         <div

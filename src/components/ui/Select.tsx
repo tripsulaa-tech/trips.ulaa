@@ -27,7 +27,9 @@ interface SelectProps<T extends string | number = string> {
   // admin. 'pill' matches the rounded-full, shadow-card chip styling used
   // in filter bars (e.g. Reports' period toggle and Export button) — for
   // a Select that sits alongside those chips instead of inside a form.
-  variant?: 'default' | 'pill';
+  // 'toolbar' is the 40px white box used next to icon buttons in a toolbar
+  // (e.g. the traveller picker on Enquiry Details).
+  variant?: 'default' | 'pill' | 'toolbar';
   /** Heading of the phone bottom sheet (defaults to the placeholder). */
   title?: string;
 }
@@ -52,11 +54,15 @@ export default function Select<T extends string | number = string>({
 
   const selected = options.find(o => o.value === value);
 
-  const sizeClasses = size === 'sm'
+  const sizeClasses = variant === 'toolbar'
+    ? 'px-3 h-10 text-sm'
+    : size === 'sm'
     ? 'px-3 py-1.5 text-xs'
     : 'px-3 py-2 text-sm';
 
-  const variantClasses = variant === 'pill'
+  const variantClasses = variant === 'toolbar'
+    ? `rounded-lg border-2 bg-white font-button font-medium ${isOpen ? 'border-primary/50' : 'border-background-warm hover:border-primary/30'}`
+    : variant === 'pill'
     ? `rounded-full border-2 bg-white shadow-card font-button font-semibold ${isOpen ? 'border-primary/40' : 'border-transparent hover:shadow-card-hover'}`
     : `rounded-md border-2 border-background-warm bg-background font-body ${isOpen ? 'border-primary' : 'hover:border-primary/50'}`;
 

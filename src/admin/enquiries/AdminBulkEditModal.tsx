@@ -23,6 +23,7 @@ export default function BulkEditModal({
   getTripPrice,
   onSave,
   bulkSaving,
+  moneyFields = true,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -38,6 +39,8 @@ export default function BulkEditModal({
   getTripPrice: (tripId: string | undefined, packageType: Enquiry['package_type'], tripPackageId?: string | null) => number | undefined;
   onSave: () => void;
   bulkSaving: boolean;
+  /** Price tier / discount / totals / amount paid. Off for sales logins (the database only lets admins change money). */
+  moneyFields?: boolean;
 }) {
   const errorClass = 'text-danger-fg text-xs mt-1';
   // Live version of handleBulkSave's two save-time checks — recomputed on
@@ -80,6 +83,7 @@ export default function BulkEditModal({
           />
         </div>
 
+        {moneyFields && (<>
         <div>
           <label htmlFor="bulk-package" className="block text-sm font-medium text-dark mb-1">Price Tier</label>
           <Select
@@ -192,6 +196,8 @@ export default function BulkEditModal({
             </p>
           )}
         </div>
+
+        </>)}
 
         <div>
           <label htmlFor="bulk-status" className="block text-sm font-medium text-dark mb-1">Status</label>

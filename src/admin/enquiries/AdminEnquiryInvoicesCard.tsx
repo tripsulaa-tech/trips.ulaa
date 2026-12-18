@@ -35,6 +35,8 @@ interface AdminEnquiryInvoicesCardProps {
   // it triggers changed.
   onAddInvoice: () => void;
   onMarkPaid: (invoice: Payment) => void;
+  /** Sales logins can see the ledger but only admins can add invoices or mark them paid. */
+  readOnly?: boolean;
   markPaidBusyId: string | null;
 }
 
@@ -53,7 +55,7 @@ function StatusPill({ isPending, forfeited = false }: { isPending: boolean; forf
 }
 
 export default function AdminEnquiryInvoicesCard({
-  enquiry, payments, paymentsLoading, showAllInvoices, setShowAllInvoices, onAddInvoice, onMarkPaid, markPaidBusyId,
+  enquiry, payments, paymentsLoading, showAllInvoices, setShowAllInvoices, onAddInvoice, onMarkPaid, markPaidBusyId, readOnly = false,
 }: AdminEnquiryInvoicesCardProps) {
   if (!enquiry.booking_id) return null;
 
@@ -68,9 +70,11 @@ export default function AdminEnquiryInvoicesCard({
           </p>
           <p className="text-dark-muted text-xs mt-1">Every invoice raised and payment recorded on this booking.</p>
         </div>
-        <Button variant="outline" size="sm" onClick={onAddInvoice}>
-          <Plus size={13} aria-hidden="true" /> Add
-        </Button>
+        {!readOnly && (
+          <Button variant="outline" size="sm" onClick={onAddInvoice}>
+            <Plus size={13} aria-hidden="true" /> Add
+          </Button>
+        )}
       </div>
       {paymentsLoading ? (
         <p className="text-dark-muted text-xs px-4 sm:px-5 py-4">Loading…</p>
@@ -121,7 +125,7 @@ export default function AdminEnquiryInvoicesCard({
                         <StatusPill isPending={isPending} forfeited={isForfeited(enquiry)} />
                       </td>
                       <td className="px-5 py-3 text-right">
-                        {isPending && (
+                        {isPending && !readOnly && (
                           // Deliberately not the shared <Button> here — its
                           // smallest size is still a 44px-min-height touch
                           // target, which reads too big sitting inline in a
@@ -176,7 +180,7 @@ export default function AdminEnquiryInvoicesCard({
                       {inv.payment_method || ''}{inv.payment_method && inv.utr_number ? ' · ' : ''}{inv.utr_number ? `UTR ${inv.utr_number}` : ''}
                     </p>
                   )}
-                  {isPending && (
+                  {isPending && !readOnly && (
                     <div className="flex items-center justify-end pt-0.5">
                       <button
                         type="button"

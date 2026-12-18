@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { getSessionRole } from '../../context/permissions';
+import { patchEnquiry } from '../../services/api/enquiries/shared';
 import { updateEnquiryStatus, recordPayment, getAllUpcomingTripsAdmin, deleteEnquiry } from '../../services/api';
 import type { Enquiry, UpcomingTrip } from '../../types/types-index';
 import { BULK_NO_CHANGE, emptyBulkForm, validateBulkEditForm } from './AdminEnquiriesShared';
@@ -77,7 +79,12 @@ export function useBulkEdit(params: {
       // one at a time here avoids that contention and gives a clean,
       // predictable order if one of them fails partway through.
       for (const enquiry of targets) {
-        if (touchesPaymentFields) {
+        if (touchesPaymentFields && getSessionRole() === 'sales') {
+          // Sales can only change the food preference here; money is admin-only.
+          if (bulkForm.food_preference !== BULK_NO_CHANGE) {
+            await patchEnquiry(enquiry.id, { food_preference: bulkForm.food_preference === 'not_set' ? null : bulkForm.food_preference });
+          }
+        } else if (touchesPaymentFields) {
           await recordPayment(enquiry, {
             amount_paid: bulkForm.amount_paid !== '' ? Number(bulkForm.amount_paid) : enquiry.amount_paid,
             total_amount: bulkForm.total_amount !== '' ? Number(bulkForm.total_amount) : enquiry.total_amount,

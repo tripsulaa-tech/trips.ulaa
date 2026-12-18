@@ -121,6 +121,7 @@ export {
   getUnreadNotificationCount,
   markNotificationRead,
   markAllNotificationsRead,
+  clearAllNotifications,
 } from './api/notifications';
 
 export {

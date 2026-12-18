@@ -1,5 +1,5 @@
 import { useCallback, useState, useEffect, useRef } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Plus,
   Trash as Trash2,
@@ -61,6 +61,7 @@ import AdminEnquiriesDesktopTable from './AdminEnquiriesDesktopTable';
 import AdminEnquiriesMobileCards from './AdminEnquiriesMobileCards';
 import AdminEnquiriesFab from './AdminEnquiriesFab';
 import AdminEnquiryPaymentModal from './AdminEnquiryPaymentModal';
+import SalesPaymentPopup from './SalesPaymentPopup';
 import { useToast } from '../../components/ui/useToast';
 import LoadErrorState from '../../components/ui/LoadErrorState';
 
@@ -68,7 +69,6 @@ export default function AdminEnquiries() {
   const { can, isSales, isAdmin } = usePermissions();
   // Both roles get one-tap work views; they need to know who handles each lead.
   const hasWorkViews = isSales || isAdmin;
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { enquiries, trips, completedTrips, loading, loadError, load, retry: retryLoad, setTrips, newArrivals, dismissNewArrivals } = useEnquiryData();
   // Scroll restoration for this page (restoring where the admin was after
@@ -166,11 +166,12 @@ export default function AdminEnquiries() {
     openPayment,
     handleSavePayment,
   } = useEnquiryPayment({ setTrips, load, getTripPrice });
-  // Admins get the payment popup right here. A sales login has no popup (the database only lets it record
-  // money through its own form), so the same click takes it to that customer's payment form instead.
+  const [salesPaymentTarget, setSalesPaymentTarget] = useState<Enquiry | null>(null);
   const openPaymentForRole = (e: Enquiry) => {
-    if (can('payments')) openPayment(e);
-    else navigate('/admin/enquiries/' + e.id + '?pay=1');
+    // Admins always get the full popup. A salesperson gets it on the enquiries they handle (the database checks
+    // this too); on anyone else's they see the same figures read-only.
+    if (can('payments') || (can('recordPayments') && ownershipOf(e.id)?.mine)) openPayment(e);
+    else setSalesPaymentTarget(e);
   };
   // Live, field-level errors for the modal — same shared validator the
   // detail page's own Track Payment modal uses.
@@ -591,7 +592,7 @@ export default function AdminEnquiries() {
       case 'source': return dir * (a.source || '').localeCompare(b.source || '');
       case 'date': return dir * (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0);
       case 'package': return dir * ((a.package_name || '').localeCompare(b.package_name || '') || (a.package_type || 'normal').localeCompare(b.package_type || 'normal'));
-      case 'payment': return can('payments') ? dir * ((a.amount_paid || 0) - (b.amount_paid || 0)) : dir * paymentFilterKey(a).localeCompare(paymentFilterKey(b));
+      case 'payment': return can('viewPayments') ? dir * ((a.amount_paid || 0) - (b.amount_paid || 0)) : dir * paymentFilterKey(a).localeCompare(paymentFilterKey(b));
       case 'status': return dir * (a.status || '').localeCompare(b.status || '');
       // Nulls (no reminder set) always sort to the end regardless of
       // direction — an admin sorting this column wants due/upcoming dates
@@ -816,10 +817,10 @@ export default function AdminEnquiries() {
             )}
 
             {/* Section 3 — payments collected/pending + link to the trip, button vertically centered against the full card height */}
-            <div className={`flex items-center gap-4 px-4 py-2.5 min-w-0 ${can('payments') ? 'flex-1 md:basis-1/3' : 'justify-end'}`}>
-              <div className={can('payments') ? 'min-w-0 flex-1' : 'hidden'}>
-                {can('payments') && <p className="text-dark-muted text-xs font-medium mb-1.5">Payments</p>}
-                {can('payments') && (() => {
+            <div className={`flex items-center gap-4 px-4 py-2.5 min-w-0 ${can('viewPayments') ? 'flex-1 md:basis-1/3' : 'justify-end'}`}>
+              <div className={can('viewPayments') ? 'min-w-0 flex-1' : 'hidden'}>
+                {can('viewPayments') && <p className="text-dark-muted text-xs font-medium mb-1.5">Payments</p>}
+                {can('viewPayments') && (() => {
                   // Total Amount = what we should collect from booked travellers.
                   // Collected + Pending split that total. Cancellation charges
                   // are extra money kept from cancelled / no-show bookings
@@ -1150,13 +1151,13 @@ export default function AdminEnquiries() {
                       </button>
                     </span>
                   )}
-                  <button
+                  {can('cancelBookings') && <button
                     onClick={handleBulkDelete}
                     disabled={bulkDeleting}
                     className="inline-flex items-center gap-1 text-xs font-button font-semibold px-3 py-2 rounded-md border border-primary/30 text-primary hover:bg-primary/5 transition-colors disabled:opacity-60"
                   >
                     <Trash2 size={14} aria-hidden="true" /> {bulkDeleting ? 'Deleting…' : 'Delete'}
-                  </button>
+                  </button>}
                   <button
                     onClick={() => setSelectedIds(new Set())}
                     className="inline-flex items-center gap-1 text-xs font-button font-semibold px-3 py-2 rounded-md border border-background-warm text-dark-muted hover:bg-background/50 transition-colors"
@@ -1273,7 +1274,12 @@ export default function AdminEnquiries() {
         onMarkInvoicePaid={markPaid.open}
       />
 
-      {can('payments') && paymentTarget && (
+      <SalesPaymentPopup
+        enquiry={salesPaymentTarget ? (enquiries.find(x => x.id === salesPaymentTarget.id) ?? salesPaymentTarget) : null}
+        onClose={() => setSalesPaymentTarget(null)}
+      />
+
+      {(can('payments') || can('recordPayments')) && paymentTarget && (
         <AdminEnquiryPaymentModal
           isOpen={!!paymentTarget}
           onClose={() => setPaymentTarget(null)}
@@ -1365,6 +1371,7 @@ export default function AdminEnquiries() {
         getTripPrice={getTripPrice}
         onSave={handleBulkSave}
         bulkSaving={bulkSaving}
+        moneyFields={can('payments')}
       />
     </AdminLayout>
   );

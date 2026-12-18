@@ -1,20 +1,10 @@
 import type { Enquiry, UpcomingTrip, WaitlistEntry } from '../types/types-index';
-import { supabase } from '../services/supabase';
+import { getEnquiries } from '../services/api';
 import { canSetFollowUp } from './enquiries/AdminEnquiryCommon';
 
 // Include older outstanding bookings even when the newest leads fill a Supabase page.
-export async function loadSalesEnquiries(): Promise<Enquiry[]> {
-  const rows: Enquiry[] = [];
-  const size = 500;
-  for (;;) {
-    const { data, error } = await supabase.from('sales_enquiries').select('*')
-      .is('deleted_at', null).order('created_at', { ascending: false }).order('id')
-      .range(rows.length, rows.length + size - 1);
-    if (error) throw error;
-    rows.push(...data);
-    if (data.length < size) return [...new Map(rows.map(e => [e.id, e])).values()];
-  }
-}
+// getEnquiries() already pages through the whole list (and reads the sales view for sales logins).
+export const loadSalesEnquiries = (): Promise<Enquiry[]> => getEnquiries();
 
 const ist = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',

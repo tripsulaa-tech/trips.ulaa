@@ -9,14 +9,31 @@ import { getSessionRole } from '../../../context/permissions';
 // Enquiries — status / lifecycle
 // =============================================
 
+// Reads every live enquiry. Supabase caps a single response (1000 rows by
+// default), so a plain select silently drops the oldest leads once the table
+// grows past that, and the list / detail pages then show a partial list or
+// "enquiry not found". Page through the whole set with a stable order
+// (created_at, then id, so rows sharing a timestamp are never skipped or
+// repeated between pages). Works for admin (enquiries) and sales (the
+// sales_enquiries view) alike.
 export async function getEnquiries(): Promise<Enquiry[]> {
-  const { data, error } = await supabase
-    .from(enquirySource())
-    .select('*')
-    .is('deleted_at', null)
-    .order('created_at', { ascending: false });
-  if (error) throw error;
-  return data || [];
+  const source = enquirySource();
+  const size = 500;
+  const rows: Enquiry[] = [];
+  for (;;) {
+    const { data, error } = await supabase
+      .from(source)
+      .select('*')
+      .is('deleted_at', null)
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .range(rows.length, rows.length + size - 1);
+    if (error) throw error;
+    const page = (data || []) as Enquiry[];
+    rows.push(...page);
+    if (page.length < size) break;
+  }
+  return [...new Map(rows.map(e => [e.id, e])).values()];
 }
 
 // closedReason is only ever written when status is 'closed'; every other
@@ -259,9 +276,8 @@ export async function updateEnquiryDetails(
     }
     throw new Error(error.message || 'Failed to update enquiry details.', { cause: err });
   }
-  if (changes.length > 0) {
-    await logActivity(id, 'Details updated', changes.join('; '));
-  }
+  // The 'Details updated' timeline entry (old -> new, plus who) is written by the database itself
+  // (log_enquiry_edits.sql), so edits from every screen and tool are recorded the same way.
   return data;
 }
 

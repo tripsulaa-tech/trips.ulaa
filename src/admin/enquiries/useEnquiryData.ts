@@ -53,7 +53,8 @@ export function useEnquiryData() {
       .catch(err => {
         console.error(err);
         setLoadError(true);
-        toast.error("Couldn't load the enquiries. Please try again.");
+        const detail = err instanceof Error && err.message ? ` (${err.message})` : (err as { message?: string })?.message ? ` (${(err as { message?: string }).message})` : '';
+        toast.error(`Couldn't load the enquiries${detail}. Please try again.`);
       })
       .finally(() => setLoading(false));
   };

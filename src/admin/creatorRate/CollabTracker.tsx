@@ -869,7 +869,7 @@ export default function CollabTracker() {
         mobileFullScreen
         compactHeader
         footer={
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-2 max-sm:[&>button]:flex-1">
             <Button variant="ghost" size="sm" onClick={() => setFormOpen(false)}>Cancel</Button>
             <Button variant="primary" size="sm" onClick={() => { void handleSaveCollab(); }} loading={saving}>Save</Button>
           </div>
@@ -1016,7 +1016,7 @@ export default function CollabTracker() {
         mobileFullScreen
         compactHeader
         footer={
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-2 max-sm:[&>button]:flex-1">
             <Button variant="ghost" size="sm" onClick={() => setBrandOpen(false)}>Cancel</Button>
             <Button variant="primary" size="sm" onClick={() => { void handleSaveBrand(); }} loading={brandSaving}>Save</Button>
           </div>

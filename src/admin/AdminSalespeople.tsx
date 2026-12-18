@@ -324,7 +324,7 @@ export default function AdminSalespeople() {
         title="Edit salesperson"
         size="sm"
         footer={
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-2 max-sm:[&>button]:flex-1">
             <Button variant="outline" size="md" onClick={() => setEditing(null)} disabled={busy}>Cancel</Button>
             <Button variant="primary" size="md" onClick={() => void saveEdit()} loading={busy}>Save</Button>
           </div>
@@ -379,7 +379,7 @@ export default function AdminSalespeople() {
         title="Add salesperson"
         size="sm"
         footer={
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-2 max-sm:[&>button]:flex-1">
             <Button variant="outline" size="md" onClick={() => setAdding(false)} disabled={busy}>Cancel</Button>
             <Button variant="primary" size="md" onClick={() => void add()} loading={busy}>Add</Button>
           </div>

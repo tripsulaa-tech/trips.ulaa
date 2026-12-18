@@ -10,6 +10,7 @@
 // Outcome (who was reached, why they're interested, etc).
 import { CheckCircle as CheckCircle2, Clock, CurrencyInr as IndianRupee, FileText, Path, Wallet, Tag, Suitcase, PlusCircle, Percent, ArrowsClockwise as RefreshCw } from '@phosphor-icons/react';
 import Button from '../../components/ui/Button';
+import { usePermissions } from '../../context/useAuth';
 import type { Enquiry, Payment } from '../../types/types-index';
 import { formatPrice } from '../../utils/utils-index';
 import { isForfeited, paymentStatus } from './AdminEnquiriesShared';
@@ -42,25 +43,38 @@ interface AdminEnquiryJourneyCardProps {
   // A sales login sees the journey and the money figures but can't act on them:
   // no Add Payment / Complete Trip buttons and no Track Payment form.
   readOnly?: boolean;
+  // A sales login that hasn't taken this enquiry yet: Add Payment is shown, but switched off until they take it.
+  takeNeeded?: boolean;
+  // One-line Booking Journey (phones and tablets). Desktop keeps the full stepper.
+  compact?: boolean;
+  // Desktop shows the Booking Journey in the right column and the money side in the left one.
+  // 'all' (default) is the old combined card.
+  part?: 'all' | 'journey' | 'money';
 }
 
 export default function AdminEnquiryJourneyCard({
   enquiry, busyAction, onOpenPayment, onMarkCompleted,
   paymentForm, setPaymentForm, paymentErrors, hasPaymentErrors, savingPayment, onSavePayment,
   payments, paymentsLoading, togglingNoShow, onToggleNoShow, getTripPrice, getTripChildFareAmount,
-  readOnly = false,
+  readOnly = false, takeNeeded = false, compact = false, part = 'all',
 }: AdminEnquiryJourneyCardProps) {
-  if (readOnly && (enquiry.booking_id || enquiry.has_payment || enquiry.amount_paid > 0)) {
+  const { can } = usePermissions();
+  const canSeeMoney = can('viewPayments');
+  // Complete Trip is a lifecycle action (needs check-in first); sales logins can't do it, in the database too.
+  const canCompleteTrip = can('lifecycle');
+  const showJourney = part !== 'money';
+  const showMoney = part !== 'journey';
+  if (readOnly && !canSeeMoney && (enquiry.booking_id || enquiry.has_payment || enquiry.amount_paid > 0)) {
     return (
       <section className="bg-white rounded-lg shadow-card p-4 sm:p-5 space-y-3">
-        <h3 className="font-display font-bold text-dark">Booking Journey</h3>
-        <BookingLifecycleStepper enquiry={enquiry} />
-        <p className="text-sm text-dark">
+        {showJourney && <h3 className="font-display font-bold text-dark">Booking Journey</h3>}
+        {showJourney && <BookingLifecycleStepper enquiry={enquiry} compact={compact} />}
+        {showMoney && <p className="text-sm text-dark">
           {enquiry.cancelled_at ? 'Cancelled' : paymentStatus(enquiry).label}
           {!enquiry.cancelled_at && enquiry.balance_due_date && !enquiry.is_paid &&
             ['partial', 'unpaid'].includes(enquiry.sales_payment_status ?? '') &&
             ' · Balance due ' + enquiry.balance_due_date}
-        </p>
+        </p>}
       </section>
     );
   }
@@ -88,7 +102,7 @@ export default function AdminEnquiryJourneyCard({
     const addonsAmount = payments.reduce((sum, p) => sum + (p.payment_type === 'addon' ? p.amount : 0), 0);
     const tripAmount = Math.max(0, totalAmount - addonsAmount + discountAmount);
     // A cancelled booking can't be completed (markEnquiryCompleted refuses it).
-    const canComplete = !!enquiry.booking_status && enquiry.booking_status !== 'cancelled'
+    const canComplete = canCompleteTrip && !!enquiry.booking_status && enquiry.booking_status !== 'cancelled'
       && enquiry.booking_status !== 'completed' && !enquiry.cancelled_at;
     // Complete Trip only earns primary/solid emphasis once the balance
     // is actually clear — otherwise it's visually competing with (and
@@ -103,16 +117,19 @@ export default function AdminEnquiryJourneyCard({
             stepper) rather than folded into Payment Overview below, since
             "what stage is this booking at" and "how much money has moved"
             are two different questions an admin scans for separately. */}
+        {showJourney && (
         <div className="bg-white rounded-lg shadow-card p-4 sm:p-5 space-y-3">
           <div>
             <p className="text-dark text-base font-display font-bold flex items-center gap-2">
               <Path size={18} className="shrink-0 text-primary" aria-hidden="true" /> Booking Journey
             </p>
-            <p className="text-dark-muted text-xs mt-1">Track this booking's stage, payments, and balance.</p>
+            {!compact && <p className="text-dark-muted text-xs mt-1">Track this booking's stage, payments, and balance.</p>}
           </div>
-          <BookingLifecycleStepper enquiry={enquiry} />
+          <BookingLifecycleStepper enquiry={enquiry} compact={compact} />
         </div>
+        )}
 
+        {showMoney && (
         <div className="bg-white rounded-lg shadow-card p-4 sm:p-5 space-y-4">
           <div className="flex items-start justify-between gap-4 flex-wrap">
             <div>
@@ -215,13 +232,15 @@ export default function AdminEnquiryJourneyCard({
 
           {/* Nothing to add on a forfeited no-show: no refund is allowed and
               it can't be completed. */}
-          {!forfeited && !readOnly && (
+          {!forfeited && (!readOnly || takeNeeded) && (
           <div className={`grid gap-2 ${canComplete ? 'grid-cols-2' : 'grid-cols-1'}`}>
             <Button
               variant={pendingAmount > 0 ? 'primary' : 'outline'}
               size="sm"
               fullWidth
               onClick={onOpenPayment}
+              disabled={takeNeeded}
+              title={takeNeeded ? 'Take this enquiry first to record payments on it' : undefined}
             >
               <IndianRupee size={13} aria-hidden="true" /> {pendingAmount > 0 ? 'Add Payment' : 'Add Charge'}
             </Button>
@@ -239,7 +258,11 @@ export default function AdminEnquiryJourneyCard({
             )}
           </div>
           )}
+          {!forfeited && takeNeeded && (
+            <p className="text-dark-muted text-xs">Take this enquiry to add payments to it.</p>
+          )}
         </div>
+        )}
       </>
     );
   }
@@ -249,6 +272,7 @@ export default function AdminEnquiryJourneyCard({
   // closed lead would silently bypass the close and the Contact Outcome step.
   // Reopen the enquiry first (Reopen Enquiry in the menu above), then it moves
   // back through Contacted and Track Payment opens as normal.
+  if (part === 'journey') return null; // nothing to show in the journey slot before a booking exists
   if (isNotInterested(enquiry)) {
     return (
       <div className="bg-white rounded-lg shadow-card p-4 sm:p-5 space-y-2">
@@ -290,8 +314,8 @@ export default function AdminEnquiryJourneyCard({
         <p className="text-dark-muted text-xs flex items-start gap-1.5 bg-cream rounded-md p-2.5">
           <RefreshCw size={14} className="shrink-0 mt-0.5 text-primary" aria-hidden="true" />
           {enquiry.journey_stage === 'new_enquiry'
-            ? 'Mark this enquiry Contacted first - use the button above and log the call outcome. Record any payment received above.'
-            : 'Keep the follow-up date up to date. Once the customer pays, record the payment above.'}
+            ? 'Mark this enquiry Contacted first - use the button above and log the call outcome. Take this enquiry to record payments here.'
+            : 'Keep the follow-up date up to date. Once the customer pays, take this enquiry to record the payment here in the Payment Overview.'}
         </p>
       </div>
     );

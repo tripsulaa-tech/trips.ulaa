@@ -47,3 +47,17 @@ export async function markAllNotificationsRead(): Promise<void> {
     .upsert(rows, { onConflict: 'notification_id,user_id', ignoreDuplicates: true });
   if (upsertError) throw upsertError;
 }
+
+// Clears the signed-in person's bell. Stored on their own read marks, so it never removes
+// anything for anyone else (see add_notification_clear_and_hide_deleted.sql).
+export async function clearAllNotifications(): Promise<void> {
+  const { data, error } = await supabase.from('my_notifications').select('id');
+  if (error) throw error;
+  const at = new Date().toISOString();
+  const rows = (data || []).map(r => ({ notification_id: r.id as string, cleared_at: at }));
+  if (rows.length === 0) return;
+  const { error: upsertError } = await supabase
+    .from('notification_reads')
+    .upsert(rows, { onConflict: 'notification_id,user_id' });
+  if (upsertError) throw upsertError;
+}

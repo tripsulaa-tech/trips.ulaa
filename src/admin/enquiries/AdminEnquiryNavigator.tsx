@@ -6,8 +6,11 @@
 // the list, so the dropdown never goes blank. Hidden when the enquiry has no trip or is
 // the only one on it.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CaretLeft, CaretRight, Check, Funnel } from '@phosphor-icons/react';
+import { CaretLeft, CaretRight, Funnel } from '@phosphor-icons/react';
 import Select from '../../components/ui/Select';
+import IconButton from '../../components/ui/IconButton';
+import { useIsPhone } from '../../hooks/useIsPhone';
+import FilterDropdown from './AdminFilterDropdown';
 import type { Enquiry } from '../../types/types-index';
 import { journeyBadge } from './AdminEnquiryCommon';
 
@@ -18,11 +21,6 @@ interface AdminEnquiryNavigatorProps {
   all: Enquiry[];
   onSelect: (enquiry: Enquiry) => void;
 }
-
-const arrowBtn =
-  'inline-flex items-center justify-center h-9 w-9 shrink-0 rounded-md border-2 border-background-warm bg-background text-dark ' +
-  'hover:text-primary hover:border-primary/50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ' +
-  'disabled:hover:text-dark disabled:hover:border-background-warm';
 
 const FILTER_LABELS: Record<BookingFilter, string> = {
   all: 'All',
@@ -41,6 +39,7 @@ export default function AdminEnquiryNavigator({ current, all, onSelect }: AdminE
   const [filter, setFilter] = useState<BookingFilter>('all');
   const [filterOpen, setFilterOpen] = useState(false);
   const filterRef = useRef<HTMLDivElement>(null);
+  const phone = useIsPhone();
 
   // Everyone on this trip, unfiltered — drives the counts and whether the bar shows at all.
   const tripPeople = useMemo(() => {
@@ -63,8 +62,9 @@ export default function AdminEnquiryNavigator({ current, all, onSelect }: AdminE
   }, [tripPeople]);
 
   // Close the filter menu on an outside click or Escape.
+  // (Phones use the shared bottom sheet, which closes itself.)
   useEffect(() => {
-    if (!filterOpen) return;
+    if (!filterOpen || phone) return;
     const onDown = (ev: MouseEvent | TouchEvent) => {
       if (filterRef.current && !filterRef.current.contains(ev.target as Node)) setFilterOpen(false);
     };
@@ -77,7 +77,7 @@ export default function AdminEnquiryNavigator({ current, all, onSelect }: AdminE
       document.removeEventListener('touchstart', onDown);
       document.removeEventListener('keydown', onKey);
     };
-  }, [filterOpen]);
+  }, [filterOpen, phone]);
 
   if (tripPeople.length < 2) return null;
 
@@ -87,20 +87,18 @@ export default function AdminEnquiryNavigator({ current, all, onSelect }: AdminE
   const filtered = filter !== 'all';
 
   return (
-    <div className="flex items-center gap-2 min-w-0" role="group" aria-label="Browse enquiries on this trip">
-      <button
-        type="button"
-        className={arrowBtn}
+    <div className="flex items-center gap-2 min-w-0 w-full sm:w-auto" role="group" aria-label="Browse enquiries on this trip">
+      <IconButton
         onClick={() => prev && onSelect(prev)}
         disabled={!prev}
         aria-label={prev ? `Previous: ${prev.full_name}` : 'No previous enquiry'}
         title={prev ? `Previous: ${prev.full_name}` : undefined}
       >
         <CaretLeft size={16} aria-hidden="true" />
-      </button>
-      <div className="w-56 sm:w-72 min-w-0">
+      </IconButton>
+      <div className="flex-1 sm:flex-none sm:w-72 min-w-0">
         <Select
-          size="sm"
+          variant="toolbar"
           value={index >= 0 ? current.id : ''}
           options={people.map(e => ({ value: e.id, label: optionLabel(e) }))}
           placeholder="Choose a traveller"
@@ -110,56 +108,37 @@ export default function AdminEnquiryNavigator({ current, all, onSelect }: AdminE
           }}
         />
       </div>
-      <button
-        type="button"
-        className={arrowBtn}
+      <IconButton
         onClick={() => next && onSelect(next)}
         disabled={!next}
         aria-label={next ? `Next: ${next.full_name}` : 'No next enquiry'}
         title={next ? `Next: ${next.full_name}` : undefined}
       >
         <CaretRight size={16} aria-hidden="true" />
-      </button>
+      </IconButton>
 
       {/* Filter: Booked / Not booked */}
       <div className="relative shrink-0" ref={filterRef}>
-        <button
-          type="button"
+        <IconButton
+          active={filtered}
           onClick={() => setFilterOpen(o => !o)}
           aria-haspopup="menu"
           aria-expanded={filterOpen}
           aria-label={filtered ? `Filter travellers: ${FILTER_LABELS[filter]}` : 'Filter travellers'}
           title={filtered ? `Showing: ${FILTER_LABELS[filter]}` : 'Filter travellers'}
-          className={`${arrowBtn} relative ${filtered ? '!border-primary !text-primary !bg-primary/10' : ''}`}
         >
           <Funnel size={16} weight={filtered ? 'fill' : 'regular'} aria-hidden="true" />
           {filtered && <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-primary border-2 border-white" aria-hidden="true" />}
-        </button>
+        </IconButton>
         {filterOpen && (
-          <div
-            role="menu"
-            aria-label="Filter travellers by booking"
-            className="absolute right-0 top-full mt-1.5 z-30 min-w-[11rem] rounded-lg border border-background-warm bg-white p-1 shadow-card"
-          >
-            {(['all', 'booked', 'not_booked'] as BookingFilter[]).map(key => (
-              <button
-                key={key}
-                type="button"
-                role="menuitemradio"
-                aria-checked={filter === key}
-                onClick={() => { setFilter(key); setFilterOpen(false); }}
-                className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-md text-sm font-button text-left transition-colors ${
-                  filter === key ? 'bg-primary/10 text-primary font-semibold' : 'text-dark hover:bg-background'
-                }`}
-              >
-                <span className="flex items-center gap-2">
-                  <span className="w-4 inline-flex justify-center">{filter === key && <Check size={14} weight="bold" aria-hidden="true" />}</span>
-                  {FILTER_LABELS[key]}
-                </span>
-                <span className="text-xs text-dark-muted tabular-nums">{counts[key]}</span>
-              </button>
-            ))}
-          </div>
+          <FilterDropdown
+            align="right"
+            title="Filter travellers"
+            value={filter}
+            onSelect={key => { setFilter(key); setFilterOpen(false); }}
+            onClose={() => setFilterOpen(false)}
+            options={(['all', 'booked', 'not_booked'] as BookingFilter[]).map(key => ({ key, label: FILTER_LABELS[key], count: counts[key] }))}
+          />
         )}
       </div>
 

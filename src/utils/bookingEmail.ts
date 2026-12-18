@@ -459,8 +459,17 @@ export async function sendBookingEmail(enquiry: Enquiry, payments: Payment[]): P
     },
   });
 
-  if (error) throw new Error(await describeEmailError(error));
-  if (data?.error) throw new Error(typeof data.error === 'string' ? data.error : 'Failed to send email');
+  // A failed attempt goes on the timeline too, so "was it sent?" always has an answer.
+  if (error) {
+    const reason = await describeEmailError(error);
+    await logActivity(enquiry.id, 'Booking email failed', `${to} · ${reason}`);
+    throw new Error(reason);
+  }
+  if (data?.error) {
+    const reason = typeof data.error === 'string' ? data.error : 'Failed to send email';
+    await logActivity(enquiry.id, 'Booking email failed', `${to} · ${reason}`);
+    throw new Error(reason);
+  }
 
   // Only reached when the send succeeded: one timeline entry per email, so the
   // admin screens can show whether (and how many times) it has gone out.

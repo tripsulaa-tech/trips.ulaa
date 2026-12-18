@@ -76,8 +76,58 @@ export async function getActivityLog(enquiryId: string): Promise<ActivityLogEntr
     .eq('enquiry_id', enquiryId)
     .order('created_at', { ascending: true });
   if (error) throw error;
-  return data || [];
+  const log = (data || []) as ActivityLogEntry[];
+
+  // The ledger is the source of truth for money. A payment recorded by a path that
+  // never wrote its timeline row (older bookings, a failed best-effort log, direct
+  // database entries) would otherwise be missing from the history. Add a line for
+  // every paid/refunded ledger row that has no log entry within a few minutes of it.
+  // Payments the viewer can't read just add nothing.
+  try {
+    const { data: pays } = await supabase
+      .from('payments')
+      .select('id, amount, payment_type, payment_method, utr_number, paid_at, status, invoice_number')
+      .eq('enquiry_id', enquiryId)
+      .eq('status', 'paid');
+    const windowMs = 5 * 60 * 1000;
+    const moneyLogTimes = log
+      .filter(r => /received|payment|refund|invoice|charge|collected/i.test(r.action))
+      .map(r => Date.parse(r.created_at));
+    const extra: ActivityLogEntry[] = [];
+    for (const p of pays || []) {
+      const at = Date.parse(p.paid_at);
+      if (!Number.isFinite(at)) continue;
+      const idx = moneyLogTimes.findIndex(t => Math.abs(t - at) <= windowMs);
+      if (idx !== -1) { moneyLogTimes.splice(idx, 1); continue; } // already on the timeline
+      const label = p.payment_type === 'refund' ? 'Refund' : (PAYMENT_LABELS[p.payment_type] || 'Payment');
+      extra.push({
+        id: `payment-${p.id}`,
+        enquiry_id: enquiryId,
+        action: p.payment_type === 'refund' ? 'Refund recorded' : `${label} received`,
+        details: [
+          `₹${Number(p.amount).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`,
+          p.payment_method || null,
+          p.utr_number ? `Ref ${p.utr_number}` : null,
+          p.invoice_number || null,
+        ].filter(Boolean).join(' · '),
+        created_at: p.paid_at,
+      });
+    }
+    if (extra.length > 0) return [...log, ...extra].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  } catch (err) {
+    console.error('Payment history for timeline failed:', err);
+  }
+  return log;
 }
+
+const PAYMENT_LABELS: Record<string, string> = {
+  advance: 'Advance',
+  balance: 'Balance payment',
+  installment: 'Installment',
+  full_payment: 'Full payment',
+  booking_amount: 'Booking amount',
+  addon: 'Add-on',
+};
 
 // =============================================
 // Booking-email tracking

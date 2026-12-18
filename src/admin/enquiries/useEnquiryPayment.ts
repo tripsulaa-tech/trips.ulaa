@@ -7,6 +7,7 @@ import type { Enquiry, UpcomingTrip, Payment } from '../../types/types-index';
 import { validatePaymentForm, reconcilePaymentType } from './AdminEnquiryCommon';
 import type { PaymentForm } from './AdminEnquiryCommon';
 import { useAlert } from '../../components/ui/useAlert';
+import { getSessionRole } from '../../context/permissions';
 import { useConfirm } from '../../components/ui/useConfirm';
 import { useToast } from '../../components/ui/useToast';
 
@@ -129,6 +130,10 @@ export function useEnquiryPayment(params: {
     // depth gate in case Save is reached some other way. Same shared
     // validator, so the rules can't drift between "what the admin sees
     // live" and "what actually blocks the save".
+    if (getSessionRole() === 'sales' && (isExtraCharge || isPending || paymentTarget.cancelled_at)) {
+      alert('Only an admin can raise invoices, add-on charges or refunds. Record the payment received instead.');
+      return;
+    }
     const formErrors = validatePaymentForm(paymentForm, paymentTarget.amount_paid || 0);
     const firstError = Object.values(formErrors)[0];
     if (firstError) {

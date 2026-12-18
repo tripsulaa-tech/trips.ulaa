@@ -14,6 +14,8 @@ import {
   Phone as PhoneIcon, EnvelopeSimple, Pencil, Check, X,
 } from '@phosphor-icons/react';
 import Select from '../../components/ui/Select';
+import Button from '../../components/ui/Button';
+import { FORM_INPUT_CLASS } from '../../constants/formStyles';
 import FoodMark from '../../components/ui/FoodMark';
 import type { Enquiry, UpcomingTrip } from '../../types/types-index';
 import { formatDate, formatTime, getWhatsAppLink } from '../../utils/utils-index';
@@ -51,7 +53,9 @@ interface AdminEnquiryTravellerCardProps {
   savingEdit: boolean;
   onStartEdit: () => void;
   onCancelEdit: () => void;
-  onSaveEdit: () => void;
+  onSaveEdit: () => void | Promise<unknown>;
+  // Inside a popup: drop the card chrome and the title (the popup has its own).
+  embedded?: boolean;
 }
 
 // Compact inline-input style — matches the surrounding "text-dark text-sm
@@ -62,7 +66,7 @@ const inlineInputClass =
 
 export default function AdminEnquiryTravellerCard({
   enquiry, isGeneralContactMessage, editing, editForm, setEditForm, editTouched, setEditTouched,
-  trips, savingEdit, onStartEdit, onCancelEdit, onSaveEdit,
+  trips, savingEdit, onStartEdit, onCancelEdit, onSaveEdit, embedded = false,
 }: AdminEnquiryTravellerCardProps) {
   const { can } = usePermissions();
   const canChangeTrip = can('payments') || (!enquiry.booking_id && !enquiry.has_payment);
@@ -105,14 +109,224 @@ export default function AdminEnquiryTravellerCard({
     if (!hasEditErrors) onSaveEdit();
   };
 
+  // Popup version: opens straight into an editable form (app inputs, Select and Buttons).
+  // Kept compact: three columns on a wide popup, short labels, Cancel / Save on one footer row.
+  if (embedded && editing) {
+    const label = 'block text-xs font-medium text-dark mb-1';
+    const input = FORM_INPUT_CLASS + ' !py-1.5';
+    const err = (key: keyof typeof editErrors, id: string) =>
+      editTouched.has(key) && editErrors[key]
+        ? <p id={id} role="alert" className="text-danger-fg text-2xs mt-0.5">{editErrors[key]}</p>
+        : null;
+    const invalid = (key: keyof typeof editErrors) => (editTouched.has(key) && editErrors[key] ? ' !border-danger-fg' : '');
+    const readOnlyValue = 'text-dark text-sm font-semibold px-3 py-1.5 rounded-md bg-background-warm/60 truncate';
+    const tripPackages = selectedTrip?.trip_options?.packages ?? [];
+    const showTripPackage = tripPackages.length > 0 || !!enquiry.package_name;
+    return (
+      <form
+        className="space-y-4"
+        onSubmit={ev => { ev.preventDefault(); handleSaveClick(); }}
+        noValidate
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-3">
+          <div className="sm:col-span-2">
+            <label htmlFor="eq-detail-edit-name" className={label}>Full Name <span className="text-danger-fg">*</span></label>
+            <input
+              id="eq-detail-edit-name"
+              type="text"
+              autoFocus
+              value={editForm.full_name}
+              onChange={e => setEditForm(f => ({ ...f, full_name: e.target.value }))}
+              onBlur={() => setEditTouched(prev => new Set(prev).add('full_name'))}
+              aria-invalid={editTouched.has('full_name') && !!editErrors.full_name}
+              aria-describedby={editTouched.has('full_name') && editErrors.full_name ? 'eq-detail-edit-name-error' : undefined}
+              className={input + invalid('full_name')}
+              placeholder="e.g. Priya Sharma"
+            />
+            {err('full_name', 'eq-detail-edit-name-error')}
+          </div>
+
+          <div>
+            <label htmlFor="eq-detail-edit-phone" className={label}>Phone <span className="text-danger-fg">*</span></label>
+            <input
+              id="eq-detail-edit-phone"
+              type="tel"
+              value={editForm.phone}
+              onChange={e => setEditForm(f => ({ ...f, phone: e.target.value }))}
+              onBlur={() => setEditTouched(prev => new Set(prev).add('phone'))}
+              aria-invalid={editTouched.has('phone') && !!editErrors.phone}
+              aria-describedby={editTouched.has('phone') && editErrors.phone ? 'eq-detail-edit-phone-error' : undefined}
+              className={input + invalid('phone')}
+              placeholder="e.g. 98765 43210"
+            />
+            {err('phone', 'eq-detail-edit-phone-error')}
+          </div>
+
+          <div className="relative">
+            <label htmlFor="eq-detail-edit-email" className={label}>Email</label>
+            <input
+              id="eq-detail-edit-email"
+              type="email"
+              value={editForm.email}
+              onChange={e => { setEditForm(f => ({ ...f, email: e.target.value })); emailSuggestField.handleInput(e.target.value); }}
+              onBlur={() => { setEditTouched(prev => new Set(prev).add('email')); emailSuggestField.close(); }}
+              aria-invalid={editTouched.has('email') && !!editErrors.email}
+              aria-describedby={editTouched.has('email') && editErrors.email ? 'eq-detail-edit-email-error' : undefined}
+              className={input + invalid('email')}
+              placeholder="Optional"
+            />
+            {err('email', 'eq-detail-edit-email-error')}
+            {emailSuggestField.open && <SuggestionDropdown items={emailSuggestField.suggestions} onSelect={emailSuggestField.select} />}
+          </div>
+
+          <div className="relative">
+            <label htmlFor="eq-detail-edit-city" className={label}>City</label>
+            <input
+              id="eq-detail-edit-city"
+              type="text"
+              value={editForm.city}
+              onChange={e => { setEditForm(f => ({ ...f, city: e.target.value })); citySuggestField.handleInput(e.target.value); }}
+              onBlur={() => { setEditTouched(prev => new Set(prev).add('city')); citySuggestField.close(); }}
+              aria-invalid={editTouched.has('city') && !!editErrors.city}
+              aria-describedby={editTouched.has('city') && editErrors.city ? 'eq-detail-edit-city-error' : undefined}
+              className={input + invalid('city')}
+              placeholder="Optional"
+            />
+            {err('city', 'eq-detail-edit-city-error')}
+            {citySuggestField.open && <SuggestionDropdown items={citySuggestField.suggestions} onSelect={citySuggestField.select} />}
+          </div>
+
+          <div>
+            <label htmlFor="eq-detail-edit-age" className={label}>Age</label>
+            <input
+              id="eq-detail-edit-age"
+              type="number"
+              min={0}
+              value={editForm.age}
+              onChange={e => setEditForm(f => ({ ...f, age: e.target.value === '' ? '' : Number(e.target.value) }))}
+              onBlur={() => setEditTouched(prev => new Set(prev).add('age'))}
+              aria-invalid={editTouched.has('age') && !!editErrors.age}
+              aria-describedby={editTouched.has('age') && editErrors.age ? 'eq-detail-edit-age-error' : undefined}
+              className={input + invalid('age')}
+              placeholder="Optional"
+            />
+            {err('age', 'eq-detail-edit-age-error')}
+          </div>
+
+          <div>
+            <label htmlFor="eq-detail-edit-food" className={label}>Food Preference</label>
+            <Select
+              inputId="eq-detail-edit-food"
+              size="sm"
+              value={editForm.food_preference}
+              onChange={val => setEditForm(f => ({ ...f, food_preference: val as 'veg' | 'non_veg' | '' }))}
+              options={FOOD_PREFERENCE_OPTIONS}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="eq-detail-edit-source" className={label}>Source</label>
+            <Select
+              inputId="eq-detail-edit-source"
+              size="sm"
+              value={editForm.source}
+              onChange={val => setEditForm(f => ({ ...f, source: val as Enquiry['source'] }))}
+              options={SOURCE_OPTIONS_ALL}
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <label htmlFor="eq-detail-edit-trip" className={label}>Trip</label>
+            {canChangeTrip ? (
+              <Select
+                inputId="eq-detail-edit-trip"
+                size="sm"
+                value={editForm.trip_id}
+                onChange={val => setEditForm(f => ({ ...f, trip_id: val }))}
+                options={[{ value: '', label: '- No trip -' }, ...trips.map(t => ({ value: t.id, label: t.title }))]}
+              />
+            ) : (
+              <p className={readOnlyValue}>{enquiry.trip_id ? enquiry.trip_title : 'None - logged without a trip'}</p>
+            )}
+          </div>
+
+          <div>
+            <label htmlFor="eq-detail-edit-package" className={label + ' flex items-baseline justify-between gap-2'}>
+              <span>Price Tier</span>
+              {enquiry.booking_id && <span className="text-2xs font-normal text-dark-muted">change via Track Payment</span>}
+            </label>
+            {can('payments') && !enquiry.booking_id ? (
+              <Select
+                inputId="eq-detail-edit-package"
+                size="sm"
+                value={editForm.package_type}
+                onChange={val => setEditForm(f => ({ ...f, package_type: val as 'early_bird' | 'normal' }))}
+                options={PACKAGE_OPTIONS}
+              />
+            ) : (
+              <p id="eq-detail-edit-package" className={readOnlyValue}>{PACKAGE_CONFIG[enquiry.package_type || 'normal'].label}</p>
+            )}
+          </div>
+
+          {showTripPackage && (
+            <div>
+              <label htmlFor="eq-detail-edit-trip-package" className={label + ' flex items-baseline justify-between gap-2'}>
+                <span>Trip Package</span>
+                {enquiry.booking_id && <span className="text-2xs font-normal text-dark-muted">amount unchanged</span>}
+              </label>
+              {canChangeTrip && tripPackages.length > 0 ? (
+                <Select
+                  inputId="eq-detail-edit-trip-package"
+                  size="sm"
+                  value={editForm.trip_package_id}
+                  onChange={val => setEditForm(f => ({ ...f, trip_package_id: val }))}
+                  options={[{ value: '', label: 'None (base trip)' }, ...tripPackages.map(p => ({ value: p.id, label: p.name }))]}
+                />
+              ) : (
+                <p id="eq-detail-edit-trip-package" className={readOnlyValue}>
+                  {isPremiumPackage(enquiry.package_name)
+                    ? <span className="premium-gold-text">{enquiry.package_name}</span>
+                    : enquiry.package_name || 'None'}
+                </p>
+              )}
+            </div>
+          )}
+
+          {canChangeTrip && editForm.trip_id !== (enquiry.trip_id || '') && (
+            <p className="sm:col-span-2 text-2xs text-warning-fg bg-warning-bg rounded px-2 py-1.5">
+              {can('payments') ? 'Check the price in Payment after changing the trip.' : 'The new trip’s price will apply automatically.'}
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-3 border-t border-background-warm">
+          <p className="text-dark-muted text-2xs">
+            Created {formatDate(enquiry.created_at, { day: 'numeric', month: 'short', year: 'numeric' })}, {formatTime(enquiry.created_at)}
+            <span className="hidden sm:inline"> · edits don&apos;t affect payments or booking status</span>
+          </p>
+          <div className="grid grid-cols-2 gap-3 w-full sm:w-auto sm:ml-auto">
+            <Button type="button" variant="outline" size="sm" className="w-full" onClick={onCancelEdit} disabled={savingEdit}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="primary" size="sm" className="w-full" loading={savingEdit} disabled={savingEdit}>
+              Save changes
+            </Button>
+          </div>
+        </div>
+      </form>
+    );
+  }
+
   return (
-    <div className="bg-white rounded-lg shadow-card p-4 sm:p-5">
+    <div className={embedded ? '' : 'bg-white rounded-lg shadow-card p-4 sm:p-5'}>
       <div className="flex items-start justify-between mb-4">
         <div className="min-w-0">
-          <p className="text-dark text-base font-display font-bold flex items-center gap-2">
-            <User size={18} className="shrink-0 text-primary" aria-hidden="true" /> Traveller &amp; Trip
-          </p>
-          <p className="text-dark-muted text-xs mt-1">Who this enquiry is for, their trip, and how to reach them.</p>
+          {!embedded && (
+            <p className="text-dark text-base font-display font-bold flex items-center gap-2">
+              <User size={18} className="shrink-0 text-primary" aria-hidden="true" /> Traveller &amp; Trip
+            </p>
+          )}
+          <p className={`text-dark-muted text-xs ${embedded ? '' : 'mt-1'}`}>Who this enquiry is for, their trip, and how to reach them.</p>
         </div>
         {editing ? (
           <div className="flex items-center gap-1 shrink-0">

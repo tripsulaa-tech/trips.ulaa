@@ -304,7 +304,7 @@ export default function AdminEnquiriesDesktopTable({
                         modal. Rendered plain (no button, no hover, no
                         click) with a title nudging toward Mark Contacted
                         instead of just silently doing nothing on click. */}
-                    {!can('payments') ? (
+                    {!can('viewPayments') ? (
                       e.journey_stage === 'new_enquiry' ? (
                         <span title="Log the call outcome first, then record the payment" className={`inline-block text-xs font-semibold px-2 py-1 rounded-md ${paymentStatus(e).color}`}>
                           {paymentStatus(e).label}
@@ -327,7 +327,7 @@ export default function AdminEnquiriesDesktopTable({
                         <PaymentSummaryLine e={e} />
                       </button>
                     )}
-                    {can('payments') && refundStatus(e, true) && (
+                    {can('viewPayments') && refundStatus(e, true) && (
                       <p className={`text-xs font-medium mt-1 px-2 py-0.5 rounded-md inline-block whitespace-nowrap ${refundStatus(e, true)!.color}`}>
                         {refundStatus(e, true)!.label}
                       </p>

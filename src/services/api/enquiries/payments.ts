@@ -3,6 +3,7 @@ import { formatPrice } from '../../../utils/utils-index';
 import type { Enquiry, Payment } from '../../../types/types-index';
 import { PAYMENT_TYPE_LOG_LABEL, computeAutoStatus, computeBookingStatus, refreshJourneyStage } from './shared';
 import { logActivity } from './activity';
+import { getSessionRole } from '../../../context/permissions';
 
 // =============================================
 // Enquiries — payments
@@ -43,6 +44,31 @@ export async function recordPayment(
   }
 ): Promise<Enquiry> {
   const newTotal = payment.total_amount !== undefined ? payment.total_amount : current.total_amount;
+
+  // Sales logins save through one server-side function that checks the enquiry is theirs, locks the
+  // price once money has been paid, and records the payment with the collector credit
+  // (see sales_save_payment.sql). The ledger and activity log are written by the database.
+  if (getSessionRole() === 'sales') {
+    const delta = payment.amount_paid - (current.amount_paid || 0);
+    if (delta < 0) throw new Error('Only an admin can reduce or adjust a recorded payment.');
+    if (newTotal != null && newTotal > 0 && payment.amount_paid > newTotal) {
+      throw new Error("Amount paid can't exceed the total amount.");
+    }
+    const { error: rpcError } = await supabase.rpc('sales_save_payment', {
+      p_id: current.id,
+      p_amount: delta,
+      p_method: payment.payment_method ?? null,
+      p_utr: payment.utr_number ?? null,
+      p_request: crypto.randomUUID(),
+      p_total: newTotal ?? null,
+      p_discount: payment.discount_amount ?? null,
+      p_discount_reason: payment.discount_reason ?? null,
+      p_package_type: payment.package_type ?? null,
+      p_food: payment.food_preference ?? null,
+    });
+    if (rpcError) throw new Error(rpcError.message || 'Failed to save payment.');
+    return refreshJourneyStage(current.id);
+  }
 
   // Server-side bound-checking: the UI validates this too, but recordPayment
   // is the one choke point every payment path (single edit, bulk edit,

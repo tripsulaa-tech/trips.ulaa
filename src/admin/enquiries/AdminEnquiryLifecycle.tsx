@@ -56,7 +56,11 @@ const CONFIRMED_STEP_INDEX = BOOKING_LIFECYCLE_STEPS.findIndex(s => s.key === 'b
 // overwritten to the old 'cancelled' value (written before this migration)
 // fall back to the plain banner below, since their real progress can't be
 // recovered.
-export function BookingLifecycleStepper({ enquiry }: { enquiry: Enquiry }) {
+//
+// `compact` squeezes the whole thing into one line (used on the Enquiry Details page): five
+// small step dots joined by a line, the current step expanded with its name, and the percent
+// at the end. The full version above stays for the details popup.
+export function BookingLifecycleStepper({ enquiry, compact = false }: { enquiry: Enquiry; compact?: boolean }) {
   if (!enquiry.booking_status) return null;
 
   const isCancelled = enquiry.booking_state === 'cancelled';
@@ -108,6 +112,57 @@ export function BookingLifecycleStepper({ enquiry }: { enquiry: Enquiry }) {
   // Done and mark the Completed step as "Next" (the only thing left is
   // pressing Complete Trip).
   const paymentSettled = effectiveStatus === 'fully_paid' && (enquiry.sales_payment_status === 'paid' || (totalAmount > 0 && paidAmount >= totalAmount));
+
+  if (compact) {
+    return (
+      <div className="space-y-2">
+        <div className="flex items-center gap-1 min-w-0" role="list" aria-label="Booking progress">
+          {BOOKING_LIFECYCLE_STEPS.map((step, i) => {
+            const isActive = i === activeIndex;
+            const isDone = i < activeIndex || (isActive && (step.key === 'completed' || (step.key === 'fully_paid' && paymentSettled)));
+            const Icon = step.icon;
+            const dotClass = isActive && isCancelled
+              ? (isNoShow ? 'bg-orange-700 text-white' : 'bg-dark-muted text-white')
+              : isDone || isActive
+              ? 'bg-gradient-to-br from-primary-dark to-primary text-white'
+              : 'bg-dark/5 text-dark-muted';
+            const state = isDone ? 'Done' : isActive && isCancelled ? (isNoShow ? 'No Show' : 'Stopped here') : isActive ? 'In Progress' : isCancelled ? 'Not reached' : 'Pending';
+            return (
+              <div key={step.key} role="listitem" aria-current={isActive ? 'step' : undefined} className="flex items-center gap-1 min-w-0 flex-1 last:flex-none">
+                <span
+                  title={`${step.label} - ${state}`}
+                  aria-label={`${step.label} - ${state}`}
+                  className={`inline-flex items-center justify-center gap-1 h-6 rounded-full shrink-0 ${isActive ? 'px-2' : 'w-6'} ${dotClass}`}
+                >
+                  {isActive && isCancelled
+                    ? <XCircle size={13} weight="bold" aria-hidden="true" />
+                    : <Icon size={13} weight={isDone || isActive ? 'bold' : 'regular'} aria-hidden="true" />}
+                  {isActive && <span className="text-2xs font-button font-bold whitespace-nowrap">{step.label}</span>}
+                </span>
+                {i < lastIndex && (
+                  <span className={`h-0.5 flex-1 min-w-[6px] rounded-full ${i < activeIndex ? 'bg-primary' : 'bg-dark/10'}`} aria-hidden="true" />
+                )}
+              </div>
+            );
+          })}
+          <span className={`ml-1 shrink-0 text-xs font-button font-bold tabular-nums ${isNoShow ? 'text-orange-700' : isCancelled ? 'text-dark-muted' : 'text-primary'}`}>
+            {displayPercent}%
+          </span>
+        </div>
+        {isCancelled && (
+          <p className={`text-2xs font-button font-semibold ${isNoShow ? 'text-orange-700' : 'text-danger-fg'}`}>
+            {isNoShow ? 'No Show - seat released, no refund.' : 'Cancelled - this is where it stood before cancellation.'}
+          </p>
+        )}
+        {enquiry.booking_status === 'balance_pending' && !isCancelled && (
+          <p className="flex items-center gap-1 text-2xs font-button font-semibold text-warning-fg">
+            <AlertTriangle size={12} className="shrink-0" aria-hidden="true" />
+            Balance overdue{enquiry.balance_due_date ? ` - due ${formatDate(enquiry.balance_due_date, { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}
+          </p>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="relative bg-background-warm/60 border border-background-warm rounded-lg px-4 pt-9 pb-4 sm:px-6 sm:pt-10 sm:pb-5">

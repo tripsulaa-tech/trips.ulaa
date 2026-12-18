@@ -84,7 +84,7 @@ export default function ChangePasswordModal({ isOpen, onClose, intro }: ChangePa
       title="Change password"
       size="sm"
       footer={
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-end gap-2 max-sm:[&>button]:flex-1">
           <Button variant="outline" size="md" onClick={close} disabled={saving}>Cancel</Button>
           <Button variant="primary" size="md" onClick={save} loading={saving}>Save password</Button>
         </div>

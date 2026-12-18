@@ -15,6 +15,7 @@ import {
   UserMinus as UserX,
   UserCheck,
   SignIn as LogIn,
+  Eye,
   ArrowsClockwise as RefreshCw,
   Trash as Trash2,
   X,
@@ -39,6 +40,7 @@ import { downloadInvoicePdf, invoiceAsFile } from '../../utils/invoicePdf';
 import { sendBookingEmail, bookingEmailPreview } from '../../utils/bookingEmail';
 import { bookingEmailStatFromLog, logActivity } from '../../services/api/enquiries/activity';
 import { supabase } from '../../services/supabase';
+import { useOwnership } from './ownership';
 import Modal from '../../components/ui/Modal';
 import { whatsAppUrl } from '../../utils/formatPhone';
 import { formatDate, formatPrice } from '../../utils/utils-index';
@@ -53,7 +55,6 @@ import AdminEnquiryNavigator from './AdminEnquiryNavigator';
 import { usePermissions } from '../../context/useAuth';
 import CustomerSales from '../CustomerSales';
 import AdminEnquiryJourneyCard from './AdminEnquiryJourneyCard';
-import AdminEnquiryQuickInfo from './AdminEnquiryQuickInfo';
 import AdminEnquiryInvoicesCard from './AdminEnquiryInvoicesCard';
 import AdminEnquiryTravellerCard from './AdminEnquiryTravellerCard';
 import AdminEnquiryActivityTimeline from './AdminEnquiryActivityTimeline';
@@ -64,8 +65,9 @@ import AdminEnquiryNotInterestedModal from './AdminEnquiryNotInterestedModal';
 import AdminEnquiryFollowUpModal from './AdminEnquiryFollowUpModal';
 import { realEmail } from '../../utils/placeholderEmail';
 import { pillGroup, pillBtn } from '../../components/ui/pillTabs';
+import { useIsDesktop } from '../../hooks/useIsDesktop';
 
-type DetailTabKey = 'journey' | 'payments' | 'traveller' | 'activity';
+type DetailTabKey = 'journey' | 'payments' | 'activity';
 
 const emptyPaymentForm: PaymentForm = {
   package_type: 'normal', total_amount: '', discount_amount: '', discount_reason: '', amount_paid: '', payment_type: 'advance', status: 'paid', payment_method: '', payment_utr: '', refund_amount: '',
@@ -74,14 +76,25 @@ const emptyPaymentForm: PaymentForm = {
 
 export default function AdminEnquiryDetail() {
   const { can, isSales } = usePermissions();
-  const canViewPayments = can('payments');
+
+  // Sales logins see the same amounts, ledger and timeline as admin; they just can't edit money here (they collect through the referral payment card).
+  const canSeePayments = can('viewPayments');
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  // Desktop keeps the original two-column page; the tabs below are for phones and tablets.
+  const isDesktop = useIsDesktop();
+  // The Traveller & Trip details are edited in a popup opened from the pencil by the name.
+  const [travellerOpen, setTravellerOpen] = useState(false);
   const confirm = useConfirm();
   const alert = useAlert();
   const toast = useToast();
 
   const [enquiry, setEnquiry] = useState<Enquiry | null>(null);
+  // Write access: admin always; a salesperson on the enquiries they handle (the database checks this too).
+  const owner = useOwnership(enquiry?.id);
+  const canViewPayments = can('payments') || (can('recordPayments') && !!owner?.mine);
+  // Sales who haven't taken this enquiry still see Add Payment in the Payment Overview, switched off until they do.
+  const paymentTakeNeeded = !canViewPayments && can('recordPayments');
   // Everyone loaded with the page (getEnquiries returns the whole list), kept so the
   // previous / next arrows and the traveller dropdown can switch person without a refetch.
   const [allEnquiries, setAllEnquiries] = useState<Enquiry[]>([]);
@@ -176,7 +189,7 @@ export default function AdminEnquiryDetail() {
   }, [id]);
 
   useEffect(() => {
-    if (!enquiry || !canViewPayments) {
+    if (!enquiry || !canSeePayments) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- clearing stale payments immediately on enquiry change, ahead of the async fetch below
       setPayments([]);
       setPaymentsLoading(false);
@@ -192,7 +205,7 @@ export default function AdminEnquiryDetail() {
       })
       .finally(() => { if (!cancelled) setPaymentsLoading(false); });
     return () => { cancelled = true; };
-  }, [enquiry?.id, canViewPayments]); // eslint-disable-line react-hooks/exhaustive-deps -- only enquiry.id is read; re-fetching on every enquiry reference change (e.g. every load() call) would refetch unnecessarily
+  }, [enquiry?.id, canSeePayments]); // eslint-disable-line react-hooks/exhaustive-deps -- only enquiry.id is read; re-fetching on every enquiry reference change (e.g. every load() call) would refetch unnecessarily
 
   // Activity Timeline (CRM spec section 14) — re-fetched every time `load()`
   // sets a fresh `enquiry` object, same trigger as the payments effect
@@ -231,7 +244,7 @@ export default function AdminEnquiryDetail() {
       setNotFound(!found);
       if (!found) return;
       const [rows, log] = await Promise.all([
-        canViewPayments ? getPaymentsForEnquiry(found.id) : Promise.resolve(null),
+        canSeePayments ? getPaymentsForEnquiry(found.id) : Promise.resolve(null),
         getActivityLog(found.id),
       ]);
       if (rows) setPayments(rows);
@@ -791,7 +804,7 @@ export default function AdminEnquiryDetail() {
   // same figures from the customer_account function the "Referral & payment" card uses.
   const loadInvoiceData = async (): Promise<{ customer: Enquiry; rows: Payment[] }> => {
     if (!enquiry) throw new Error('No enquiry');
-    if (canViewPayments) return { customer: enquiry, rows: await getPaymentsForEnquiry(enquiry.id) };
+    if (canSeePayments) return { customer: enquiry, rows: await getPaymentsForEnquiry(enquiry.id) };
     const { data, error } = await supabase.rpc('customer_account', { p_id: enquiry.id });
     if (error || !data) throw new Error(error?.message || 'Account unavailable');
     return { customer: { ...enquiry, ...data } as Enquiry, rows: (data.payments || []) as Payment[] };
@@ -1020,6 +1033,10 @@ export default function AdminEnquiryDetail() {
   // guards in services/api.ts. Omit the action entirely rather than
   // showing it disabled or letting the click round-trip into an error
   // alert.
+  // Phones: the eye icon is dropped from the header card and lives here instead.
+  if (!isDesktop && can('sendEmails') && enquiry.booking_id && realEmail(enquiry.email)) {
+    rowActions.push({ label: 'Preview Email', icon: Eye, onClick: handlePreviewEmail });
+  }
   if (can('cancelBookings') && (enquiry.cancelled_at || canCancelBooking(enquiry))) {
     rowActions.push(
       enquiry.cancelled_at
@@ -1031,12 +1048,12 @@ export default function AdminEnquiryDetail() {
     rowActions.push({ label: 'Delete', icon: Trash2, danger: true, onClick: handleDelete });
   }
 
-  // Four short tabs so the bar fits a phone screen without sideways scrolling.
+  // Three short tabs so the bar fits a phone screen without sideways scrolling.
+  // Traveller details open in the compact popup (pencil on the header card), not a tab.
   // Payments holds referral/credit and (for logins that can see payments) the invoices.
   const detailTabs: { key: DetailTabKey; label: string }[] = [
     { key: 'journey', label: 'Journey' },
     { key: 'payments', label: 'Payments' },
-    { key: 'traveller', label: 'Traveller' },
     { key: 'activity', label: 'Activity' },
   ];
   const visibleTab: DetailTabKey = detailTabs.some(t => t.key === activeTab) ? activeTab : 'journey';
@@ -1054,6 +1071,15 @@ export default function AdminEnquiryDetail() {
           <AdminEnquiryNavigator current={enquiry} all={allEnquiries} onSelect={handleSelectEnquiry} />
         </div>
 
+        {/* Desktop: main record (header, journey, ledger) on the left ~2/3,
+            a fixed-context sidebar (who/what + history) on the right ~1/3 —
+            the sidebar column never needs to scroll past the main column to
+            check who you're talking to. Phones and tablets get the tabbed
+            layout in the other branch. */}
+        {isDesktop ? (
+        <div className="grid grid-cols-3 gap-4 items-start">
+        <div className="col-span-2 space-y-4 min-w-0">
+
         <AdminEnquiryHeaderCard
           enquiry={enquiry}
           busyAction={busyAction}
@@ -1070,6 +1096,96 @@ export default function AdminEnquiryDetail() {
           emailStat={bookingEmailStatFromLog(activityLog)}
           onPreviewEmail={can('sendEmails') && enquiry.booking_id && realEmail(enquiry.email) ? handlePreviewEmail : undefined}
           invoiceBusyAction={invoiceBusyAction}
+          onOpenTraveller={() => { openEdit(enquiry); setTravellerOpen(true); }}
+        />
+
+        <AdminEnquiryJourneyCard
+          part="money"
+          enquiry={enquiry}
+          busyAction={busyAction}
+          onOpenPayment={openPayment}
+          onMarkCompleted={handleMarkCompleted}
+          paymentForm={paymentForm}
+          setPaymentForm={setPaymentForm}
+          paymentErrors={paymentErrors}
+          hasPaymentErrors={hasPaymentErrors}
+          savingPayment={savingPayment}
+          onSavePayment={handleSavePayment}
+          payments={payments}
+          paymentsLoading={paymentsLoading}
+          togglingNoShow={togglingNoShow}
+          onToggleNoShow={handleToggleNoShow}
+          getTripPrice={getTripPrice}
+          getTripChildFareAmount={getTripChildFareAmount}
+          readOnly={!canViewPayments}
+          takeNeeded={paymentTakeNeeded}
+        />
+
+        {canSeePayments && (
+        <AdminEnquiryInvoicesCard
+          readOnly={!can('payments')}
+          enquiry={enquiry}
+          payments={payments}
+          paymentsLoading={paymentsLoading}
+          showAllInvoices={showAllInvoices}
+          setShowAllInvoices={setShowAllInvoices}
+          onAddInvoice={openPayment}
+          onMarkPaid={inv => markPaid.open(inv)}
+          markPaidBusyId={markPaid.busyId}
+        />
+        )}
+
+        </div>{/* /main column */}
+
+        <div className="col-span-1 space-y-4 min-w-0">
+
+        <AdminEnquiryJourneyCard
+          part="journey"
+          enquiry={enquiry}
+          busyAction={busyAction}
+          onOpenPayment={openPayment}
+          onMarkCompleted={handleMarkCompleted}
+          paymentForm={paymentForm}
+          setPaymentForm={setPaymentForm}
+          paymentErrors={paymentErrors}
+          hasPaymentErrors={hasPaymentErrors}
+          savingPayment={savingPayment}
+          onSavePayment={handleSavePayment}
+          payments={payments}
+          paymentsLoading={paymentsLoading}
+          togglingNoShow={togglingNoShow}
+          onToggleNoShow={handleToggleNoShow}
+          getTripPrice={getTripPrice}
+          getTripChildFareAmount={getTripChildFareAmount}
+          readOnly={!canViewPayments}
+          takeNeeded={paymentTakeNeeded}
+        />
+
+        <CustomerSales key={enquiry.id} enquiry={enquiry} sales={!can('payments')} refresh={load} />
+
+
+        <AdminEnquiryActivityTimeline activityLog={activityLog} loading={activityLogLoading} />
+
+        </div>{/* /sidebar column */}
+        </div>
+        ) : (
+        <>
+        <AdminEnquiryHeaderCard
+          enquiry={enquiry}
+          busyAction={busyAction}
+          busyStatus={busyStatus}
+          busyFollowUp={busyFollowUp}
+          onCopyBookingId={handleCopyBookingId}
+          onAdvance={handleAdvance}
+          onMarkNotInterested={handleMarkNotInterested}
+          onOpenFollowUp={handleOpenFollowUp}
+          rowActions={rowActions}
+          onDownloadInvoice={(canViewPayments || isSales) && enquiry.booking_id ? handleDownloadInvoice : undefined}
+          onShareInvoice={(canViewPayments || isSales) && enquiry.booking_id ? handleShareInvoice : undefined}
+          onEmailBooking={can('sendEmails') && enquiry.booking_id && realEmail(enquiry.email) ? handleSendBookingEmail : undefined}
+          emailStat={bookingEmailStatFromLog(activityLog)}
+          invoiceBusyAction={invoiceBusyAction}
+          onOpenTraveller={() => { openEdit(enquiry); setTravellerOpen(true); }}
         />
 
         {/* Everything below the header card is split into tabs, one group per
@@ -1099,8 +1215,6 @@ export default function AdminEnquiryDetail() {
           aria-labelledby={`enquiry-tab-${visibleTab}`}
           className="space-y-4 min-w-0"
         >
-          {visibleTab === 'journey' && <AdminEnquiryQuickInfo enquiry={enquiry} />}
-
           {visibleTab === 'journey' && (
             <AdminEnquiryJourneyCard
               enquiry={enquiry}
@@ -1119,15 +1233,18 @@ export default function AdminEnquiryDetail() {
               onToggleNoShow={handleToggleNoShow}
               getTripPrice={getTripPrice}
               getTripChildFareAmount={getTripChildFareAmount}
-              readOnly={!can('payments')}
+              readOnly={!canViewPayments}
+              takeNeeded={paymentTakeNeeded}
+              compact
             />
           )}
 
           {visibleTab === 'payments' && (
             <>
-              <CustomerSales key={enquiry.id} enquiry={enquiry} sales={!canViewPayments} refresh={load} />
-              {can('payments') && (
+              <CustomerSales key={enquiry.id} enquiry={enquiry} sales={!can('payments')} refresh={load} />
+              {canSeePayments && (
                 <AdminEnquiryInvoicesCard
+                  readOnly={!can('payments')}
                   enquiry={enquiry}
                   payments={payments}
                   paymentsLoading={paymentsLoading}
@@ -1141,28 +1258,40 @@ export default function AdminEnquiryDetail() {
             </>
           )}
 
-          {visibleTab === 'traveller' && (
-            <AdminEnquiryTravellerCard
-              enquiry={enquiry}
-              isGeneralContactMessage={isGeneralContactMessage}
-              editing={!!editTarget}
-              editForm={editForm}
-              setEditForm={setEditForm}
-              editTouched={editTouched}
-              setEditTouched={setEditTouched}
-              trips={trips}
-              savingEdit={savingEdit}
-              onStartEdit={() => openEdit(enquiry)}
-              onCancelEdit={() => setEditTarget(null)}
-              onSaveEdit={handleSaveEdit}
-            />
-          )}
-
           {visibleTab === 'activity' && (
             <AdminEnquiryActivityTimeline activityLog={activityLog} loading={activityLogLoading} />
           )}
         </div>
+        </>
+        )}
       </div>
+
+      {/* Traveller & Trip popup — opens straight into an editable form (the pencil
+          next to the name starts the edit). Save or Cancel closes it; closing it any other
+          way drops the half-finished edit. */}
+      <Modal
+        isOpen={travellerOpen}
+        compactHeader
+        onClose={() => { setTravellerOpen(false); setEditTarget(null); }}
+        title="Traveller & Trip"
+        size="md"
+      >
+        <AdminEnquiryTravellerCard
+          embedded
+          enquiry={enquiry}
+          isGeneralContactMessage={isGeneralContactMessage}
+          editing={!!editTarget}
+          editForm={editForm}
+          setEditForm={setEditForm}
+          editTouched={editTouched}
+          setEditTouched={setEditTouched}
+          trips={trips}
+          savingEdit={savingEdit}
+          onStartEdit={() => openEdit(enquiry)}
+          onCancelEdit={() => { setEditTarget(null); setTravellerOpen(false); }}
+          onSaveEdit={async () => { if (await handleSaveEdit()) setTravellerOpen(false); }}
+        />
+      </Modal>
 
       <AdminEnquiryPaymentModal
         isOpen={canViewPayments && paymentOpen}

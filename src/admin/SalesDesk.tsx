@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { SalesDeskGuide } from './DeskGuides';
-import { AppliedTags, DeskStrip, FiltersButton } from './DeskChrome';
+import { DeskStrip } from './DeskChrome';
 import { Chip } from './enquiries/AdminEnquiryFilterPanel';
-import AppSelect from '../components/ui/AppSelect';
+import Button from '../components/ui/Button';
+import IconButton from '../components/ui/IconButton';
+import Select from '../components/ui/Select';
 import { useAdminPageSize } from '../hooks/useAdminPageSize';
 import { KpiCards, KpiCarousel } from '../components/ui/KpiCards';
-import { deskIconBtn, field, segBtn, segGroup } from './salesCredit';
+import { segBtn, segGroup } from './salesCredit';
 import OwnershipChip from './enquiries/OwnershipChip';
 import { supabase } from '../services/supabase';
 import {
@@ -32,11 +34,13 @@ function getWhatsAppLink(phone: string, message: string) {
 }
 
 const ICONS = { today: Sun, new: UserPlus, follow: PhoneCall, reminders: Bell, waitlist: ListChecks, payment: CurrencyInr };
-const icon = deskIconBtn.replace(' bg-white', '');
-const action = 'inline-flex flex-1 xl:flex-none items-center justify-center gap-1.5 h-10 xl:h-9 px-3 rounded-md border-2 border-primary text-primary text-xs font-button font-semibold whitespace-nowrap hover:bg-primary hover:text-white transition-colors';
+// Main row action: the app Button, trimmed to the 40px height of the IconButtons beside it.
+const actionBtn = 'flex-1 xl:flex-none !min-h-10 !py-1.5 !px-3 !text-xs whitespace-nowrap';
+const openLink = (url: string) => window.open(url, '_blank', 'noopener,noreferrer');
 const chip = 'inline-flex items-center rounded-md px-1.5 py-0.5 text-2xs font-button font-semibold whitespace-nowrap ';
 const row = 'px-4 sm:px-5 py-3 text-sm border-t border-background-warm hover:bg-background/50 transition-colors grid gap-x-4 gap-y-2 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1.6fr)_14rem] xl:items-center';
 const dateFormat = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+const shortDate = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short' });
 
 export default function SalesDesk({ enquiries, trips, waitlist, loading, reload }: {
   trips: UpcomingTrip[]; waitlist: WaitlistEntry[]; enquiries: Enquiry[]; loading: boolean; reload: () => void;
@@ -93,11 +97,19 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
   const tabRows = tab === 'waitlist' ? [] : queues[tab];
   const matches = offers.filter(({ entry }) => (!tripId || entry.trip_id === tripId) && [entry.full_name, entry.phone, entry.trip_title].some(v => v?.toLowerCase().includes(term)));
   const urgent = offers.filter(o => o.urgent).length;
-  // Trip filter options come from the open queue, so every option has at least one record.
-  const tripOptions = [...new Map<string, string>(tab === 'waitlist'
+  // Trip dropdown: every upcoming trip (soonest first) plus any other trip that has records here,
+  // each with how many records it has in the open queue.
+  const inQueue = (id: string) => tab === 'waitlist'
+    ? offers.filter(o => o.entry.trip_id === id).length
+    : tabRows.filter(({ e }) => e.trip_id === id).length;
+  const queueTrips = new Map<string, string>(tab === 'waitlist'
     ? offers.filter(o => o.entry.trip_id).map(o => [o.entry.trip_id, o.entry.trip_title || 'Trip'] as const)
-    : tabRows.filter(({ e }) => e.trip_id).map(({ e }) => [e.trip_id as string, e.trip_title || 'Trip'] as const)).entries()]
-    .sort((a, b) => a[1].localeCompare(b[1]));
+    : tabRows.filter(({ e }) => e.trip_id).map(({ e }) => [e.trip_id as string, e.trip_title || 'Trip'] as const));
+  const upcoming = [...trips].sort((x, y) => (x.start_date ?? '').localeCompare(y.start_date ?? ''));
+  const tripOptions: [string, string][] = [
+    ...upcoming.map(t => [t.id, t.title] as [string, string]),
+    ...[...queueTrips].filter(([id]) => !upcoming.some(t => t.id === id)).sort((x, y) => x[1].localeCompare(y[1])),
+  ];
   const byTrip = tabRows.filter(({ e }) => (!tripId || e.trip_id === tripId) &&
     [e.full_name, e.phone, e.trip_title, e.booking_id].some(v => v?.toLowerCase().includes(term)));
   // Quick views: slice the open queue by when it is due, or by what is missing.
@@ -123,18 +135,6 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const current = Math.min(page, pages);
   const start = (current - 1) * pageSize;
-  const tripTags = tripId ? [{ key: 'trip', text: 'Trip: ' + (tripOptions.find(([id]) => id === tripId)?.[1] ?? 'Trip'), clear: () => { setTripId(''); setPage(1); } }] : [];
-  const filtersButton = tripOptions.length > 1 || tripId ? (
-    <FiltersButton count={tripTags.length}>
-      <label className="block space-y-1">
-        <span className="text-xs text-dark-muted">Trip</span>
-        <AppSelect className={field + ' w-full'} aria-label="Trip" value={tripId} onChange={e => { setTripId(e.target.value); setPage(1); }}>
-          <option value="">All trips</option>
-          {tripOptions.map(([id, title]) => <option key={id} value={id}>{title}</option>)}
-        </AppSelect>
-      </label>
-    </FiltersButton>
-  ) : undefined;
   const select = (key: Tab) => { setParams({ queue: key }, { replace: true }); setPage(1); setQuery(''); setTripId(''); setQuick(''); };
   const clear = async (e: Enquiry, booking: boolean) => {
     if (await confirm({
@@ -194,17 +194,25 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
       <div className="bg-white rounded-lg shadow-card overflow-hidden">
         <TableHeaderBar title={tabs[tab][0]} rangeStart={start + 1} rangeEnd={Math.min(start + pageSize, total)}
           total={loading ? 0 : total} itemLabel="records" searchValue={query}
-          onSearchChange={value => { setQuery(value); setPage(1); }} searchPlaceholder="Name, phone, trip or booking ID" actions={filtersButton} pageSizeKey="sales-desk" />
-        <p className="px-4 sm:px-5 -mt-2 pb-3 text-xs text-dark-muted">{tabs[tab][1]}</p>
-        {!loading && quickViews.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 px-4 sm:px-5 pb-3" role="group" aria-label="Quick views">
-            {quickViews.map(([key, text]) => {
-              const n = byTrip.filter(tests[key]).length;
-              return <Chip key={key} selected={quick === key} count={n} dim={n === 0} onClick={() => { setQuick(quick === key ? '' : key); setPage(1); }}>{text}</Chip>;
-            })}
+          onSearchChange={value => { setQuery(value); setPage(1); }} searchPlaceholder="Name, phone, trip or booking ID" pageSizeKey="sales-desk" />
+        <p className="hidden sm:block px-4 sm:px-5 -mt-2 pb-3 text-xs text-dark-muted">{tabs[tab][1]}</p>
+        {!loading && (quickViews.length > 0 || tripOptions.length > 0) && (
+          <div className="flex flex-nowrap items-center gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible px-4 sm:px-5 pb-3 app-scroll" role="group" aria-label="Quick views">
+            {quickViews.map(([key, text]) => ({ key, text, n: byTrip.filter(tests[key]).length }))
+              // A view with nothing in it is only worth a chip while it is the one selected.
+              .filter(({ key, n }) => n > 0 || quick === key)
+              .map(({ key, text, n }) => (
+                <Chip key={key} selected={quick === key} count={n} onClick={() => { setQuick(quick === key ? '' : key); setPage(1); }}>{text}</Chip>
+              ))}
+            {tripOptions.length > 0 && (
+              <div className="w-60 shrink-0" aria-label="Upcoming trip">
+                <Select<string> size="sm" value={tripId} title="Upcoming trip" placeholder="All trips"
+                  onChange={id => { setTripId(id); setPage(1); }}
+                  options={[{ value: '', label: 'All trips' }, ...tripOptions.map(([id, title]) => ({ value: id, label: title + ' (' + inQueue(id) + ')' }))]} />
+              </div>
+            )}
           </div>
         )}
-        <AppliedTags tags={tripTags} onClearAll={() => { setTripId(''); setQuick(''); setPage(1); }} />
 
         <div aria-live="polite">
           {(loading || !total) && (
@@ -223,10 +231,10 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
               </div>
               <p className={urgent ? 'text-xs font-semibold text-danger-fg' : 'text-xs text-dark-muted'}>{text}</p>
               <div className="flex items-center gap-1.5 xl:justify-end">
-                <Link className={action} to={'/admin/waitlist?trip=' + entry.trip_id + '&entry=' + entry.id}>Review offer</Link>
+                <Button variant="outline" size="sm" className={actionBtn} onClick={() => navigate('/admin/waitlist?trip=' + entry.trip_id + '&entry=' + entry.id)}>Review offer</Button>
                 {entry.phone && <>
-                  <a className={icon} href={'tel:' + entry.phone} aria-label={'Call ' + entry.full_name} title="Call"><Phone size={16} /></a>
-                  <a className={icon} href={getWhatsAppLink(entry.phone, 'Hi ' + entry.full_name + ', are you still interested in ' + (entry.trip_title || 'your waitlisted trip') + ' with Ulaa?')} target="_blank" rel="noopener noreferrer" aria-label={'WhatsApp ' + entry.full_name} title="WhatsApp"><WhatsAppIcon size={16} /></a>
+                  <IconButton aria-label={'Call ' + entry.full_name} title="Call" onClick={() => { window.location.href = 'tel:' + entry.phone; }}><Phone size={16} /></IconButton>
+                  <IconButton aria-label={'WhatsApp ' + entry.full_name} title="WhatsApp" onClick={() => openLink(getWhatsAppLink(entry.phone, 'Hi ' + entry.full_name + ', are you still interested in ' + (entry.trip_title || 'your waitlisted trip') + ' with Ulaa?'))}><WhatsAppIcon size={16} /></IconButton>
                 </>}
               </div>
             </li>
@@ -262,8 +270,14 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
                     {e.status === 'new' && <span className={chip + (waiting ? 'bg-danger-bg text-danger-fg' : 'bg-success-bg text-success-fg')}>{waiting ? 'Waiting 24h+' : 'New'}</span>}
                     {payment && <span className={chip + 'bg-warning-bg text-warning-fg'}>{payment === 'Part paid' && (e.advance_short ?? e.amount_paid < e.booking_amount) ? 'Advance part paid' : payment === 'Unpaid' ? 'Advance pending' : payment}</span>}
                   </div>
-                  <p className="text-xs text-dark break-words">{e.trip_title || 'General enquiry'}{e.departure_date && ', departs ' + dateFormat.format(new Date(e.departure_date + 'T12:00:00'))}</p>
-                  <p className="text-xs text-dark-muted break-words">{e.phone || 'No phone'}{e.booking_id && ', ' + e.booking_id}</p>
+                  <p className="flex min-w-0 items-baseline gap-1 text-xs text-dark" title={e.trip_title || undefined}>
+                    <span className="truncate">{e.trip_title || 'General enquiry'}</span>
+                    {e.departure_date && <span className="shrink-0 text-dark-muted">· {shortDate.format(new Date(e.departure_date + 'T12:00:00'))}</span>}
+                  </p>
+                  <p className="text-xs">
+                    <span className="font-semibold text-dark">{e.phone || 'No phone'}</span>
+                    {e.booking_id && <span className="block sm:inline sm:ml-2 text-2xs text-dark-muted">{e.booking_id}</span>}
+                  </p>
                 </div>
                 <div className="min-w-0 text-xs leading-5 break-words">
                   {e.status === 'new' && <p className="text-dark-muted">Received {dateFormat.format(new Date(e.created_at))}</p>}
@@ -275,12 +289,12 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
                   {e.last_contact_outcome && <p className="text-dark-muted line-clamp-2" title={e.last_contact_notes ?? undefined}>Last contact: {e.last_contact_outcome.replace(/_/g, ' ')}{e.last_contact_notes && ', ' + e.last_contact_notes}</p>}
                 </div>
                 <div className="flex items-center gap-1.5 xl:justify-end">
-                  <button type="button" className={action} onClick={main.run}>{main.label}</button>
+                  <Button variant="outline" size="sm" className={actionBtn} onClick={main.run}>{main.label}</Button>
                   {e.phone && <>
-                    <a className={icon} href={'tel:' + e.phone} aria-label={'Call ' + e.full_name} title="Call"><Phone size={16} /></a>
-                    <a className={icon} href={getWhatsAppLink(e.phone, message)} target="_blank" rel="noopener noreferrer" aria-label={'WhatsApp ' + e.full_name} title="WhatsApp"><WhatsAppIcon size={16} /></a>
+                    <IconButton aria-label={'Call ' + e.full_name} title="Call" onClick={() => { window.location.href = 'tel:' + e.phone; }}><Phone size={16} /></IconButton>
+                    <IconButton aria-label={'WhatsApp ' + e.full_name} title="WhatsApp" onClick={() => openLink(getWhatsAppLink(e.phone, message))}><WhatsAppIcon size={16} /></IconButton>
                   </>}
-                  <ActionsMenu variant="plain" label={'More actions for ' + e.full_name} disabled={!!updating} items={[
+                  <ActionsMenu variant="plain" size="lg" label={'More actions for ' + e.full_name} disabled={!!updating} items={[
                     { label: 'View details', icon: Eye, onClick: () => open(e) },
                     { label: callbackLabel, icon: PhoneCall, hidden: !callback || !log, onClick: () => actions.openFollowUpModal(e) },
                     { label: reminderLabel, icon: NotePencil, hidden: !booking || (!log && !callback), onClick: () => actions.setBookingFollowUpTarget(e) },

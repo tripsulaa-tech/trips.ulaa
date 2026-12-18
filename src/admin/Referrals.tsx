@@ -7,6 +7,7 @@ import Disclosure from '../components/ui/Disclosure';
 import { AppliedTags, DeskStrip, FiltersButton, SegTabs } from './DeskChrome';
 import { CommissionGuide } from './DeskGuides';
 import AppSelect from '../components/ui/AppSelect';
+import Button from '../components/ui/Button';
 import { supabase } from '../services/supabase';
 import { SITE_ORIGIN } from '../constants/site';
 import { formatDate, formatTime } from '../utils/utils-index';
@@ -51,18 +52,34 @@ function Links({ hub }: { hub: Hub }) {
     a.download = slug + '-' + code + '.png';
     a.click();
   }
+  // Phone: one column (code, QR, trip, link, buttons). From sm up the QR sits beside the text.
   return (
-    <div className={card + ' flex flex-wrap items-center gap-5'}>
-      <div className="flex-1 min-w-0 space-y-3">
+    <div className={card + ' grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6'}>
+      <div className="space-y-1 sm:col-start-1">
         <strong className="text-lg">{code}</strong>
-        <p>
+        <p className="text-dark-muted">
           Share your trip link or QR code. Customers can also enter this code on
           the enquiry form.
         </p>
+      </div>
+      {slug && (
+        <div className="flex justify-center sm:col-start-2 sm:row-start-1 sm:row-span-2 sm:items-center">
+          <div className="rounded-lg border-2 border-background-warm bg-white p-2">
+            <QRCodeCanvas
+              id="referral-qr"
+              value={link}
+              size={512}
+              marginSize={4}
+              style={{ width: 156, height: 156 }}
+            />
+          </div>
+        </div>
+      )}
+      <div className="min-w-0 space-y-3 sm:col-start-1">
         {hub.admin && (
           <AppSelect
             aria-label="Salesperson"
-            className={field}
+            className={field + ' w-full'}
             value={code}
             onChange={(e) => setCode(e.target.value)}
           >
@@ -89,10 +106,13 @@ function Links({ hub }: { hub: Hub }) {
                 </option>
               ))}
             </AppSelect>
-            <p className="break-all text-dark-muted">{link}</p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                className={primary}
+            {/* One line, so a long link never turns into a wall of broken text. */}
+            <p className="truncate rounded-md bg-background-warm/60 px-3 py-2 text-xs text-dark-muted" title={link}>{link}</p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <Button
+                variant="primary"
+                size="sm"
+                className="col-span-2 sm:col-span-1 whitespace-nowrap"
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(link);
@@ -103,34 +123,25 @@ function Links({ hub }: { hub: Hub }) {
                 }}
               >
                 Copy link
-              </button>
-              <a
-                className={action}
-                target="_blank"
-                rel="noreferrer"
-                href={'https://wa.me/?text=' + encodeURIComponent(link)}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="whitespace-nowrap"
+                onClick={() => window.open('https://wa.me/?text=' + encodeURIComponent(link), '_blank', 'noopener,noreferrer')}
               >
                 WhatsApp
-              </a>
-              <button className={action} onClick={download}>
+              </Button>
+              <Button variant="outline" size="sm" className="whitespace-nowrap" onClick={download}>
                 Download QR
-              </button>
+              </Button>
             </div>
-            <p role="status">{message}</p>
+            <p role="status" className="text-xs text-dark-muted empty:hidden">{message}</p>
           </>
         ) : (
           <p>No live trips available.</p>
         )}
       </div>
-      {slug && (
-        <QRCodeCanvas
-          id="referral-qr"
-          value={link}
-          size={512}
-          marginSize={4}
-          style={{ width: 156, height: 156 }}
-        />
-      )}
     </div>
   );
 }
@@ -210,7 +221,7 @@ function AskCredit({ r, refresh }: { r: Credit; refresh: () => void }) {
           onChange={(e) => setNote(e.target.value)}
         />
       </div>
-      <div className="flex flex-wrap justify-end gap-2">
+      <div className="flex justify-end gap-2 max-sm:[&>button]:flex-1">
         <button type="button" className={action} onClick={() => setOpen(false)}>Cancel</button>
         <button disabled={busy || !claimInputOk(source, note)} className={primary}>
           {busy ? 'Sending…' : 'Send for approval'}

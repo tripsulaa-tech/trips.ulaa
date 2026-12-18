@@ -12,6 +12,8 @@ export type AdminRole = 'admin' | 'sales';
 
 // Things a sales login is NOT allowed to do. An admin can do all of them.
 export type Capability =
+  | 'viewPayments'    // see amounts, balances, payment history and the full timeline (sales may)
+  | 'recordPayments'  // use the payment popup on enquiries the login handles (sales: own enquiries only, enforced in the database)
   | 'payments'        // record payments, invoices, mark paid, see money collected / pending
   | 'cancelBookings'  // cancel, reactivate, refund, no-show, delete enquiries
   | 'lifecycle'       // check in, undo check-in, complete trip
@@ -25,7 +27,6 @@ const SALES_BLOCKED: ReadonlySet<Capability> = new Set<Capability>([
   'payments',
   'cancelBookings',
   'lifecycle',
-  'bulkEnquiries',
   'exportEnquiries',
   'deleteWaitlist',
   'manageTrips',

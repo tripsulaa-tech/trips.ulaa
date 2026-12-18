@@ -59,18 +59,19 @@ export function useEditEnquiry(params: {
     setEditTarget(enquiry);
   };
 
-  const handleSaveEdit = async () => {
-    if (!editTarget) return;
+  // Resolves true once the details are saved (so a popup can close itself), false otherwise.
+  const handleSaveEdit = async (): Promise<boolean> => {
+    if (!editTarget) return false;
     // Same shared validators as the modal shows live, field-by-field — this
     // is just the defense-in-depth save-time gate, matching how
     // AdminAddEnquiryModal/useAddEnquiry.ts gate their own save.
     if (!editForm.full_name.trim()) {
       alert('Full name is required.');
-      return;
+      return false;
     }
     if (!editForm.phone.trim()) {
       alert('Phone number is required.');
-      return;
+      return false;
     }
     const newTrip = editForm.trip_id ? trips.find(t => t.id === editForm.trip_id) : undefined;
     const firstError = [
@@ -82,7 +83,7 @@ export function useEditEnquiry(params: {
     ].find(r => r !== true);
     if (firstError) {
       alert(firstError as string);
-      return;
+      return false;
     }
     try {
       setSavingEdit(true);
@@ -164,9 +165,11 @@ export function useEditEnquiry(params: {
       });
       setEditTarget(null);
       load();
+      return true;
     } catch (err) {
       console.error(err);
       alert(err instanceof Error ? err.message : 'Failed to save details.');
+      return false;
     } finally {
       setSavingEdit(false);
     }

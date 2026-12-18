@@ -223,45 +223,47 @@ export default function AdminSalesTrips() {
                       <CalendarBlank size={14} className="shrink-0" aria-hidden="true" />
                       <span>{formatDateRange(trip.start_date, trip.end_date)}{trip.duration ? ` · ${trip.duration}` : ''}</span>
                     </p>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-                      {activePrice ? (
-                        <p className="text-sm sm:text-base font-semibold text-dark">
-                          {formatPrice(activePrice)}
-                          {(isEarlyBird || isSpecialOffer) && (
-                            <span className="ml-1.5 text-2xs font-semibold uppercase tracking-wide text-primary">
-                              {isSpecialOffer ? 'Special offer' : 'Early bird'}
-                            </span>
-                          )}
-                        </p>
-                      ) : (
-                        <p className="text-sm text-dark-muted">Price not set</p>
-                      )}
-                      <p className="flex items-center gap-1.5 text-xs sm:text-sm text-dark-muted">
-                        <Armchair size={14} className="shrink-0" aria-hidden="true" />
-                        {left === 0 ? 'Sold out' : `${left} of ${trip.total_seats} seats left`}
+                    {activePrice ? (
+                      <p className="mt-2 text-base font-semibold text-dark">
+                        {formatPrice(activePrice)}
+                        {(isEarlyBird || isSpecialOffer) && (
+                          <span className="ml-1.5 text-2xs font-semibold uppercase tracking-wide text-primary">
+                            {isSpecialOffer ? 'Special offer' : 'Early bird'}
+                          </span>
+                        )}
+                        {trip.price && activePrice !== trip.price && (
+                          <span className="ml-1.5 text-xs font-normal text-dark-muted line-through">{formatPrice(trip.price)}</span>
+                        )}
                       </p>
-                    </div>
-                    <p className="mt-1 text-xs text-dark-muted">
-                      {trip.advance_amount ? `Book with ${formatPrice(trip.advance_amount)} · ` : ''}{balanceDue(trip, activePrice)}
-                    </p>
-                    {trip.price && activePrice && activePrice !== trip.price && (
-                      <p className="mt-0.5 text-xs text-dark-muted">Regular price {formatPrice(trip.price)}</p>
+                    ) : (
+                      <p className="mt-2 text-sm text-dark-muted">Price not set</p>
                     )}
                   </div>
                 </div>
 
-                {!!trip.total_seats && (
-                  <div className="mt-auto h-1.5 rounded-full bg-background-warm overflow-hidden" aria-hidden="true">
-                    <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, 100 - (left / trip.total_seats) * 100)}%` }} />
+                {/* Seats and payment terms get the full card width, so nothing is squeezed beside the photo. */}
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
+                    <p className="flex items-center gap-1.5 font-medium text-dark">
+                      <Armchair size={14} className="shrink-0 text-dark-muted" aria-hidden="true" />
+                      {left === 0 ? 'Sold out' : `${left} of ${trip.total_seats} seats left`}
+                    </p>
+                    {!!pipeline[trip.id]?.open && (
+                      <button type="button" onClick={() => navigate(`/admin/enquiries?trip=${trip.id}`)}
+                        className="shrink-0 rounded-md bg-background-warm px-2 py-0.5 text-2xs font-button font-semibold text-dark hover:bg-stone-200">
+                        {pipeline[trip.id].open} open · {pipeline[trip.id].mine} yours
+                      </button>
+                    )}
                   </div>
-                )}
-
-                {!!pipeline[trip.id]?.open && (
-                  <button type="button" onClick={() => navigate(`/admin/enquiries?trip=${trip.id}`)}
-                    className="self-start rounded-md bg-background-warm px-2.5 py-1 text-xs font-button font-semibold text-dark hover:bg-stone-200">
-                    {pipeline[trip.id].open} open enquir{pipeline[trip.id].open === 1 ? 'y' : 'ies'} · {pipeline[trip.id].mine} yours
-                  </button>
-                )}
+                  {!!trip.total_seats && (
+                    <div className="h-1.5 rounded-full bg-background-warm overflow-hidden" aria-hidden="true">
+                      <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, 100 - (left / trip.total_seats) * 100)}%` }} />
+                    </div>
+                  )}
+                  <p className="text-xs text-dark-muted">
+                    {trip.advance_amount ? `Book with ${formatPrice(trip.advance_amount)} · ` : ''}{balanceDue(trip, activePrice)}
+                  </p>
+                </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <a
@@ -277,10 +279,13 @@ export default function AdminSalesTrips() {
                   <Button variant="outline" size="sm" className="whitespace-nowrap !px-3" disabled={!code} onClick={() => void shareTrip(trip, activePrice)} title="Share this trip with your referral link">
                     <ShareNetwork size={16} aria-hidden="true" /> Share link
                   </Button>
-                  <Button variant="outline" size="sm" className="whitespace-nowrap !px-3" onClick={() => navigate('/admin/enquiries', { state: { addForTrip: trip.id } })}>
+                </div>
+                {/* Less-used actions sit under a divider as quieter buttons, so the two main ones stand out. */}
+                <div className="grid grid-cols-2 gap-2 border-t border-background-warm pt-2">
+                  <Button variant="ghost" size="sm" className="whitespace-nowrap !px-3 !text-primary" onClick={() => navigate('/admin/enquiries', { state: { addForTrip: trip.id } })}>
                     <UserPlus size={16} aria-hidden="true" /> Add enquiry
                   </Button>
-                  <Button variant="outline" size="sm" className="whitespace-nowrap !px-3" onClick={() => void sendItinerary(trip)}
+                  <Button variant="ghost" size="sm" className="whitespace-nowrap !px-3 !text-primary" onClick={() => void sendItinerary(trip)}
                     loading={pdfTripId === trip.id} disabled={pdfTripId !== null}>
                     <FilePdf size={16} aria-hidden="true" /> Itinerary PDF
                   </Button>

@@ -123,6 +123,33 @@ export default function AdminEnquiriesMobileCards({
           // while a refund is still owed.
           const cancelled = !!e.cancelled_at;
           const refundPending = cancelled && !e.is_no_show && !!refundStatus(e)?.label.startsWith('Refund pending');
+          // Bottom row always shows exactly two buttons: the action that fits this
+          // enquiry's state (next journey step, refund / reactivate when cancelled,
+          // payment once booked, reopen when closed ...) and View Full CRM. Every other
+          // action lives in the ⋮ menu beside them.
+          const followItems: ActionMenuItem[] = [];
+          if (followUpStatus(e) || canSetFollowUp(e)) {
+            followItems.push({ label: followUpStatus(e)?.label || 'Set callback', icon: CalendarClock, onClick: () => openFollowUpModal(e) });
+          }
+          if (bookingFollowUpStatus(e) || canSetBookingFollowUp(e)) {
+            followItems.push({ label: bookingFollowUpStatus(e)?.label || 'Reminder', icon: CalendarClock, onClick: () => setBookingFollowUpTarget(e) });
+          }
+          const payItem: ActionMenuItem | null =
+            e.journey_stage === 'new_enquiry' || (!can('payments') && (e.cancelled_at || e.is_no_show)) || (cancelled && !refundPending)
+              ? null
+              : {
+                  label: cancelled ? 'Record Refund' : !can('payments') ? 'Record Payment' : paymentFilterKey(e) === 'paid' ? 'Add Charge' : 'Add Payment',
+                  icon: IndianRupee,
+                  onClick: () => openPayment(e),
+                };
+          const rowItems = buildRowActions(e);
+          const rowItem = (label: string) => rowItems.find(i => i.label === label) ?? null;
+          let stateItem: ActionMenuItem | null = null;
+          if (nma) stateItem = { label: nma.label, icon: nma.icon, onClick: () => handleAdvance(e) };
+          else if (cancelled) stateItem = (refundPending ? payItem : null) ?? rowItem('Reactivate Booking');
+          else stateItem = rowItem('Reopen Enquiry') ?? payItem;
+          if (!stateItem) stateItem = followItems[0] ?? rowItems.find(i => !i.danger) ?? null;
+          const menuItems = [...followItems, ...(payItem ? [payItem] : []), ...rowItems].filter(i => i !== stateItem);
           return (
             <motion.div
               key={e.id}
@@ -190,7 +217,7 @@ export default function AdminEnquiriesMobileCards({
                 </div>
                 <p className="text-dark-muted text-xs truncate mt-0.5">{e.phone}</p>
                 <div className="w-full flex items-center flex-nowrap gap-1.5 mt-1.5 overflow-x-auto no-scrollbar">
-                  {can('payments') && paymentFilterKey(e) === 'partial' && paymentBalance(e) != null && (
+                  {can('viewPayments') && paymentFilterKey(e) === 'partial' && paymentBalance(e) != null && (
                     <span className="inline-flex items-center text-2xs font-button font-semibold px-1.5 py-0.5 rounded-md whitespace-nowrap bg-success-bg text-success-fg shrink-0">
                       Due {formatPrice(paymentBalance(e)!)}
                     </span>
@@ -237,8 +264,10 @@ export default function AdminEnquiriesMobileCards({
                 <div className="px-4 pb-4 pt-1 border-t border-background-warm space-y-3">
                   {/* 1. Quick contact — three icon tiles (Call, WhatsApp, Mail), themed to the app.
                       Email only appears when a real address exists. */}
-                  <div className={`grid gap-2 pt-3 ${realEmail(e.email) ? 'grid-cols-3' : 'grid-cols-2'}`}>
-                    {e.phone && (
+                  {/* Call / WhatsApp / Email tiles always show; one with nothing to use
+                      (no phone, no real email) stays as a greyed-out icon. */}
+                  <div className="grid grid-cols-3 gap-2 pt-3">
+                    {e.phone ? (
                       <a
                         href={`tel:${e.phone}`}
                         aria-label={`Call ${e.full_name} on ${e.phone}`}
@@ -248,8 +277,12 @@ export default function AdminEnquiriesMobileCards({
                       >
                         <PhoneIcon size={22} aria-hidden="true" />
                       </a>
+                    ) : (
+                      <span role="img" aria-label="No phone number" title="No phone number" className="flex items-center justify-center h-12 rounded-lg bg-primary/10 text-primary opacity-40 cursor-not-allowed">
+                        <PhoneIcon size={22} aria-hidden="true" />
+                      </span>
                     )}
-                    {e.phone && (
+                    {e.phone ? (
                       <a
                         href={getWhatsAppLink(e.phone, `Hi ${e.full_name.trim().split(/\s+/)[0]}, following up on your ${e.trip_title ? `${e.trip_title} ` : ''}enquiry with Ulaa - `)}
                         target="_blank"
@@ -261,8 +294,12 @@ export default function AdminEnquiriesMobileCards({
                       >
                         <WhatsAppGlyph size={22} />
                       </a>
+                    ) : (
+                      <span role="img" aria-label="No WhatsApp number" title="No WhatsApp number" className="flex items-center justify-center h-12 rounded-lg bg-primary/10 text-primary opacity-40 cursor-not-allowed">
+                        <WhatsAppGlyph size={22} />
+                      </span>
                     )}
-                    {realEmail(e.email) && (
+                    {realEmail(e.email) ? (
                       <a
                         href={`mailto:${realEmail(e.email)}`}
                         aria-label={`Email ${e.full_name} at ${realEmail(e.email)}`}
@@ -272,6 +309,10 @@ export default function AdminEnquiriesMobileCards({
                       >
                         <EnvelopeSimple size={22} aria-hidden="true" />
                       </a>
+                    ) : (
+                      <span role="img" aria-label="No email address" title="No email address" className="flex items-center justify-center h-12 rounded-lg bg-primary/10 text-primary opacity-40 cursor-not-allowed">
+                        <EnvelopeSimple size={22} aria-hidden="true" />
+                      </span>
                     )}
                   </div>
 
@@ -329,13 +370,24 @@ export default function AdminEnquiriesMobileCards({
                       brand-new, uncontacted enquiry where it is display-only (Mark
                       Contacted comes first, so the Contact Outcome step can't be bypassed). */}
                   {(() => {
-                    const due = can('payments') && !e.cancelled_at && paymentFilterKey(e) === 'partial' ? paymentBalance(e) : null;
+                    const due = can('viewPayments') && !e.cancelled_at && paymentFilterKey(e) === 'partial' ? paymentBalance(e) : null;
+                    // Balance due or refund status sits on the label line of this same box,
+                    // so the box never gets taller.
+                    const refund = can('viewPayments') ? refundStatus(e, true) : null;
+                    const note = due != null && due > 0
+                      ? { text: `Due ${formatPrice(due)}`, color: 'text-warning-fg' }
+                      : refund
+                        ? { text: refund.label, color: refund.color.split(' ').find(c => c.startsWith('text-')) ?? 'text-dark-muted' }
+                        : null;
                     const body = (
                       <>
                         <div className="flex items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="text-dark-muted text-xs">Payment</p>
-                            {can('payments') && (<p className="text-dark text-sm font-medium truncate">
+                            <p className="text-xs truncate">
+                              <span className="text-dark-muted">Payment</span>
+                              {note && <span className={`font-medium ${note.color}`}> · {note.text}</span>}
+                            </p>
+                            {can('viewPayments') && (<p className="text-dark text-sm font-medium truncate">
                               {formatPrice(e.amount_paid || 0)}{e.total_amount ? ` / ${formatPrice(e.total_amount)}` : ''}
                             </p>)}
                           </div>
@@ -343,15 +395,9 @@ export default function AdminEnquiriesMobileCards({
                             {paymentStatus(e).label}
                           </span>
                         </div>
-                        {due != null && due > 0 && (
-                          <div className="mt-2 pt-2 border-t border-background-warm flex items-center justify-between gap-2">
-                            <span className="text-warning-fg text-xs font-medium">Due</span>
-                            <span className="text-warning-fg text-sm font-semibold tabular-nums">{formatPrice(due)}</span>
-                          </div>
-                        )}
                       </>
                     );
-                    return (e.journey_stage === 'new_enquiry' && can('payments')) || (cancelled && !refundPending) ? (
+                    return (e.journey_stage === 'new_enquiry' && can('viewPayments')) || (cancelled && !refundPending) ? (
                       <div
                         title={cancelled ? undefined : 'Mark this enquiry Contacted first to record a payment'}
                         className="w-full bg-background-warm/50 rounded-md px-3 py-2.5"
@@ -372,12 +418,6 @@ export default function AdminEnquiriesMobileCards({
                     <div>
                       <p className="text-dark-muted text-xs">Notes</p>
                       <p className="text-dark text-sm">{e.message}</p>
-                    </div>
-                  )}
-
-                  {can('payments') && refundStatus(e) && (
-                    <div className={`rounded-md px-3 py-2 ${refundStatus(e)!.color}`}>
-                      <p className="text-xs font-medium">{refundStatus(e)!.label}</p>
                     </div>
                   )}
 
@@ -450,74 +490,35 @@ export default function AdminEnquiriesMobileCards({
                       a second line instead of squeezing four controls
                       into an unreadable row. Kebab stays shrink-0 so it
                       never grows/shrinks with the wrap. */}
-                  <div className="flex items-center gap-2 pt-3 flex-wrap">
-                    {(followUpStatus(e) || canSetFollowUp(e)) && (
-                      <Button variant={followUpStatus(e)?.isOverdue ? 'outlineDanger' : 'secondary'} size="sm"
-                        onClick={() => openFollowUpModal(e)} disabled={updating === e.id}
-                        className="flex-1 min-w-[140px] text-xs !gap-1.5">
-                        <CalendarClock size={14} aria-hidden="true" />
-                        {followUpStatus(e)?.label || 'Set callback'}
-                      </Button>
-                    )}
-                    {(bookingFollowUpStatus(e) || canSetBookingFollowUp(e)) && (
-                      <Button variant={bookingFollowUpStatus(e)?.isOverdue ? 'outlineDanger' : 'secondary'} size="sm"
-                        onClick={() => setBookingFollowUpTarget(e)} disabled={updating === e.id}
-                        className="flex-1 min-w-[140px] text-xs !gap-1.5 !whitespace-normal">
-                        <CalendarClock size={14} aria-hidden="true" />
-                        {bookingFollowUpStatus(e)?.label || 'Reminder'}
-                      </Button>
-                    )}
-                    {nma && (
+                  <div className={`grid gap-3 pt-3 items-center ${menuItems.length > 0 ? 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]' : 'grid-cols-2'}`}>
+                    {stateItem ? (
                       <Button
-                        variant="primary"
+                        variant={stateItem.danger ? 'outlineDanger' : 'primary'}
                         size="sm"
-                        onClick={() => handleAdvance(e)}
-                        disabled={updating === e.id}
-                        className="flex-1 min-w-[140px] text-xs !gap-1.5 !px-2 whitespace-nowrap"
+                        onClick={stateItem.onClick}
+                        disabled={updating === e.id || stateItem.disabled}
+                        className="w-full min-w-0 text-xs !gap-1.5 !px-2 whitespace-nowrap"
                       >
-                        <nma.icon size={14} className="shrink-0" aria-hidden="true" />
-                        {nma.label}
+                        {stateItem.icon && <stateItem.icon size={14} className="shrink-0" aria-hidden="true" />}
+                        <span className="truncate">{stateItem.label}</span>
+                      </Button>
+                    ) : (
+                      <Button variant="primary" size="sm" disabled className="w-full min-w-0 text-xs !gap-1.5 !px-2 whitespace-nowrap">
+                        No action
                       </Button>
                     )}
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => navigate(`/admin/enquiries/${e.id}`)}
-                      className="flex-1 min-w-[140px] text-xs !gap-1.5 whitespace-nowrap"
+                      className="w-full min-w-0 text-xs !gap-1.5 !px-2 whitespace-nowrap"
                     >
-                      View Full CRM <ArrowRight size={14}  aria-hidden="true" />
+                      <span className="truncate">View Full CRM</span>
+                      <ArrowRight size={14} className="shrink-0" aria-hidden="true" />
                     </Button>
-                    <div className="shrink-0">
-                      <ActionsMenu
-                        sheetTitle={e.full_name}
-                        disabled={updating === e.id}
-                        items={[
-                          // Hidden entirely on a fresh New Enquiry row —
-                          // recording a payment here was a silent bypass
-                          // around the Contact Outcome step (no notes, no
-                          // "why they're interested" captured), even
-                          // though the visible "Mark Contacted" chip
-                          // already owns that leg. Once contacted (or
-                          // later), the item comes back so an admin who
-                          // already logged the outcome can still add a
-                          // payment from the kebab instead of opening the
-                          // full CRM page.
-                          ...(e.journey_stage === 'new_enquiry' || (!can('payments') && (e.cancelled_at || e.is_no_show)) || (cancelled && !refundPending) ? [] : [{
-                            // Labelled the same as the equivalent button on
-                            // the enquiry detail page (AdminEnquiryJourneyCard):
-                            // 'Add Payment' implies a balance still owed,
-                            // 'Add Charge' once the booking's Paid in full,
-                            // where this same action only ever adds a fresh
-                            // charge (a hotel upgrade, etc), never fills a
-                            // balance.
-                            label: cancelled ? 'Record Refund' : !can('payments') ? 'Record Payment' : paymentFilterKey(e) === 'paid' ? 'Add Charge' : 'Add Payment',
-                            icon: IndianRupee,
-                            onClick: () => openPayment(e),
-                          }]),
-                          ...buildRowActions(e),
-                        ]}
-                      />
-                    </div>
+                    {menuItems.length > 0 && (
+                      <ActionsMenu sheetTitle={e.full_name} disabled={updating === e.id} items={menuItems} />
+                    )}
                   </div>
                 </div>
               )}

@@ -10,7 +10,8 @@ import { WHATSAPP_DEFAULT_MESSAGE } from '../constants/site';
 import { isManagedUrl } from './storageUrls';
 /** Format a number as Indian Rupees, e.g. 39999 -> "₹39,999" */
 export function formatPrice(amount: number): string {
-  return `₹${amount.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+  // Sales logins don't receive money fields, so a missing amount must never crash a page.
+  return `₹${(Number(amount) || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 }
 
 /**

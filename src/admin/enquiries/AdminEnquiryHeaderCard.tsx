@@ -4,7 +4,7 @@
 // parent doesn't have to thread jb/food/etc. through.
 import {
   Users, User, CalendarDot as CalendarClock, XCircle, UserMinus, SignIn as LogIn, Copy, Baby,
-  FileText, ShareNetwork as Share2, EnvelopeSimple, Eye,
+  FileText, ShareNetwork as Share2, EnvelopeSimple, Eye, Pencil,
 } from '@phosphor-icons/react';
 import Button from '../../components/ui/Button';
 import ActionsMenu from '../../components/ui/ActionsMenu';
@@ -23,6 +23,8 @@ import { usePermissions } from '../../context/useAuth';
 
 interface AdminEnquiryHeaderCardProps {
   enquiry: Enquiry;
+  // When given, a pencil next to the name opens the Traveller & Trip popup (desktop).
+  onOpenTraveller?: () => void;
   busyAction: boolean;
   busyStatus: boolean;
   busyFollowUp: boolean;
@@ -59,7 +61,7 @@ interface AdminEnquiryHeaderCardProps {
 export default function AdminEnquiryHeaderCard({
   enquiry, busyAction, busyStatus, busyFollowUp, onCopyBookingId,
   onAdvance, onMarkNotInterested, onOpenFollowUp, rowActions,
-  onDownloadInvoice, onShareInvoice, onEmailBooking, onPreviewEmail, invoiceBusyAction, emailStat,
+  onDownloadInvoice, onShareInvoice, onEmailBooking, onPreviewEmail, invoiceBusyAction, emailStat, onOpenTraveller,
 }: AdminEnquiryHeaderCardProps) {
   const { can } = usePermissions();
   const jb = journeyBadge(enquiry);
@@ -79,7 +81,20 @@ export default function AdminEnquiryHeaderCard({
             {getInitials(enquiry.full_name)}
           </span>
           <div className="min-w-0">
-            <h2 className="font-display text-xl font-bold text-dark truncate">{enquiry.full_name}</h2>
+            <div className="flex items-center gap-2 min-w-0">
+              <h2 className="font-display text-xl font-bold text-dark truncate">{enquiry.full_name}</h2>
+              {onOpenTraveller && (
+                <button
+                  type="button"
+                  onClick={onOpenTraveller}
+                  title="Traveller & Trip details"
+                  aria-label="Open Traveller & Trip details"
+                  className="shrink-0 w-7 h-7 rounded-full bg-primary/10 inline-flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors"
+                >
+                  <Pencil size={13} aria-hidden="true" />
+                </button>
+              )}
+            </div>
             <div className="flex items-center flex-wrap gap-1.5 mt-1.5">
             {/* Hidden once cancelled: the stage it had reached (e.g.
                 "Balance Pending") implies money is still owed and sat
@@ -282,23 +297,24 @@ export default function AdminEnquiryHeaderCard({
               </button>
             )}
             {onEmailBooking && (
-              <span
-                className={`text-2xs font-medium whitespace-nowrap ${emailStat ? 'text-success-fg' : 'text-dark-muted'}`}
-                title={emailStat ? `Last sent ${formatDate(emailStat.lastSentAt, { day: 'numeric', month: 'short', year: 'numeric' })}` : 'No booking email sent yet'}
-              >
-                {emailStat ? `Emailed ×${emailStat.count} · ${formatDate(emailStat.lastSentAt, { day: 'numeric', month: 'short' })}` : 'Not emailed'}
-              </span>
-            )}
-            {onEmailBooking && (
               <button
                 type="button"
                 onClick={onEmailBooking}
                 disabled={invoiceBusyAction === 'email'}
-                title="Email Booking Confirmation"
-                aria-label="Email Booking Confirmation"
-                className="w-9 h-9 min-h-[36px] flex items-center justify-center rounded-md border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary disabled:opacity-50 transition-colors shrink-0"
+                title={emailStat
+                  ? `Email Booking Confirmation - emailed ${emailStat.count} time${emailStat.count === 1 ? '' : 's'}, last sent ${formatDate(emailStat.lastSentAt, { day: 'numeric', month: 'short', year: 'numeric' })}`
+                  : 'Email Booking Confirmation - not emailed yet'}
+                aria-label={emailStat ? `Email Booking Confirmation, emailed ${emailStat.count} time${emailStat.count === 1 ? '' : 's'}` : 'Email Booking Confirmation, not emailed yet'}
+                className="relative w-9 h-9 min-h-[36px] flex items-center justify-center rounded-md border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary disabled:opacity-50 transition-colors shrink-0"
               >
                 <EnvelopeSimple size={15} aria-hidden="true" />
+                {/* Count of booking emails sent so far; grey 0 until the first one goes out. */}
+                <span
+                  aria-hidden="true"
+                  className={`absolute -top-2 -right-2 min-w-[18px] h-[18px] px-1 rounded-full border-2 border-white text-2xs font-button font-bold leading-none flex items-center justify-center ${emailStat ? 'bg-success-fg text-white' : 'bg-dark-muted text-white'}`}
+                >
+                  {emailStat ? emailStat.count : 0}
+                </span>
               </button>
             )}
             <ActionsMenu items={rowActions} disabled={busyAction || busyStatus} variant="plain" />

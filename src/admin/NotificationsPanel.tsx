@@ -3,11 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import {
   Bell,
   EnvelopeSimpleOpen as MailCheck,
+  Trash,
   Tray as Inbox,
 } from '@phosphor-icons/react';
 import { useToast } from '../components/ui/useToast';
 import { supabase } from '../services/supabase';
-import { getNotifications, getUnreadNotificationCount, markNotificationRead, markAllNotificationsRead } from '../services/api';
+import { getNotifications, getUnreadNotificationCount, markNotificationRead, markAllNotificationsRead, clearAllNotifications } from '../services/api';
 import { formatDate } from '../utils/utils-index';
 import { REFERRAL_UPDATE_EVENT } from './enquiries/ownership';
 import type { AdminNotification } from '../types/types-index';
@@ -134,6 +135,21 @@ export default function NotificationsPanel() {
     await markAllNotificationsRead().catch(console.error);
   };
 
+  const handleClearAll = async () => {
+    const before = items;
+    const beforeCount = unreadCount;
+    setItems([]);
+    setUnreadCount(0);
+    try {
+      await clearAllNotifications();
+    } catch (err) {
+      console.error(err);
+      setItems(before);
+      setUnreadCount(beforeCount);
+      toast.error("Couldn't clear notifications. Please try again.");
+    }
+  };
+
   return (
     <div className="relative">
       <button
@@ -155,14 +171,24 @@ export default function NotificationsPanel() {
           <div ref={panelRef} className="absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-md shadow-card-hover border border-background-warm z-20 overflow-hidden">
             <div className="flex items-center justify-between px-4 py-3 border-b border-background-warm">
               <p className="font-display font-semibold text-dark">Notifications</p>
-              {unreadCount > 0 && (
-                <button
-                  onClick={handleMarkAllRead}
-                  className="flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-                >
-                  <MailCheck size={13} /> Mark all read
-                </button>
-              )}
+              <div className="flex items-center gap-3">
+                {unreadCount > 0 && (
+                  <button
+                    onClick={handleMarkAllRead}
+                    className="flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                  >
+                    <MailCheck size={13} /> Mark all read
+                  </button>
+                )}
+                {items.length > 0 && (
+                  <button
+                    onClick={handleClearAll}
+                    className="flex items-center gap-1 text-xs font-medium text-dark-muted hover:text-primary hover:underline"
+                  >
+                    <Trash size={13} /> Clear
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className="max-h-96 overflow-y-auto app-scroll">

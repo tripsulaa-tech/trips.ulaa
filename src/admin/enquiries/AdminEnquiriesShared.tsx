@@ -292,7 +292,8 @@ function refundDue(e: Enquiry): number {
 // (processed in installments) show correctly as "pending" until they
 // fully catch up.
 export function refundStatus(e: Enquiry, short = false): { label: string; color: string } | null {
-  if (!e.cancelled_at || e.amount_paid <= 0) return null;
+  // Sales logins never receive money fields (amount_paid is undefined), so there is no refund line to show them.
+  if (!e.cancelled_at || !(Number(e.amount_paid) > 0)) return null;
   // No-shows forfeit what they paid (no refund per policy), so nothing is
   // "pending" — showing a refund due here was misleading.
   // `short` is for the narrow table cell, where the amount is already in
