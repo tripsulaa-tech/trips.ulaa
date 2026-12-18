@@ -33,6 +33,8 @@ import { SALES_NAV_LABELS } from '../context/permissions';
 import type { AdminRole } from '../context/permissions';
 import NotificationsPanel from './NotificationsPanel';
 import SalesBottomNav from './SalesBottomNav';
+import { useNavBadges, badgeLabel } from './useNavBadges';
+import NavBadge, { NavDot } from './NavBadge';
 import ChangePasswordModal from './ChangePasswordModal';
 import { peekPasswordResetFlag, clearPasswordResetFlag } from '../context/passwordReset';
 import PushNotificationToggle from './PushNotificationToggle';
@@ -263,6 +265,10 @@ interface DragTarget {
 function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed = false, onToggleCollapse, guardNavigate, onSignOut }: SidebarContentProps) {
   const { urls: brand } = useBranding();
   const { role } = useAuth();
+  // Live "waiting for action" numbers (shared with the sales bottom bar and the menu button).
+  const badges = useNavBadges();
+  const badgeFor = (label: string): number =>
+    (label === 'Enquiries' ? badges.enquiries : label === 'Waitlist' ? badges.waitlist : label === 'Referral Payouts' ? badges.referrals : 0) ?? 0;
   // The mobile drawer (no collapse toggle) gets larger, touch-friendly sizing;
   // the desktop sidebar stays compact so every tab fits.
   const roomy = !onToggleCollapse;
@@ -448,6 +454,7 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
   // One nav link row. The collapsed icon rail renders every row icon-only.
   const renderRow = (label: string, list: string) => {
     const { to, icon: Icon } = NAV_ITEM_DEFS[label];
+    const count = badgeFor(label);
     return (
       <div
         key={to}
@@ -460,15 +467,17 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
           end={label === 'Dashboard'}
           onClick={e => { guardNavigate?.(e, onNavigate); if (!e.defaultPrevented) onNavigate(); }}
           title={collapsed ? label : undefined}
-          aria-label={collapsed ? label : undefined}
+          aria-label={collapsed || count > 0 ? badgeLabel(label, count) : undefined}
           className={({ isActive }) => `
-            flex-1 flex items-center ${roomy ? 'gap-3 py-3 px-3 text-base' : 'gap-2.5 py-1.5 px-2.5 text-sm'} rounded-md font-medium transition-colors min-w-0
+            relative flex-1 flex items-center ${roomy ? 'gap-3 py-3 px-3 text-base' : 'gap-2.5 py-1.5 px-2.5 text-sm'} rounded-md font-medium transition-colors min-w-0
             ${collapsed ? '!justify-center !px-0 !gap-0' : ''}
             ${isActive ? 'bg-primary text-white' : 'text-dark hover:bg-background-warm hover:text-primary'}
           `}
         >
           <Icon size={roomy ? 20 : 16} className="shrink-0" aria-hidden="true" />
           {!collapsed && <span className="truncate">{label}</span>}
+          {/* Expanded: pill at the right end of the row. Icon rail: pill on the icon's corner. */}
+          <NavBadge count={count} className={`ring-2 ring-white ${collapsed ? 'absolute right-1 top-0.5' : 'ml-auto shrink-0'}`} />
         </NavLink>
       </div>
     );
@@ -511,16 +520,20 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
         {navOrder.top.map(label => renderRow(label, 'top'))}
 
         {role === 'sales' && (() => {
-          const links = [{ to: '/admin/sales-desk', label: 'Daily Desk', Icon: CalendarCheck }, { to: '/admin/referrals', label: 'My Earnings', Icon: Coins }];
+          const links = [
+            { to: '/admin/sales-desk', label: 'Daily Desk', Icon: CalendarCheck, count: badges.desk ?? 0, what: 'pending', tone: 'urgent' as const },
+            { to: '/admin/referrals', label: 'My Earnings', Icon: Coins, count: badges.referrals ?? 0, what: 'ready to be paid', tone: 'good' as const },
+          ];
           return (
             <div role="group" aria-label="Sales" className={collapsed ? 'pt-1.5 mt-1.5 border-t border-background-warm space-y-0.5' : roomy ? 'pt-5' : 'pt-2.5'}>
               {!collapsed && <p className={`${roomy ? 'px-3 pb-2 text-xs' : 'px-2.5 pb-1 text-[10px]'} font-semibold uppercase tracking-[0.14em] text-dark-muted`}>Sales</p>}
               <div className="space-y-0.5">
-                {links.map(({ to, label, Icon }) => (
-                  <NavLink key={to} to={to} title={label} aria-label={label}
+                {links.map(({ to, label, Icon, count, what, tone }) => (
+                  <NavLink key={to} to={to} title={label} aria-label={badgeLabel(label, count, what)}
                     onClick={e => { guardNavigate?.(e, onNavigate); if (!e.defaultPrevented) onNavigate(); }}
-                    className={({ isActive }) => `flex items-center rounded-md font-medium gap-3 ${roomy ? 'py-3' : 'py-2'} ${collapsed ? 'justify-center' : 'px-3 ml-5'} ${isActive ? 'bg-primary text-white' : 'text-dark hover:bg-background-warm'}`}>
+                    className={({ isActive }) => `relative flex items-center rounded-md font-medium gap-3 ${roomy ? 'py-3' : 'py-2'} ${collapsed ? 'justify-center' : 'px-3 ml-5'} ${isActive ? 'bg-primary text-white' : 'text-dark hover:bg-background-warm'}`}>
                     <Icon size={20} />{!collapsed && label}
+                    <NavBadge count={count} tone={tone} className={`ring-2 ring-white ${collapsed ? 'absolute right-1 top-0.5' : 'ml-auto shrink-0'}`} />
                   </NavLink>
                 ))}
               </div>
@@ -547,6 +560,8 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
 
           // While an item is being dragged every section opens, so it can be dropped into any of them.
           const expanded = !foldable || openSections.includes(group.id) || draggedLabel !== null;
+          // Folded sections hide their rows, so the heading carries the sum of their badges.
+          const groupCount = items.reduce((n, l) => n + badgeFor(l), 0);
           const headingClass = `${roomy ? 'px-3 pb-2 text-xs' : 'px-2.5 pb-1 text-[10px]'} font-semibold uppercase tracking-[0.14em] text-dark-muted`;
 
           return (
@@ -562,7 +577,9 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
                 >
                   <span>{group.label}</span>
                   <span className="flex items-center gap-1.5">
-                    {!expanded && <span className="tabular-nums font-medium tracking-normal opacity-70">{items.length}</span>}
+                    {!expanded && (groupCount > 0
+                      ? <NavBadge count={groupCount} />
+                      : <span className="tabular-nums font-medium tracking-normal opacity-70">{items.length}</span>)}
                     <ChevronDown size={roomy ? 16 : 14} aria-hidden="true" className={`transition-transform ${expanded ? 'rotate-180' : ''}`} />
                   </span>
                 </button>
@@ -762,6 +779,12 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
   };
 
   const salesName = useSalesName();
+  // The menu button gets a dot when something inside the drawer needs attention. A salesperson's
+  // Desk, Enquiries and Earnings are already on the bottom bar, so only Waitlist counts for them.
+  const navBadges = useNavBadges();
+  const menuNeedsAttention = role === 'sales'
+    ? (navBadges.waitlist ?? 0) > 0
+    : (navBadges.enquiries ?? 0) + (navBadges.waitlist ?? 0) + (navBadges.referrals ?? 0) > 0;
   const initial = salesName?.charAt(0).toUpperCase() ?? (role === 'sales' ? 'S' : 'A');
 
   return (
@@ -808,10 +831,11 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setSidebarOpen(true)}
-              aria-label="Open navigation menu"
-              className="lg:hidden p-2 rounded-md text-dark hover:bg-background flex-shrink-0"
+              aria-label={menuNeedsAttention ? 'Open navigation menu, something needs attention' : 'Open navigation menu'}
+              className="relative lg:hidden p-2 rounded-md text-dark hover:bg-background flex-shrink-0"
             >
               <Menu size={20} aria-hidden="true" />
+              {menuNeedsAttention && <NavDot className="absolute right-1 top-1" />}
             </button>
             <div className="min-w-0">
               <h1 className="font-display text-xl sm:text-2xl font-bold text-dark truncate">{title}</h1>

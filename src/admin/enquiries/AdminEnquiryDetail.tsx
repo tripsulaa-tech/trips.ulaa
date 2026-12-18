@@ -1051,9 +1051,13 @@ export default function AdminEnquiryDetail() {
   // Three short tabs so the bar fits a phone screen without sideways scrolling.
   // Traveller details open in the compact popup (pencil on the header card), not a tab.
   // Payments holds referral/credit and (for logins that can see payments) the invoices.
+  // Tab names follow the login: an admin manages money and credit, so it reads "Payments"; a
+  // salesperson only sees the referral/handler card and read-only invoices, so it reads
+  // "Referral & Pay" (short enough to fit three tabs on a phone).
+  const isAdminView = can('payments');
   const detailTabs: { key: DetailTabKey; label: string }[] = [
-    { key: 'journey', label: 'Journey' },
-    { key: 'payments', label: 'Payments' },
+    { key: 'journey', label: isAdminView ? 'Journey' : 'My Journey' },
+    { key: 'payments', label: isAdminView ? 'Payments' : 'Referral & Pay' },
     { key: 'activity', label: 'Activity' },
   ];
   const visibleTab: DetailTabKey = detailTabs.some(t => t.key === activeTab) ? activeTab : 'journey';
