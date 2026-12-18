@@ -1,3 +1,4 @@
+import { useLiveRefresh, PUBLIC_LIVE } from '../../hooks/useLiveRefresh';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -13,11 +14,14 @@ import { localSiteImage } from '../../utils/imageUrls';
 export default function CTASection() {
   const [content, setContent] = useState<CtaBannerContent>(DEFAULT_CTA_BANNER);
 
-  useEffect(() => {
+  const refresh = () =>
     getSiteContent<Partial<CtaBannerContent>>('cta_banner')
       .then(data => { if (data) setContent(mergeWithDefaults(data)); })
       .catch(() => {});
-  }, []);
+
+  useEffect(() => { void refresh(); }, []);
+  // Live: Admin edits show at once.
+  useLiveRefresh(['site_content'], refresh, PUBLIC_LIVE);
 
   const { image, eyebrow, heading_line1, heading_highlight, subheading, primary_label, secondary_label } = content;
 

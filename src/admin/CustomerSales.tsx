@@ -1,5 +1,6 @@
 import AppSelect from '../components/ui/AppSelect';
 import { useEffect, useRef, useState } from 'react';
+import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import { Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '../services/supabase';
 import type { Enquiry, Payment } from '../types/types-index';
@@ -72,6 +73,8 @@ export default function CustomerSales({
       active = false;
     };
   }, [e, revision]);
+  // Live: a payment, a status change or an ownership change by anyone updates this card at once.
+  useLiveRefresh(['payments', 'enquiries', 'referrals'], () => reload((v) => v + 1));
   // An admin's decision on a claim (approved / not approved) updates this card straight away.
   useEffect(() => {
     const again = () => reload((v) => v + 1);

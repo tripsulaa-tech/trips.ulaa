@@ -1,3 +1,4 @@
+import { useLiveRefresh, PUBLIC_LIVE } from '../hooks/useLiveRefresh';
 import { useState, useEffect, useMemo } from 'react';
 import Layout from '../components/layout/Layout';
 import { DEMO_COMPLETED } from '../dev/demoData';
@@ -94,6 +95,18 @@ export default function CompletedTripsPage() {
     });
     return unsubscribe;
   }, []);
+
+  // Also on the shared live feed: it reaches visitors when an album is hidden again or its details
+  // change, which a direct row subscription cannot (see services/realtime.ts). Like counts alone
+  // do not fire it.
+  useLiveRefresh(
+    ['completed_trips', 'site_content'],
+    () => Promise.all([
+      getCompletedTrips().then(data => setTrips(data.length > 0 ? data : DEMO_COMPLETED)),
+      getSiteContent<Partial<AboutContent>>('about').then(data => setStatLabels(mergeWithDefaults(data).stats)),
+    ]),
+    PUBLIC_LIVE,
+  );
 
   const { filtered, monthCounts } = useMonthFilteredTrips(trips, search, month, getTripDate);
 

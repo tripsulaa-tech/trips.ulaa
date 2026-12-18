@@ -1,3 +1,4 @@
+import { useLiveRefresh, PUBLIC_LIVE } from '../hooks/useLiveRefresh';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useSearchParams, useLocation, useNavigate, Link } from 'react-router-dom';
 import Layout from '../components/layout/Layout';
@@ -291,6 +292,26 @@ export default function TripDetailPage() {
     );
     return unsubscribe;
   }, [trip?.id, slug, isPreview]);
+
+  // Also on the shared live feed: unlike the row subscription above it also reaches visitors when the
+  // trip is hidden again, its seats-left change through the waitlist, or an admin edits the preview.
+  // A trip that is no longer public (or was deleted) becomes "not found"; a renamed link follows its redirect.
+  useLiveRefresh(
+    ['upcoming_trips', 'waitlist'],
+    async () => {
+      if (isPreview) {
+        if (previewId) { const data = await getUpcomingTripByIdAdmin(previewId); if (data) setTrip(data); }
+        return;
+      }
+      if (!slug) return;
+      const data = await getUpcomingTripBySlug(slug);
+      if (data) { setTrip(data); return; }
+      const newSlug = await getUpcomingTripRedirectSlug(slug);
+      if (newSlug && newSlug !== slug) navigate(`/trips/${newSlug}${location.search}${location.hash}`, { replace: true });
+      else setTrip(null);
+    },
+    { ...PUBLIC_LIVE, enabled: !loading && !!trip },
+  );
 
   // Deep-link support for "?book=1" (e.g. the downloaded itinerary PDF's
   // "Pack Your Bags" link) — opens the booking modal automatically once

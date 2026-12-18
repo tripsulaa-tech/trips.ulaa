@@ -19,6 +19,7 @@ import { loadSalesEnquiries, salesQueues, localDay } from './salesQueues';
 import AdminLayout from './AdminLayout';
 import { usePermissions } from '../context/useAuth';
 import { useSalesName } from './useSalesName';
+import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import {
   getAllUpcomingTripsAdmin, getAllCompletedTripsAdmin, getEnquiries, getWaitlistEntries,
   syncStartedTripAlbums,
@@ -113,26 +114,31 @@ export default function AdminDashboard({ deskOnly = false }: { deskOnly?: boolea
   const toast = useToast();
   const [reloadKey, setReloadKey] = useState(0);
 
+  // Load once on mount (and on Retry). Admins also run the album sync first,
+  // so a trip that just started is already moved over when the lists are read.
+  // Live refreshes (below) skip the sync on purpose: it writes to trips/albums,
+  // and running it on every change would make the page trigger itself.
+  const fetchAll = () => Promise.all([
+    getAllUpcomingTripsAdmin(),
+    isSales ? Promise.resolve([]) : getAllCompletedTripsAdmin(),
+    isSales ? loadSalesEnquiries() : getEnquiries(),
+    getWaitlistEntries(),
+  ]).then(([upcomingTrips, completed, allEnquiries, waitlistEntries]) => {
+    setUpcoming(upcomingTrips);
+    setCompletedCount(completed.length);
+    setEnquiries(allEnquiries);
+    setWaitlist(waitlistEntries);
+    setWaitingCount(waitlistEntries.filter(w => w.status === 'waiting').length);
+    setLoadError(false);
+  });
+
   useEffect(() => {
     let active = true;
     // Best-effort: catch its own errors so a sync failure never blocks the
-    // dashboard from loading. Awaited first so any trip that just started
-    // is already moved over by the time the lists below are fetched.
+    // dashboard from loading.
     (isSales ? Promise.resolve() : syncStartedTripAlbums().catch(console.error)).finally(() => {
-      Promise.all([
-        getAllUpcomingTripsAdmin(),
-        isSales ? Promise.resolve([]) : getAllCompletedTripsAdmin(),
-        isSales ? loadSalesEnquiries() : getEnquiries(),
-        getWaitlistEntries(),
-      ]).then(([upcomingTrips, completed, allEnquiries, waitlistEntries]) => {
-        if (!active) return;
-        setUpcoming(upcomingTrips);
-        setCompletedCount(completed.length);
-        setEnquiries(allEnquiries);
-        setWaitlist(waitlistEntries);
-        setWaitingCount(waitlistEntries.filter(w => w.status === 'waiting').length);
-        setLoadError(false);
-      }).catch(err => {
+      if (!active) return;
+      fetchAll().catch(err => {
         if (!active) return;
         console.error(err);
         setLoadError(true);
@@ -145,27 +151,20 @@ export default function AdminDashboard({ deskOnly = false }: { deskOnly?: boolea
 
   const retryLoad = () => { setLoading(true); setReloadKey(k => k + 1); };
 
-  useEffect(() => {
-    if (!isSales || loading || loadError) return;
-    const refresh = () => {
-      if (document.visibilityState === 'visible' && !document.querySelector('[role="dialog"]')) {
-        setReloadKey(k => k + 1);
-      }
-    };
-    const timer = window.setInterval(refresh, 60000);
-    window.addEventListener('focus', refresh);
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener('focus', refresh);
-    };
-  }, [isSales, loading, loadError]);
+  // Live: anything changed by Admin, a salesperson or a customer (enquiry,
+  // payment, trip, waitlist, album) shows here at once, with no spinner.
+  useLiveRefresh(
+    ['enquiries', 'payments', 'upcoming_trips', 'completed_trips', 'waitlist', 'referrals'],
+    () => fetchAll().catch(() => { /* quiet: the next change or tick retries */ }),
+    { enabled: !loading && !loadError },
+  );
 
   if (deskOnly) {
     if (!isSales) return <Navigate to="/admin/dashboard" replace />;
     return (
       <AdminLayout title="Daily Desk" subtitle="Calls, follow-ups and reminders for your day" scrollRestorationReady={!loading}>
         {loadError ? <LoadErrorState what="the sales desk" onRetry={retryLoad} /> :
-          <SalesDesk enquiries={enquiries} trips={upcoming} waitlist={waitlist} loading={loading} reload={retryLoad} />}
+          <SalesDesk enquiries={enquiries} trips={upcoming} waitlist={waitlist} loading={loading} reload={() => { void fetchAll().catch(() => undefined); }} />}
       </AdminLayout>
     );
   }

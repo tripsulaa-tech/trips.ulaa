@@ -1,3 +1,4 @@
+import { useLiveRefresh } from '../../hooks/useLiveRefresh';
 import { useEffect, useState } from 'react';
 import { getAllUpcomingTripsAdmin } from '../../services/api';
 import { useToast } from '../../components/ui/useToast';
@@ -25,6 +26,9 @@ export function useTripsData() {
   const retry = () => { setLoading(true); load(); };
 
   useEffect(() => { load(); }, []);
+
+  // Live: a booking (seats), a change by another admin, or an album sync shows up at once.
+  useLiveRefresh(['upcoming_trips', 'enquiries'], () => getAllUpcomingTripsAdmin().then(data => { setTrips(data); setLoadError(false); }));
 
   return { trips, setTrips, loading, loadError, load, retry };
 }

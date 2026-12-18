@@ -1,3 +1,4 @@
+import { useLiveRefresh } from '../../hooks/useLiveRefresh';
 import { useState, useEffect } from 'react';
 import { getWaitlistEntries, getAllUpcomingTripsAdmin, getAllCompletedTripsAdmin, getEnquiries } from '../../services/api';
 import { seatsLeft } from '../../utils/utils-index';
@@ -41,7 +42,7 @@ export function useWaitlistData() {
   const [loadError, setLoadError] = useState(false);
   const toast = useToast();
 
-  const load = () => {
+  const fetchAll = () =>
     Promise.all([getWaitlistEntries(), getAllUpcomingTripsAdmin(), getEnquiries(), getAllCompletedTripsAdmin()])
       .then(([waitlistData, tripsData, enquiries, completedTripsData]) => {
         setEntries(waitlistData);
@@ -53,7 +54,10 @@ export function useWaitlistData() {
         setCancelledEnquiryIds(new Set(enquiries.filter(en => !!en.cancelled_at).map(en => en.id)));
         setEnquiriesForGroups(enquiries);
         setLoadError(false);
-      })
+      });
+
+  const load = () => {
+    fetchAll()
       .catch(err => {
         console.error(err);
         setLoadError(true);
@@ -65,6 +69,9 @@ export function useWaitlistData() {
   const retry = () => { setLoading(true); load(); };
 
   useEffect(() => { load(); }, []);
+
+  // Live: a new signup, an offer, a conversion or a seat freed by anyone shows up at once.
+  useLiveRefresh(['waitlist', 'enquiries', 'upcoming_trips', 'completed_trips'], fetchAll, { enabled: !loading && !loadError });
 
   return {
     entries, setEntries,

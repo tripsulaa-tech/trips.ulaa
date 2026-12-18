@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { onLiveChange } from '../../services/liveSync';
 import { supabase } from '../../services/supabase';
 import type { Enquiry } from '../../types/types-index';
 import { logActivityOnce } from '../../services/api/enquiries/activity';
@@ -11,6 +12,21 @@ const cache = new Map<string, Row>();
 const subs = new Set<() => void>();
 let queue = new Set<string>();
 let scheduled = false;
+
+// Live: while anything is showing an owner, one shared listener re-reads every lead we hold the
+// moment anyone takes, claims or decides one (the "referrals" change signal), so Admin, Sales and
+// the customer page always agree on who owns a lead. The old value stays on screen until the new
+// one arrives, so nothing flickers.
+let offLive: (() => void) | null = null;
+function watchLive() {
+  if (offLive) return;
+  offLive = onLiveChange(['referrals'], () => { for (const id of [...cache.keys()]) schedule(id); });
+}
+function unwatchLive() {
+  if (subs.size > 0 || !offLive) return;
+  offLive();
+  offLive = null;
+}
 
 function schedule(id: string) {
   queue.add(id);
@@ -31,7 +47,8 @@ export function useOwnership(id?: string): Ownership | undefined {
   useEffect(() => {
     const f = () => tick(n => n + 1);
     subs.add(f);
-    return () => { subs.delete(f); };
+    watchLive();
+    return () => { subs.delete(f); unwatchLive(); };
   }, []);
   useEffect(() => {
     const row = id ? cache.get(id) : undefined;
@@ -46,7 +63,8 @@ export function useOwnershipMap(ids: string[]): (id: string) => Ownership | unde
   useEffect(() => {
     const f = () => tick(n => n + 1);
     subs.add(f);
-    return () => { subs.delete(f); };
+    watchLive();
+    return () => { subs.delete(f); unwatchLive(); };
   }, []);
   const key = ids.join(',');
   useEffect(() => {

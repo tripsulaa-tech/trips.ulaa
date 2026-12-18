@@ -1,3 +1,4 @@
+import { useLiveRefresh, PUBLIC_LIVE } from '../hooks/useLiveRefresh';
 import { useState, useEffect, useMemo, useRef, Suspense, lazy } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import type { PanInfo } from 'framer-motion';
@@ -143,6 +144,17 @@ export default function AboutPage() {
     );
     return unsubscribe;
   }, []);
+
+  // Also on the shared live feed (testimonials, albums behind the live stats, and the page copy).
+  useLiveRefresh(
+    ['site_content', 'testimonials', 'completed_trips'],
+    () => Promise.all([
+      getSiteContent<Partial<AboutContent>>('about').then(data => setContent(mergeWithDefaults(data))),
+      getTestimonials().then(data => setTestimonials(data)),
+      getCompletedTripsSummary().then(data => setCompletedTrips(data)),
+    ]),
+    PUBLIC_LIVE,
+  );
 
   const {
     hero,

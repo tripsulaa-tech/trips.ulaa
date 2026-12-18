@@ -1,3 +1,4 @@
+import { useLiveRefresh } from '../../hooks/useLiveRefresh';
 import { useEffect, useMemo, useState } from 'react';
 import { getEnquiries, getWaitlistEntries, updateEnquiryDetails, deleteEnquiry } from '../../services/api';
 import type { Enquiry, WaitlistEntry } from '../../types/types-index';
@@ -70,15 +71,17 @@ export function useTravellers() {
   // useEnquiryLifecycle's per-row `updating`.
   const [deletingKey, setDeletingKey] = useState<string | null>(null);
 
-  const load = () => {
+  const fetchAll = () =>
     Promise.all([
       getEnquiries(),
       getWaitlistEntries().catch(err => {
         console.error(err);
         return [] as WaitlistEntry[];
       }),
-    ])
-      .then(([data, waitData]) => { setEnquiries(data); setWaitlist(waitData); setLoadError(false); })
+    ]).then(([data, waitData]) => { setEnquiries(data); setWaitlist(waitData); setLoadError(false); });
+
+  const load = () => {
+    fetchAll()
       .catch(err => {
         console.error(err);
         setLoadError(true);
@@ -92,6 +95,9 @@ export function useTravellers() {
   useEffect(() => {
     load();
   }, []);
+
+  // Live: bookings, edits and waitlist signups by anyone show up at once.
+  useLiveRefresh(['enquiries', 'waitlist'], fetchAll, { enabled: !loading && !loadError });
 
   const allContacts = useMemo(() => buildTravellerContacts(enquiries, waitlist), [enquiries, waitlist]);
 

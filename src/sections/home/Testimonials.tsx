@@ -1,3 +1,4 @@
+import { useLiveRefresh, PUBLIC_LIVE } from '../../hooks/useLiveRefresh';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { PanInfo } from 'framer-motion';
@@ -19,14 +20,21 @@ export default function Testimonials() {
   const [direction, setDirection] = useState(0);
   const [sectionText, setSectionText] = useState<TestimonialsSectionContent>(DEFAULT_TESTIMONIALS_SECTION);
 
-  useEffect(() => {
-    getTestimonials()
-      .then(data => setTestimonials(data.length > 0 ? data : DEMO_TESTIMONIALS))
-      .catch(() => setTestimonials(DEMO_TESTIMONIALS));
-    getSiteContent<TestimonialsSectionContent>('testimonials_section')
-      .then(data => { if (data) setSectionText(data); })
-      .catch(() => {});
-  }, []);
+  // `initial` falls back to the demo set on an error; a later quiet refresh keeps what is on screen.
+  const load = (initial: boolean) =>
+    Promise.all([
+      getTestimonials()
+        .then(data => setTestimonials(data.length > 0 ? data : DEMO_TESTIMONIALS))
+        .catch(() => { if (initial) setTestimonials(DEMO_TESTIMONIALS); }),
+      getSiteContent<TestimonialsSectionContent>('testimonials_section')
+        .then(data => { if (data) setSectionText(data); })
+        .catch(() => {}),
+    ]);
+  const refresh = () => load(false);
+
+  useEffect(() => { void load(true); }, []);
+  // Live: Admin edits to testimonials / this section's text show at once.
+  useLiveRefresh(['testimonials', 'site_content'], refresh, PUBLIC_LIVE);
 
   const prev = () => {
     setDirection(-1);

@@ -1,3 +1,4 @@
+import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import { pillBtn, pillGroup } from '../components/ui/pillTabs';
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { motion } from 'framer-motion';
@@ -112,6 +113,9 @@ export default function AdminAlbums() {
   const retryLoad = () => { setLoading(true); load(); };
 
   useEffect(() => { load(); }, []);
+
+  // Live: album edits, publishing and trips that just finished show up at once.
+  useLiveRefresh(['completed_trips'], () => getAllCompletedTripsAdmin().then(data => { setAlbums(data); setLoadError(false); }), { enabled: !loading && !loadError });
 
   // Tracks the set of image URLs that were already in the form when the
   // modal opened. Any storage URL present at close-time that was NOT in this

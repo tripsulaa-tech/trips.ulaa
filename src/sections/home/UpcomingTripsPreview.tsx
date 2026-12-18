@@ -1,3 +1,4 @@
+import { useLiveRefresh, PUBLIC_LIVE } from '../../hooks/useLiveRefresh';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -38,6 +39,10 @@ export default function UpcomingTripsPreview() {
     });
     return unsubscribe;
   }, []);
+
+  // Also on the shared live feed: it reaches visitors for un-publish / sold-out / seat changes too,
+  // which a direct row subscription cannot (see services/realtime.ts).
+  useLiveRefresh(['upcoming_trips', 'waitlist'], () => getUpcomingTrips().then(data => setTrips(data.slice(0, 3))), PUBLIC_LIVE);
 
   return (
     <section className="pt-12 pb-6 sm:pt-24 sm:pb-12 px-4 sm:px-6 lg:px-8 bg-background">

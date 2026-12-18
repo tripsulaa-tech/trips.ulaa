@@ -1,3 +1,4 @@
+import { useLiveRefresh, PUBLIC_LIVE } from '../hooks/useLiveRefresh';
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -65,6 +66,17 @@ export default function AlbumPage() {
       .catch(() => setAlbum(DEMO_ALBUM))
       .finally(() => setLoading(false));
   }, [slug]);
+
+  // Live edits / hide / delete by Admin. Re-reads quietly; a hidden or deleted album becomes "not found".
+  useLiveRefresh(
+    ['completed_trips'],
+    async () => {
+      if (!slug) return;
+      const data = await getCompletedTripBySlug(slug);
+      setAlbum(prev => (data ? { ...data, likes_count: prev?.likes_count ?? data.likes_count } : null));
+    },
+    { ...PUBLIC_LIVE, enabled: !loading },
+  );
 
   // Live likes — as soon as *any* visitor (including this one, from another
   // tab) likes/unlikes this album, likes_count is recomputed server-side and

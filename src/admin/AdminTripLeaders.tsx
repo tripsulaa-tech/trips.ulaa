@@ -1,3 +1,4 @@
+import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -111,6 +112,9 @@ export default function AdminTripLeaders() {
   useEffect(() => {
     load();
   }, []);
+
+  // Live: leader edits made by anyone show up at once.
+  useLiveRefresh(['trip_leaders'], () => getAllTripLeadersAdmin().then(data => { setItems(data); setLoadError(false); }), { enabled: !loading && !loadError });
 
   const photoDiscard = usePhotoDiscardOnClose(STORAGE_BUCKET);
 

@@ -1,3 +1,4 @@
+import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import { pillBtn, pillGroupInset } from '../components/ui/pillTabs';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -108,19 +109,23 @@ export default function AdminSalespeople() {
   const [limit, setLimit] = useState(PAGE);
   const [editing, setEditing] = useState<{ id: string; name: string; phone: string; address: string; aadhaar: string; last4: string | null; code: string; origCode: string } | null>(null);
 
-  const load = () =>
+  const fetchAll = () =>
     Promise.all([fetchSalespeople(), fetchUnadded(), fetchLastActive(), fetchWorkload()])
-      .then(([rows, logins, seen, work]) => { setPeople(rows); setUnadded(logins); setLastActive(seen); setWorkload(work); setLoadError(false); })
+      .then(([rows, logins, seen, work]) => { setPeople(rows); setUnadded(logins); setLastActive(seen); setWorkload(work); setLoadError(false); });
+
+  const load = () =>
+    fetchAll()
       .catch(err => { console.error(err); setLoadError(true); })
       .finally(() => setLoading(false));
 
   useEffect(() => {
     void load();
-    // Pick up logins created in the Supabase tab as soon as the admin returns.
-    const refresh = () => { void load(); };
-    window.addEventListener('focus', refresh);
-    return () => window.removeEventListener('focus', refresh);
   }, []);
+
+  // Live: a salesperson being added, switched off, finishing setup or taking a lead,
+  // and every enquiry they work, show here at once. This also picks up logins created
+  // in the Supabase tab as soon as the admin returns (focus / visible).
+  useLiveRefresh(['salespeople', 'salesperson_events', 'enquiries', 'referrals'], fetchAll, { enabled: !loading && !loadError });
 
   const saveEdit = async (e?: React.FormEvent) => {
     e?.preventDefault();

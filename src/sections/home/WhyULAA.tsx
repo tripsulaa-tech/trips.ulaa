@@ -1,3 +1,4 @@
+import { useLiveRefresh, PUBLIC_LIVE } from '../../hooks/useLiveRefresh';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import SectionTitle from '../../components/ui/SectionTitle';
@@ -9,11 +10,14 @@ import { localSiteImage } from '../../utils/imageUrls';
 export default function WhyULAA() {
   const [content, setContent] = useState<WhyUlaaContent>(DEFAULT_WHY_ULAA);
 
-  useEffect(() => {
+  const refresh = () =>
     getSiteContent<WhyUlaaContent>('why_ulaa')
       .then(data => { if (data) setContent(data); })
       .catch(() => {});
-  }, []);
+
+  useEffect(() => { void refresh(); }, []);
+  // Live: Admin edits show at once.
+  useLiveRefresh(['site_content'], refresh, PUBLIC_LIVE);
 
   const { features, sub_heading, heading, subheading } = content;
 

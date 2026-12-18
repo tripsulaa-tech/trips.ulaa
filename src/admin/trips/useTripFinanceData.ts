@@ -1,3 +1,4 @@
+import { useLiveRefresh } from '../../hooks/useLiveRefresh';
 import { useEffect, useState } from 'react';
 import { getEnquiries } from '../../services/api';
 import type { Enquiry } from '../../types/types-index';
@@ -41,6 +42,9 @@ export function useTripFinanceData() {
   useEffect(() => {
     getEnquiries().then(setEnquiries).catch(console.error).finally(() => setLoading(false));
   }, []);
+
+  // Live: revenue follows bookings and payments made by anyone.
+  useLiveRefresh(['enquiries', 'payments'], () => getEnquiries().then(setEnquiries));
 
   const revenueByTripId = (tripId: string | undefined | null): TripRevenue | null => {
     if (!tripId || loading) return null;

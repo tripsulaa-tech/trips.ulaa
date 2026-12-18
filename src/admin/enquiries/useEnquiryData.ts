@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { getEnquiries, getAllUpcomingTripsAdmin, getAllCompletedTripsAdmin } from '../../services/api';
 import { subscribeToTable } from '../../services/realtime';
+import { useLiveRefresh } from '../../hooks/useLiveRefresh';
 import { useToast } from '../../components/ui/useToast';
 import type { Enquiry, UpcomingTrip, CompletedTrip } from '../../types/types-index';
 
@@ -106,34 +107,32 @@ export function useEnquiryData() {
     return unsubscribe;
   }, []);
 
-  // Safety net so a lead is never missed. The live push above is the fast path,
-  // but a dropped connection, a sleeping laptop or a phone tab in the background
-  // can swallow it. So the list also quietly re-reads from the server:
+  // Live + safety net so a lead is never missed. The row push above is the fast
+  // path for admins, but it cannot reach a sales login (blocked from the table),
+  // and a dropped connection, a sleeping laptop or a background phone tab can
+  // swallow it. So the lists also re-read from the server:
+  //   - the moment the shared change feed says enquiries / payments / trips /
+  //     albums / ownership changed (works for Admin and Sales alike),
   //   - whenever the tab comes back into view or gets focus,
-  //   - every 30 seconds while the tab is visible,
-  //   - a moment after any new notification (the bell has its own live
-  //     connection, so if the bell rings, the table follows).
+  //   - every 30 seconds while the tab is visible.
+  const refreshEnquiries = () => getEnquiries().then(data => { noteArrivals(data); setEnquiries(data); });
+  useLiveRefresh(['enquiries', 'payments', 'referrals'], refreshEnquiries);
+  useLiveRefresh(['upcoming_trips'], () => getAllUpcomingTripsAdmin().then(setTrips), { pollMs: false });
+  useLiveRefresh(['completed_trips'], () => getAllCompletedTripsAdmin().then(setCompletedTrips), { pollMs: false });
+
+  // A moment after any new notification (the bell has its own live connection,
+  // so if the bell rings, the table follows).
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const refresh = () => {
-      if (document.visibilityState !== 'visible') return;
-      getEnquiries().then(data => { noteArrivals(data); setEnquiries(data); }).catch(() => { /* silent: the next tick retries */ });
-    };
-    const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };
-    const interval = setInterval(refresh, 30_000);
-    document.addEventListener('visibilitychange', onVisible);
-    window.addEventListener('focus', onVisible);
     const unsubscribe = subscribeToTable('notifications', () => {
       clearTimeout(timer);
-      timer = setTimeout(refresh, 800);
+      timer = setTimeout(() => { refreshEnquiries().catch(() => { /* silent */ }); }, 800);
     });
     return () => {
-      clearInterval(interval);
       clearTimeout(timer);
-      document.removeEventListener('visibilitychange', onVisible);
-      window.removeEventListener('focus', onVisible);
       unsubscribe();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return { enquiries, trips, completedTrips, loading, loadError, load, retry, setTrips, newArrivals, dismissNewArrivals };

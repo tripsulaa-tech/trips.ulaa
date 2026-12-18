@@ -6,6 +6,7 @@
 // Completed, Delete). Deliberately still does NOT
 // invent a Documents/Communication-History section — there's no backing
 // data model for either yet, and this file only shows what's real.
+import { useLiveRefresh } from '../../hooks/useLiveRefresh';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -203,6 +204,28 @@ export default function AdminEnquiryDetail() {
       .finally(() => { if (!cancelled) setActivityLogLoading(false); });
     return () => { cancelled = true; };
   }, [enquiry?.id, enquiry?.updated_at, activityTick]); // eslint-disable-line react-hooks/exhaustive-deps -- only enquiry.id/updated_at are read; re-fetching on every enquiry reference change would refetch unnecessarily
+
+  // Live: a payment, status change, follow-up or note made by anyone else
+  // (another admin, a salesperson, the customer) shows up here without a refresh.
+  // Quiet re-read: no spinner, no error toast.
+  useLiveRefresh(
+    ['enquiries', 'payments', 'activity_log', 'upcoming_trips', 'referrals'],
+    async () => {
+      const [list, tripList] = await Promise.all([getEnquiries(), getAllUpcomingTripsAdmin()]);
+      const found = list.find(e => e.id === id) || null;
+      setTrips(tripList);
+      setEnquiry(found);
+      setNotFound(!found);
+      if (!found) return;
+      const [rows, log] = await Promise.all([
+        canViewPayments ? getPaymentsForEnquiry(found.id) : Promise.resolve(null),
+        getActivityLog(found.id),
+      ]);
+      if (rows) setPayments(rows);
+      setActivityLog(log);
+    },
+    { enabled: !loading && !loadError },
+  );
 
   // Fixed lookup for a specific package (used once the admin has picked
   // Early Bird / Normal explicitly in the Track Payment modal).

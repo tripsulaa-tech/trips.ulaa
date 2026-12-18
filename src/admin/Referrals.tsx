@@ -1,3 +1,4 @@
+import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import { useCallback, useDeferredValue, useEffect, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { QRCodeCanvas } from 'qrcode.react';
@@ -938,19 +939,15 @@ export default function Referrals() {
       setWork(byPerson);
     });
   }, [version]);
-  // New claims and decisions show up without pressing Refresh: the bell announces them, and we also
-  // re-read when the tab regains focus and every 45s while it is visible (a safety net if realtime drops).
+  // New claims, decisions, payments and enquiries show up without pressing Refresh: the shared
+  // live feed (Admin, Sales and customers' bookings), the bell's referral event, tab focus and a
+  // safety-net timer all re-read quietly.
+  const reloadQuietly = useCallback(() => setVersion((v) => v + 1), []);
+  useLiveRefresh(['referrals', 'enquiries', 'payments', 'salespeople', 'waitlist'], reloadQuietly, { pollMs: 60000 });
   useEffect(() => {
-    const reload = () => setVersion((v) => v + 1);
-    const tick = window.setInterval(() => { if (document.visibilityState === 'visible') reload(); }, 120000);
-    window.addEventListener(REFERRAL_UPDATE_EVENT, reload);
-    window.addEventListener('focus', reload);
-    return () => {
-      window.clearInterval(tick);
-      window.removeEventListener(REFERRAL_UPDATE_EVENT, reload);
-      window.removeEventListener('focus', reload);
-    };
-  }, []);
+    window.addEventListener(REFERRAL_UPDATE_EVENT, reloadQuietly);
+    return () => window.removeEventListener(REFERRAL_UPDATE_EVENT, reloadQuietly);
+  }, [reloadQuietly]);
   useEffect(() => {
     let active = true;
     supabase.rpc('sales_hub').then(({ data, error }) => {

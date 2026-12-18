@@ -13,6 +13,7 @@
 // trip is selected right now". This page is business-wide and adds the one
 // axis nothing else exposes — a time period — so "how are we trending this
 // month" is answerable without exporting to a spreadsheet.
+import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import { useEffect, useMemo, useState } from 'react';
 import type { ComponentType, ReactNode } from 'react';
 import { motion } from 'framer-motion';
@@ -376,26 +377,32 @@ export default function AdminReports() {
     savePersisted<PersistedReportsFilters>(PERIOD_STORAGE_KEY, { period, tripId });
   }, [period, tripId]);
 
+  const fetchAll = () => Promise.all([
+    getEnquiries(),
+    getAllUpcomingTripsAdmin(),
+    getAllCompletedTripsAdmin(),
+    getAllPayments(),
+    // Saved finance of finished trips (Trip Finance tab). Optional: if the
+    // table isn't there yet, the export just covers upcoming trips.
+    getTripFinanceSnapshots().catch(() => [] as TripFinanceSnapshot[]),
+  ]).then(([allEnquiries, upcoming, completed, allPayments, snaps]) => {
+    setEnquiries(allEnquiries);
+    setUpcomingTrips(upcoming);
+    setCompletedTrips(completed);
+    setPayments(allPayments);
+    setSnapshots(snaps);
+  });
+
   useEffect(() => {
-    Promise.all([
-      getEnquiries(),
-      getAllUpcomingTripsAdmin(),
-      getAllCompletedTripsAdmin(),
-      getAllPayments(),
-      // Saved finance of finished trips (Trip Finance tab). Optional: if the
-      // table isn't there yet, the export just covers upcoming trips.
-      getTripFinanceSnapshots().catch(() => [] as TripFinanceSnapshot[]),
-    ])
-      .then(([allEnquiries, upcoming, completed, allPayments, snaps]) => {
-        setEnquiries(allEnquiries);
-        setUpcomingTrips(upcoming);
-        setCompletedTrips(completed);
-        setPayments(allPayments);
-        setSnapshots(snaps);
-      })
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, []);
+    fetchAll().catch(console.error).finally(() => setLoading(false));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Live: every figure follows bookings, payments and trip changes made by anyone.
+  useLiveRefresh(
+    ['enquiries', 'payments', 'upcoming_trips', 'completed_trips', 'trip_finance_snapshots'],
+    fetchAll,
+    { enabled: !loading },
+  );
 
   // Trip dropdown options — every upcoming + completed trip, deduped by id
   // (a trip that's since completed would otherwise appear once from each

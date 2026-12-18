@@ -1,3 +1,4 @@
+import { useLiveRefresh, PUBLIC_LIVE } from '../../hooks/useLiveRefresh';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -38,11 +39,14 @@ interface MeetTheFounderProps {
 export default function MeetTheFounder({ showAboutLink = true }: MeetTheFounderProps) {
   const [founder, setFounder] = useState<FounderContent>(DEFAULT_FOUNDER);
 
-  useEffect(() => {
+  const refresh = () =>
     getSiteContent<Partial<FounderContent>>('founder')
       .then(data => setFounder(mergeFounderWithDefaults(data)))
       .catch(() => {});
-  }, []);
+
+  useEffect(() => { void refresh(); }, []);
+  // Live: Admin edits show at once.
+  useLiveRefresh(['site_content'], refresh, PUBLIC_LIVE);
 
   const socialLinks = founder.social_links.filter(l => l.platform && l.url);
 

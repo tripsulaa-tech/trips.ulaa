@@ -1,3 +1,4 @@
+import { useLiveRefresh, PUBLIC_LIVE } from '../../hooks/useLiveRefresh';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -14,7 +15,8 @@ export default function GalleryPreview() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
 
-  useEffect(() => {
+  // `initial` falls back to the demo set on an error; a later quiet refresh keeps what is on screen.
+  const load = (initial: boolean) =>
     getGalleryImages()
       .then(data => {
         if (data.length > 0) {
@@ -25,9 +27,13 @@ export default function GalleryPreview() {
       })
       .catch(err => {
         console.error(err);
-        setImages(DEMO_GALLERY_IMAGES);
+        if (initial) setImages(DEMO_GALLERY_IMAGES);
       });
-  }, []);
+  const refresh = () => load(false);
+
+  useEffect(() => { void load(true); }, []);
+  // Live: photos added, removed or re-ordered by Admin show at once.
+  useLiveRefresh(['gallery'], refresh, PUBLIC_LIVE);
 
   const open = (i: number) => {
     setSelectedIndex(i);

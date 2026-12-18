@@ -1,3 +1,4 @@
+import { useLiveRefresh, PUBLIC_LIVE } from '../../hooks/useLiveRefresh';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -15,12 +16,17 @@ export default function CompletedTripsPreview() {
   const [trips, setTrips] = useState<CompletedTrip[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  // `initial` falls back to the demo set on an error; a later quiet refresh keeps what is on screen.
+  const load = (initial: boolean) =>
     getCompletedTrips()
       .then(data => setTrips(data.length > 0 ? data.slice(0, 8) : DEMO_COMPLETED.slice(0, 8)))
-      .catch(() => setTrips(DEMO_COMPLETED.slice(0, 8)))
+      .catch(() => { if (initial) setTrips(DEMO_COMPLETED.slice(0, 8)); })
       .finally(() => setLoading(false));
-  }, []);
+  const refresh = () => load(false);
+
+  useEffect(() => { void load(true); }, []);
+  // Live: albums published, hidden or edited by Admin show at once.
+  useLiveRefresh(['completed_trips'], refresh, PUBLIC_LIVE);
 
   // Nothing published yet (or the request failed): hide the whole section
   // rather than showing an empty carousel under a heading.

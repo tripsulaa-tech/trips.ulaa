@@ -10,6 +10,7 @@
 //  - Badge: the round ULAA badge. One common design, so like the back card
 //    there is no list: download a single PNG or A3 print sheets.
 // The card artwork is drawn in utils/travelCard.ts.
+import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import { pillBtn } from '../components/ui/pillTabs';
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react';
 import { ArrowCounterClockwise, CaretLeft, CaretRight, Check, CircleNotch, DownloadSimple as Download, IdentificationCard, PencilSimple, X } from '@phosphor-icons/react';
@@ -158,6 +159,14 @@ export default function AdminTravelCards() {
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, []);
+
+  // Live: new bookings, trip edits and leader changes show up in the card list at once.
+  useLiveRefresh(['upcoming_trips', 'enquiries', 'trip_leaders'], () =>
+    Promise.all([getUpcomingTrips(), getEnquiries(), getAllTripLeadersAdmin()]).then(([t, e, l]) => {
+      setTrips(t);
+      setEnquiries(e);
+      setLeaders(l);
+    }), { enabled: !loading && !loadError });
 
   const trip = trips.find(t => t.id === tripId);
   const role: TravelCardRole = tab === 'leader' ? 'leader' : 'traveler';

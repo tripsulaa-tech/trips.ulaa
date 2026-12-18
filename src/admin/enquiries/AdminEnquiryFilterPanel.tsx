@@ -242,7 +242,7 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
   const countOf = (set: FilterSet<string>, key: string) => set.options.find(o => o.key === key)?.count ?? 0;
 
   const trimmedSearch = p.searchQuery.trim();
-  const candidates: (ActiveChip | false)[] = [
+  const candidates: (ActiveChip | false | undefined)[] = [
     p.trip.selectedKey !== null && {
       id: 'trip', label: p.trip.selectedLabel ?? 'Trip', clear: () => p.trip.onSelect(null),
     },
@@ -260,7 +260,7 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
     p.source.value !== 'all' && { id: 'source', label: `Source: ${labelOf(p.source)}`, clear: () => p.source.onChange('all') },
     trimmedSearch !== '' && { id: 'search', label: `Search: “${trimmedSearch}”`, clear: p.onClearSearch },
   ];
-  const activeChips = candidates.filter((c): c is ActiveChip => c !== false);
+  const activeChips = candidates.filter((c): c is ActiveChip => !!c);
 
   const tripDropdown = (id: string, open: boolean, setOpen: (v: boolean | ((o: boolean) => boolean)) => void, widthClass: string) => (
     <div className={`relative w-full ${widthClass}`}>

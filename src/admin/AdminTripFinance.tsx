@@ -1,4 +1,5 @@
 import { pillBtn, pillGroup } from '../components/ui/pillTabs';
+import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CaretDown, MagnifyingGlass, PencilSimple, X } from '@phosphor-icons/react';
 import AdminLayout from './AdminLayout';
@@ -248,6 +249,25 @@ export default function AdminTripFinance() {
     })();
     return () => { cancelled = true; };
   }, []);
+
+  // Live: bookings, payments, trip edits and finance saves by anyone show up at once.
+  // Read-only on purpose (the freeze above runs only on first load, so this can't trigger itself).
+  useLiveRefresh(
+    ['enquiries', 'payments', 'upcoming_trips', 'completed_trips', 'trip_finance_snapshots'],
+    async () => {
+      const [enq, up, done, snaps] = await Promise.all([
+        getEnquiries(),
+        getAllUpcomingTripsAdmin(),
+        getAllCompletedTripsAdmin(),
+        getTripFinanceSnapshots().catch(() => null),
+      ]);
+      setEnquiries(enq);
+      setUpcoming(up);
+      setCompleted(done);
+      if (snaps !== null) setSnapshots(snaps);
+    },
+    { enabled: !loading },
+  );
 
   const rows = useMemo(() => buildRows(upcoming, completed, snapshots, enquiries), [upcoming, completed, snapshots, enquiries]);
   const editingRow = rows.find(r => r.id === editingId) ?? null;

@@ -1,4 +1,5 @@
 import { supabase } from '../services/supabase';
+import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -78,24 +79,26 @@ export default function AdminSalesTrips() {
   const [code, setCode] = useState('');
   // Open enquiries per trip, and how many of them this salesperson is handling.
   const [pipeline, setPipeline] = useState<Record<string, { open: number; mine: number }>>({});
-  useEffect(() => {
-    void (async () => {
-      const { data } = await supabase.from('sales_enquiries').select('id, trip_id')
-        .in('journey_stage', ['new_enquiry', 'contacted']).is('cancelled_at', null).limit(1000);
-      const rows = (data ?? []) as { id: string; trip_id: string | null }[];
-      if (!rows.length) return;
-      const { data: own } = await supabase.rpc('enquiry_ownership', { p_ids: rows.map(r => r.id) });
-      const mine = new Set(((own ?? []) as { id: string; mine: boolean }[]).filter(o => o.mine).map(o => o.id));
-      const next: Record<string, { open: number; mine: number }> = {};
-      for (const r of rows) {
-        if (!r.trip_id) continue;
-        const t = (next[r.trip_id] ??= { open: 0, mine: 0 });
-        t.open += 1;
-        if (mine.has(r.id)) t.mine += 1;
-      }
-      setPipeline(next);
-    })();
-  }, []);
+  const loadPipeline = async () => {
+    const { data } = await supabase.from('sales_enquiries').select('id, trip_id')
+      .in('journey_stage', ['new_enquiry', 'contacted']).is('cancelled_at', null).limit(1000);
+    const rows = (data ?? []) as { id: string; trip_id: string | null }[];
+    if (!rows.length) { setPipeline({}); return; }
+    const { data: own } = await supabase.rpc('enquiry_ownership', { p_ids: rows.map(r => r.id) });
+    const mine = new Set(((own ?? []) as { id: string; mine: boolean }[]).filter(o => o.mine).map(o => o.id));
+    const next: Record<string, { open: number; mine: number }> = {};
+    for (const r of rows) {
+      if (!r.trip_id) continue;
+      const t = (next[r.trip_id] ??= { open: 0, mine: 0 });
+      t.open += 1;
+      if (mine.has(r.id)) t.mine += 1;
+    }
+    setPipeline(next);
+  };
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- first read of the pipeline counts; state is set after the awaited fetches
+  useEffect(() => { void loadPipeline().catch(() => undefined); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Live: new leads, claims and status changes by anyone update the counts at once.
+  useLiveRefresh(['enquiries', 'referrals'], loadPipeline);
   useEffect(() => {
     supabase.rpc('my_referral_code').then(({ data }) => { if (data) setCode(data); });
   }, []);
@@ -239,7 +242,7 @@ export default function AdminSalesTrips() {
                       </p>
                     </div>
                     <p className="mt-1 text-xs text-dark-muted">
-                      {trip.advance_amount ? `Book with ${formatPrice(trip.advance_amount)} · ` : ''}{balanceDue(trip)}
+                      {trip.advance_amount ? `Book with ${formatPrice(trip.advance_amount)} · ` : ''}{balanceDue(trip, activePrice)}
                     </p>
                     {trip.price && activePrice && activePrice !== trip.price && (
                       <p className="mt-0.5 text-xs text-dark-muted">Regular price {formatPrice(trip.price)}</p>

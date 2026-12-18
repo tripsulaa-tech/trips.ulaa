@@ -1,3 +1,4 @@
+import { useLiveRefresh } from '../../hooks/useLiveRefresh';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getWaitlistEntries } from '../../services/api';
 import type { WaitlistEntry } from '../../types/types-index';
@@ -33,6 +34,9 @@ export function useTravellerWaitlist(enabled: boolean) {
     started.current = true;
     fetchEntries();
   }, [enabled, fetchEntries]);
+
+  // Once loaded, keep the list current (quiet re-read, no skeleton).
+  useLiveRefresh(['waitlist'], () => getWaitlistEntries().then(entries => setState({ status: 'ready', entries })), { enabled: state.status === 'ready' });
 
   const retry = useCallback(() => {
     setState({ status: 'loading' });

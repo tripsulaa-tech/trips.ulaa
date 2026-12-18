@@ -1,3 +1,4 @@
+import { useLiveRefresh, PUBLIC_LIVE } from '../hooks/useLiveRefresh';
 import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Sparkle } from '@phosphor-icons/react';
@@ -73,6 +74,10 @@ export default function UpcomingTripsPage() {
     });
     return unsubscribe;
   }, []);
+
+  // Also on the shared live feed: it reaches visitors for un-publish, sold-out and seats-left
+  // changes too, which a direct row subscription cannot (see services/realtime.ts).
+  useLiveRefresh(['upcoming_trips', 'waitlist'], () => getUpcomingTrips().then(data => setTrips(data)), PUBLIC_LIVE);
 
   const { filtered, monthCounts } = useMonthFilteredTrips(trips, search, month, getStartDate, isComingSoon);
 
