@@ -81,9 +81,15 @@ export default function AdminEnquiryHeaderCard({
           <div className="min-w-0">
             <h2 className="font-display text-xl font-bold text-dark truncate">{enquiry.full_name}</h2>
             <div className="flex items-center flex-wrap gap-1.5 mt-1.5">
-            <span title={`Booking Journey: ${jb.label}`} className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${jb.color}`}>
-              <jb.icon size={12} className="shrink-0" aria-hidden="true" /> {jb.label}
-            </span>
+            {/* Hidden once cancelled: the stage it had reached (e.g.
+                "Balance Pending") implies money is still owed and sat
+                next to a Cancelled badge, contradicting it. The Booking
+                Journey card below still shows where it stood. */}
+            {!isCancelled(enquiry) && (
+              <span title={`Booking Journey: ${jb.label}`} className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${jb.color}`}>
+                <jb.icon size={12} className="shrink-0" aria-hidden="true" /> {jb.label}
+              </span>
+            )}
             {isPremiumPackage(enquiry.package_name) && (
               <span title="Trip package this traveler chose" className="premium-gold-border inline-flex items-center text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap">
                 <span className="premium-gold-text">{enquiry.package_name}</span>
@@ -170,7 +176,11 @@ export default function AdminEnquiryHeaderCard({
                   return (
                     <p className={`inline-flex items-center gap-1.5 text-xs font-button font-semibold ${tone}`}>
                       <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dot}`} aria-hidden="true" />
-                      {noShow ? 'Cancelled · No Show' : cancelled ? 'Cancelled' : finished ? 'Trip Completed' : 'Active Enquiry'}
+                      {cancelled
+                        ? (enquiry.cancelled_at
+                            ? `${noShow ? 'No Show · ' : ''}Cancelled on ${formatDate(enquiry.cancelled_at, { day: 'numeric', month: 'short', year: 'numeric' })}`
+                            : (noShow ? 'No Show' : 'Cancelled'))
+                        : finished ? 'Trip Completed' : 'Active Enquiry'}
                     </p>
                   );
                 })()}

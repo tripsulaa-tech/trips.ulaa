@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { WhatsAppIcon } from '../../components/icons/WhatsAppIcon';
 import {
-  XCircle,
   ChatCircle as MessageCircle,
   CaretDown as ChevronDown,
   CurrencyInr as IndianRupee,
@@ -13,7 +12,6 @@ import {
   CalendarDot as CalendarClock,
   Briefcase,
   Buildings as Building2,
-  Package,
   CalendarBlank as CalendarDays,
   Bird,
   Baby,
@@ -33,7 +31,6 @@ import type { Enquiry, UpcomingTrip } from '../../types/types-index';
 import { formatDate, formatTime, formatPrice, getWhatsAppLink } from '../../utils/utils-index';
 import { isPremiumPackage } from '../../utils/tripOptions';
 import {
-  PACKAGE_CONFIG,
   SOURCE_CONFIG,
   listStatusBadge, nextManualAction,
   closedReasonLabel, canSetFollowUp, followUpStatus,
@@ -149,9 +146,9 @@ export default function AdminEnquiriesMobileCards({
                 className="flex-1 min-w-0 flex flex-col text-left py-2.5 pr-1"
               >
                 <div className="w-full flex items-start justify-between gap-3">
-                  <p className="font-medium text-sm text-dark flex items-center gap-1.5 min-w-0">
+                  <p className="font-medium text-sm text-dark flex flex-wrap items-center gap-x-1.5 gap-y-1 min-w-0 flex-1">
                     <span className="text-dark-muted text-xs font-normal shrink-0">#{idx + 1}</span>
-                    <span className="truncate min-w-0">{e.full_name}</span>
+                    <span className="min-w-0 max-w-full break-words [overflow-wrap:anywhere]">{e.full_name}</span>
                     <OwnershipChip id={e.id} />
                     {e.package_type === 'early_bird' && (
                       <span
@@ -159,11 +156,6 @@ export default function AdminEnquiriesMobileCards({
                         className="inline-flex items-center gap-0.5 text-2xs font-button font-semibold px-1.5 py-0.5 rounded-md bg-purple-100 text-purple-700 shrink-0"
                       >
                         <Bird size={11}  aria-hidden="true" />
-                      </span>
-                    )}
-                    {e.cancelled_at && (
-                      <span className={`inline-flex items-center gap-0.5 text-2xs font-button font-semibold px-1.5 py-0.5 rounded-md shrink-0 ${e.is_no_show ? 'bg-orange-100 text-orange-700' : 'bg-danger-bg text-danger-fg'}`}>
-                        <XCircle size={9}  aria-hidden="true" /> {e.is_no_show ? 'No Show' : 'Cancelled'}
                       </span>
                     )}
                     {!e.trip_id && !activeGroup && (
@@ -174,6 +166,10 @@ export default function AdminEnquiriesMobileCards({
                         <MessageCircle size={9}  aria-hidden="true" /> General
                       </span>
                     )}
+                    <span title={closedReasonLabel(e) ? `Booking Journey: ${jb.label} - ${closedReasonLabel(e)}` : `Booking Journey: ${jb.label}`} className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${jb.color}`}>
+                      <jb.icon size={12} className="shrink-0" aria-hidden="true" />
+                      {jb.label}
+                    </span>
                   </p>
                   <div className="flex items-center gap-2 shrink-0">
                     {followUpStatus(e)?.isDue && (
@@ -186,10 +182,6 @@ export default function AdminEnquiriesMobileCards({
                         <CalendarClock size={12} className="shrink-0" aria-hidden="true" />
                       </span>
                     )}
-                    <span title={closedReasonLabel(e) ? `Booking Journey: ${jb.label} - ${closedReasonLabel(e)}` : `Booking Journey: ${jb.label}`} className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${jb.color}`}>
-                      <jb.icon size={12} className="shrink-0" aria-hidden="true" />
-                      {jb.label}
-                    </span>
                     <ChevronDown size={16} className={`text-dark-muted transition-transform ${isOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
                   </div>
                 </div>
@@ -240,123 +232,91 @@ export default function AdminEnquiriesMobileCards({
 
               {isOpen && (
                 <div className="px-4 pb-4 pt-1 border-t border-background-warm space-y-3">
-                  <div className="grid grid-cols-2 gap-x-3 gap-y-3 pt-3 pb-3 border-b border-background-warm">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      {e.phone ? (
-                        <a
-                          href={`tel:${e.phone}`}
-                          title={`Call ${e.full_name}`}
-                          aria-label={`Call ${e.full_name}`}
-                          className="w-9 h-9 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0 hover:bg-primary hover:text-white transition-colors"
-                          onClick={ev => ev.stopPropagation()}
-                        >
-                          <PhoneIcon size={15} aria-hidden="true" />
-                        </a>
-                      ) : (
-                        <span className="w-9 h-9 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
-                          <PhoneIcon size={15} aria-hidden="true" />
+                  {/* 1. Quick contact — phone shown ONCE (the old Phone +
+                      WhatsApp tiles printed the same number twice). Call and
+                      WhatsApp are one-tap; Email only appears when a real
+                      address exists. */}
+                  <div className="grid grid-cols-2 gap-2 pt-3">
+                    {e.phone && (
+                      <a
+                        href={`tel:${e.phone}`}
+                        aria-label={`Call ${e.full_name}`}
+                        onClick={ev => ev.stopPropagation()}
+                        className="flex items-center gap-2.5 min-w-0 rounded-md bg-primary/10 text-primary px-3 py-2.5 hover:bg-primary hover:text-white transition-colors"
+                      >
+                        <PhoneIcon size={16} className="shrink-0" aria-hidden="true" />
+                        <span className="min-w-0">
+                          <span className="block text-2xs opacity-80">Call</span>
+                          <span className="block text-sm font-medium truncate">{e.phone}</span>
                         </span>
-                      )}
-                      <div className="min-w-0">
-                        <p className="text-dark-muted text-xs">Phone</p>
-                        <p className="text-dark text-sm truncate">{e.phone}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      {realEmail(e.email) ? (
-                        <a
-                          href={`mailto:${realEmail(e.email)}`}
-                          title={`Email ${e.full_name}`}
-                          aria-label={`Email ${e.full_name}`}
-                          className="w-9 h-9 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0 hover:bg-primary hover:text-white transition-colors"
-                          onClick={ev => ev.stopPropagation()}
-                        >
-                          <EnvelopeSimple size={15} aria-hidden="true" />
-                        </a>
-                      ) : (
-                        <span className="w-9 h-9 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
-                          <EnvelopeSimple size={15} aria-hidden="true" />
+                      </a>
+                    )}
+                    {e.phone && (
+                      <a
+                        href={getWhatsAppLink(e.phone, `Hi ${e.full_name.trim().split(/\s+/)[0]}, following up on your ${e.trip_title ? `${e.trip_title} ` : ''}enquiry with Ulaa - `)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Message ${e.full_name} on WhatsApp`}
+                        onClick={ev => ev.stopPropagation()}
+                        className="flex items-center gap-2.5 min-w-0 rounded-md bg-primary/10 text-primary px-3 py-2.5 hover:bg-primary hover:text-white transition-colors"
+                      >
+                        <WhatsAppGlyph size={16} />
+                        <span className="min-w-0">
+                          <span className="block text-2xs opacity-80">WhatsApp</span>
+                          <span className="block text-sm font-medium">Message</span>
                         </span>
-                      )}
-                      <div className="min-w-0">
-                        <p className="text-dark-muted text-xs">Email</p>
-                        <p className="text-dark text-sm truncate">{realEmail(e.email) || 'No email'}</p>
-                      </div>
-                    </div>
+                      </a>
+                    )}
+                    {realEmail(e.email) && (
+                      <a
+                        href={`mailto:${realEmail(e.email)}`}
+                        aria-label={`Email ${e.full_name}`}
+                        onClick={ev => ev.stopPropagation()}
+                        className="col-span-2 flex items-center gap-2.5 min-w-0 rounded-md bg-primary/10 text-primary px-3 py-2.5 hover:bg-primary hover:text-white transition-colors"
+                      >
+                        <EnvelopeSimple size={16} className="shrink-0" aria-hidden="true" />
+                        <span className="min-w-0">
+                          <span className="block text-2xs opacity-80">Email</span>
+                          <span className="block text-sm font-medium truncate">{realEmail(e.email)}</span>
+                        </span>
+                      </a>
+                    )}
                   </div>
 
+                  {/* 2. Details — Trip + Source/Date always; Age, City and
+                      Food only when actually filled in (no "-" rows).
+                      Package/Solo/Group already live on the collapsed card. */}
                   <div className="divide-y divide-background-warm">
-                    {/* Trip (3.8) — spelled out explicitly, including
-                        the no-trip case, instead of only being
-                        inferable from which Trip filter group the
-                        admin happens to be scoped to. */}
-                    <div className="grid grid-cols-2 gap-x-3 gap-y-3 py-3">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-9 h-9 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
-                          <Briefcase size={15}  aria-hidden="true" />
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-dark-muted text-xs">Trip</p>
-                          <p className="text-dark text-sm truncate">
-                            {e.trip_id ? e.trip_title : (
-                              <span className="text-dark-muted italic">
-                                {isGeneralContactMessage(e) ? 'None - Contact Us message' : 'None - logged without a trip'}
-                              </span>
-                            )}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-9 h-9 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
-                          <User size={15}  aria-hidden="true" />
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-dark-muted text-xs">Age</p>
-                          <p className="text-dark text-sm truncate">{e.age ?? '-'}</p>
-                        </div>
+                    <div className="flex items-start gap-2.5 py-3 min-w-0">
+                      <span className="w-9 h-9 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
+                        <Briefcase size={15} aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-dark-muted text-xs">Trip</p>
+                        <p className="text-dark text-sm break-words">
+                          {e.trip_id ? e.trip_title : (
+                            <span className="text-dark-muted italic">
+                              {isGeneralContactMessage(e) ? 'None - Contact Us message' : 'None - logged without a trip'}
+                            </span>
+                          )}
+                        </p>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-x-3 gap-y-3 py-3">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span className="w-9 h-9 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
-                          <Building2 size={15}  aria-hidden="true" />
+                          <CalendarDays size={15} aria-hidden="true" />
                         </span>
                         <div className="min-w-0">
-                          <p className="text-dark-muted text-xs">City</p>
-                          <p className="text-dark text-sm truncate">{e.city || '-'}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-9 h-9 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
-                          <FoodMark type={e.food_preference === 'veg' || e.food_preference === 'non_veg' ? e.food_preference : 'not_set'} size={12} />
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-dark-muted text-xs">Food Preference</p>
-                          <p className={`text-sm truncate flex items-center gap-1 ${
-                            e.food_preference === 'veg' ? 'text-success-fg font-medium' : e.food_preference === 'non_veg' ? 'text-danger-fg font-medium' : 'text-dark'
-                          }`}>
-                            {(e.food_preference === 'veg' || e.food_preference === 'non_veg') && <FoodMark type={e.food_preference} size={11} />}
-                            {e.food_preference === 'veg' ? 'Veg' : e.food_preference === 'non_veg' ? 'Non-veg' : '-'}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-x-3 gap-y-3 py-3">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-9 h-9 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
-                          <CalendarDays size={15}  aria-hidden="true" />
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-dark-muted text-xs">Date &amp; Time</p>
+                          <p className="text-dark-muted text-xs">Enquired</p>
                           <p className="text-dark text-sm truncate">{formatDate(e.created_at, { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                           <p className="text-dark-muted text-xs truncate">{formatTime(e.created_at)}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span className="w-9 h-9 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
-                          <Globe size={15}  aria-hidden="true" />
+                          <Globe size={15} aria-hidden="true" />
                         </span>
                         <div className="min-w-0">
                           <p className="text-dark-muted text-xs">Source</p>
@@ -365,39 +325,45 @@ export default function AdminEnquiriesMobileCards({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-x-3 gap-y-3 py-3 items-center">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-9 h-9 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
-                          {e.package_type === 'early_bird' ? <Bird size={15}  aria-hidden="true" /> : <Package size={15}  aria-hidden="true" />}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-dark-muted text-xs">Package</p>
-                          <p className="text-dark text-sm truncate">
-                            {e.package_name ? <span className={`font-semibold ${isPremiumPackage(e.package_name) ? 'premium-gold-text' : 'text-primary'}`}>{e.package_name}</span> : null}
-                            {e.package_name ? <span className="text-dark-muted text-xs"> · {PACKAGE_CONFIG[e.package_type || 'normal'].label}</span> : PACKAGE_CONFIG[e.package_type || 'normal'].label}
-                          </p>
-                        </div>
-                      </div>
-                      {e.phone && (
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <a
-                            href={getWhatsAppLink(e.phone, `Hi ${e.full_name.trim().split(/\s+/)[0]}, following up on your ${e.trip_title ? `${e.trip_title} ` : ''}enquiry with Ulaa - `)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            title={`Message ${e.full_name} on WhatsApp`}
-                            aria-label={`Message ${e.full_name} on WhatsApp`}
-                            className="w-9 h-9 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0 hover:bg-primary hover:text-white transition-colors"
-                            onClick={ev => ev.stopPropagation()}
-                          >
-                            <WhatsAppGlyph size={15} />
-                          </a>
-                          <div className="min-w-0">
-                            <p className="text-dark-muted text-xs">WhatsApp</p>
-                            <p className="text-dark text-sm truncate">{e.phone}</p>
+                    {(e.age != null || e.city || e.food_preference === 'veg' || e.food_preference === 'non_veg') && (
+                      <div className="grid grid-cols-2 gap-x-3 gap-y-3 py-3">
+                        {e.age != null && (
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="w-9 h-9 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
+                              <User size={15} aria-hidden="true" />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-dark-muted text-xs">Age</p>
+                              <p className="text-dark text-sm truncate">{e.age}</p>
+                            </div>
                           </div>
-                        </div>
-                      )}
-                    </div>
+                        )}
+                        {e.city && (
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="w-9 h-9 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
+                              <Building2 size={15} aria-hidden="true" />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-dark-muted text-xs">City</p>
+                              <p className="text-dark text-sm truncate">{e.city}</p>
+                            </div>
+                          </div>
+                        )}
+                        {(e.food_preference === 'veg' || e.food_preference === 'non_veg') && (
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="w-9 h-9 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
+                              <FoodMark type={e.food_preference} size={12} />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-dark-muted text-xs">Food</p>
+                              <p className={`text-sm truncate ${e.food_preference === 'veg' ? 'text-success-fg font-medium' : 'text-danger-fg font-medium'}`}>
+                                {e.food_preference === 'veg' ? 'Veg' : 'Non-veg'}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {/* Payment summary — desktop's table has a whole clickable
@@ -452,7 +418,7 @@ export default function AdminEnquiriesMobileCards({
                     </div>
                   )}
 
-                  {can('payments') && paymentFilterKey(e) === 'partial' && paymentBalance(e) != null && (
+                  {can('payments') && !e.cancelled_at && paymentFilterKey(e) === 'partial' && paymentBalance(e) != null && (
                     <div className="bg-warning-bg rounded-md px-3 py-2">
                       <p className="text-warning-fg text-xs font-medium">Balance due: {formatPrice(paymentBalance(e)!)}</p>
                     </div>

@@ -225,7 +225,7 @@ export default function AdminEnquiriesDesktopTable({
                       title="Open Full CRM Page"
                     >
                       <p className="font-medium text-dark group-hover:text-primary transition-colors flex flex-wrap items-center gap-1.5 min-w-0">
-                        <span className="truncate min-w-0 max-w-full">{e.full_name}</span>
+                        <span className="min-w-0 max-w-full break-words [overflow-wrap:anywhere]">{e.full_name}</span>
                         <OwnershipChip id={e.id} />
                         {e.has_child_addon && (
                           <span
