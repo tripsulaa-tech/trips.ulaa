@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   CheckCircle, ClockCounterClockwise, MagnifyingGlass, PencilSimple, Plus, Prohibit, Trash,
 } from '@phosphor-icons/react';
@@ -57,6 +58,25 @@ const STATUS_STYLE = {
 
 const COLUMNS = 'xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_11rem_12.5rem] xl:items-center xl:gap-4';
 
+interface Workload {
+  user_id: string;
+  trip_id: string;
+  trip_title: string | null;
+  handled_open: number;
+  handled_total: number;
+  referred: number;
+}
+
+// Trips each salesperson is working on: enquiries they handle and bookings credited to their referral code.
+async function fetchWorkload(): Promise<Record<string, Workload[]>> {
+  const { data, error } = await supabase.rpc('admin_salesperson_workload');
+  // Before add_admin_take_and_sales_workload.sql has been run, the list still works.
+  if (error) return {};
+  const byPerson: Record<string, Workload[]> = {};
+  for (const r of data as Workload[]) (byPerson[r.user_id] ??= []).push(r);
+  return byPerson;
+}
+
 const ICON_BUTTON = 'h-9 min-w-9 px-2 inline-flex items-center justify-center gap-1.5 rounded-md text-sm font-button font-semibold text-primary hover:bg-background-warm active:bg-background-warm disabled:opacity-50 transition-colors';
 
 async function fetchLastActive(): Promise<Record<string, string>> {
@@ -80,14 +100,15 @@ export default function AdminSalespeople() {
   const [unadded, setUnadded] = useState<string[]>([]);
   const [viewing, setViewing] = useState<Salesperson | null>(null);
   const [lastActive, setLastActive] = useState<Record<string, string>>({});
+  const [workload, setWorkload] = useState<Record<string, Workload[]>>({});
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
   const [limit, setLimit] = useState(PAGE);
   const [editing, setEditing] = useState<{ id: string; name: string; phone: string; address: string; aadhaar: string; last4: string | null } | null>(null);
 
   const load = () =>
-    Promise.all([fetchSalespeople(), fetchUnadded(), fetchLastActive()])
-      .then(([rows, logins, seen]) => { setPeople(rows); setUnadded(logins); setLastActive(seen); setLoadError(false); })
+    Promise.all([fetchSalespeople(), fetchUnadded(), fetchLastActive(), fetchWorkload()])
+      .then(([rows, logins, seen, work]) => { setPeople(rows); setUnadded(logins); setLastActive(seen); setWorkload(work); setLoadError(false); })
       .catch(err => { console.error(err); setLoadError(true); })
       .finally(() => setLoading(false));
 
@@ -194,6 +215,7 @@ export default function AdminSalespeople() {
                 {matches.slice(0, limit).map(p => {
                   const status = statusOf(p);
                   const seen = lastActive[p.user_id];
+                  const trips = workload[p.user_id] ?? [];
                   return (
                     <li key={p.id} className={`${COLUMNS} flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 hover:bg-background/60 transition-colors`}>
                       <div className="flex flex-1 items-center gap-3 min-w-0">
@@ -230,6 +252,25 @@ export default function AdminSalespeople() {
                           { label: p.active ? 'Disable access' : 'Enable access', icon: p.active ? Prohibit : CheckCircle, onClick: () => void toggle(p) },
                           { label: 'Remove', icon: Trash, danger: true, onClick: () => void remove(p) },
                         ]} />
+                      </div>
+
+                      <div className="order-last w-full xl:col-span-4 pl-[3.25rem] text-xs">
+                        {trips.length === 0 ? (
+                          <p className="text-dark-muted">Not working on any trip yet.</p>
+                        ) : (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-medium text-dark-muted">Working on</span>
+                            {trips.map(t => (
+                              <Link key={t.trip_id} to={`/admin/enquiries?trip=${t.trip_id}`}
+                                title={`${t.handled_open} open and ${t.handled_total} handled in total, ${t.referred} referred`}
+                                className="inline-flex items-center gap-1 rounded-md bg-background-warm px-2 py-0.5 font-button font-semibold text-dark hover:bg-stone-200">
+                                <span className="truncate max-w-[14rem]">{t.trip_title ?? 'Trip'}</span>
+                                <span className="tabular-nums text-primary">{t.handled_open} open</span>
+                                {t.referred > 0 && <span className="tabular-nums text-success-fg">· {t.referred} referred</span>}
+                              </Link>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </li>
                   );

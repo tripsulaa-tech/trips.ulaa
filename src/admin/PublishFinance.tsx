@@ -42,7 +42,7 @@ export default function PublishFinance({
     setMessage(
       error?.message ??
         (final
-          ? 'Finalised. Review payouts in Referrals & earnings.'
+          ? 'Finalised. Review payouts in Referral Payouts.'
           : 'Estimate published.'),
     );
     setBusy(false);

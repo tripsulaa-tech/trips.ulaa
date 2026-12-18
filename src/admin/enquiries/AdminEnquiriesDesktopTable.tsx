@@ -31,6 +31,7 @@ import {
 import type { EnquirySortKey } from './useEnquiryFilters';
 import { realEmail } from '../../utils/placeholderEmail';
 import { usePermissions } from '../../context/useAuth';
+import OwnershipChip from './OwnershipChip';
 
 interface AdminEnquiriesDesktopTableProps {
   // Data for the current page
@@ -225,6 +226,7 @@ export default function AdminEnquiriesDesktopTable({
                     >
                       <p className="font-medium text-dark group-hover:text-primary transition-colors flex flex-wrap items-center gap-1.5 min-w-0">
                         <span className="truncate min-w-0 max-w-full">{e.full_name}</span>
+                        <OwnershipChip id={e.id} />
                         {e.has_child_addon && (
                           <span
                             title="A Child Fare add-on has been added to this booking"

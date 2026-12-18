@@ -65,13 +65,14 @@ const NAV_ITEM_DEFS: Record<string, AdminNavItemDef> = {
   Travellers: { to: '/admin/travellers', icon: AddressBook },
   Reports: { to: '/admin/reports', icon: BarChart3 },
   Salespeople: { to: '/admin/salespeople', icon: UserPlus },
+  'Referral Payouts': { to: '/admin/referrals', icon: Coins },
   'Logo Studio': { to: '/admin/logo-studio', icon: Swatches },
   Games: { to: '/admin/games', icon: GameController },
 };
 
 // Sidebar layout, grouped by default: "Dashboard" stays a standalone link at
-// the top, and everything else sits under a small always-visible section
-// label (TRIPS, CUSTOMERS, ...) so the list stays easy to scan. The admin can still drag
+// the top, and everything else sits under a section (TRIPS, CUSTOMERS, ...).
+// For admins the sections fold away and remember whether each is open. The admin can still drag
 // any item to reorder it, or into a different section — the groups themselves
 // (names/icons/order) are fixed, only which items sit where is remembered.
 interface NavGroupDef {
@@ -88,7 +89,7 @@ const DEFAULT_TOP_ITEMS = ['Dashboard'];
 const NAV_GROUPS: NavGroupDef[] = [
   { id: 'trips', label: 'Trips', items: ['Upcoming Trips', 'Completed Trips', 'Trip Leaders', 'Travel Cards'] },
   { id: 'customers', label: 'Customers', items: ['Enquiries', 'Waitlist', 'Travellers'] },
-  { id: 'business', label: 'Business', items: ['Trip Finance', 'Reports', 'Salespeople'] },
+  { id: 'business', label: 'Business', items: ['Trip Finance', 'Reports', 'Salespeople', 'Referral Payouts'] },
   { id: 'website', label: 'Website', items: ['Home Page', 'About Page', 'Games', 'Logo Studio'] },
 ];
 
@@ -160,6 +161,27 @@ function saveNavOrder(order: NavOrder, role: AdminRole | null) {
   } catch {
     // Storage unavailable (private browsing, etc.) — order still works for
     // this session, it just won't persist.
+  }
+}
+
+// Which sidebar sections (admins only) are open. Every section stays as the
+// person left it, open or closed, until they change it themselves.
+const NAV_OPEN_KEY = 'admin-sidebar-open-sections';
+
+function readOpenSections(): string[] | null {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(NAV_OPEN_KEY) ?? 'null');
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeOpenSections(ids: string[]) {
+  try {
+    window.localStorage.setItem(NAV_OPEN_KEY, JSON.stringify(ids));
+  } catch {
+    // Storage unavailable — sections still open and close for this session.
   }
 }
 
@@ -258,6 +280,27 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
     }
   }, []);
   const [navOrder, setNavOrder] = useState<NavOrder>(() => loadNavOrder(role));
+
+  // Admins get foldable sections. A sales login has only a
+  // handful of links, so its sections stay open.
+  const { pathname } = useLocation();
+  const foldable = role !== 'sales';
+  const activeSection = NAV_GROUPS.find(g =>
+    (navOrder.groups[g.id] ?? []).some(label => {
+      const { to } = NAV_ITEM_DEFS[label];
+      return pathname === to || pathname.startsWith(`${to}/`);
+    }),
+  )?.id ?? null;
+  // Sections stay open or closed as the person left them. The one holding the
+  // current page is opened on arrival if it was closed, so the page is visible;
+  // it can still be closed by hand and stays closed while on that page.
+  const [openSections, setOpenSections] = useState<string[]>(() => {
+    const saved = readOpenSections() ?? [];
+    return activeSection && !saved.includes(activeSection) ? [...saved, activeSection] : saved;
+  });
+  useEffect(() => { writeOpenSections(openSections); }, [openSections]);
+  const toggleSection = (id: string) =>
+    setOpenSections(prev => (prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]));
 
   const [draggedLabel, setDraggedLabel] = useState<string | null>(null);
   // Every row (item, plus each section's end-of-list drop slot) registers its
@@ -463,20 +506,26 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
         ref={navRef}
         onScroll={e => writeNavScroll(e.currentTarget.scrollTop)}
         className={`flex-1 space-y-0.5 overflow-y-auto app-scroll ${collapsed ? 'px-2' : 'px-4'}`}>
-        {role === 'sales' && (
-          <NavLink to="/admin/sales-desk" title="Sales Desk" aria-label="Sales Desk"
-            onClick={e => { guardNavigate?.(e, onNavigate); if (!e.defaultPrevented) onNavigate(); }}
-            className={({ isActive }) => `flex items-center rounded-md font-medium gap-3 py-3 ${collapsed ? 'justify-center' : 'px-3 ml-5'} ${isActive ? 'bg-primary text-white' : 'text-dark hover:bg-background-warm'}`}>
-            <CalendarCheck size={20} />{!collapsed && 'Sales Desk'}
-          </NavLink>
-        )}
-          <NavLink to="/admin/referrals" title="Referrals & earnings" aria-label="Referrals & earnings"
-            onClick={e => { guardNavigate?.(e, onNavigate); if (!e.defaultPrevented) onNavigate(); }}
-            className={({ isActive }) => `flex items-center rounded-md font-medium gap-3 py-3 ${collapsed ? 'justify-center' : 'px-3 ml-5'} ${isActive ? 'bg-primary text-white' : 'text-dark hover:bg-background-warm'}`}>
-            <CalendarCheck size={20} />{!collapsed && 'Referrals & earnings'}
-          </NavLink>
         {/* Ungrouped items (Dashboard by default). */}
         {navOrder.top.map(label => renderRow(label, 'top'))}
+
+        {role === 'sales' && (() => {
+          const links = [{ to: '/admin/sales-desk', label: 'Daily Desk', Icon: CalendarCheck }, { to: '/admin/referrals', label: 'My Earnings', Icon: Coins }];
+          return (
+            <div role="group" aria-label="Sales" className={collapsed ? 'pt-1.5 mt-1.5 border-t border-background-warm space-y-0.5' : roomy ? 'pt-5' : 'pt-2.5'}>
+              {!collapsed && <p className={`${roomy ? 'px-3 pb-2 text-xs' : 'px-2.5 pb-1 text-[10px]'} font-semibold uppercase tracking-[0.14em] text-dark-muted`}>Sales</p>}
+              <div className="space-y-0.5">
+                {links.map(({ to, label, Icon }) => (
+                  <NavLink key={to} to={to} title={label} aria-label={label}
+                    onClick={e => { guardNavigate?.(e, onNavigate); if (!e.defaultPrevented) onNavigate(); }}
+                    className={({ isActive }) => `flex items-center rounded-md font-medium gap-3 ${roomy ? 'py-3' : 'py-2'} ${collapsed ? 'justify-center' : 'px-3 ml-5'} ${isActive ? 'bg-primary text-white' : 'text-dark hover:bg-background-warm'}`}>
+                    <Icon size={20} />{!collapsed && label}
+                  </NavLink>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
 
         {NAV_GROUPS.map(group => {
           const items = navOrder.groups[group.id] ?? [];
@@ -495,25 +544,43 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
             );
           }
 
+          // While an item is being dragged every section opens, so it can be dropped into any of them.
+          const expanded = !foldable || openSections.includes(group.id) || draggedLabel !== null;
+          const headingClass = `${roomy ? 'px-3 pb-2 text-xs' : 'px-2.5 pb-1 text-[10px]'} font-semibold uppercase tracking-[0.14em] text-dark-muted`;
+
           return (
-            <div key={group.id} role="group" aria-labelledby={`admin-nav-group-${group.id}`} className={roomy ? 'pt-5' : 'pt-2.5'}>
-              <p
-                id={`admin-nav-group-${group.id}`}
-                className={`${roomy ? 'px-3 pb-2 text-xs' : 'px-2.5 pb-1 text-[10px]'} font-semibold uppercase tracking-[0.14em] text-dark-muted`}
-              >
-                {group.label}
-              </p>
-              <div className="space-y-0.5">
-                {items.map(label => renderRow(label, group.id))}
-                {/* End-of-section drop slot — lets an item be dropped at the
-                    bottom of (or into an empty) section while dragging. */}
-                {draggedLabel && (
-                  <div
-                    ref={el => { if (el) rowsRef.current.set(`__END_${group.id}__`, { el, target: { list: group.id } }); else rowsRef.current.delete(`__END_${group.id}__`); }}
-                    className="h-8 rounded-md border-2 border-dashed border-primary/30"
-                  />
-                )}
-              </div>
+            <div key={group.id} role="group" aria-labelledby={`admin-nav-group-${group.id}`} className={foldable ? (roomy ? 'pt-2' : 'pt-1') : roomy ? 'pt-5' : 'pt-2.5'}>
+              {foldable ? (
+                <button
+                  type="button"
+                  id={`admin-nav-group-${group.id}`}
+                  aria-expanded={expanded}
+                  aria-controls={`admin-nav-items-${group.id}`}
+                  onClick={() => toggleSection(group.id)}
+                  className={`w-full flex items-center justify-between gap-2 rounded-md ${roomy ? 'px-3 py-2.5 text-xs' : 'px-2.5 py-1.5 text-[11px]'} font-semibold uppercase tracking-[0.14em] transition-colors hover:bg-background-warm hover:text-primary ${expanded ? 'text-dark' : 'text-dark-muted'}`}
+                >
+                  <span>{group.label}</span>
+                  <span className="flex items-center gap-1.5">
+                    {!expanded && <span className="tabular-nums font-medium tracking-normal opacity-70">{items.length}</span>}
+                    <ChevronDown size={roomy ? 16 : 14} aria-hidden="true" className={`transition-transform ${expanded ? 'rotate-180' : ''}`} />
+                  </span>
+                </button>
+              ) : (
+                <p id={`admin-nav-group-${group.id}`} className={headingClass}>{group.label}</p>
+              )}
+              {expanded && (
+                <div id={`admin-nav-items-${group.id}`} className="space-y-0.5">
+                  {items.map(label => renderRow(label, group.id))}
+                  {/* End-of-section drop slot — lets an item be dropped at the
+                      bottom of (or into an empty) section while dragging. */}
+                  {draggedLabel && (
+                    <div
+                      ref={el => { if (el) rowsRef.current.set(`__END_${group.id}__`, { el, target: { list: group.id } }); else rowsRef.current.delete(`__END_${group.id}__`); }}
+                      className="h-8 rounded-md border-2 border-dashed border-primary/30"
+                    />
+                  )}
+                </div>
+              )}
             </div>
           );
         })}

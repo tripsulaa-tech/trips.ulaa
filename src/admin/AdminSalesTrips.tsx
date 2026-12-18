@@ -1,7 +1,9 @@
 import { supabase } from '../services/supabase';
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   FilePdf,
+  UserPlus,
   ShareNetwork,
   WhatsappLogo,
   CalendarBlank,
@@ -65,7 +67,28 @@ function shareMessage(trip: UpcomingTrip, price: number | null | undefined, code
 
 export default function AdminSalesTrips() {
   const toast = useToast();
+  const navigate = useNavigate();
   const [code, setCode] = useState('');
+  // Open enquiries per trip, and how many of them this salesperson is handling.
+  const [pipeline, setPipeline] = useState<Record<string, { open: number; mine: number }>>({});
+  useEffect(() => {
+    void (async () => {
+      const { data } = await supabase.from('sales_enquiries').select('id, trip_id')
+        .in('journey_stage', ['new_enquiry', 'contacted']).is('cancelled_at', null).limit(1000);
+      const rows = (data ?? []) as { id: string; trip_id: string | null }[];
+      if (!rows.length) return;
+      const { data: own } = await supabase.rpc('enquiry_ownership', { p_ids: rows.map(r => r.id) });
+      const mine = new Set(((own ?? []) as { id: string; mine: boolean }[]).filter(o => o.mine).map(o => o.id));
+      const next: Record<string, { open: number; mine: number }> = {};
+      for (const r of rows) {
+        if (!r.trip_id) continue;
+        const t = (next[r.trip_id] ??= { open: 0, mine: 0 });
+        t.open += 1;
+        if (mine.has(r.id)) t.mine += 1;
+      }
+      setPipeline(next);
+    })();
+  }, []);
   useEffect(() => {
     supabase.rpc('my_referral_code').then(({ data }) => { if (data) setCode(data); });
   }, []);
@@ -223,29 +246,33 @@ export default function AdminSalesTrips() {
                   </div>
                 )}
 
-                <div className="flex gap-2">
+                {!!pipeline[trip.id]?.open && (
+                  <button type="button" onClick={() => navigate(`/admin/enquiries?trip=${trip.id}`)}
+                    className="self-start rounded-md bg-background-warm px-2.5 py-1 text-xs font-button font-semibold text-dark hover:bg-stone-200">
+                    {pipeline[trip.id].open} open enquir{pipeline[trip.id].open === 1 ? 'y' : 'ies'} · {pipeline[trip.id].mine} yours
+                  </button>
+                )}
+
+                <div className="grid grid-cols-2 gap-2">
                   <a
                     href={code ? `https://wa.me/?text=${encodeURIComponent(shareMessage(trip, activePrice, code))}` : undefined}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 flex"
+                    className="flex"
                   >
                     <Button variant="primary" size="sm" disabled={!code} className="flex-1 whitespace-nowrap !px-3">
                       <WhatsappLogo size={16} aria-hidden="true" /> WhatsApp
                     </Button>
                   </a>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="flex-1 whitespace-nowrap !px-3"
-                    onClick={() => void sendItinerary(trip)}
-                    loading={pdfTripId === trip.id}
-                    disabled={pdfTripId !== null}
-                  >
-                    <FilePdf size={16} aria-hidden="true" /> Itinerary PDF
+                  <Button variant="outline" size="sm" className="whitespace-nowrap !px-3" disabled={!code} onClick={() => void shareTrip(trip, activePrice)} title="Share this trip with your referral link">
+                    <ShareNetwork size={16} aria-hidden="true" /> Share link
                   </Button>
-                  <Button variant="outline" size="sm" className="shrink-0 !px-3" disabled={!code} onClick={() => void shareTrip(trip, activePrice)} aria-label="Share trip" title="Share trip">
-                    <ShareNetwork size={16} aria-hidden="true" />
+                  <Button variant="outline" size="sm" className="whitespace-nowrap !px-3" onClick={() => navigate('/admin/enquiries', { state: { addForTrip: trip.id } })}>
+                    <UserPlus size={16} aria-hidden="true" /> Add enquiry
+                  </Button>
+                  <Button variant="outline" size="sm" className="whitespace-nowrap !px-3" onClick={() => void sendItinerary(trip)}
+                    loading={pdfTripId === trip.id} disabled={pdfTripId !== null}>
+                    <FilePdf size={16} aria-hidden="true" /> Itinerary PDF
                   </Button>
                 </div>
               </li>

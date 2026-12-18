@@ -10,6 +10,9 @@ import {
   CONTACT_OUTCOME_CONFIG, CONTACT_OUTCOME_OPTIONS, NOT_INTERESTED_REASON_OPTIONS,
 } from './AdminEnquiryCommon';
 import type { ClosedReason, ContactOutcome, Enquiry } from '../../types/types-index';
+import { getSessionRole } from '../../context/permissions';
+import { CLAIM_SOURCES, CLAIM_WHEN, useOwnership } from './ownership';
+import type { ClaimInput } from './ownership';
 import { inputClass } from './AdminEnquiriesShared';
 
 export interface ContactOutcomeResult {
@@ -18,6 +21,7 @@ export interface ContactOutcomeResult {
   followUpAt: string;
   followUpTime: string;
   closedReason: ClosedReason;
+  claim?: ClaimInput;
 }
 
 // The "Record Contact Outcome" popup — the one way a lead moves from New to
@@ -44,6 +48,11 @@ export default function ContactOutcomeModal({
   const [followUpAt, setFollowUpAt] = useState('');
   const [followUpTime, setFollowUpTime] = useState('');
   const [closedReason, setClosedReason] = useState<ClosedReason>('no_response');
+  const [claimSource, setClaimSource] = useState('');
+  const [claimWhen, setClaimWhen] = useState('');
+  const [claimNote, setClaimNote] = useState('');
+  const owner = useOwnership(target?.id);
+  const canClaim = getSessionRole() === 'sales' && !!owner && !owner.seller && !owner.pending && outcome !== 'not_interested';
 
   // Reset to a blank slate each time a different lead is opened — never
   // carry over a previous target's half-filled form. Only target?.id is
@@ -57,6 +66,9 @@ export default function ContactOutcomeModal({
     setFollowUpAt('');
     setFollowUpTime('');
     setClosedReason('no_response');
+    setClaimSource('');
+    setClaimWhen('');
+    setClaimNote('');
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only target?.id is read; reset values below are fixed constants, not derived from target
   }, [target?.id]);
 
@@ -79,7 +91,9 @@ export default function ContactOutcomeModal({
     onClose();
   };
 
-  const canSave = needsFollowUp ? !!followUpAt : true;
+  const claiming = canClaim && !!claimSource;
+  const claimOk = !claiming || (!!claimWhen && (claimSource !== 'Other' || claimNote.trim().length >= 3));
+  const canSave = (needsFollowUp ? !!followUpAt : true) && claimOk;
 
   return (
     <Modal isOpen={!!target} onClose={requestClose} title="Log Call Outcome" size="sm">
@@ -140,6 +154,23 @@ export default function ContactOutcomeModal({
             </div>
           )}
 
+          {canClaim && (
+            <div className="rounded-md bg-background-warm p-3 space-y-2">
+              <label htmlFor="co-claim-source" className="block text-sm font-medium text-dark">Did you bring this traveller?</label>
+              <Select inputId="co-claim-source" value={claimSource} placeholder="No, not my referral" onChange={setClaimSource}
+                options={CLAIM_SOURCES.map(v => ({ value: v, label: v }))} />
+              {claimSource && (
+                <>
+                  <Select inputId="co-claim-when" value={claimWhen} placeholder="When did they first reach you?" onChange={setClaimWhen}
+                    options={CLAIM_WHEN.map(v => ({ value: v, label: v }))} />
+                  <input className={inputClass} maxLength={200} value={claimNote} onChange={ev => setClaimNote(ev.target.value)}
+                    placeholder={claimSource === 'Other' ? 'Describe how (required)' : 'Add a note (optional)'} aria-label="Claim note" />
+                  <p className="text-2xs text-dark-muted">Sent to the admin for approval when you save.</p>
+                </>
+              )}
+            </div>
+          )}
+
           <div className="flex gap-3 pt-2">
             <Button variant="outline" size="md" className="flex-1" onClick={requestClose}>Cancel</Button>
             <Button
@@ -148,7 +179,7 @@ export default function ContactOutcomeModal({
               className="flex-1"
               disabled={!canSave}
               loading={saving}
-              onClick={() => onSave({ outcome, notes, followUpAt, followUpTime, closedReason })}
+              onClick={() => onSave({ outcome, notes, followUpAt, followUpTime, closedReason, claim: claiming ? { source: claimSource, when: claimWhen, note: claimNote } : undefined })}
             >
               Save
             </Button>

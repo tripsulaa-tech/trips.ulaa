@@ -22,6 +22,9 @@ import {
 } from '@phosphor-icons/react';
 import Button from '../../components/ui/Button';
 import AddFab from '../../components/ui/AddFab';
+import { getSessionRole } from '../../context/permissions';
+import { useToast } from '../../components/ui/useToast';
+import { shareTripReferral } from './shareReferral';
 import ActionsMenu from '../../components/ui/ActionsMenu';
 import type { ActionMenuItem } from '../../components/ui/ActionsMenu';
 import type { UpcomingTrip } from '../../types/types-index';
@@ -62,6 +65,10 @@ export default function AdminTripsTable({
   onAddTrip, onView, onCheckIn, onEdit, onDelete,
   onTogglePublish, onToggleComingSoon, onToggleHidePdf, onToggleBannerHasText, onToggleSpecialOfferPromo, onMoveTrip, onDownloadPdf,
 }: AdminTripsTableProps) {
+  const toast = useToast();
+  const shareLink = (trip: UpcomingTrip) => shareTripReferral(trip.slug, trip.title)
+    .then(r => { if (r === 'copied') toast.success('Referral link copied.'); })
+    .catch(err => toast.error((err as Error).message));
   const publishedCount = trips.filter(t => t.status === 'published').length;
   const comingSoonCount = trips.filter(t => t.status === 'coming_soon').length;
   const draftCount = trips.filter(t => t.status === 'draft').length;
@@ -91,6 +98,13 @@ export default function AdminTripsTable({
   // Labels name the action the click will perform (e.g. "Unpublish" on a
   // published trip), and the hover title keeps the longer explanation.
   const rowMenuItems = (trip: UpcomingTrip): ActionMenuItem[] => [
+    {
+      label: 'Share referral link',
+      icon: Eye,
+      hidden: getSessionRole() !== 'sales',
+      onClick: () => void shareLink(trip),
+      title: 'Share this trip with your personal referral link so enquiries are credited to you',
+    },
     {
       label: 'Preview page',
       icon: Eye,

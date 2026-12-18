@@ -82,6 +82,9 @@ export default function ActionsMenu({ items, disabled, label = 'Actions', varian
 
   useCloseOnOutsideClick(open, [buttonRef, menuRef], () => setOpen(false));
 
+  // Nothing to show: no button at all, instead of a menu that says it is empty.
+  if (visibleItems.length === 0) return null;
+
   return (
     <>
       <button
@@ -116,9 +119,6 @@ export default function ActionsMenu({ items, disabled, label = 'Actions', varian
           {/* A role can have nothing left to do on a row (e.g. a sales login on a
               booked enquiry: payments, invoices and cancellation are admin-only),
               so say so instead of showing an empty box. */}
-          {visibleItems.length === 0 && (
-            <p className="px-3 py-2 text-xs text-dark-muted">No actions available for this enquiry.</p>
-          )}
           {visibleItems.map((item, i) => {
             const prevItem = visibleItems[i - 1];
             const showDivider = item.danger && prevItem && !prevItem.danger;

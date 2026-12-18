@@ -2,13 +2,19 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { QRCodeCanvas } from 'qrcode.react';
 import AdminLayout from './AdminLayout';
+import Disclosure from '../components/ui/Disclosure';
+import AppSelect from '../components/ui/AppSelect';
 import { supabase } from '../services/supabase';
 import { SITE_ORIGIN } from '../constants/site';
+import { formatDate, formatTime } from '../utils/utils-index';
+import { useConfirm } from '../components/ui/useConfirm';
+import { useToast } from '../components/ui/useToast';
 import {
   action,
   card,
   field,
   money,
+  outlineBtn,
   primary,
   type Hub,
   type Credit,
@@ -39,7 +45,7 @@ function Links({ hub }: { hub: Hub }) {
           the enquiry form.
         </p>
         {hub.admin && (
-          <select
+          <AppSelect
             aria-label="Salesperson"
             className={field}
             value={code}
@@ -52,11 +58,11 @@ function Links({ hub }: { hub: Hub }) {
                   {t.name}
                 </option>
               ))}
-          </select>
+          </AppSelect>
         )}
         {slug ? (
           <>
-            <select
+            <AppSelect
               aria-label="Trip"
               className={field + ' w-full'}
               value={slug}
@@ -67,7 +73,7 @@ function Links({ hub }: { hub: Hub }) {
                   {t.title} · {t.date}
                 </option>
               ))}
-            </select>
+            </AppSelect>
             <p className="break-all text-dark-muted">{link}</p>
             <div className="flex flex-wrap gap-2">
               <button
@@ -170,7 +176,7 @@ function Review({
       }}
     >
       <div className="flex flex-wrap gap-2">
-        <select
+        <AppSelect
           className={field}
           value={operation}
           aria-label="Review action"
@@ -190,9 +196,9 @@ function Review({
           )}
           <option>Change credit</option>
           <option>Assign handler</option>
-        </select>
+        </AppSelect>
         {select && (
-          <select
+          <AppSelect
             required
             className={field}
             value={user}
@@ -210,7 +216,7 @@ function Review({
                   {t.name}
                 </option>
               ))}
-          </select>
+          </AppSelect>
         )}
         <input
           className={field + ' flex-auto'}
@@ -232,6 +238,555 @@ function Review({
     </form>
   );
 }
+const TODO = 'To do';
+const rowCard = 'bg-white text-dark shadow-card rounded-lg px-4 py-3 text-sm';
+const heading = 'text-sm font-semibold text-dark';
+const chipBase =
+  'inline-flex items-center rounded-md px-2 py-0.5 text-xs font-button font-semibold whitespace-nowrap ';
+const STATE_STYLE: Record<string, string> = {
+  Ready: 'bg-success-bg text-success-fg',
+  Paid: 'bg-info-bg text-info-fg',
+  Estimate: 'bg-warning-bg text-warning-fg',
+  'Awaiting payment': 'bg-warning-bg text-warning-fg',
+  'Awaiting finance': 'bg-warning-bg text-warning-fg',
+  'Awaiting attendance': 'bg-warning-bg text-warning-fg',
+  Excluded: 'bg-danger-bg text-danger-fg',
+};
+const stateChip = (state: string) =>
+  chipBase + (STATE_STYLE[state] ?? 'bg-background-warm text-dark-muted');
+const shows = (r: Credit) =>
+  ['Paid', 'Ready', 'Estimate'].includes(r.state) && r.amount != null;
+
+type NameOf = (id: string) => string;
+
+/** One booking, kept to a few lines. Everything else sits behind "Manage". */
+function RecordRow({
+  r,
+  hub,
+  name,
+  refresh,
+  startOpen = false,
+}: {
+  r: Credit;
+  hub: Hub;
+  name: NameOf;
+  refresh: () => void;
+  startOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(startOpen);
+  const manage = hub.admin && !r.paid;
+  const hasDetails = manage || !!r.finance || !!r.events?.length;
+  return (
+    <article className={rowCard}>
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+        <div className="min-w-0">
+          <Link
+            className="font-semibold text-primary hover:underline"
+            to={'/admin/enquiries/' + r.id}
+          >
+            {r.full_name}
+          </Link>
+          {r.group_size ? (
+            <span className="text-dark-muted">
+              {' '}
+              · Seat {r.group_seq} of {r.group_size}
+            </span>
+          ) : null}
+          <p className="text-xs text-dark-muted break-words">
+            {r.trip_title} · {r.booking_id || 'Enquiry'}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className={stateChip(r.state)}>{r.state}</span>
+          {shows(r) && <strong className="tabular-nums">{money(r.amount)}</strong>}
+        </div>
+      </div>
+      <p className="mt-1 text-xs text-dark-muted break-words">
+        Credit{' '}
+        <span className="font-semibold text-dark">
+          {r.seller ? name(r.seller) : 'none'}
+        </span>{' '}
+        · Handler{' '}
+        <span className="font-semibold text-dark">
+          {r.handler ? name(r.handler) : 'team queue'}
+        </span>{' '}
+        · {r.origin}
+      </p>
+      {r.claimant && (
+        <p className="mt-1 text-xs break-words">
+          Claim {r.decision?.toLowerCase()} · {name(r.claimant)} · {r.claim}
+        </p>
+      )}
+      {r.settled && (
+        <p className="mt-1 text-xs break-words">
+          Paid {new Date(r.settled).toLocaleDateString('en-IN')} · {r.reference}
+        </p>
+      )}
+      {hasDetails && (
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          className="mt-2 text-xs font-button font-semibold text-primary hover:underline"
+        >
+          {open ? 'Hide' : manage ? 'Manage' : 'Details'}
+        </button>
+      )}
+      {open && (
+        <div className="mt-2 space-y-3">
+          {r.finance && <FinanceLine f={r.finance} />}
+          {manage && <Review r={r} hub={hub} refresh={refresh} />}
+          {hub.admin && (
+            <p className="text-xs text-dark-muted break-all">
+              Created by {r.creator ? name(r.creator) : '—'}
+            </p>
+          )}
+          {!!r.events?.length && (
+            <Disclosure title={<>History</>}>
+              {r.events.map((v, i) => (
+                <p className="mt-2 break-words" key={i}>
+                  {new Date(v.happened).toLocaleString('en-IN')} ·{' '}
+                  {v.action === 'Take handler'
+                    ? `${name(v.actor)} started handling this enquiry`
+                    : `${v.action} · ${name(v.actor)} → ${name(v.target)} · ${v.note}`}
+                </p>
+              ))}
+            </Disclosure>
+          )}
+        </div>
+      )}
+    </article>
+  );
+}
+
+/** A pending referral claim: read the evidence, approve or reject. */
+function ClaimCard({
+  r,
+  name,
+  refresh,
+}: {
+  r: Credit;
+  name: NameOf;
+  refresh: () => void;
+}) {
+  const confirm = useConfirm();
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState('');
+  const [error, setError] = useState('');
+  async function decide(choice: 'Approve' | 'Reject') {
+    const text = note.trim() || (choice === 'Approve' ? 'Approved after review' : '');
+    if (text.length < 3) {
+      setError('Add a short reason to reject this claim.');
+      return;
+    }
+    if (
+      choice === 'Approve' &&
+      !(await confirm({
+        message: `Give ${name(r.claimant)} referral credit for ${r.full_name}?`,
+        confirmLabel: 'Approve',
+      }))
+    )
+      return;
+    setBusy(choice);
+    setError('');
+    const result = await supabase.rpc('sales_action', {
+      p_id: r.id,
+      p_action: choice,
+      p_note: text,
+      p_user: null,
+    });
+    setBusy('');
+    if (result.error) setError(result.error.message);
+    else refresh();
+  }
+  return (
+    <article className={rowCard + ' space-y-2 border-l-4 border-warning-border'}>
+      <p>
+        <strong>{name(r.claimant)}</strong> says they brought{' '}
+        <Link
+          className="font-semibold text-primary hover:underline"
+          to={'/admin/enquiries/' + r.id}
+        >
+          {r.full_name}
+        </Link>
+      </p>
+      <p className="text-xs text-dark-muted break-words">
+        {r.trip_title} · {r.booking_id || 'Enquiry'} · Handler{' '}
+        {r.handler ? name(r.handler) : 'team queue'}
+      </p>
+      <p className="rounded-md bg-background-warm p-2 break-words">
+        <span className="text-xs text-dark-muted">Their evidence: </span>
+        {r.claim}
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          className={field + ' flex-auto'}
+          aria-label="Note for this decision"
+          maxLength={500}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="Note (needed to reject)"
+        />
+        <button
+          type="button"
+          className={primary}
+          disabled={!!busy}
+          onClick={() => void decide('Approve')}
+        >
+          {busy === 'Approve' ? 'Saving…' : 'Approve'}
+        </button>
+        <button
+          type="button"
+          className={outlineBtn}
+          disabled={!!busy}
+          onClick={() => void decide('Reject')}
+        >
+          {busy === 'Reject' ? 'Saving…' : 'Reject'}
+        </button>
+      </div>
+      {error && (
+        <p role="alert" className="text-danger-fg">
+          {error}
+        </p>
+      )}
+    </article>
+  );
+}
+
+/** Everything ready to pay one salesperson: one transfer, one reference. */
+function PayoutGroup({
+  person,
+  rows,
+  refresh,
+}: {
+  person: string;
+  rows: Credit[];
+  refresh: () => void;
+}) {
+  const confirm = useConfirm();
+  const toast = useToast();
+  const [reference, setReference] = useState('');
+  const [busy, setBusy] = useState(false);
+  const total = rows.reduce((a, r) => a + r.amount, 0);
+  async function payAll() {
+    const ref = reference.trim();
+    if (ref.length < 3) {
+      toast.error('Enter the payout reference, such as the bank or UPI transaction ID.');
+      return;
+    }
+    if (
+      !(await confirm({
+        message: `Mark ${money(total)} as paid to ${person} for ${rows.length} ${rows.length === 1 ? 'traveller' : 'travellers'}? Confirm you have already sent the money. This locks the records.`,
+        confirmLabel: 'Mark paid',
+      }))
+    )
+      return;
+    setBusy(true);
+    let done = 0;
+    for (const r of rows) {
+      const { error } = await supabase.rpc('sales_action', {
+        p_id: r.id,
+        p_action: 'Settle',
+        p_note: ref,
+        p_user: null,
+      });
+      if (error) {
+        toast.error(`${r.full_name}: ${error.message}${done ? ` (${done} of ${rows.length} marked paid)` : ''}`);
+        break;
+      }
+      done += 1;
+    }
+    setBusy(false);
+    if (done === rows.length) toast.success(`Marked ${money(total)} paid to ${person}.`);
+    if (done) refresh();
+  }
+  return (
+    <article className={rowCard + ' space-y-3'}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <p className="font-semibold text-base">{person}</p>
+          <p className="text-xs text-dark-muted">
+            {rows.length} {rows.length === 1 ? 'traveller' : 'travellers'}
+          </p>
+        </div>
+        <strong className="text-lg tabular-nums">{money(total)}</strong>
+      </div>
+      <ul className="divide-y divide-background-warm text-xs">
+        {rows.map((r) => (
+          <li key={r.id} className="flex flex-wrap justify-between gap-x-3 py-1.5">
+            <span className="min-w-0 break-words">
+              <Link
+                className="font-semibold text-primary hover:underline"
+                to={'/admin/enquiries/' + r.id}
+              >
+                {r.full_name}
+              </Link>{' '}
+              <span className="text-dark-muted">· {r.trip_title}</span>
+            </span>
+            <span className="tabular-nums">{money(r.amount)}</span>
+          </li>
+        ))}
+      </ul>
+      <form
+        className="flex flex-wrap items-center gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void payAll();
+        }}
+      >
+        <input
+          className={field + ' flex-auto'}
+          aria-label={`Payout reference for ${person}`}
+          maxLength={500}
+          value={reference}
+          onChange={(e) => setReference(e.target.value)}
+          placeholder="Payout reference (transaction ID)"
+        />
+        <button className={primary} disabled={busy}>
+          {busy ? 'Saving…' : `Mark ${money(total)} paid`}
+        </button>
+      </form>
+    </article>
+  );
+}
+
+interface Workload {
+  user_id: string;
+  trip_id: string;
+  trip_title: string | null;
+  handled_open: number;
+  referred: number;
+}
+type Go = (
+  tab: string,
+  opts?: { seller?: string; handler?: string; state?: string },
+) => void;
+
+function Stat({
+  label,
+  value,
+  onClick,
+}: {
+  label: string;
+  value: string | number;
+  onClick?: () => void;
+}) {
+  return (
+    <div className="min-w-0">
+      <p className="text-xs text-dark-muted">{label}</p>
+      {onClick ? (
+        <button
+          type="button"
+          onClick={onClick}
+          className="font-semibold tabular-nums text-primary hover:underline"
+        >
+          {value}
+        </button>
+      ) : (
+        <p className="font-semibold tabular-nums">{value}</p>
+      )}
+    </div>
+  );
+}
+
+/** Every salesperson side by side: workload, credit, money and last activity. */
+function Team({
+  hub,
+  over,
+  seen,
+  work,
+  go,
+}: {
+  hub: Hub;
+  over: Set<string>;
+  seen: Record<string, string>;
+  work: Record<string, Workload[]>;
+  go: Go;
+}) {
+  const all = hub.rows;
+  const live = (r: Credit) =>
+    !over.has(r.trip_id) && r.state !== 'Paid' && r.state !== 'Excluded';
+  const unassigned = all.filter((r) => !r.handler && live(r)).length;
+  const total = (list: Credit[]) =>
+    money(list.reduce((a, r) => a + (r.amount || 0), 0));
+  const people = hub.team
+    .filter(
+      (t) =>
+        t.enabled ||
+        all.some((r) => r.handler === t.user_id || r.seller === t.user_id),
+    )
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => go('Customers', { handler: 'none', seller: '' })}
+        disabled={!unassigned}
+        className={
+          card +
+          ' !space-y-0 w-full text-left border-2 ' +
+          (unassigned ? 'border-warning-border hover:border-primary/40' : 'border-transparent')
+        }
+      >
+        <span className="font-semibold">
+          {unassigned
+            ? `${unassigned} open ${unassigned === 1 ? 'enquiry has' : 'enquiries have'} no handler`
+            : 'Every open enquiry has a handler'}
+        </span>
+        {!!unassigned && (
+          <span className="block text-xs text-dark-muted">
+            Nobody is following these up yet. Tap to see them and assign someone.
+          </span>
+        )}
+      </button>
+      {people.length === 0 && (
+        <p className={card}>
+          No salespeople yet.{' '}
+          <Link className="text-primary" to="/admin/salespeople">
+            Add a salesperson
+          </Link>
+        </p>
+      )}
+      {people.map((t) => {
+        const mine = all.filter((r) => r.handler === t.user_id && live(r));
+        const credited = all.filter((r) => r.seller === t.user_id && r.state !== 'Excluded');
+        const claims = all.filter(
+          (r) => r.claimant === t.user_id && r.decision === 'Pending',
+        );
+        const trips = (work[t.user_id] ?? []).filter((w) => w.handled_open > 0 || w.referred > 0);
+        const last = seen[t.user_id];
+        return (
+          <article
+            key={t.user_id}
+            className={rowCard + ' space-y-3' + (t.enabled ? '' : ' opacity-70')}
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <p className="font-semibold text-base">
+                {t.name}
+                {!t.enabled && (
+                  <span className={chipBase + 'ml-2 bg-background-warm text-dark-muted'}>
+                    Inactive
+                  </span>
+                )}
+              </p>
+              <p className="text-xs text-dark-muted">
+                {last
+                  ? `Last active ${formatDate(last, { month: 'short' })}, ${formatTime(last)}`
+                  : 'No activity yet'}
+              </p>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <Stat
+                label="Handling now"
+                value={mine.length}
+                onClick={mine.length ? () => go('Customers', { handler: t.user_id, seller: '' }) : undefined}
+              />
+              <Stat
+                label="Credited"
+                value={credited.length}
+                onClick={credited.length ? () => go('Earnings', { seller: t.user_id }) : undefined}
+              />
+              <Stat
+                label="Claims waiting"
+                value={claims.length}
+                onClick={claims.length ? () => go(TODO, { seller: t.user_id }) : undefined}
+              />
+              <Stat label="Estimated" value={total(credited.filter((r) => r.state === 'Estimate'))} />
+              <Stat
+                label="Ready to pay"
+                value={total(credited.filter((r) => r.state === 'Ready'))}
+                onClick={credited.some((r) => r.state === 'Ready') ? () => go(TODO, { seller: t.user_id }) : undefined}
+              />
+              <Stat
+                label="Paid"
+                value={total(credited.filter((r) => r.state === 'Paid'))}
+                onClick={credited.some((r) => r.state === 'Paid') ? () => go('Paid', { seller: t.user_id }) : undefined}
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              {trips.length === 0 ? (
+                <span className="text-dark-muted">Not working on any trip yet.</span>
+              ) : (
+                <>
+                  <span className="font-medium text-dark-muted">Working on</span>
+                  {trips.slice(0, 4).map((w) => (
+                    <Link
+                      key={w.trip_id}
+                      to={`/admin/enquiries?trip=${w.trip_id}`}
+                      className="inline-flex items-center gap-1 rounded-md bg-background-warm px-2 py-0.5 font-button font-semibold hover:bg-stone-200"
+                    >
+                      <span className="truncate max-w-[14rem]">{w.trip_title ?? 'Trip'}</span>
+                      <span className="tabular-nums text-primary">{w.handled_open} open</span>
+                    </Link>
+                  ))}
+                  {trips.length > 4 && (
+                    <Link className="text-primary hover:underline" to="/admin/salespeople">
+                      +{trips.length - 4} more
+                    </Link>
+                  )}
+                </>
+              )}
+            </div>
+          </article>
+        );
+      })}
+    </>
+  );
+}
+
+/** The admin's starting point: only what needs a decision or a payment. */
+function Todo({
+  pending,
+  ready,
+  estimated,
+  name,
+  refresh,
+}: {
+  pending: Credit[];
+  ready: Credit[];
+  estimated: string;
+  name: NameOf;
+  refresh: () => void;
+}) {
+  const bySeller = new Map<string, Credit[]>();
+  for (const r of ready) bySeller.set(r.seller, [...(bySeller.get(r.seller) ?? []), r]);
+  if (!pending.length && !ready.length)
+    return (
+      <div className={card}>
+        <p className="font-semibold text-base">All caught up</p>
+        <p className="text-dark-muted">
+          No claims to review and nothing ready to pay. {estimated} is estimated and becomes payable
+          once the trip is finalised in Trip Finance and the traveller has attended.
+        </p>
+        <Link to="/admin/trip-finance" className={action}>
+          Open Trip Finance
+        </Link>
+      </div>
+    );
+  return (
+    <>
+      {pending.length > 0 && (
+        <section aria-label="Claims to review" className="space-y-2">
+          <h2 className={heading}>Claims to review · {pending.length}</h2>
+          {pending.map((r) => (
+            <ClaimCard key={r.id} r={r} name={name} refresh={refresh} />
+          ))}
+        </section>
+      )}
+      {ready.length > 0 && (
+        <section aria-label="Ready to pay" className="space-y-2">
+          <h2 className={heading}>
+            Ready to pay · {money(ready.reduce((a, r) => a + r.amount, 0))}
+          </h2>
+          {[...bySeller].map(([id, rs]) => (
+            <PayoutGroup key={id} person={name(id)} rows={rs} refresh={refresh} />
+          ))}
+        </section>
+      )}
+    </>
+  );
+}
+
 export default function Referrals() {
   const [params, setParams] = useSearchParams();
   const customer = params.get('customer');
@@ -240,8 +795,41 @@ export default function Referrals() {
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
   const [seller, setSeller] = useState('');
-  const [tab, setTab] = useState('Customers');
-  const [limit, setLimit] = useState(30);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [tripFilter, setTripFilter] = useState('');
+  const [stateFilter, setStateFilter] = useState('');
+  const [handlerFilter, setHandlerFilter] = useState('');
+  const [seen, setSeen] = useState<Record<string, string>>({});
+  const [work, setWork] = useState<Record<string, Workload[]>>({});
+  const [limit, setLimit] = useState(25);
+  // Trips that are over. Their bookings stay under Earnings and Paid
+  // (commission is settled after the trip) but are left out of Customers.
+  const [over, setOver] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    // Before add_completed_trip_ids.sql has been run, nothing is hidden.
+    void supabase.rpc('completed_trip_ids').then(({ data, error }) => {
+      if (!error && Array.isArray(data)) setOver(new Set(data as string[]));
+    });
+  }, [version]);
+  useEffect(() => {
+    // Both are admin-only reports; if they are missing or refused, the Team view still works without them.
+    void supabase.rpc('admin_salesperson_last_active').then(({ data, error }) => {
+      if (error || !Array.isArray(data)) return;
+      setSeen(
+        Object.fromEntries(
+          (data as { user_id: string; last_active: string | null }[]).flatMap((r) =>
+            r.last_active ? [[r.user_id, r.last_active]] : [],
+          ),
+        ),
+      );
+    });
+    void supabase.rpc('admin_salesperson_workload').then(({ data, error }) => {
+      if (error || !Array.isArray(data)) return;
+      const byPerson: Record<string, Workload[]> = {};
+      for (const w of data as Workload[]) (byPerson[w.user_id] ??= []).push(w);
+      setWork(byPerson);
+    });
+  }, [version]);
   useEffect(() => {
     let active = true;
     supabase.rpc('sales_hub').then(({ data, error }) => {
@@ -259,8 +847,12 @@ export default function Referrals() {
     setVersion((v) => v + 1);
   }
   function name(id: string) {
-    return hub?.team.find((t) => t.user_id === id)?.name || id || '—';
+    return (
+      hub?.team.find((t) => t.user_id === id)?.name ||
+      (id && id === hub?.me ? 'You' : id ? 'Another login' : '—')
+    );
   }
+  const admin = !!hub?.admin;
   const rows = (hub?.rows ?? []).filter(
     (r) =>
       !seller ||
@@ -271,29 +863,90 @@ export default function Referrals() {
     (r) => r.seller && (hub?.admin || r.seller === hub?.me),
   );
   const claims = rows.filter((r) => r.claimant);
+  const pending = claims.filter((r) => r.decision === 'Pending');
   const ready = credited.filter((r) => r.state === 'Ready');
   const paid = credited.filter((r) => r.state === 'Paid');
   const estimates = credited.filter((r) => r.state === 'Estimate');
   const sum = (list: Credit[]) => money(list.reduce((a, r) => a + r.amount, 0));
-  const groups: Record<string, Credit[]> = {
-    Customers: rows,
-    Claims: claims,
-    Earnings: credited,
-    Payable: ready,
-    Paid: paid,
+  const customers = rows.filter((r) => !over.has(r.trip_id));
+  // Admins start on what needs doing; a salesperson keeps the full set of tabs.
+  const groups: Record<string, Credit[]> = admin
+    ? { [TODO]: [...pending, ...ready], Customers: customers, Earnings: credited, Paid: paid }
+    : { Customers: customers, Claims: claims, Earnings: credited, Payable: ready, Paid: paid };
+  const tab = picked ?? (customer ? 'Customers' : admin ? TODO : 'Customers');
+  const tabs = admin ? [TODO, 'Team', 'Customers', 'Earnings', 'Paid'] : Object.keys(groups);
+  const openTab: Go = (next, o = {}) => {
+    setPicked(next);
+    setParams({});
+    setQuery('');
+    setTripFilter('');
+    setStateFilter(o.state ?? '');
+    setHandlerFilter(o.handler ?? '');
+    setSeller(o.seller ?? seller);
+    setLimit(25);
   };
-  const list = (groups[tab] ?? []).filter((r) =>
+  // A link to one customer (from a claim alert) still opens it, whatever its trip.
+  const base = customer && tab === 'Customers' ? rows : (groups[tab] ?? []);
+  const needle = query.trim().toLowerCase();
+  const list = base.filter((r) =>
     customer
       ? r.id === customer
-      : [r.full_name, r.trip_title, r.booking_id, name(r.seller), r.state]
+      : (!tripFilter || r.trip_id === tripFilter) &&
+        (!stateFilter || r.state === stateFilter) &&
+        (!handlerFilter ||
+          ((handlerFilter === 'none' ? !r.handler : r.handler === handlerFilter) &&
+            r.state !== 'Paid' &&
+            r.state !== 'Excluded')) &&
+        [r.full_name, r.trip_title, r.booking_id, name(r.seller), r.state]
           .join(' ')
           .toLowerCase()
-          .includes(query.trim().toLowerCase()),
+          .includes(needle),
   );
+  const tripOptions = [
+    ...new Map(base.map((r) => [r.trip_id, r.trip_title] as const)).entries(),
+  ].sort((a, b) => (a[1] || '').localeCompare(b[1] || ''));
+  const stateOptions = [...new Set(base.map((r) => r.state))].sort();
+  const tabLabel = (t: string) =>
+    t === 'Team'
+      ? (hub?.team.filter((p) => p.enabled).length ?? 0)
+      : t === 'Claims'
+        ? pending.length
+        : (groups[t]?.length ?? 0);
+  const summary: { label: string; value: string | number; hint?: string; go: () => void; hot?: boolean }[] = [
+    {
+      label: 'Claims to review',
+      value: pending.length,
+      hot: pending.length > 0,
+      go: () => openTab(admin ? TODO : 'Claims'),
+    },
+    {
+      label: 'Ready to pay',
+      value: sum(ready),
+      hint: `${ready.length} ${ready.length === 1 ? 'traveller' : 'travellers'}`,
+      hot: ready.length > 0,
+      go: () => openTab(admin ? TODO : 'Payable'),
+    },
+    {
+      label: 'Estimated',
+      value: sum(estimates),
+      hint: 'Waiting for final figures',
+      go: () => openTab('Earnings', { state: 'Estimate' }),
+    },
+    {
+      label: 'Paid so far',
+      value: sum(paid),
+      hint: `${paid.length} ${paid.length === 1 ? 'traveller' : 'travellers'}`,
+      go: () => openTab('Paid'),
+    },
+  ];
   return (
     <AdminLayout
-      title="Referrals & earnings"
-      subtitle="Customer credit, trip profit and commission payments"
+      title={hub?.admin ? 'Referral Payouts' : 'My Earnings'}
+      subtitle={
+        hub?.admin
+          ? 'Review referral claims and pay commission'
+          : 'Referral credit, trip profit and commission'
+      }
     >
       <div className="space-y-4 max-w-6xl mx-auto">
         <div className="flex gap-2 items-center flex-wrap">
@@ -305,7 +958,7 @@ export default function Referrals() {
               <Link to="/admin/trip-finance" className={action}>
                 Trip Finance
               </Link>
-              <select
+              <AppSelect
                 className={field}
                 aria-label="Filter salesperson"
                 value={seller}
@@ -321,7 +974,7 @@ export default function Referrals() {
                     {!t.enabled ? ' · inactive' : ''}
                   </option>
                 ))}
-              </select>
+              </AppSelect>
             </>
           )}
         </div>
@@ -332,64 +985,115 @@ export default function Referrals() {
         ) : (
           <>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              {[
-                [
-                  'Credited travellers',
-                  credited.filter((r) => r.state !== 'Excluded').length,
-                ],
-                ['Estimated', sum(estimates)],
-                ['Ready to pay', sum(ready)],
-                ['Paid', sum(paid)],
-              ].map(([k, v]) => (
-                <div className={card} key={k}>
-                  <span className="text-dark-muted">{k}</span>
-                  <p className="text-xl font-semibold">{v}</p>
-                </div>
+              {summary.map((c) => (
+                <button
+                  key={c.label}
+                  type="button"
+                  onClick={c.go}
+                  className={
+                    card +
+                    ' !space-y-0 text-left border-2 transition-colors hover:border-primary/40 ' +
+                    (c.hot ? 'border-warning-border' : 'border-transparent')
+                  }
+                >
+                  <span className="text-xs text-dark-muted">{c.label}</span>
+                  <span className="block text-xl font-semibold leading-tight tabular-nums">
+                    {c.value}
+                  </span>
+                  {c.hint && <span className="block text-xs text-dark-muted">{c.hint}</span>}
+                </button>
               ))}
             </div>
-            <div className="flex flex-wrap gap-2">
-              {[...Object.keys(groups), 'Share links'].map((t) => (
+            <div className="flex gap-1.5 overflow-x-auto app-scroll pb-1">
+              {[...tabs, 'Share links'].map((t) => (
                 <button
                   key={t}
+                  aria-pressed={tab === t}
                   className={tab === t ? primary : action}
-                  onClick={() => {
-                    setTab(t);
-                    setParams({});
-                    setQuery('');
-                    setLimit(30);
-                  }}
+                  onClick={() => openTab(t)}
                 >
-                  {t}{' '}
-                  {t === 'Claims'
-                    ? claims.filter((r) => r.decision === 'Pending').length
-                    : groups[t]?.length}
+                  {t}
+                  {t !== 'Share links' && <> {tabLabel(t)}</>}
                 </button>
               ))}
             </div>
             {tab === 'Share links' ? (
               <Links hub={hub} />
+            ) : tab === 'Team' && admin ? (
+              <Team hub={hub} over={over} seen={seen} work={work} go={openTab} />
+            ) : tab === TODO && admin ? (
+              <Todo
+                pending={pending}
+                ready={ready}
+                estimated={sum(estimates)}
+                name={name}
+                refresh={refresh}
+              />
             ) : (
               <>
-                <p className="text-sm text-dark-muted">
-                  {hub.admin
-                    ? 'Publish estimates and finalise figures in Trip Finance. Mark commissions paid only after transferring the money.'
-                    : 'Open an enquiry to request referral credit. Handling calls or collecting money earns no automatic credit.'}{' '}
-                  Domestic 30% · International 15% of positive profit per booked
-                  traveller. Payment requires final figures, full payment and
-                  confirmed attendance.
-                </p>
                 {customer ? (
                   <button className={action} onClick={() => setParams({})}>
                     Show all customers
                   </button>
                 ) : (
-                  <input
-                    className={field + ' w-full'}
-                    type="search"
-                    placeholder="Search customer, trip, booking ID or status"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                  />
+                  <div className="flex flex-wrap gap-2">
+                    <input
+                      className={field + ' flex-1 min-w-[14rem]'}
+                      type="search"
+                      aria-label="Search"
+                      placeholder="Search customer, trip, booking ID or status"
+                      value={query}
+                      onChange={(e) => { setQuery(e.target.value); setLimit(25); }}
+                    />
+                    <AppSelect
+                      className={field}
+                      aria-label="Filter by trip"
+                      value={tripFilter}
+                      onChange={(e) => { setTripFilter(e.target.value); setLimit(25); }}
+                    >
+                      <option value="">All trips</option>
+                      {tripOptions.map(([id, title]) => (
+                        <option key={id} value={id}>
+                          {title || 'Trip'}
+                        </option>
+                      ))}
+                    </AppSelect>
+                    <AppSelect
+                      className={field}
+                      aria-label="Filter by status"
+                      value={stateFilter}
+                      onChange={(e) => { setStateFilter(e.target.value); setLimit(25); }}
+                    >
+                      <option value="">All statuses</option>
+                      {stateOptions.map((st) => (
+                        <option key={st} value={st}>
+                          {st}
+                        </option>
+                      ))}
+                    </AppSelect>
+                    {admin && (
+                      <AppSelect
+                        className={field}
+                        aria-label="Filter by handler"
+                        value={handlerFilter}
+                        onChange={(e) => { setHandlerFilter(e.target.value); setLimit(25); }}
+                      >
+                        <option value="">All handlers</option>
+                        <option value="none">Nobody (team queue)</option>
+                        {hub.team.map((t) => (
+                          <option key={t.user_id} value={t.user_id}>
+                            {t.name}
+                          </option>
+                        ))}
+                      </AppSelect>
+                    )}
+                  </div>
+                )}
+                {!customer && (
+                  <p className="text-xs text-dark-muted" aria-live="polite">
+                    Showing {Math.min(limit, list.length)} of {list.length}
+                    {handlerFilter && ' · open enquiries only'}
+                  </p>
                 )}
                 {!list.length && (
                   <p className={card}>
@@ -399,79 +1103,39 @@ export default function Referrals() {
                     </Link>
                   </p>
                 )}
-                {list.slice(0, limit).map((r) => (
-                  <article key={r.id} className={card}>
-                    <div className="flex justify-between gap-3 flex-wrap">
-                      <div>
-                        <Link
-                          className="font-semibold text-base text-primary underline"
-                          to={'/admin/enquiries/' + r.id}
-                        >
-                          {r.full_name}
-                        </Link>
-                        {r.group_size &&
-                          ' · Seat ' + r.group_seq + ' of ' + r.group_size}
-                        <p>
-                          {r.trip_title} · {r.booking_id || 'Enquiry'}
-                        </p>
-                      </div>
-                      <strong className="rounded-lg bg-background-warm p-2 self-start">
-                        {r.state}{' '}
-                        {['Paid', 'Ready', 'Estimate'].includes(r.state) &&
-                          r.amount != null &&
-                          money(r.amount)}
-                      </strong>
-                    </div>
-                    <p>
-                      {r.origin} · Credit {name(r.seller)} · Handler{' '}
-                      {name(r.handler)}
-                    </p>
-                    {hub.admin && (
-                      <p className="text-xs break-all">
-                        Created by {name(r.creator)}
-                      </p>
-                    )}
-                    {r.claimant && (
-                      <p className="break-words">
-                        {r.decision} · {name(r.claimant)} · {r.claim}
-                      </p>
-                    )}
-                    {r.finance && <FinanceLine f={r.finance} />}
-                    {r.settled && (
-                      <p>
-                        Paid {new Date(r.settled).toLocaleDateString('en-IN')} ·{' '}
-                        {r.reference}
-                      </p>
-                    )}
-                    {hub.admin && !r.paid && (
-                      <Review r={r} hub={hub} refresh={refresh} />
-                    )}
-                    {r.events?.length && (
-                      <details>
-                        <summary className="cursor-pointer text-primary">
-                          History
-                        </summary>
-                        {r.events.map((v, i) => (
-                          <p className="mt-2 break-words" key={i}>
-                            {new Date(v.happened).toLocaleString('en-IN')} ·{' '}
-                            {v.action} · {name(v.actor)} → {name(v.target)} ·{' '}
-                            {v.note}
-                          </p>
-                        ))}
-                      </details>
-                    )}
-                  </article>
-                ))}
+                <div className="space-y-2">
+                  {list.slice(0, limit).map((r) => (
+                    <RecordRow
+                      key={r.id}
+                      r={r}
+                      hub={hub}
+                      name={name}
+                      refresh={refresh}
+                      startOpen={!!customer}
+                    />
+                  ))}
+                </div>
                 {list.length > limit && (
-                  <button
-                    className={action}
-                    onClick={() => setLimit(limit + 30)}
-                  >
+                  <button className={action} onClick={() => setLimit(limit + 25)}>
                     Show more
                   </button>
                 )}
               </>
             )}
+            <Disclosure title={<>How commission works</>}>
+              <p className="mt-2">
+                Domestic trips pay 30% and international trips 15% of the positive profit, per booked
+                traveller. Publish estimates and finalise figures in Trip Finance. A commission becomes
+                payable only with final figures, full payment and confirmed attendance. Mark it paid
+                only after the money has been sent.
+              </p>
+              {!admin && (
+                <p className="mt-1">
+                  Open an enquiry to request referral credit. Handling calls or collecting money earns
+                  no automatic credit.
+                </p>
+              )}
+            </Disclosure>
           </>
         )}
       </div>

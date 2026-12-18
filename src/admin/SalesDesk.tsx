@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import Disclosure from '../components/ui/Disclosure';
+import OwnershipChip from './enquiries/OwnershipChip';
+import { supabase } from '../services/supabase';
 import {
   ArrowsClockwise, Bell, CurrencyInr, Eye, ListChecks, NotePencil, Phone, PhoneCall, Sun, UserPlus, X,
 } from '@phosphor-icons/react';
@@ -51,7 +54,32 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
     return () => window.clearInterval(timer);
   }, []);
   const today = localDay(now);
-  const queues = useMemo(() => salesQueues(enquiries, today, trips), [enquiries, today, trips]);
+  // Who is handling each enquiry, so the desk can show just mine, just unclaimed, or the whole team.
+  const [owners, setOwners] = useState<Record<string, { mine: boolean; handled: boolean }> | null>(null);
+  const [pickedScope, setScope] = useState<'mine' | 'unclaimed' | 'team' | null>(null);
+  useEffect(() => {
+    const ids = enquiries.map(e => e.id);
+    if (!ids.length) return;
+    let live = true;
+    void (async () => {
+      const next: Record<string, { mine: boolean; handled: boolean }> = {};
+      for (let i = 0; i < ids.length; i += 400) {
+        const { data } = await supabase.rpc('enquiry_ownership', { p_ids: ids.slice(i, i + 400) });
+        for (const o of (data ?? []) as { id: string; handler: string | null; mine: boolean }[]) next[o.id] = { mine: o.mine, handled: !!o.handler };
+      }
+      if (live) setOwners(next);
+    })();
+    return () => { live = false; };
+  }, [enquiries]);
+  const count = (f: (o: { mine: boolean; handled: boolean }) => boolean) => owners ? enquiries.filter(e => f(owners[e.id] ?? { mine: false, handled: false })).length : 0;
+  const mineCount = count(o => o.mine);
+  const unclaimedCount = count(o => !o.handled);
+  const scope = pickedScope ?? (mineCount > 0 ? 'mine' : 'team');
+  const scoped = useMemo(() => {
+    if (!owners || scope === 'team') return enquiries;
+    return enquiries.filter(e => { const o = owners[e.id] ?? { mine: false, handled: false }; return scope === 'mine' ? o.mine : !o.handled; });
+  }, [enquiries, owners, scope]);
+  const queues = useMemo(() => salesQueues(scoped, today, trips), [scoped, today, trips]);
   const term = query.trim().toLowerCase();
   const offers = waitlistTasks(waitlist, trips, now);
   const matches = offers.filter(({ entry }) => [entry.full_name, entry.phone, entry.trip_title].some(v => v?.toLowerCase().includes(term)));
@@ -84,11 +112,21 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
     <section className="space-y-3 sm:space-y-4" aria-label="Sales desk">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs sm:text-sm text-dark-muted">
-          Team enquiries, {dateFormat.format(new Date(today + 'T12:00:00'))}, {localClock(now)} IST
+          {scope === 'mine' ? 'My enquiries' : scope === 'unclaimed' ? 'Unclaimed enquiries' : 'Team enquiries'}, {dateFormat.format(new Date(today + 'T12:00:00'))}, {localClock(now)} IST
         </p>
-        <button type="button" className={icon + ' bg-white'} onClick={reload} disabled={loading} aria-label="Refresh" title="Refresh">
-          <ArrowsClockwise className={loading ? 'animate-spin' : ''} size={16} />
-        </button>
+        <div className="flex items-center gap-2">
+          <div role="group" aria-label="Whose enquiries" className="inline-flex rounded-md bg-background-warm p-0.5">
+            {([['mine', 'Mine', mineCount], ['unclaimed', 'Unclaimed', unclaimedCount], ['team', 'Team', enquiries.length]] as const).map(([key, label, n]) => (
+              <button key={key} type="button" aria-pressed={scope === key} onClick={() => { setScope(key); setPage(1); }}
+                className={'rounded-md px-2.5 py-1.5 text-xs font-button font-semibold ' + (scope === key ? 'bg-primary text-white shadow-warm' : 'text-dark hover:bg-stone-200')}>
+                {label} {owners ? n : ''}
+              </button>
+            ))}
+          </div>
+          <button type="button" className={icon + ' bg-white'} onClick={reload} disabled={loading} aria-label="Refresh" title="Refresh">
+            <ArrowsClockwise className={loading ? 'animate-spin' : ''} size={16} />
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-3 xl:grid-cols-6 gap-2 sm:gap-3" role="group" aria-label="Sales queues">
@@ -172,6 +210,7 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Link className="font-semibold text-dark hover:text-primary truncate" to={'/admin/enquiries/' + e.id}>{e.full_name}</Link>
+                    <OwnershipChip id={e.id} />
                     {(tab === 'follow' || tab === 'reminders') && !unscheduled && <span className={chip + (gap < 0 ? 'bg-danger-bg text-danger-fg' : 'bg-info-bg text-info-fg')}>{period}</span>}
                     {e.status === 'new' && <span className={chip + (waiting ? 'bg-danger-bg text-danger-fg' : 'bg-success-bg text-success-fg')}>{waiting ? 'Waiting 24h+' : 'New'}</span>}
                     {payment && <span className={chip + 'bg-warning-bg text-warning-fg'}>{payment === 'Part paid' && (e.advance_short ?? e.amount_paid < e.booking_amount) ? 'Advance part paid' : payment === 'Unpaid' ? 'Advance pending' : payment}</span>}
@@ -209,11 +248,10 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
         {!loading && <TablePagination currentPage={current} totalPages={pages} onPageChange={setPage} />}
       </div>
 
-      <details className="text-xs text-dark-muted">
-        <summary className="cursor-pointer font-semibold">How to use the desk and get alerts</summary>
+      <Disclosure title={<>How to use the desk and get alerts</>}>
         <p className="mt-2">Start with overdue calls. Log the outcome or set the next callback. Use booking reminders for documents and balances. Clear a reminder once handled. Each traveller in a group has a separate record.</p>
         <p className="mt-1">The team shares reminders. Times are in India Standard Time. Check the inbox bell for due alerts. Use the other bell to allow device notifications. No customer message is sent automatically.</p>
-      </details>
+      </Disclosure>
       <ContactOutcomeModal target={actions.contactOutcomeTarget} onClose={() => actions.setContactOutcomeTarget(null)}
         onSave={actions.handleSaveContactOutcome} saving={actions.savingContactOutcome} />
       <FollowUpModal target={actions.followUpTarget} onClose={() => actions.setFollowUpTarget(null)}

@@ -3,6 +3,8 @@ import { updateEnquiryStatus, setEnquiryFollowUp, setBookingFollowUp, recordCont
 import type { ClosedReason, Enquiry } from '../../types/types-index';
 import type { ContactOutcomeResult } from './AdminContactOutcomeModal';
 import type { BookingFollowUpResult } from './AdminEnquiryFollowUpModal';
+import { getSessionRole } from '../../context/permissions';
+import { claimEnquiry, takeEnquiry } from './ownership';
 import { useToast } from '../../components/ui/useToast';
 
 /** Owns every small "row status transition" handler that isn't big enough
@@ -42,6 +44,13 @@ export function useEnquiryStatusActions(params: {
     if (!contactOutcomeTarget) return;
     setSavingContactOutcome(true);
     try {
+      // A salesperson who logs the first contact becomes the handler; if someone else already is, stop here.
+      const role = getSessionRole();
+      if (role === 'sales') await takeEnquiry(contactOutcomeTarget.id);
+      else if (role === 'admin') {
+        // An admin takes it when nobody is handling it; if a salesperson already is, the admin can still log the contact.
+        try { await takeEnquiry(contactOutcomeTarget.id); } catch { /* already handled by someone else */ }
+      }
       await recordContactOutcome(contactOutcomeTarget.id, {
         outcome: result.outcome,
         notes: result.notes,
@@ -49,6 +58,10 @@ export function useEnquiryStatusActions(params: {
         followUpTime: result.followUpTime || null,
         closedReason: result.closedReason,
       });
+      if (result.claim) {
+        try { await claimEnquiry(contactOutcomeTarget.id, result.claim); toast.success('Referral claim sent for approval.'); }
+        catch (err) { toast.error((err as Error).message); }
+      }
       const target = contactOutcomeTarget;
       setContactOutcomeTarget(null);
       load();
@@ -61,7 +74,7 @@ export function useEnquiryStatusActions(params: {
       }
     } catch (err) {
       console.error(err);
-      toast.error('Failed to record contact outcome.');
+      toast.error(err instanceof Error && err.message.startsWith('Already') ? err.message : 'Failed to record contact outcome.');
     } finally {
       setSavingContactOutcome(false);
     }

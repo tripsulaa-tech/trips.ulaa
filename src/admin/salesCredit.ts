@@ -6,13 +6,15 @@ export const money = (n: number) =>
     minimumFractionDigits: 0,
   });
 export const field =
-  'bg-white border border-stone-300 rounded-md px-3 py-2 min-w-0 text-sm max-w-full';
+  'bg-background border-2 border-background-warm rounded-md px-3 py-2 min-w-0 text-sm font-body max-w-full outline-none focus:border-primary';
 export const action =
-  'inline-flex items-center justify-center gap-2 rounded-md bg-background-warm text-dark hover:bg-stone-200 font-medium text-sm px-3 py-2 disabled:opacity-50';
+  'inline-flex items-center justify-center gap-1.5 rounded-md border-2 border-transparent bg-background-warm text-dark hover:bg-stone-200 font-button font-semibold text-sm px-3 py-2 whitespace-nowrap disabled:opacity-50'
+export const outlineBtn =
+  'inline-flex items-center justify-center gap-1.5 rounded-md border-2 border-primary text-primary hover:bg-primary hover:text-white font-button font-semibold text-sm px-3 py-2 whitespace-nowrap disabled:opacity-50';
 export const primary =
-  'inline-flex items-center justify-center rounded-md bg-primary text-white font-medium text-sm px-4 py-2 hover:brightness-95 disabled:opacity-50';
+  'inline-flex items-center justify-center rounded-md border-2 border-primary bg-primary text-white hover:bg-primary-dark shadow-warm font-button font-semibold text-sm px-4 py-2 whitespace-nowrap disabled:opacity-50';
 export const card =
-  'bg-white text-dark shadow-card rounded-xl p-4 sm:p-5 space-y-3 text-sm';
+  'bg-white text-dark shadow-card rounded-lg p-4 sm:p-5 space-y-3 text-sm';
 export type Seller = {
   user_id: string;
   name: string;

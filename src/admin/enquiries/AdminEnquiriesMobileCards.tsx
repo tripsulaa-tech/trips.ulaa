@@ -1,3 +1,4 @@
+import OwnershipChip from './OwnershipChip';
 import type { MutableRefObject } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -151,6 +152,7 @@ export default function AdminEnquiriesMobileCards({
                   <p className="font-medium text-sm text-dark flex items-center gap-1.5 min-w-0">
                     <span className="text-dark-muted text-xs font-normal shrink-0">#{idx + 1}</span>
                     <span className="truncate min-w-0">{e.full_name}</span>
+                    <OwnershipChip id={e.id} />
                     {e.package_type === 'early_bird' && (
                       <span
                         title="Early Bird"

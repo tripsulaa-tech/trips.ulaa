@@ -1,0 +1,31 @@
+import { getSessionRole } from '../../context/permissions';
+import { useToast } from '../../components/ui/useToast';
+import { takeEnquiry, useOwnership } from './ownership';
+
+const chip = 'inline-flex items-center rounded-md px-1.5 py-0.5 text-2xs font-button font-semibold whitespace-nowrap ';
+
+export default function OwnershipChip({ id }: { id: string }) {
+  const o = useOwnership(id);
+  const toast = useToast();
+  if (!o) return null;
+  // Salespeople and admins can both take an enquiry nobody is handling yet.
+  const role = getSessionRole();
+  const canTake = role === 'sales' || role === 'admin';
+  const sales = role === 'sales';
+  const take = async (ev: { preventDefault: () => void; stopPropagation: () => void }) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    try { await takeEnquiry(id); toast.success('You are handling this enquiry.'); }
+    catch (err) { toast.error((err as Error).message); }
+  };
+  return (
+    <>
+      {o.handler
+        ? <span className={chip + (o.mine ? 'bg-primary/10 text-primary' : 'bg-background-warm text-dark-muted')}>{o.mine ? 'Yours' : `With ${o.handler}`}</span>
+        : canTake && <span role="button" tabIndex={0} onClick={take} onKeyDown={ev => { if (ev.key === 'Enter') void take(ev); }}
+            className={chip + 'border-2 border-primary text-primary hover:bg-primary hover:text-white cursor-pointer'}>Take</span>}
+      {o.seller && <span className={chip + 'bg-success-bg text-success-fg'}>Referred · {o.seller}</span>}
+      {!o.seller && o.pending && (!sales || o.claim_mine) && <span className={chip + 'bg-warning-bg text-warning-fg'}>Claim pending</span>}
+    </>
+  );
+}

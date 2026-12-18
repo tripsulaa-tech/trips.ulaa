@@ -18,6 +18,7 @@ import SalesDesk from './SalesDesk';
 import { loadSalesEnquiries, salesQueues, localDay } from './salesQueues';
 import AdminLayout from './AdminLayout';
 import { usePermissions } from '../context/useAuth';
+import { useSalesName } from './useSalesName';
 import {
   getAllUpcomingTripsAdmin, getAllCompletedTripsAdmin, getEnquiries, getWaitlistEntries,
   syncStartedTripAlbums,
@@ -99,6 +100,9 @@ export default function AdminDashboard({ deskOnly = false }: { deskOnly?: boolea
   // being sold. No albums, no website shortcuts, no reports, and it must not
   // run the album sync below (that writes to trips/albums).
   const { isSales } = usePermissions();
+  const salesName = useSalesName();
+  const hour = new Date().getHours();
+  const greeting = `${hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'}${salesName ? ', ' + salesName.split(' ')[0] : ''}`;
   const [upcoming, setUpcoming] = useState<UpcomingTrip[]>([]);
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
   const [completedCount, setCompletedCount] = useState(0);
@@ -159,7 +163,7 @@ export default function AdminDashboard({ deskOnly = false }: { deskOnly?: boolea
   if (deskOnly) {
     if (!isSales) return <Navigate to="/admin/dashboard" replace />;
     return (
-      <AdminLayout title="Sales Desk" scrollRestorationReady={!loading}>
+      <AdminLayout title="Daily Desk" scrollRestorationReady={!loading}>
         {loadError ? <LoadErrorState what="the sales desk" onRetry={retryLoad} /> :
           <SalesDesk enquiries={enquiries} trips={upcoming} waitlist={waitlist} loading={loading} reload={retryLoad} />}
       </AdminLayout>
@@ -208,14 +212,14 @@ export default function AdminDashboard({ deskOnly = false }: { deskOnly?: boolea
     .slice(0, 3);
 
   return (
-    <AdminLayout title="Dashboard" scrollRestorationReady={!loading}>
+    <AdminLayout title={isSales ? greeting : 'Dashboard'} subtitle={isSales ? "Here is what needs you today" : undefined} scrollRestorationReady={!loading}>
       <div className="space-y-5 sm:space-y-8">
         {isSales ? (
           counts && (
             <section className="bg-white rounded-lg shadow-card p-3 sm:p-4" aria-labelledby="desk-summary">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <h3 id="desk-summary" className="font-display text-base sm:text-lg font-bold text-dark">Today on your desk</h3>
-                <Link to="/admin/sales-desk" className="text-primary text-xs sm:text-sm font-medium hover:underline">Open Sales Desk</Link>
+                <Link to="/admin/sales-desk" className="text-primary text-xs sm:text-sm font-medium hover:underline">Open Daily Desk</Link>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {([['today', 'Today’s worklist'], ['new', 'New leads'], ['reminders', 'Reminders'], ['payment', 'Unpaid']] as const).map(([key, label]) => (
@@ -326,7 +330,8 @@ export default function AdminDashboard({ deskOnly = false }: { deskOnly?: boolea
         </motion.div>
         )}
 
-        {/* Quick Actions */}
+        {/* Quick Actions (admin only: a salesperson has the same links in the sidebar) */}
+        {!isSales && (
         <div>
           <h3 className="font-display text-base sm:text-lg font-bold text-dark mb-3 sm:mb-4">Quick Actions</h3>
           <motion.div
@@ -356,6 +361,7 @@ export default function AdminDashboard({ deskOnly = false }: { deskOnly?: boolea
             })}
           </motion.div>
         </div>
+        )}
 
         {/* Recent Enquiries + Upcoming Trips (hidden when the load failed, so empty lists aren't mistaken for no data) */}
         {!loadError && (

@@ -1,9 +1,12 @@
+import AppSelect from '../components/ui/AppSelect';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../services/supabase';
 import type { Enquiry, Payment } from '../types/types-index';
 import { downloadInvoicePdf, invoiceAsFile } from '../utils/invoicePdf';
-import { action, card, field, money, primary } from './salesCredit';
+import { CLAIM_SOURCES, CLAIM_WHEN } from './enquiries/ownership';
+import { CaretDown } from '@phosphor-icons/react';
+import { action, card, field, money, outlineBtn, primary } from './salesCredit';
 
 type Account = Pick<
   Enquiry,
@@ -39,6 +42,11 @@ export default function CustomerSales({
   const [busy, setBusy] = useState(false);
   const [request, setRequest] = useState(() => crypto.randomUUID());
   const [revision, reload] = useState(0);
+  const [claimOpen, setClaimOpen] = useState(false);
+  const [src, setSrc] = useState('');
+  const [when, setWhen] = useState('');
+  const setClaim = (a: string, b: string, note = proof.split(' · ').slice(2).join(' · ')) => { setSrc(a); setWhen(b); setProof([a, b, note.trim()].filter(Boolean).join(' · ')); };
+  const [receiptsOpen, setReceiptsOpen] = useState(false);
   useEffect(() => {
     let active = true;
     supabase.rpc('customer_account', { p_id: e.id }).then(({ data, error }) => {
@@ -132,170 +140,104 @@ export default function CustomerSales({
       setBusy(false);
     }
   }
+  const chip = 'inline-flex items-center rounded-md px-2 py-0.5 text-xs font-button font-semibold ';
+  const canClaim = sales && !account.claim_pending && !account.seller && !e.cancelled_at && !e.is_no_show && e.journey_stage !== 'not_interested' && !!e.trip_id;
+  const due = account.total_amount && !e.cancelled_at && !e.is_no_show ? money(balance) : '—';
   return (
     <section className={card}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <strong>Referred by {account.seller || '—'}</strong>
-          <p className="text-dark-muted">
-            Handler · {account.handler || 'Team'}
-          </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="font-display font-bold text-dark">Referral &amp; payment</h3>
+          {account.seller
+            ? <span className={chip + 'bg-success-bg text-success-fg'}>Referred by {account.seller}</span>
+            : account.claim_pending
+              ? <span className={chip + 'bg-warning-bg text-warning-fg'}>Claim under review</span>
+              : <span className={chip + 'bg-background-warm text-dark-muted'}>No referral</span>}
+          <span className="text-dark-muted">Handler · {account.handler || 'Team'}</span>
         </div>
         <Link className={action} to={sales && !account.seller && !account.claim_pending ? '/admin/referrals' : '/admin/referrals?customer=' + e.id}>
-          {sales ? 'View my referrals' : 'Manage credit & handler'}
+          {sales ? 'My earnings' : 'Manage credit & handler'}
         </Link>
       </div>
-      {account.claim_pending && <p>Referral claim awaiting admin review</p>}
-      {sales && !account.claim_pending && !account.seller && !e.cancelled_at && !e.is_no_show && e.journey_stage !== 'not_interested' && e.trip_id && (
-        <details>
-          <summary className="cursor-pointer text-primary font-medium">
+      {canClaim && (
+        <div className="rounded-md bg-background-warm p-3 space-y-2">
+          <button type="button" className="flex w-full items-center justify-between font-button font-semibold text-primary" aria-expanded={claimOpen} onClick={() => setClaimOpen(v => !v)}>
             I brought this traveller
-          </summary>
-          <form
-            className="mt-2 flex flex-wrap gap-2"
-            onSubmit={(ev) => {
-              ev.preventDefault();
-              void submit('Claim');
-            }}
-          >
-            <input
-              className={field + ' flex-1'}
-              required
-              minLength={3}
-              maxLength={500}
-              placeholder="Evidence, e.g. first contact date and source"
-              aria-label="Referral evidence"
-              value={proof}
-              onChange={(ev) => setProof(ev.target.value)}
-            />
-            <button disabled={busy} className={action}>
-              Request approval
-            </button>
-          </form>
-        </details>
+            <CaretDown size={16} className={claimOpen ? 'rotate-180' : ''} />
+          </button>
+          {claimOpen && (
+            <form className="flex flex-wrap gap-2" onSubmit={(ev) => { ev.preventDefault(); void submit('Claim'); }}>
+              <AppSelect className="w-full sm:w-56" aria-label="Source" value={src} onChange={ev => setClaim(ev.target.value, when)}>
+                <option value="">How did they reach you?</option>
+                {CLAIM_SOURCES.map(v => <option key={v}>{v}</option>)}
+              </AppSelect>
+              <AppSelect className="w-full sm:w-56" aria-label="First contact" value={when} onChange={ev => setClaim(src, ev.target.value)}>
+                <option value="">When?</option>
+                {CLAIM_WHEN.map(v => <option key={v}>{v}</option>)}
+              </AppSelect>
+              <input className={field + ' flex-1 min-w-[10rem]'} maxLength={200} aria-label="Note"
+                placeholder={src === 'Other' ? 'Describe how (required)' : 'Note (optional)'}
+                onChange={ev => setClaim(src, when, ev.target.value)} />
+              <button disabled={busy || !src || !when || (src === 'Other' && proof.split(' · ').length < 3)} className={outlineBtn}>Send for approval</button>
+            </form>
+          )}
+        </div>
       )}
       {sales && (
         <>
-          <div className="flex flex-wrap gap-4 border-t border-stone-100 pt-3">
-            <span>
-              Price ·{' '}
-              {account.total_amount
-                ? money(account.total_amount)
-                : 'Awaiting admin quote'}
-            </span>
-            <span>Received · {money(account.amount_paid)}</span>
-            <strong>Due · {account.total_amount && !e.cancelled_at && !e.is_no_show ? money(balance) : '—'}</strong>
+          <div className="grid grid-cols-3 gap-2 text-center">
+            {[['Price', account.total_amount ? money(account.total_amount) : 'Awaiting quote'], ['Received', money(account.amount_paid)], ['Due', due]].map(([k, v]) => (
+              <div key={k} className={'rounded-md py-2 px-1 ' + (k === 'Due' ? 'bg-primary/10 text-primary' : 'bg-background-warm')}>
+                <p className="text-xs text-dark-muted">{k}</p>
+                <p className="font-display font-bold">{v}</p>
+              </div>
+            ))}
           </div>
           {open && (
-            <form
-              className="flex flex-wrap items-center gap-2"
-              onSubmit={(ev) => {
-                ev.preventDefault();
-                void submit('Payment');
-              }}
-            >
+            <form className="grid grid-cols-2 sm:grid-cols-4 gap-2" onSubmit={(ev) => { ev.preventDefault(); void submit('Payment'); }}>
               {!!pending.length && (
-                <select
-                  required
-                  className={field}
-                  aria-label="Pending invoice"
-                  value={invoice}
-                  onChange={(ev) => {
-                    setInvoice(ev.target.value);
-                    setAmount(
-                      String(
-                        pending.find((p) => p.id === ev.target.value)?.amount ??
-                          '',
-                      ),
-                    );
-                  }}
-                >
+                <AppSelect required className="col-span-2 sm:col-span-4" aria-label="Pending invoice" value={invoice}
+                  onChange={(ev) => { setInvoice(ev.target.value); setAmount(String(pending.find((p) => p.id === ev.target.value)?.amount ?? '')); }}>
                   <option value="">Choose open invoice</option>
-                  {pending.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.invoice_number} · {money(p.amount)}
-                    </option>
-                  ))}
-                </select>
+                  {pending.map((p) => <option key={p.id} value={p.id}>{p.invoice_number} · {money(p.amount)}</option>)}
+                </AppSelect>
               )}
-              <input
-                className={field + ' w-32'}
-                aria-label="Amount received"
-                type="number"
-                min="0.01"
-                max={balance}
-                required
-                step="0.01"
-                readOnly={!!pending.length}
-                placeholder="Amount ₹"
-                value={amount}
-                onChange={(ev) => setAmount(ev.target.value)}
-              />
-              <select
-                className={field}
-                aria-label="Method"
-                value={method}
-                onChange={(ev) => setMethod(ev.target.value)}
-              >
-                {['UPI', 'Bank', 'Cash', 'Other'].map((m) => (
-                  <option key={m}>{m}</option>
-                ))}
-              </select>
+              <input className={field + ' [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none'} aria-label="Amount received" type="number" min="0.01" max={balance} required step="0.01"
+                readOnly={!!pending.length} placeholder="Amount ₹" value={amount} onChange={(ev) => setAmount(ev.target.value)} />
+              <AppSelect aria-label="Method" value={method} onChange={(ev) => setMethod(ev.target.value)}>
+                {['UPI', 'Bank', 'Cash', 'Other'].map((m) => <option key={m}>{m}</option>)}
+              </AppSelect>
               {method !== 'Cash' && (
-                <input
-                  className={field}
-                  required
-                  minLength={3}
-                  maxLength={100}
-                  placeholder="UTR / reference"
-                  aria-label="Transaction reference"
-                  value={ref}
-                  onChange={(ev) => setRef(ev.target.value)}
-                />
+                <input className={field + ' col-span-2'} required minLength={3} maxLength={100} placeholder="UTR / reference"
+                  aria-label="Transaction reference" value={ref} onChange={(ev) => setRef(ev.target.value)} />
               )}
-              <button disabled={busy} className={primary}>
-                Record payment
-              </button>
+              <button disabled={busy} className={primary + ' col-span-2 sm:col-span-4'}>Record payment</button>
             </form>
           )}
           {account.booking_id && (
             <div className="flex gap-2 flex-wrap">
-              <button
-                disabled={busy}
-                className={action}
-                onClick={() => pdf(false, account)}
-              >
-                Download invoice
-              </button>
-              {typeof navigator.share === 'function' && (
-                <button
-                  disabled={busy}
-                  className={action}
-                  onClick={() => pdf(true, account)}
-                >
-                  Share invoice
-                </button>
-              )}
+              <button disabled={busy} className={outlineBtn} onClick={() => pdf(false, account)}>Download invoice</button>
+              {typeof navigator.share === 'function' && <button disabled={busy} className={outlineBtn} onClick={() => pdf(true, account)}>Share invoice</button>}
             </div>
           )}
         </>
       )}
       {!!account.payments.length && (
-        <details>
-          <summary className="cursor-pointer">
-            Receipts & collectors ({account.payments.length})
-          </summary>
-          {account.payments.map((p) => (
-            <p className="py-1 break-words" key={p.id}>
-              {new Date(p.paid_at).toLocaleDateString('en-IN')} ·{' '}
-              {p.invoice_number} · {p.payment_type} · {money(p.amount)} ·{' '}
-              {p.status} · {p.payment_method} {p.utr_number} ·{' '}
-              {p.collector || '—'}
-            </p>
+        <div>
+          <button type="button" className="flex w-full items-center justify-between font-button font-semibold" aria-expanded={receiptsOpen} onClick={() => setReceiptsOpen(v => !v)}>
+            Receipts ({account.payments.length})
+            <CaretDown size={16} className={receiptsOpen ? 'rotate-180' : ''} />
+          </button>
+          {receiptsOpen && account.payments.map((p) => (
+            <div key={p.id} className="mt-2 rounded-md bg-background-warm p-3 flex flex-wrap justify-between gap-x-4 gap-y-0.5">
+              <span className="font-semibold">{money(p.amount)} · {p.payment_method}</span>
+              <span className="text-dark-muted">{new Date(p.paid_at).toLocaleDateString('en-IN')} · {p.invoice_number}</span>
+              <span className="w-full text-xs text-dark-muted break-words">{p.payment_type} · {p.status}{p.utr_number ? ' · ' + p.utr_number : ''} · Collected by {p.collector || '—'}</span>
+            </div>
           ))}
-        </details>
+        </div>
       )}
-      <p role="status">{message}</p>
+      {message && <p role="status" className="rounded-md bg-background-warm px-3 py-2 text-dark">{message}</p>}
     </section>
   );
 }
