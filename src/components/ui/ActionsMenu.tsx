@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import {
   DotsThreeVertical as MoreVertical,
 } from '@phosphor-icons/react';
+import BottomSheet from './BottomSheet';
+import { useIsPhone } from '../../hooks/useIsPhone';
 import { useCloseOnOutsideClick } from '../../hooks/useCloseOnOutsideClick';
 
 // One row in an ActionsMenu — pass `hidden: true` to omit the item entirely
@@ -36,8 +38,16 @@ const MENU_MARGIN = 4; // gap between button and menu, and menu and viewport edg
 //
 // Closes on outside click / scroll / resize; each item closes the menu
 // before running its own onClick.
-export default function ActionsMenu({ items, disabled, label = 'Actions', variant = 'default' }: { items: ActionMenuItem[]; disabled?: boolean; label?: string; variant?: 'default' | 'plain' }) {
+export default function ActionsMenu({ items, disabled, label = 'Actions', variant = 'default', mobileSheet = true, sheetTitle }: {
+  items: ActionMenuItem[]; disabled?: boolean; label?: string; variant?: 'default' | 'plain';
+  /** On phones the menu opens as a bottom sheet (slides up from the screen edge, like the
+   *  Filters sheet) instead of a small dropdown — on by default. Tablet/desktop keep the dropdown. */
+  mobileSheet?: boolean;
+  sheetTitle?: string;
+}) {
   const [open, setOpen] = useState(false);
+  const phone = useIsPhone();
+  const asSheet = mobileSheet && phone;
   const [coords, setCoords] = useState<{ top: number; left: number; openUp: boolean } | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -80,7 +90,7 @@ export default function ActionsMenu({ items, disabled, label = 'Actions', varian
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  useCloseOnOutsideClick(open, [buttonRef, menuRef], () => setOpen(false));
+  useCloseOnOutsideClick(open && !asSheet, [buttonRef, menuRef], () => setOpen(false));
 
   // Nothing to show: no button at all, instead of a menu that says it is empty.
   if (visibleItems.length === 0) return null;
@@ -109,7 +119,7 @@ export default function ActionsMenu({ items, disabled, label = 'Actions', varian
       >
         <MoreVertical size={15} aria-hidden="true" />
       </button>
-      {open && coords && createPortal(
+      {open && !asSheet && coords && createPortal(
         <div
           ref={menuRef}
           role="menu"
@@ -143,6 +153,34 @@ export default function ActionsMenu({ items, disabled, label = 'Actions', varian
           })}
         </div>,
         document.body
+      )}
+      {asSheet && (
+        <BottomSheet open={open} onClose={() => setOpen(false)} title={sheetTitle ?? label}>
+          <div role="menu">
+            {visibleItems.map((item, i) => {
+              const prevItem = visibleItems[i - 1];
+              const showDivider = item.danger && prevItem && !prevItem.danger;
+              return (
+                <div key={i}>
+                  {showDivider && <div role="separator" className="my-1 border-t border-background-warm" />}
+                  <button
+                    role="menuitem"
+                    type="button"
+                    title={item.title}
+                    onClick={() => { setOpen(false); item.onClick(); }}
+                    disabled={item.disabled}
+                    className={`w-full flex items-center gap-3 px-3 min-h-[48px] rounded-lg text-sm font-button font-semibold text-left transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                      item.danger ? 'text-danger-fg hover:bg-danger-bg' : 'text-dark hover:bg-background-warm/60'
+                    }`}
+                  >
+                    {item.icon && <item.icon size={18} className={`shrink-0 ${item.danger ? '' : 'text-primary'}`} aria-hidden="true" />}
+                    {item.label}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </BottomSheet>
       )}
     </>
   );

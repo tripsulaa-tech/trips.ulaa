@@ -11,13 +11,10 @@ import {
   User,
   CalendarDot as CalendarClock,
   Briefcase,
-  Buildings as Building2,
-  CalendarBlank as CalendarDays,
   Bird,
   Baby,
   FileText,
   ShareNetwork as Share2,
-  Globe,
   ArrowRight,
   Phone as PhoneIcon,
   EnvelopeSimple,
@@ -28,10 +25,9 @@ import { MobilePaginationFooter } from '../../components/ui/DataTableChrome';
 import ActionsMenu from '../../components/ui/ActionsMenu';
 import type { ActionMenuItem } from '../../components/ui/ActionsMenu';
 import type { Enquiry, UpcomingTrip } from '../../types/types-index';
-import { formatDate, formatTime, formatPrice, getWhatsAppLink } from '../../utils/utils-index';
+import { formatPrice, getWhatsAppLink } from '../../utils/utils-index';
 import { isPremiumPackage } from '../../utils/tripOptions';
 import {
-  SOURCE_CONFIG,
   listStatusBadge, nextManualAction,
   closedReasonLabel, canSetFollowUp, followUpStatus,
   canSetBookingFollowUp, bookingFollowUpStatus,
@@ -70,6 +66,8 @@ interface AdminEnquiriesMobileCardsProps {
   // Selection
   selectedIds: Set<string>;
   toggleSelectOne: (id: string) => void;
+  /** Checkboxes are hidden until the page's "Select all" is tapped. */
+  selectMode: boolean;
 
   // Grouping / highlight
   activeGroup: { key: string; title: string; trip?: UpcomingTrip } | null;
@@ -101,7 +99,7 @@ export default function AdminEnquiriesMobileCards({
   paginatedEnquiries, enquiriesSafePage, enquiriesRangeStart, enquiriesRangeEnd,
   enquiriesTotalPages, totalFiltered, setCurrentPage,
   expandedId, setExpandedId,
-  selectedIds, toggleSelectOne,
+  selectedIds, toggleSelectOne, selectMode,
   activeGroup, highlightId, groupColor, groupLabel, cardRefs,
   updating, invoiceBusy, handleDownloadInvoice, handleShareInvoice, handleSendBookingEmail,
   openPayment, openFollowUpModal, setBookingFollowUpTarget, handleAdvance, buildRowActions,
@@ -116,10 +114,15 @@ export default function AdminEnquiriesMobileCards({
         {paginatedEnquiries.map((e, idx) => {
           const jb = listStatusBadge(e);
           const nma = nextManualAction(e, can('lifecycle'));
-          const srcCfg = SOURCE_CONFIG[e.source] || SOURCE_CONFIG.other;
           const isOpen = expandedId === e.id;
           const isHighlighted = highlightId === e.id;
           const clr = groupColor(e);
+          // Cancelled bookings only keep what is still relevant: contact, trip, what was
+          // paid / refunded, invoices, Reactivate and Delete. Age/Food, new-payment and
+          // booking-confirmation actions are hidden. A payment can only be recorded here
+          // while a refund is still owed.
+          const cancelled = !!e.cancelled_at;
+          const refundPending = cancelled && !e.is_no_show && !!refundStatus(e)?.label.startsWith('Refund pending');
           return (
             <motion.div
               key={e.id}
@@ -131,7 +134,7 @@ export default function AdminEnquiriesMobileCards({
               }`}
             >
               <div className={`w-full flex items-center gap-1.5 px-3 py-2.5 ${clr ? clr.row : ''}`}>
-                {can('bulkEnquiries') && (<label className="shrink-0 flex items-center justify-center w-11 h-11 cursor-pointer">
+                {can('bulkEnquiries') && selectMode && (<label className="shrink-0 flex items-center justify-center w-11 h-11 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={selectedIds.has(e.id)}
@@ -232,23 +235,18 @@ export default function AdminEnquiriesMobileCards({
 
               {isOpen && (
                 <div className="px-4 pb-4 pt-1 border-t border-background-warm space-y-3">
-                  {/* 1. Quick contact — phone shown ONCE (the old Phone +
-                      WhatsApp tiles printed the same number twice). Call and
-                      WhatsApp are one-tap; Email only appears when a real
-                      address exists. */}
-                  <div className="grid grid-cols-2 gap-2 pt-3">
+                  {/* 1. Quick contact — three icon tiles (Call, WhatsApp, Mail), themed to the app.
+                      Email only appears when a real address exists. */}
+                  <div className={`grid gap-2 pt-3 ${realEmail(e.email) ? 'grid-cols-3' : 'grid-cols-2'}`}>
                     {e.phone && (
                       <a
                         href={`tel:${e.phone}`}
-                        aria-label={`Call ${e.full_name}`}
+                        aria-label={`Call ${e.full_name} on ${e.phone}`}
+                        title="Call"
                         onClick={ev => ev.stopPropagation()}
-                        className="flex items-center gap-2.5 min-w-0 rounded-md bg-primary/10 text-primary px-3 py-2.5 hover:bg-primary hover:text-white transition-colors"
+                        className="flex items-center justify-center h-12 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white active:bg-primary active:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
-                        <PhoneIcon size={16} className="shrink-0" aria-hidden="true" />
-                        <span className="min-w-0">
-                          <span className="block text-2xs opacity-80">Call</span>
-                          <span className="block text-sm font-medium truncate">{e.phone}</span>
-                        </span>
+                        <PhoneIcon size={22} aria-hidden="true" />
                       </a>
                     )}
                     {e.phone && (
@@ -257,35 +255,28 @@ export default function AdminEnquiriesMobileCards({
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`Message ${e.full_name} on WhatsApp`}
+                        title="WhatsApp"
                         onClick={ev => ev.stopPropagation()}
-                        className="flex items-center gap-2.5 min-w-0 rounded-md bg-primary/10 text-primary px-3 py-2.5 hover:bg-primary hover:text-white transition-colors"
+                        className="flex items-center justify-center h-12 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white active:bg-primary active:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
-                        <WhatsAppGlyph size={16} />
-                        <span className="min-w-0">
-                          <span className="block text-2xs opacity-80">WhatsApp</span>
-                          <span className="block text-sm font-medium">Message</span>
-                        </span>
+                        <WhatsAppGlyph size={22} />
                       </a>
                     )}
                     {realEmail(e.email) && (
                       <a
                         href={`mailto:${realEmail(e.email)}`}
-                        aria-label={`Email ${e.full_name}`}
+                        aria-label={`Email ${e.full_name} at ${realEmail(e.email)}`}
+                        title="Email"
                         onClick={ev => ev.stopPropagation()}
-                        className="col-span-2 flex items-center gap-2.5 min-w-0 rounded-md bg-primary/10 text-primary px-3 py-2.5 hover:bg-primary hover:text-white transition-colors"
+                        className="flex items-center justify-center h-12 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white active:bg-primary active:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
-                        <EnvelopeSimple size={16} className="shrink-0" aria-hidden="true" />
-                        <span className="min-w-0">
-                          <span className="block text-2xs opacity-80">Email</span>
-                          <span className="block text-sm font-medium truncate">{realEmail(e.email)}</span>
-                        </span>
+                        <EnvelopeSimple size={22} aria-hidden="true" />
                       </a>
                     )}
                   </div>
 
-                  {/* 2. Details — Trip + Source/Date always; Age, City and
-                      Food only when actually filled in (no "-" rows).
-                      Package/Solo/Group already live on the collapsed card. */}
+                  {/* 2. Details — Trip always; Age and Food only when filled in.
+                      (Enquired / Source / City were dropped to keep the card short.) */}
                   <div className="divide-y divide-background-warm">
                     <div className="flex items-start gap-2.5 py-3 min-w-0">
                       <span className="w-9 h-9 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
@@ -303,29 +294,7 @@ export default function AdminEnquiriesMobileCards({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-x-3 gap-y-3 py-3">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-9 h-9 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
-                          <CalendarDays size={15} aria-hidden="true" />
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-dark-muted text-xs">Enquired</p>
-                          <p className="text-dark text-sm truncate">{formatDate(e.created_at, { day: 'numeric', month: 'short', year: 'numeric' })}</p>
-                          <p className="text-dark-muted text-xs truncate">{formatTime(e.created_at)}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-9 h-9 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
-                          <Globe size={15} aria-hidden="true" />
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-dark-muted text-xs">Source</p>
-                          <p className="text-dark text-sm truncate">{srcCfg.label}</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {(e.age != null || e.city || e.food_preference === 'veg' || e.food_preference === 'non_veg') && (
+                    {!cancelled && (e.age != null || e.food_preference === 'veg' || e.food_preference === 'non_veg') && (
                       <div className="grid grid-cols-2 gap-x-3 gap-y-3 py-3">
                         {e.age != null && (
                           <div className="flex items-center gap-2.5 min-w-0">
@@ -335,17 +304,6 @@ export default function AdminEnquiriesMobileCards({
                             <div className="min-w-0">
                               <p className="text-dark-muted text-xs">Age</p>
                               <p className="text-dark text-sm truncate">{e.age}</p>
-                            </div>
-                          </div>
-                        )}
-                        {e.city && (
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="w-9 h-9 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
-                              <Building2 size={15} aria-hidden="true" />
-                            </span>
-                            <div className="min-w-0">
-                              <p className="text-dark-muted text-xs">City</p>
-                              <p className="text-dark text-sm truncate">{e.city}</p>
                             </div>
                           </div>
                         )}
@@ -366,61 +324,54 @@ export default function AdminEnquiriesMobileCards({
                     )}
                   </div>
 
-                  {/* Payment summary — desktop's table has a whole clickable
-                      Payment column (amount paid / total + status label);
-                      mobile only ever showed a "Due ₹X" chip for the partial
-                      case specifically, so a fully paid, unpaid, or
-                      not-yet-priced booking showed no payment info at all
-                      here. This mirrors the desktop cell and opens the same
-                      payment modal on tap — except on a brand-new,
-                      uncontacted enquiry, where it mirrors the desktop
-                      cell's other branch instead: no button, no click,
-                      just a title nudging toward Mark Contacted, so this
-                      tile can't silently bypass the Contact Outcome step
-                      the kebab's "Add Payment" item already guards against
-                      just below. */}
-                  {e.journey_stage === 'new_enquiry' && can('payments') ? (
-                    <div
-                      title="Mark this enquiry Contacted first to record a payment"
-                      className="w-full bg-background-warm/50 rounded-md px-3 py-2.5 flex items-center justify-between gap-2"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-dark-muted text-xs">Payment</p>
-                        {can('payments') && (<p className="text-dark text-sm font-medium truncate">
-                          {formatPrice(e.amount_paid || 0)}{e.total_amount ? ` / ${formatPrice(e.total_amount)}` : ''}
-                        </p>)}
+                  {/* Payment — amount paid / total + status, with the balance due folded
+                      into the same box. Tapping opens the payment modal, except on a
+                      brand-new, uncontacted enquiry where it is display-only (Mark
+                      Contacted comes first, so the Contact Outcome step can't be bypassed). */}
+                  {(() => {
+                    const due = can('payments') && !e.cancelled_at && paymentFilterKey(e) === 'partial' ? paymentBalance(e) : null;
+                    const body = (
+                      <>
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-dark-muted text-xs">Payment</p>
+                            {can('payments') && (<p className="text-dark text-sm font-medium truncate">
+                              {formatPrice(e.amount_paid || 0)}{e.total_amount ? ` / ${formatPrice(e.total_amount)}` : ''}
+                            </p>)}
+                          </div>
+                          <span className={`shrink-0 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${paymentStatus(e).color}`}>
+                            {paymentStatus(e).label}
+                          </span>
+                        </div>
+                        {due != null && due > 0 && (
+                          <div className="mt-2 pt-2 border-t border-background-warm flex items-center justify-between gap-2">
+                            <span className="text-warning-fg text-xs font-medium">Due</span>
+                            <span className="text-warning-fg text-sm font-semibold tabular-nums">{formatPrice(due)}</span>
+                          </div>
+                        )}
+                      </>
+                    );
+                    return (e.journey_stage === 'new_enquiry' && can('payments')) || (cancelled && !refundPending) ? (
+                      <div
+                        title={cancelled ? undefined : 'Mark this enquiry Contacted first to record a payment'}
+                        className="w-full bg-background-warm/50 rounded-md px-3 py-2.5"
+                      >
+                        {body}
                       </div>
-                      <span className={`shrink-0 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${paymentStatus(e).color}`}>
-                        {paymentStatus(e).label}
-                      </span>
-                    </div>
-                  ) : (
-                    <button
-                      onClick={() => openPayment(e)}
-                      className="w-full text-left bg-background-warm/50 hover:bg-background-warm rounded-md px-3 py-2.5 transition-colors flex items-center justify-between gap-2"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-dark-muted text-xs">Payment</p>
-                        {can('payments') && (<p className="text-dark text-sm font-medium truncate">
-                          {formatPrice(e.amount_paid || 0)}{e.total_amount ? ` / ${formatPrice(e.total_amount)}` : ''}
-                        </p>)}
-                      </div>
-                      <span className={`shrink-0 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${paymentStatus(e).color}`}>
-                        {paymentStatus(e).label}
-                      </span>
-                    </button>
-                  )}
+                    ) : (
+                      <button
+                        onClick={() => openPayment(e)}
+                        className="w-full text-left bg-background-warm/50 hover:bg-background-warm rounded-md px-3 py-2.5 transition-colors"
+                      >
+                        {body}
+                      </button>
+                    );
+                  })()}
 
                   {e.message && (
                     <div>
                       <p className="text-dark-muted text-xs">Notes</p>
                       <p className="text-dark text-sm">{e.message}</p>
-                    </div>
-                  )}
-
-                  {can('payments') && !e.cancelled_at && paymentFilterKey(e) === 'partial' && paymentBalance(e) != null && (
-                    <div className="bg-warning-bg rounded-md px-3 py-2">
-                      <p className="text-warning-fg text-xs font-medium">Balance due: {formatPrice(paymentBalance(e)!)}</p>
                     </div>
                   )}
 
@@ -459,7 +410,7 @@ export default function AdminEnquiriesMobileCards({
                         >
                           <Share2 size={16}  aria-hidden="true" />
                         </button>
-                        {realEmail(e.email) && (
+                        {realEmail(e.email) && !cancelled && (
                           <button
                             onClick={() => handleSendBookingEmail(e)}
                             disabled={invoiceBusy?.id === e.id && invoiceBusy.action === 'email'}
@@ -513,7 +464,7 @@ export default function AdminEnquiriesMobileCards({
                         onClick={() => setBookingFollowUpTarget(e)} disabled={updating === e.id}
                         className="flex-1 min-w-[140px] text-xs !gap-1.5 !whitespace-normal">
                         <CalendarClock size={14} aria-hidden="true" />
-                        {bookingFollowUpStatus(e)?.label || 'Set booking reminder'}
+                        {bookingFollowUpStatus(e)?.label || 'Reminder'}
                       </Button>
                     )}
                     {nma && (
@@ -538,6 +489,7 @@ export default function AdminEnquiriesMobileCards({
                     </Button>
                     <div className="shrink-0">
                       <ActionsMenu
+                        sheetTitle={e.full_name}
                         disabled={updating === e.id}
                         items={[
                           // Hidden entirely on a fresh New Enquiry row —
@@ -550,7 +502,7 @@ export default function AdminEnquiriesMobileCards({
                           // already logged the outcome can still add a
                           // payment from the kebab instead of opening the
                           // full CRM page.
-                          ...(e.journey_stage === 'new_enquiry' || (!can('payments') && (e.cancelled_at || e.is_no_show)) ? [] : [{
+                          ...(e.journey_stage === 'new_enquiry' || (!can('payments') && (e.cancelled_at || e.is_no_show)) || (cancelled && !refundPending) ? [] : [{
                             // Labelled the same as the equivalent button on
                             // the enquiry detail page (AdminEnquiryJourneyCard):
                             // 'Add Payment' implies a balance still owed,
@@ -558,7 +510,7 @@ export default function AdminEnquiriesMobileCards({
                             // where this same action only ever adds a fresh
                             // charge (a hotel upgrade, etc), never fills a
                             // balance.
-                            label: !can('payments') ? 'Record Payment' : paymentFilterKey(e) === 'paid' ? 'Add Charge' : 'Add Payment',
+                            label: cancelled ? 'Record Refund' : !can('payments') ? 'Record Payment' : paymentFilterKey(e) === 'paid' ? 'Add Charge' : 'Add Payment',
                             icon: IndianRupee,
                             onClick: () => openPayment(e),
                           }]),

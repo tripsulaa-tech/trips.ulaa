@@ -3,6 +3,8 @@ import type { ComponentType, ReactNode } from 'react';
 import { ArrowsClockwise, CaretDown, Info, SlidersHorizontal, X } from '@phosphor-icons/react';
 import { useCloseOnOutsideClick } from '../hooks/useCloseOnOutsideClick';
 import Modal from '../components/ui/Modal';
+import BottomSheet from '../components/ui/BottomSheet';
+import { useIsPhone } from '../hooks/useIsPhone';
 import { deskIconBtn, segBtn, segGroup } from './salesCredit';
 
 // Shared page frame for the salesperson pages (Daily Desk, My Earnings) and the admin Referral Payouts page:
@@ -165,7 +167,10 @@ export function SegTabs({
 export function FiltersButton({ count, children }: { count: number; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
-  useCloseOnOutsideClick(open, [wrap], () => setOpen(false), { escape: true });
+  const phone = useIsPhone();
+  // On a phone the filters open in the bottom sheet (its backdrop closes it); the outside-click
+  // handler is only for the desktop popover.
+  useCloseOnOutsideClick(open && !phone, [wrap], () => setOpen(false), { escape: true });
   return (
     <div ref={wrap} className="relative shrink-0">
       <button
@@ -185,7 +190,20 @@ export function FiltersButton({ count, children }: { count: number; children: Re
           </span>
         )}
       </button>
-      {open && (
+      {phone ? (
+        <BottomSheet
+          open={open}
+          onClose={() => setOpen(false)}
+          title="Filters"
+          footer={
+            <button type="button" onClick={() => setOpen(false)} className="w-full h-11 rounded-lg bg-primary text-white text-sm font-button font-bold hover:bg-primary-dark">
+              Done
+            </button>
+          }
+        >
+          <div className="px-2 py-2 space-y-4">{children}</div>
+        </BottomSheet>
+      ) : open && (
         <div role="dialog" aria-label="Filters" className="absolute right-0 top-full mt-2 z-30 w-72 max-w-[calc(100vw-2rem)] bg-white rounded-lg shadow-lg border border-background-warm p-3 space-y-3">
           <p className="text-2xs font-button font-bold text-dark-muted uppercase tracking-wide">Filters</p>
           {children}

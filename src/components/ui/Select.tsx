@@ -6,6 +6,8 @@ import {
 } from '@phosphor-icons/react';
 import { useCloseOnOutsideClick } from '../../hooks/useCloseOnOutsideClick';
 import { useDropdownPosition } from '../../hooks/useDropdownPosition';
+import { useIsPhone } from '../../hooks/useIsPhone';
+import BottomSheet from './BottomSheet';
 
 interface SelectOption<T extends string | number = string> {
   value: T;
@@ -26,6 +28,8 @@ interface SelectProps<T extends string | number = string> {
   // in filter bars (e.g. Reports' period toggle and Export button) — for
   // a Select that sits alongside those chips instead of inside a form.
   variant?: 'default' | 'pill';
+  /** Heading of the phone bottom sheet (defaults to the placeholder). */
+  title?: string;
 }
 
 export default function Select<T extends string | number = string>({
@@ -38,11 +42,13 @@ export default function Select<T extends string | number = string>({
   disabled = false,
   inputId,
   variant = 'default',
+  title,
 }: SelectProps<T>) {
+  const phone = useIsPhone();
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  const coords = useDropdownPosition(triggerRef, isOpen, 240);
+  const coords = useDropdownPosition(triggerRef, isOpen && !phone, 240);
 
   const selected = options.find(o => o.value === value);
 
@@ -54,7 +60,7 @@ export default function Select<T extends string | number = string>({
     ? `rounded-full border-2 bg-white shadow-card font-button font-semibold ${isOpen ? 'border-primary/40' : 'border-transparent hover:shadow-card-hover'}`
     : `rounded-md border-2 border-background-warm bg-background font-body ${isOpen ? 'border-primary' : 'hover:border-primary/50'}`;
 
-  useCloseOnOutsideClick(isOpen, [triggerRef, listRef], () => setIsOpen(false), { escape: true });
+  useCloseOnOutsideClick(isOpen && !phone, [triggerRef, listRef], () => setIsOpen(false), { escape: true });
 
   return (
     <>
@@ -75,7 +81,26 @@ export default function Select<T extends string | number = string>({
         <ChevronDown size={16} className={`shrink-0 text-dark-muted transition-transform ${isOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
 
-      {isOpen && createPortal(
+      {isOpen && phone && (
+        <BottomSheet open onClose={() => setIsOpen(false)} title={title ?? placeholder.replace(/[….]+$/, '')}>
+          <ul role="listbox">
+            {options.map(opt => (
+              <li key={String(opt.value)} role="option" aria-selected={opt.value === value}>
+                <button
+                  type="button"
+                  onClick={() => { onChange(opt.value); setIsOpen(false); }}
+                  className={`w-full flex items-center justify-between gap-3 px-3 min-h-[48px] rounded-lg text-sm text-left font-body transition-colors hover:bg-background-warm/60 ${opt.value === value ? 'bg-primary/10 text-primary font-semibold' : 'text-dark'}`}
+                >
+                  <span className="min-w-0 flex-1 break-words">{opt.label}</span>
+                  {opt.value === value && <Check size={16} className="shrink-0" aria-hidden="true" />}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </BottomSheet>
+      )}
+
+      {isOpen && !phone && createPortal(
         <ul
           ref={listRef}
           role="listbox"

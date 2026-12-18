@@ -181,7 +181,7 @@ export function DeskField({
         <span className="text-sm font-button font-medium text-primary truncate">{display}</span>
         <ChevronDown size={12} className={`text-dark-muted shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
-      {open && <FilterDropdown align={align} value={value} onSelect={onSelect} options={options} />}
+      {open && <FilterDropdown align={align} value={value} onSelect={onSelect} options={options} onClose={onToggle} title={label} />}
     </div>
   );
 }
@@ -283,6 +283,8 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
           value={p.trip.selectedKey ?? 'all'}
           onSelect={key => { p.trip.onSelect(key === 'all' ? null : key); setOpen(false); }}
           options={p.trip.options}
+          onClose={() => setOpen(false)}
+          title="Trip"
         />
       )}
     </div>

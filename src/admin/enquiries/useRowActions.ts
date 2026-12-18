@@ -73,7 +73,8 @@ export function useRowActions(params: {
       // Only offered once there's an email address to send the confirmation
       // to — same "don't show an action that would fail" reasoning as the
       // rest of this menu.
-      if (e.email && can('sendEmails')) {
+      // Not on a cancelled booking — there's nothing to confirm.
+      if (e.email && can('sendEmails') && !e.cancelled_at) {
         items.push({ label: 'Email Booking Confirmation', icon: EnvelopeSimple, onClick: () => handleSendBookingEmail(e), disabled: invoiceBusy?.id === e.id && invoiceBusy.action === 'email' });
       }
     }

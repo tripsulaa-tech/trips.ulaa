@@ -30,7 +30,7 @@ export default function AppSelect({ value, onChange, children, className = '', d
   const blank = all.find(o => o.value === '');
   return (
     <div role="group" aria-label={rest['aria-label']} className={`min-w-[9rem] ${className.split(' ').filter(c => /^(w-|flex-|min-w|max-w)/.test(c)).join(' ')}`}>
-      <Select value={value} disabled={disabled} placeholder={blank?.label ?? 'Select…'}
+      <Select value={value} disabled={disabled} title={rest['aria-label']} placeholder={blank?.label ?? 'Select…'}
         options={all.filter(o => o.value !== '')} onChange={v => onChange({ target: { value: v } })} />
     </div>
   );

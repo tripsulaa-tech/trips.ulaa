@@ -114,6 +114,8 @@ export default function AdminWaitlistFilterBar({
                 <FilterDropdown
                   value={statusFilter}
                   onSelect={key => { setStatusFilter(key as 'all' | WaitlistEntry['status']); setOpenFilterPanel(null); }}
+                  onClose={() => setOpenFilterPanel(null)}
+                  title="Status"
                   options={(['all', 'waiting', 'notified', 'converted', 'declined', 'expired'] as const).map(key => ({
                     key, label: key === 'all' ? 'All' : STATUS_CONFIG[key].label, count: counts[key],
                   }))}
@@ -143,6 +145,8 @@ export default function AdminWaitlistFilterBar({
                   <FilterDropdown
                     value={tripFilter}
                     onSelect={key => { setTripFilter(key); setOpenFilterPanel(null); }}
+                    onClose={() => setOpenFilterPanel(null)}
+                    title="Trip"
                     options={[
                       { key: 'all', label: 'All trips', count: tripCounts.all },
                       ...trips.map(t => ({ key: t.value, label: t.label, count: tripCounts[t.value] || 0, section: t.isCompleted ? 'Completed' : undefined })),

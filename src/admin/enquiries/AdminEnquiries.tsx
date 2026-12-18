@@ -101,6 +101,8 @@ export default function AdminEnquiries() {
   const ownershipOf = useOwnershipMap(hasWorkViews ? enquiries.map(e => e.id) : []);
   const team = useTeam(isAdmin);
   const [updating, setUpdating] = useState<string | null>(null);
+  // Phone cards only show their checkboxes after "Select all" is tapped.
+  const [mobileSelectMode, setMobileSelectMode] = useState(false);
   // Owns the desktop "View Details" popup — target/invoices state plus the
   // download/share invoice actions.
   const {
@@ -744,32 +746,6 @@ export default function AdminEnquiries() {
         </div>
         <KpiCarousel cards={buildKpiCards(scopedEnquiries)} />
 
-        {/* Mobile-only search bar — sits right under the KPI carousel so
-            it's reachable with a thumb without hunting through the
-            (collapsed-by-default) filter panel below. Bound to the same
-            searchQuery state the desktop TableHeaderBar search uses. */}
-        <div className="relative sm:hidden">
-          <label htmlFor="enq-mobile-search" className="sr-only">Search name, phone, email, or trip</label>
-          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-dark-muted pointer-events-none" aria-hidden="true" />
-          <input
-            id="enq-mobile-search"
-            type="text"
-            value={searchQuery}
-            onChange={ev => setSearchQuery(ev.target.value)}
-            placeholder="Search name, phone, email, trip..."
-            className="w-full pl-10 pr-10 py-3 rounded-lg border-2 border-background-warm bg-white font-body text-dark text-sm focus:border-primary outline-none transition-colors shadow-card"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-dark-muted hover:text-dark p-1"
-              aria-label="Clear search"
-            >
-              <X size={16} aria-hidden="true" />
-            </button>
-          )}
-        </div>
-
         {/* Trip summary card — shows "All Trips" totals when no Trip filter
             is selected below, or that trip's own name/seats/food/money
             once one is picked from the Trip filter. */}
@@ -1050,6 +1026,48 @@ export default function AdminEnquiries() {
               totalCount={scopedEnquiries.length}
             />
 
+        {/* Mobile search + Select all — sits right under the filter panel, above the cards.
+            "Select all" is also what reveals the cards' checkboxes (hidden otherwise);
+            "Done" hides them again and clears the selection. */}
+        <div className="sm:hidden flex items-center gap-2">
+          <div className="relative flex-1 min-w-0">
+            <label htmlFor="enq-mobile-search" className="sr-only">Search name, phone, email, or trip</label>
+            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-dark-muted pointer-events-none" aria-hidden="true" />
+            <input
+              id="enq-mobile-search"
+              type="text"
+              value={searchQuery}
+              onChange={ev => setSearchQuery(ev.target.value)}
+              placeholder="Search name, phone, trip..."
+              className="w-full pl-10 pr-10 h-11 rounded-lg border-2 border-background-warm bg-white font-body text-dark text-sm focus:border-primary outline-none transition-colors shadow-card"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-dark-muted hover:text-dark p-1"
+                aria-label="Clear search"
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+          {can('bulkEnquiries') && !loading && filtered.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                if (mobileSelectMode) { setSelectedIds(new Set()); setMobileSelectMode(false); }
+                else { setMobileSelectMode(true); toggleSelectAllFiltered(paginatedEnquiries); }
+              }}
+              aria-pressed={mobileSelectMode}
+              className={`shrink-0 h-11 px-3.5 rounded-lg border-2 text-sm font-button font-bold transition-colors ${
+                mobileSelectMode ? 'bg-primary border-primary text-white hover:bg-primary-dark' : 'border-primary text-primary bg-white hover:bg-primary hover:text-white'
+              }`}
+            >
+              {mobileSelectMode ? 'Done' : 'Select all'}
+            </button>
+          )}
+        </div>
+
         {loading ? (
           <div className="text-center py-16 text-dark-muted">Loading enquiries...</div>
         ) : loadError && enquiries.length === 0 ? (
@@ -1198,6 +1216,7 @@ export default function AdminEnquiries() {
               setExpandedId={setExpandedId}
               selectedIds={selectedIds}
               toggleSelectOne={toggleSelectOne}
+              selectMode={mobileSelectMode}
               activeGroup={activeGroup}
               highlightId={highlightId}
               groupColor={groupColor}
