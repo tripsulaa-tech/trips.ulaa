@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../services/supabase';
 import type { Enquiry } from '../../types/types-index';
+import { logActivityOnce } from '../../services/api/enquiries/activity';
 
 export interface Ownership { handler: string | null; mine: boolean; seller: string | null; pending: boolean; claim_mine: boolean; coded?: boolean }
 type Row = Ownership & { id: string; at: number };
@@ -39,9 +40,30 @@ export function useOwnership(id?: string): Ownership | undefined {
   return id ? cache.get(id) : undefined;
 }
 
+/** Ownership of many leads at once (one batched call), for filters like "Mine" / "Unassigned" on the enquiries list. */
+export function useOwnershipMap(ids: string[]): (id: string) => Ownership | undefined {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const f = () => tick(n => n + 1);
+    subs.add(f);
+    return () => { subs.delete(f); };
+  }, []);
+  const key = ids.join(',');
+  useEffect(() => {
+    for (const id of ids) {
+      const row = cache.get(id);
+      if (!row || Date.now() - row.at > 30000) schedule(id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-run only when the set of ids changes
+  }, [key]);
+  return (id: string) => cache.get(id);
+}
+
 export async function takeEnquiry(id: string) {
   const { error } = await supabase.rpc('sales_take', { p_id: id });
   if (error) throw new Error(error.message);
+  // The timeline stamps who did it (name + role) from the signed-in user.
+  await logActivityOnce(id, 'Handler assigned', 'Took this enquiry as handler', r => /handler|took|assign/i.test(r.action));
   cache.delete(id);
   schedule(id);
 }
@@ -53,6 +75,7 @@ export async function claimEnquiry(id: string, c: ClaimInput) {
   const p_note = [c.source, c.note.trim()].filter(Boolean).join(' · ');
   const { error } = await supabase.rpc('sales_action', { p_id: id, p_action: 'Claim', p_note });
   if (error) throw new Error(error.message);
+  await logActivityOnce(id, 'Referral credit claimed', (p_note || 'Sent for admin review') + ' · awaiting admin approval', r => /claim/i.test(r.action));
   cache.delete(id);
   schedule(id);
 }
@@ -92,3 +115,34 @@ if (typeof window !== 'undefined') {
   window.addEventListener(REFERRAL_UPDATE_EVENT, () => { for (const id of [...cache.keys()]) schedule(id); });
 }
 
+
+export interface TeamMember { user_id: string; name: string; enabled: boolean }
+let teamPromise: Promise<TeamMember[]> | null = null;
+
+/** Active salespeople, loaded once (admin only). Used by the "assign to" picker in the enquiries table. */
+export function loadTeam(): Promise<TeamMember[]> {
+  teamPromise ??= Promise.resolve(supabase.rpc('sales_hub')).then(({ data }) =>
+    (((data as { team?: TeamMember[] } | null)?.team) ?? []).filter(t => t.enabled),
+  ).catch(() => { teamPromise = null; return [] as TeamMember[]; });
+  return teamPromise;
+}
+
+export function useTeam(enabled: boolean): TeamMember[] {
+  const [team, setTeam] = useState<TeamMember[]>([]);
+  useEffect(() => {
+    if (!enabled) return;
+    let live = true;
+    void loadTeam().then(t => { if (live) setTeam(t); });
+    return () => { live = false; };
+  }, [enabled]);
+  return team;
+}
+
+/** Admin: hand an enquiry to a salesperson, or pass null to send it back to the unassigned queue. */
+export async function assignEnquiry(id: string, userId: string | null) {
+  const { error } = await supabase.rpc('sales_action', { p_id: id, p_action: 'Assign handler', p_note: '', p_user: userId });
+  if (error) throw new Error(error.message);
+  await logActivityOnce(id, userId ? 'Handler assigned' : 'Handler removed', userId ? 'Handed to a salesperson' : 'Sent back to the unassigned queue', r => /handler|assign/i.test(r.action));
+  cache.delete(id);
+  schedule(id);
+}

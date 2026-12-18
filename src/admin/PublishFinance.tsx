@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { supabase } from '../services/supabase';
+import { useConfirm } from '../components/ui/useConfirm';
 import { action, money, primary } from './salesCredit';
 
 export default function PublishFinance({
@@ -15,22 +16,20 @@ export default function PublishFinance({
 }) {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const confirm = useConfirm();
   async function publish(final: boolean) {
-    if (
-      !confirm(
-        (final
-          ? 'Confirm the trip has ended and attendance, receipts and costs are reconciled. This permanently locks the commission calculation.'
-          : 'Publish this estimate to credited salespeople?') +
-          '\n' +
-          money(revenue) +
-          ' revenue · ' +
-          money(costs) +
-          ' costs · ' +
-          seats +
-          ' booked travellers',
-      )
-    )
-      return;
+    const summary =
+      money(revenue) + ' revenue · ' + money(costs) + ' costs · ' + seats + ' booked travellers';
+    const ok = await confirm({
+      title: final ? 'Finalise commissions?' : 'Publish estimate?',
+      message: final
+        ? 'Confirm the trip has ended and attendance, receipts and costs are reconciled. This permanently locks the commission calculation and cannot be undone.\n\n' + summary
+        : 'This shares the current estimate with credited salespeople. You can republish it later after changes.\n\n' + summary,
+      confirmLabel: final ? 'Finalise' : 'Publish',
+      cancelLabel: 'Cancel',
+      variant: final ? 'danger' : 'default',
+    });
+    if (!ok) return;
     setBusy(true);
     const { error } = await supabase.rpc('publish_sales_finance', {
       p_trip: trip,
@@ -48,30 +47,14 @@ export default function PublishFinance({
     setBusy(false);
   }
   return (
-    <div className="border-t mt-3 pt-3 space-y-2">
-      <strong>Sales commissions</strong>
-      <p className="text-xs text-dark-muted">
-        Share these totals with credited salespeople. Profit is divided across{' '}
-        {seats} booked travellers. Republish estimates after changes.
-        Finalisation locks these figures.
-      </p>
-      <div className="flex flex-wrap gap-2">
-        <button
-          className={action}
-          disabled={busy || !seats}
-          onClick={() => publish(false)}
-        >
-          Publish estimate
-        </button>
-        <button
-          className={primary}
-          disabled={busy || !seats}
-          onClick={() => publish(true)}
-        >
-          Finalise commissions
-        </button>
-      </div>
-      <p role="status">{message}</p>
-    </div>
+    <>
+      <button className={action} disabled={busy || !seats} onClick={() => publish(false)}>
+        Publish estimate
+      </button>
+      <button className={primary} disabled={busy || !seats} onClick={() => publish(true)}>
+        Finalise
+      </button>
+      <p role="status" className="basis-full text-xs text-dark-muted empty:hidden">{message}</p>
+    </>
   );
 }

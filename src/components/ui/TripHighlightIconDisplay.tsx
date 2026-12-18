@@ -5,7 +5,7 @@ interface TripHighlightIconDisplayProps {
   icon: string;
   /** Position in the highlight cards list, used to rotate the circle color. */
   index?: number;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'xs' | 'sm' | 'md' | 'lg';
   /** When true, renders a solid color fill with a white icon (e.g. active/expanded state). */
   filled?: boolean;
   /** When true, fills with color on desktop hover (requires a `group` class on an ancestor). */
@@ -21,8 +21,8 @@ interface TripHighlightIconDisplayProps {
 export default function TripHighlightIconDisplay({ icon, index = 0, size = 'md', filled = false, hoverFill = false }: TripHighlightIconDisplayProps) {
   const meta = getTripHighlightIcon(icon);
   const { bg, fg } = getTripHighlightPalette(index);
-  const dims = size === 'sm' ? 'w-10 h-10' : size === 'lg' ? 'w-20 h-20' : 'w-16 h-16';
-  const iconSize = size === 'sm' ? 18 : size === 'lg' ? 36 : 28;
+  const dims = size === 'xs' ? 'w-7 h-7' : size === 'sm' ? 'w-10 h-10' : size === 'lg' ? 'w-20 h-20' : 'w-16 h-16';
+  const iconSize = size === 'xs' ? 15 : size === 'sm' ? 18 : size === 'lg' ? 36 : 28;
 
   if (!icon) return null;
 

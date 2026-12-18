@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '../services/supabase';
 import type { Enquiry, Payment } from '../types/types-index';
-import { downloadInvoicePdf, invoiceAsFile } from '../utils/invoicePdf';
+import { logActivityOnce } from '../services/api/enquiries/activity';
 import { CLAIM_AFTER_PAYMENT_HINT, CLAIM_SOURCES, REFERRAL_UPDATE_EVENT, canClaimReferral, claimEnquiry, claimInputOk, useOwnership } from './enquiries/ownership';
 import { CaretDown } from '@phosphor-icons/react';
 import { action, card, field, money, outlineBtn, primary } from './salesCredit';
@@ -11,6 +11,7 @@ import { action, card, field, money, outlineBtn, primary } from './salesCredit';
 import Select from '../components/ui/Select';
 import MethodReferenceFields from './enquiries/MethodReferenceFields';
 import { INVOICE_TYPE_LABEL, PAYMENT_METHOD_OPTIONS, parseNonNegative, reconcilePaymentType } from './enquiries/AdminEnquiryCommon';
+import { PAYMENT_TYPE_LOG_LABEL } from '../services/api/enquiries/shared';
 import { FORM_INPUT_CLASS } from '../constants/formStyles';
 import { useConfirm } from '../components/ui/useConfirm';
 
@@ -57,6 +58,9 @@ export default function CustomerSales({
   const [params] = useSearchParams();
   const payRef = useRef<HTMLFormElement>(null);
   const [receiptsOpen, setReceiptsOpen] = useState(false);
+  // Set when the credit prompt should pull the salesperson's eye (right after the payment that completes the booking).
+  const claimRef = useRef<HTMLDivElement>(null);
+  const [claimFocus, setClaimFocus] = useState(false);
   useEffect(() => {
     let active = true;
     supabase.rpc('customer_account', { p_id: e.id }).then(({ data, error }) => {
@@ -79,6 +83,12 @@ export default function CustomerSales({
   useEffect(() => {
     if (wantsPay && account) payRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [wantsPay, account]);
+  useEffect(() => {
+    if (claimFocus && account) {
+      claimRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setClaimFocus(false);
+    }
+  }, [claimFocus, account]);
   if (!account) return <p role="status">{message || 'Loading account…'}</p>;
   const balance =
     (Math.round((account.total_amount || 0) * 100) -
@@ -110,6 +120,14 @@ export default function CustomerSales({
     )
       return;
     setBusy(true);
+    const paidNow = Number(amount);
+    const paidBy = method;
+    const paidRef = ref.trim();
+    // Would this payment settle the booking, and could this salesperson then ask for the credit?
+    const completesBooking = kind === 'Payment' && (account?.total_amount || 0) > 0
+      && account!.amount_paid + paidNow - (account!.refund_amount || 0) >= (account!.total_amount || 0);
+    const askForCredit = completesBooking
+      && canClaimReferral(sales, e, owner && { seller: account!.seller, pending: account!.claim_pending, coded: owner.coded, paid: true });
     // A claim goes through the exact same function as the claim in Log Call Outcome, so the two
     // screens write identical data (same note format, same RPC) and refresh the same ownership cache.
     let failure = '';
@@ -126,6 +144,17 @@ export default function CustomerSales({
         p_invoice: invoice || null,
       });
       failure = error?.message ?? '';
+      if (!failure) {
+        // Written for the Activity Timeline, which adds who recorded it; skipped if the database already logged it.
+        const typeLabel = PAYMENT_TYPE_LOG_LABEL[payKind] || 'Payment';
+        await logActivityOnce(
+          e.id,
+          typeLabel + ' received',
+          money(paidNow) + ' · ' + paidBy + (paidRef ? ' · Ref ' + paidRef : '') + ' · collected by sales' + (completesBooking ? ' · booking fully paid' : ''),
+          r => /received|collected/i.test(r.action) || /collected/i.test(r.details || ''),
+          20 * 1000,
+        );
+      }
     }
     setBusy(false);
     if (failure) {
@@ -148,24 +177,15 @@ export default function CustomerSales({
     setAccount(undefined);
     reload((v) => v + 1);
     refresh();
-  }
-  async function pdf(share: boolean, a: Account) {
-    setBusy(true);
-    try {
-      const customer = { ...e, ...a };
-      if (share && navigator.share) {
-        const file = await invoiceAsFile(customer, a.payments);
-        if (navigator.canShare?.({ files: [file] })) {
-          await navigator.share({ files: [file] });
-          return;
-        }
-      }
-      await downloadInvoicePdf(customer, a.payments);
-    } catch (err) {
-      if ((err as Error).name !== 'AbortError')
-        setMessage('Invoice unavailable. Please retry.');
-    } finally {
-      setBusy(false);
+    // Fully paid: ask straight away whether they want to claim the credit for this traveller.
+    if (askForCredit && await confirm({
+      title: 'Fully paid - claim your credit?',
+      message: e.full_name + ' has now paid in full. If you brought this traveller, send your referral claim for admin approval.',
+      confirmLabel: 'Claim credit',
+      variant: 'default',
+    })) {
+      setClaimOpen(true);
+      setClaimFocus(true);
     }
   }
   const chip = 'inline-flex items-center rounded-md px-2 py-0.5 text-xs font-button font-semibold ';
@@ -217,7 +237,12 @@ export default function CustomerSales({
         <p className="rounded-md bg-background-warm px-3 py-2 text-xs text-dark-muted">{CLAIM_AFTER_PAYMENT_HINT}</p>
       )}
       {canClaim && (
-        <div className="rounded-md bg-background-warm p-3 space-y-2">
+        <div ref={claimRef} className="rounded-md border-2 border-primary/40 bg-primary/5 p-3 space-y-2">
+          {/* Shown for as long as the credit can still be claimed, so a fully paid traveller is never missed. */}
+          <div>
+            <p className="font-display font-bold text-dark">Fully paid - claim your credit</p>
+            <p className="text-xs text-dark-muted">{e.full_name} has paid in full. If you brought this traveller, send your referral claim for admin approval.</p>
+          </div>
           <button type="button" className="flex w-full items-center justify-between font-button font-semibold text-primary" aria-expanded={claimOpen} onClick={() => setClaimOpen(v => !v)}>
             I brought this traveller
             <CaretDown size={16} className={claimOpen ? 'rotate-180' : ''} />
@@ -318,12 +343,6 @@ export default function CustomerSales({
               </div>
               <button disabled={!canRecord} className={primary + ' w-full'}>Record payment</button>
             </form>
-          )}
-          {account.booking_id && (
-            <div className="flex gap-2 flex-wrap">
-              <button disabled={busy} className={outlineBtn} onClick={() => pdf(false, account)}>Download invoice</button>
-              {typeof navigator.share === 'function' && <button disabled={busy} className={outlineBtn} onClick={() => pdf(true, account)}>Share invoice</button>}
-            </div>
           )}
         </>
       )}

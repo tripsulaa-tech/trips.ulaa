@@ -40,6 +40,30 @@ export async function logActivity(enquiryId: string, action: string, details?: s
   if (error) console.error('logActivity failed:', action, error);
 }
 
+/** Writes a timeline entry unless a matching one was already written in the last couple of minutes (or `windowMs`)
+ *  (e.g. by a database function that logs the same action itself), so one action never shows twice.
+ *  Same best-effort rule as logActivity: it never throws. */
+export async function logActivityOnce(
+  enquiryId: string,
+  action: string,
+  details: string | null | undefined,
+  alreadyLogged: (row: { action: string; details?: string | null }) => boolean,
+  windowMs = 2 * 60 * 1000,
+): Promise<void> {
+  try {
+    const since = new Date(Date.now() - windowMs).toISOString();
+    const { data } = await supabase
+      .from('activity_log')
+      .select('action, details')
+      .eq('enquiry_id', enquiryId)
+      .gte('created_at', since);
+    if ((data || []).some(alreadyLogged)) return;
+  } catch (err) {
+    console.error('logActivityOnce check failed:', action, err);
+  }
+  await logActivity(enquiryId, action, details);
+}
+
 // Full, chronological (oldest first) activity timeline for one enquiry —
 // powers the read-only "Activity Timeline" section on AdminEnquiryDetail.
 // Nothing in this table is ever updated or deleted (enforced by RLS: no

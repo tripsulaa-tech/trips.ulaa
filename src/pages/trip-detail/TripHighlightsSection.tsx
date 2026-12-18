@@ -52,13 +52,13 @@ export default function TripHighlightsSection({
           </motion.span>
         </button>
       </h2>
-      <p className="text-center text-dark-muted text-sm sm:text-base mb-5 sm:mb-8">
+      <p className="text-center text-dark-muted text-sm sm:text-base mb-3 sm:mb-8">
         Six reasons this trip will stay with you long after it's over.
       </p>
-      <p className="sm:hidden text-center text-dark-muted text-sm -mt-3 mb-4">
+      <p className="sm:hidden text-center text-dark-muted text-xs -mt-1 mb-2">
         Tap the heart to reveal all reasons
       </p>
-      <div className="flex flex-wrap justify-center divide-y divide-x-0 sm:divide-y-0 sm:divide-x divide-background-warm">
+      <div className="flex flex-wrap justify-center sm:divide-x divide-background-warm">
         {highlightCards.map((card, i) => {
           const isOpen = expandedHighlights.has(i);
           return (
@@ -68,7 +68,7 @@ export default function TripHighlightsSection({
               whileInView={isDesktop ? { opacity: 1, y: 0 } : undefined}
               viewport={{ once: true }}
               transition={isDesktop ? { delay: i * 0.07, duration: 0.5 } : undefined}
-              className="group flex flex-col items-center text-center gap-2 sm:gap-3 px-3 sm:px-4 py-4 sm:py-5 w-1/2 sm:w-1/3 lg:w-1/6"
+              className="group flex flex-col items-center text-center gap-1.5 sm:gap-3 px-1.5 sm:px-4 py-2.5 sm:py-5 w-1/3 lg:w-1/6"
             >
               <button
                 type="button"
@@ -77,12 +77,18 @@ export default function TripHighlightsSection({
                 aria-label={`${card.heading} - tap for details`}
                 className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:pointer-events-none"
               >
-                <TripHighlightIconDisplay icon={card.icon} index={i} filled={isOpen} hoverFill />
+                {/* Compact icon on phones, full size from sm up */}
+                <span className="sm:hidden">
+                  <TripHighlightIconDisplay icon={card.icon} index={i} size="sm" filled={isOpen} hoverFill />
+                </span>
+                <span className="hidden sm:block">
+                  <TripHighlightIconDisplay icon={card.icon} index={i} filled={isOpen} hoverFill />
+                </span>
               </button>
               <div className="w-full">
-                <h3 className="font-display font-bold text-dark text-base mb-1">{card.heading}</h3>
+                <h3 className="font-display font-bold text-dark text-xs leading-tight sm:text-base sm:leading-normal mb-0.5 sm:mb-1">{card.heading}</h3>
                 {isOpen && (
-                  <p className="sm:hidden overflow-hidden text-dark-muted text-sm leading-relaxed">
+                  <p className="sm:hidden overflow-hidden text-dark-muted text-xs leading-snug">
                     {card.description}
                   </p>
                 )}

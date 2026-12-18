@@ -589,6 +589,14 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
     }
   };
 
+  // Referral code + message: in the left ticket stub on desktop, in the main body on phones.
+  const [isMd, setIsMd] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const on = () => setIsMd(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
   if (status === 'success') {
     return (
       <motion.div
@@ -676,6 +684,32 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
   const cityReg = register('city', { required: 'City is required', validate: validateCity });
 
   const tripDateShort = tripDate ? formatDate(tripDate, { day: 'numeric', month: 'short', year: 'numeric' }) : null;
+  const extraLabelClass = isMd
+    ? 'block text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-muted/80 mb-1.5'
+    : 'block text-sm font-medium text-dark mb-1';
+  const extraFields = (
+    <div className={isMd ? 'space-y-4' : 'space-y-4'}>
+      <div>
+        <label htmlFor="booking-referral" className={extraLabelClass}>
+          Referral code <span className="text-xs font-normal normal-case tracking-normal text-dark-muted/75">Optional</span>
+        </label>
+        <input id="booking-referral" className="w-full rounded-md border border-stone-200 bg-white/70 px-3 py-2 text-sm" value={referral}
+          maxLength={24} autoComplete="off" placeholder="Enter a code if someone referred you"
+          onChange={e => setReferral(e.target.value.toUpperCase())} />
+      </div>
+      <div>
+        <label htmlFor={ids.message} className={extraLabelClass}>Message <span className="text-xs font-normal normal-case tracking-normal text-dark-muted/75">Optional</span></label>
+        <textarea
+          id={ids.message}
+          {...register('message')}
+          rows={isMd ? 3 : 2}
+          placeholder="Any questions or requirements..."
+          className={`${inputClass} resize-none field-sizing-content min-h-[3.5rem] max-h-40`}
+        />
+      </div>
+    </div>
+  );
+
   const bars = barcodeBars(tripId ?? tripTitle ?? 'ulaa');
   const barcodeCaption = `ULAA${tripDate ? ` · ${formatDate(tripDate, { day: 'numeric', month: 'short', year: undefined }).toUpperCase()}` : ''}`;
 
@@ -920,6 +954,8 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
         </div>
         </div>
 
+        {isMd && extraFields}
+
         {/* Barcode */}
         <div className="mt-auto pt-2 hidden md:block" aria-hidden="true">
           <svg viewBox="0 0 200 48" preserveAspectRatio="none" className="w-full h-12 text-dark">
@@ -1063,23 +1099,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
         />
       )}
 
-      <label className="block text-sm font-medium text-dark">
-        Referral code <span className="text-xs text-dark-muted">Optional</span>
-        <input className="mt-1 w-full rounded-md border border-stone-200 px-3 py-2" value={referral}
-          maxLength={24} autoComplete="off" placeholder="Enter a code if someone referred you"
-          onChange={e => setReferral(e.target.value.toUpperCase())} />
-      </label>
-      {/* Message */}
-      <div>
-        <label htmlFor={ids.message} className="block text-sm font-medium text-dark mb-1">Message <span className="text-xs font-normal text-dark-muted/75">Optional</span></label>
-        <textarea
-          id={ids.message}
-          {...register('message')}
-          rows={2}
-          placeholder="Any questions or requirements..."
-          className={`${inputClass} resize-none field-sizing-content min-h-[3.5rem] max-h-40`}
-        />
-      </div>
+      {!isMd && extraFields}
 
       {/* Terms & Conditions */}
       <div className="rounded-md p-1">

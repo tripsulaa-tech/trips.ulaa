@@ -2,8 +2,10 @@ import type { UpcomingTrip, TripInclusionItem } from '../../types/types-index';
 import { getTripHighlightIcon } from '../../constants/tripHighlightIcons';
 import { getThingsToCarryIcon } from './tripDetailUtils';
 import SectionTitle from '../../components/ui/SectionTitle';
+import { useRef, useState } from 'react';
 import { MapPin, NavigationArrow as Navigation } from '@phosphor-icons/react';
 import { safeHref } from '../../utils/safeUrl';
+import { usePackedOrder } from './usePackedOrder';
 
 interface TripDetailsSectionProps {
   trip: UpcomingTrip;
@@ -13,6 +15,11 @@ interface TripDetailsSectionProps {
 // anchor since none is substantial enough to warrant its own nav tab.
 export default function TripDetailsSection({ trip }: TripDetailsSectionProps) {
   const hasThingsToCarry = (trip.things_to_carry_items?.length ?? 0) > 0;
+  const carryRef = useRef<HTMLDivElement>(null);
+  const [bioOpen, setBioOpen] = useState(false);
+  const carryItems = trip.things_to_carry_items ?? [];
+  // Icon (18) + gap (6) + horizontal padding (24)
+  const carryOrder = usePackedOrder(carryRef, carryItems.map(x => x.description), 48);
   const leader = trip.trip_leader;
   const hasLeader = Boolean(leader && (leader.name || leader.photo));
 
@@ -25,8 +32,9 @@ export default function TripDetailsSection({ trip }: TripDetailsSectionProps) {
         <section className="scroll-mt-44">
           <SectionTitle variant="plain" align="left" size="sm" label="Before you go" title="Things to Carry" titleClassName="mb-2" />
           <p className="text-dark-muted text-sm mb-3 sm:mb-4">Pack smart. Travel light. Stay ready.</p>
-          <div className="flex flex-wrap gap-2">
-            {trip.things_to_carry_items!.map((item: TripInclusionItem, i: number) => {
+          <div ref={carryRef} className="flex flex-wrap gap-2">
+            {carryOrder.map(i => {
+              const item: TripInclusionItem = carryItems[i];
               const Icon = (item.icon && getTripHighlightIcon(item.icon)?.Icon) || getThingsToCarryIcon(item.description);
               return (
                 <span key={i} className="inline-flex items-center gap-1.5 bg-background-warm/60 rounded-lg px-3 py-2.5">
@@ -88,42 +96,91 @@ export default function TripDetailsSection({ trip }: TripDetailsSectionProps) {
         </section>
       )}
 
-      {/* Trip Leader */}
+      {/* Trip Leader: photo and name side by side on phones, bio trimmed until "Read more" */}
       {hasLeader && (
-        <section className="scroll-mt-44 bg-dark rounded-lg p-5 sm:p-8">
+        <section className="scroll-mt-44 bg-dark rounded-lg p-4 sm:px-10 sm:py-8">
+          {/* Tablet/desktop: portrait on the left, title + bio on the right, so the wide card is filled */}
+          <div className="hidden sm:grid grid-cols-[13rem_1fr] items-center gap-x-10">
+            <div className="flex flex-col items-center text-center border-r border-white/10 pr-10 py-1">
+              {leader!.photo ? (
+                <img
+                  src={leader!.photo}
+                  alt={leader!.name}
+                  loading="lazy" decoding="async"
+                  className="w-32 h-32 rounded-full object-cover border-4 border-primary/30 mb-3"
+                />
+              ) : (
+                <div className="w-32 h-32 rounded-full bg-white/10 border-4 border-primary/30 flex items-center justify-center mb-3">
+                  <span className="text-white/40 text-5xl font-display font-bold">{leader!.name.charAt(0)}</span>
+                </div>
+              )}
+              {leader!.name && <h3 className="font-display text-xl font-bold text-white mb-0.5">{leader!.name}</h3>}
+              {leader!.designation && <p className="text-primary text-sm font-semibold">{leader!.designation}</p>}
+            </div>
+            <div className="min-w-0">
+              <SectionTitle
+                variant="plain"
+                align="left"
+                size="lg"
+                light
+                label="Your trip leader"
+                title="Meet Your Trip Leader"
+                titleClassName="mb-3"
+              />
+              {leader!.description && (
+                <p className="text-white/70 text-base leading-relaxed whitespace-pre-line">{leader!.description}</p>
+              )}
+            </div>
+          </div>
+
+          {/* Phones */}
+          <div className="sm:hidden">
           <SectionTitle
             variant="plain"
             align="center"
-            size="xl"
+            size="lg"
             light
             label="Your trip leader"
             title="Meet Your Trip Leader"
-            titleClassName="mb-4 sm:mb-6"
+            titleClassName="mb-3 sm:mb-4 max-sm:!text-2xl"
           />
-          <div className="flex flex-col sm:flex-row gap-6 sm:gap-8 items-center sm:items-start">
+          <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 sm:gap-y-2 max-w-3xl mx-auto">
             {leader!.photo ? (
               <img
                 src={leader!.photo}
                 alt={leader!.name}
                 loading="lazy" decoding="async"
-                className="w-40 h-40 sm:w-44 sm:h-44 rounded-full object-cover border-4 border-primary/30 flex-shrink-0"
+                className="w-16 h-16 rounded-full object-cover border-2 sm:border-4 border-primary/30"
               />
             ) : (
-              <div className="w-40 h-40 sm:w-44 sm:h-44 rounded-full bg-white/10 border-4 border-primary/30 flex items-center justify-center flex-shrink-0">
-                <span className="text-white/40 text-6xl font-display font-bold">{leader!.name.charAt(0)}</span>
+              <div className="w-16 h-16 rounded-full bg-white/10 border-2 sm:border-4 border-primary/30 flex items-center justify-center">
+                <span className="text-white/40 text-2xl font-display font-bold">{leader!.name.charAt(0)}</span>
               </div>
             )}
-            <div className="text-center sm:text-left flex-1">
+            <div className="min-w-0 text-left">
               {leader!.name && (
-                <h3 className="font-display text-xl font-bold text-white mb-0.5">{leader!.name}</h3>
+                <h3 className="font-display text-lg sm:text-xl font-bold text-white mb-0.5">{leader!.name}</h3>
               )}
               {leader!.designation && (
-                <p className="text-primary text-sm font-semibold mb-2">{leader!.designation}</p>
-              )}
-              {leader!.description && (
-                <p className="text-white/70 text-sm leading-relaxed whitespace-pre-line">{leader!.description}</p>
+                <p className="text-primary text-sm font-semibold">{leader!.designation}</p>
               )}
             </div>
+            {leader!.description && (
+              <div className="col-span-2">
+                <p className={`text-white/70 text-sm leading-relaxed whitespace-pre-line ${bioOpen ? '' : 'line-clamp-3 sm:line-clamp-none'}`}>{leader!.description}</p>
+                {leader!.description.length > 140 && (
+                  <button
+                    type="button"
+                    onClick={() => setBioOpen(v => !v)}
+                    aria-expanded={bioOpen}
+                    className="sm:hidden mt-1 text-sm font-semibold text-primary"
+                  >
+                    {bioOpen ? 'Show less' : 'Read more'}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
           </div>
         </section>
       )}

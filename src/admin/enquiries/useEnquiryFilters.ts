@@ -10,6 +10,10 @@ import { loadPersisted, savePersisted } from '../../utils/sessionState';
 import { useAdminPageSize } from '../../hooks/useAdminPageSize';
 import { realEmail } from '../../utils/placeholderEmail';
 
+// Role-friendly one-tap views: "My work" for salespeople, "Needs attention" for admins (see AdminEnquiries.tsx for what each one matches).
+export type SalesView = 'all' | 'mine' | 'unassigned' | 'to_contact' | 'payment_due' | 'claim_credit' | 'claims';
+export type CreditFilter = 'all' | 'credited' | 'no_credit';
+
 export type EnquirySortKey = 'name' | 'group' | 'food' | 'source' | 'date' | 'package' | 'payment' | 'status' | 'follow_up';
 
 // Every filter/search/sort/page knob this hook owns, persisted as one JSON
@@ -29,6 +33,9 @@ type PersistedEnquiryFilters = {
   packageFilter: 'all' | 'early_bird' | 'normal';
   sourceFilter: 'all' | Enquiry['source'];
   followUpDueOnly: boolean;
+  viewFilter: SalesView;
+  handlerFilter: string;
+  creditFilter: CreditFilter;
   searchQuery: string;
   selectedTripKey: string | null;
   currentPage: number;
@@ -130,6 +137,10 @@ export function useEnquiryFilters() {
   // today or overdue. See followUpStatus() in AdminEnquiryCommon.tsx for what
   // counts as "due".
   const [followUpDueOnly, setFollowUpDueOnly] = useState(persisted.followUpDueOnly ?? false);
+  const [viewFilter, setViewFilter] = useState<SalesView>(persisted.viewFilter ?? 'all');
+  // Admin only: which salesperson is handling the lead ('all' | 'unassigned' | their name) and referral-credit status.
+  const [handlerFilter, setHandlerFilter] = useState<string>(persisted.handlerFilter ?? 'all');
+  const [creditFilter, setCreditFilter] = useState<CreditFilter>(persisted.creditFilter ?? 'all');
   const [searchQuery, setSearchQuery] = useState(persisted.searchQuery ?? '');
   const trimmedSearch = searchQuery.trim().toLowerCase();
   const [selectedTripKey, setSelectedTripKey] = useState<string | null>(persisted.selectedTripKey ?? null);
@@ -164,14 +175,14 @@ export function useEnquiryFilters() {
   // (comparing against the previous filter signature) rather than in an
   // effect — see https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes.
   const [pageSize] = useAdminPageSize('enquiries');
-  const filterSignature = `${pageSize}|${filter}|${journeyFilter}|${payFilter}|${bookedFilter}|${groupFilter}|${foodFilter}|${packageFilter}|${sourceFilter}|${followUpDueOnly}|${selectedTripKey}|${trimmedSearch}`;
+  const filterSignature = `${pageSize}|${filter}|${journeyFilter}|${payFilter}|${bookedFilter}|${groupFilter}|${foodFilter}|${packageFilter}|${sourceFilter}|${followUpDueOnly}|${viewFilter}|${handlerFilter}|${creditFilter}|${selectedTripKey}|${trimmedSearch}`;
   const [prevFilterSignature, setPrevFilterSignature] = useState(filterSignature);
   if (filterSignature !== prevFilterSignature) {
     setPrevFilterSignature(filterSignature);
     setCurrentPage(1);
   }
 
-  const activeFilterCount = (selectedTripKey !== null ? 1 : 0) + (filter !== 'all' ? 1 : 0) + (journeyFilter !== 'all' ? 1 : 0) + (payFilter !== 'all' ? 1 : 0) + (bookedFilter !== 'all' ? 1 : 0) + (groupFilter !== 'all' ? 1 : 0) + (foodFilter !== 'all' ? 1 : 0) + (packageFilter !== 'all' ? 1 : 0) + (sourceFilter !== 'all' ? 1 : 0) + (followUpDueOnly ? 1 : 0) + (trimmedSearch ? 1 : 0);
+  const activeFilterCount = (selectedTripKey !== null ? 1 : 0) + (filter !== 'all' ? 1 : 0) + (journeyFilter !== 'all' ? 1 : 0) + (payFilter !== 'all' ? 1 : 0) + (bookedFilter !== 'all' ? 1 : 0) + (groupFilter !== 'all' ? 1 : 0) + (foodFilter !== 'all' ? 1 : 0) + (packageFilter !== 'all' ? 1 : 0) + (sourceFilter !== 'all' ? 1 : 0) + (followUpDueOnly ? 1 : 0) + (viewFilter !== 'all' ? 1 : 0) + (handlerFilter !== 'all' ? 1 : 0) + (creditFilter !== 'all' ? 1 : 0) + (trimmedSearch ? 1 : 0);
 
   // Persist every filter/search/sort/page value as one JSON blob whenever
   // any of them change, so navigating away from this page (another admin
@@ -186,12 +197,12 @@ export function useEnquiryFilters() {
   useEffect(() => {
     savePersisted<PersistedEnquiryFilters>(FILTERS_STORAGE_KEY, {
       filter, journeyFilter, payFilter, bookedFilter, groupFilter, foodFilter,
-      packageFilter, sourceFilter, followUpDueOnly, searchQuery, selectedTripKey,
+      packageFilter, sourceFilter, followUpDueOnly, viewFilter, handlerFilter, creditFilter, searchQuery, selectedTripKey,
       currentPage, sortKey, sortDir,
     });
   }, [
     filter, journeyFilter, payFilter, bookedFilter, groupFilter, foodFilter,
-    packageFilter, sourceFilter, followUpDueOnly, searchQuery, selectedTripKey,
+    packageFilter, sourceFilter, followUpDueOnly, viewFilter, handlerFilter, creditFilter, searchQuery, selectedTripKey,
     currentPage, sortKey, sortDir,
   ]);
 
@@ -207,6 +218,9 @@ export function useEnquiryFilters() {
     setPackageFilter('all');
     setSourceFilter('all');
     setFollowUpDueOnly(false);
+    setViewFilter('all');
+    setHandlerFilter('all');
+    setCreditFilter('all');
     setSearchQuery('');
     setOpenFilterPanel(null);
   };
@@ -332,6 +346,9 @@ export function useEnquiryFilters() {
     packageFilter, setPackageFilter,
     sourceFilter, setSourceFilter,
     followUpDueOnly, setFollowUpDueOnly,
+    viewFilter, setViewFilter,
+    handlerFilter, setHandlerFilter,
+    creditFilter, setCreditFilter,
     searchQuery, setSearchQuery, trimmedSearch,
     selectedTripKey, setSelectedTripKey,
     openFilterPanel, setOpenFilterPanel,

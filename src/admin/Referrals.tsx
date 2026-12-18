@@ -10,6 +10,7 @@ import { formatDate, formatTime } from '../utils/utils-index';
 import { useConfirm } from '../components/ui/useConfirm';
 import { CLAIM_AFTER_PAYMENT_HINT, CLAIM_SOURCES, REFERRAL_UPDATE_EVENT, claimEnquiry, claimInputOk } from './enquiries/ownership';
 import { useToast } from '../components/ui/useToast';
+import { CaretDown, CheckCircle, Clock, Handshake } from '@phosphor-icons/react';
 import {
   action,
   card,
@@ -282,32 +283,39 @@ function AskCredit({ r, refresh }: { r: Credit; refresh: () => void }) {
   }
   if (!open)
     return (
-      <button type="button" className={outlineBtn + ' mt-2'} onClick={() => setOpen(true)}>
-        Ask for credit
+      <button type="button" className={primary + ' gap-1.5'} onClick={() => setOpen(true)}>
+        <Handshake size={16} weight="bold" aria-hidden="true" /> Ask for credit
       </button>
     );
   return (
     <form
-      className="mt-2 flex flex-wrap gap-2 rounded-md bg-background-warm p-3"
+      className="w-full space-y-3 rounded-lg border-2 border-primary/30 bg-primary/5 p-3 sm:p-4"
       onSubmit={(e) => { e.preventDefault(); void send(); }}
     >
-      <p className="w-full text-xs text-dark-muted">Did you bring {r.full_name}? Tell the admin how, and they will review it.</p>
-      <AppSelect className={field + ' w-full sm:w-56'} aria-label="How did they reach you" value={source} onChange={(e) => setSource(e.target.value)}>
-        <option value="">How did they reach you?</option>
-        {CLAIM_SOURCES.map((v) => <option key={v}>{v}</option>)}
-      </AppSelect>
-      <input
-        className={field + ' flex-1 min-w-[10rem]'}
-        maxLength={200}
-        aria-label="Note"
-        placeholder={source === 'Other' ? 'Describe how (required)' : 'Note (optional)'}
-        value={note}
-        onChange={(e) => setNote(e.target.value)}
-      />
-      <button disabled={busy || !claimInputOk(source, note)} className={primary}>
-        {busy ? 'Sending…' : 'Send for approval'}
-      </button>
-      <button type="button" className={action} onClick={() => setOpen(false)}>Cancel</button>
+      <div>
+        <p className="font-display font-bold text-dark">Did you bring {r.full_name}?</p>
+        <p className="text-xs text-dark-muted">Tell us how they reached you. An admin will review it and you will be notified.</p>
+      </div>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <AppSelect className={field + ' w-full'} aria-label="How did they reach you" value={source} onChange={(e) => setSource(e.target.value)}>
+          <option value="">How did they reach you?</option>
+          {CLAIM_SOURCES.map((v) => <option key={v}>{v}</option>)}
+        </AppSelect>
+        <input
+          className={field + ' w-full'}
+          maxLength={200}
+          aria-label="Note"
+          placeholder={source === 'Other' ? 'Describe how (required)' : 'Note (optional)'}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+      </div>
+      <div className="flex flex-wrap justify-end gap-2">
+        <button type="button" className={action} onClick={() => setOpen(false)}>Cancel</button>
+        <button disabled={busy || !claimInputOk(source, note)} className={primary}>
+          {busy ? 'Sending…' : 'Send for approval'}
+        </button>
+      </div>
     </form>
   );
 }
@@ -328,71 +336,85 @@ function RecordRow({
 }) {
   const [open, setOpen] = useState(startOpen);
   const manage = hub.admin && !r.paid;
-  const hasDetails = manage || !!r.finance || !!r.events?.length;
+  // Salespeople only get Details when there are finance figures to show; the history lives on the enquiry's Activity Timeline.
+  const hasDetails = manage || !!r.finance || (hub.admin && !!r.events?.length);
+  const canAsk = !hub.admin && r.state === 'Uncredited' && !!r.trip_id && r.decision !== 'Pending'
+    && !['Referral', 'Duplicate withheld', 'Waitlist'].includes(r.origin);
+  const askNow = canAsk && r.fully_paid;
+  const waitingForPayment = canAsk && !r.fully_paid;
+  const label = r.state === 'Uncredited' ? 'No credit yet' : r.state;
+  const pill = 'inline-flex items-center gap-1 rounded-full bg-background-warm px-2.5 py-1 text-xs text-dark-muted';
   return (
-    <article className={rowCard}>
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-        <div className="min-w-0">
-          <Link
-            className="font-semibold text-primary hover:underline"
-            to={'/admin/enquiries/' + r.id}
-          >
-            {r.full_name}
-          </Link>
-          {r.group_size ? (
-            <span className="text-dark-muted">
-              {' '}
-              · Seat {r.group_seq} of {r.group_size}
-            </span>
-          ) : null}
+    <article className={rowCard + ' space-y-3' + (askNow ? ' border-l-4 border-primary' : '')}>
+      <div className="flex items-start gap-3">
+        <span className="shrink-0 w-10 h-10 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center font-display font-bold" aria-hidden="true">
+          {(r.full_name || '?').trim().charAt(0).toUpperCase()}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <Link className="font-display font-bold text-base text-primary hover:underline" to={'/admin/enquiries/' + r.id}>
+              {r.full_name}
+              {r.group_size ? <span className="font-normal text-dark-muted text-sm"> · Seat {r.group_seq} of {r.group_size}</span> : null}
+            </Link>
+            <div className="flex items-center gap-2">
+              <span className={stateChip(r.state)}>{label}</span>
+              {shows(r) && <strong className="tabular-nums">{money(r.amount)}</strong>}
+            </div>
+          </div>
           <p className="text-xs text-dark-muted break-words">
-            {r.trip_title} · {r.booking_id || 'Enquiry'}
+            {r.trip_title} · <span className="font-mono">{r.booking_id || 'Enquiry'}</span>
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <span className={stateChip(r.state)}>{r.state}</span>
-          {shows(r) && <strong className="tabular-nums">{money(r.amount)}</strong>}
-        </div>
       </div>
-      <p className="mt-1 text-xs text-dark-muted break-words">
-        Credit{' '}
-        <span className="font-semibold text-dark">
-          {r.seller ? name(r.seller) : 'none'}
-        </span>{' '}
-        · Handler{' '}
-        <span className="font-semibold text-dark">
-          {r.handler ? name(r.handler) : 'team queue'}
-        </span>{' '}
-        · {r.origin}
-      </p>
-      {!hub.admin && r.state === 'Uncredited' && !!r.trip_id && r.decision !== 'Pending'
-        && !['Referral', 'Duplicate withheld', 'Waitlist'].includes(r.origin) && (
-        r.fully_paid
-          ? <AskCredit r={r} refresh={refresh} />
-          : <p className="mt-1 text-xs text-dark-muted">{CLAIM_AFTER_PAYMENT_HINT}</p>
-      )}
+
+      <div className="flex flex-wrap gap-1.5">
+        <span className={pill}>Credit: <strong className="text-dark">{r.seller ? name(r.seller) : 'None'}</strong></span>
+        <span className={pill}>Handler: <strong className="text-dark">{r.handler ? name(r.handler) : 'Team queue'}</strong></span>
+        <span className={pill}>{r.origin}</span>
+        {r.fully_paid
+          ? <span className={pill + ' !bg-success-bg !text-success-fg font-semibold'}><CheckCircle size={13} weight="fill" aria-hidden="true" /> Fully paid</span>
+          : !!r.trip_id && <span className={pill + ' !bg-warning-bg !text-warning-fg font-semibold'}><Clock size={13} weight="fill" aria-hidden="true" /> Payment pending</span>}
+      </div>
+
       {r.claimant && (
-        <p className="mt-1 text-xs break-words">
+        <p className="rounded-md bg-background-warm px-3 py-2 text-xs break-words">
           Claim {r.decision?.toLowerCase()} · {name(r.claimant)} · {r.claim}
         </p>
       )}
       {r.settled && (
-        <p className="mt-1 text-xs break-words">
-          Paid {new Date(r.settled).toLocaleDateString('en-IN')} · {r.reference}
+        <p className="rounded-md bg-success-bg px-3 py-2 text-xs text-success-fg break-words">
+          Paid on {new Date(r.settled).toLocaleDateString('en-IN')} · {r.reference}
         </p>
       )}
-      {hasDetails && (
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-          className="mt-2 text-xs font-button font-semibold text-primary hover:underline"
-        >
-          {open ? 'Hide' : manage ? 'Manage' : 'Details'}
-        </button>
+      {waitingForPayment && (
+        <p className="flex items-center gap-1.5 rounded-md bg-background-warm px-3 py-2 text-xs text-dark-muted">
+          <Clock size={14} className="shrink-0" aria-hidden="true" /> {CLAIM_AFTER_PAYMENT_HINT}
+        </p>
+      )}
+
+      {(askNow || hasDetails) && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-background-warm pt-3">
+          {askNow
+            ? <p className="text-xs text-dark-muted flex-1 min-w-[12rem]">This traveller has paid in full. If you brought them, ask for your credit.</p>
+            : <span />}
+          <div className="flex flex-wrap items-center gap-2">
+            {askNow && <AskCredit r={r} refresh={refresh} />}
+            {hasDetails && (
+              <button
+                type="button"
+                aria-expanded={open}
+                onClick={() => setOpen(!open)}
+                className={action + ' gap-1'}
+              >
+                {open ? 'Hide' : manage ? 'Manage' : 'Details'}
+                <CaretDown size={14} className={open ? 'rotate-180' : ''} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </div>
       )}
       {open && (
-        <div className="mt-2 space-y-3">
+        <div className="space-y-3">
           {r.finance && <FinanceLine f={r.finance} />}
           {manage && <Review r={r} hub={hub} refresh={refresh} />}
           {hub.admin && (
@@ -400,7 +422,7 @@ function RecordRow({
               Created by {r.creator ? name(r.creator) : '—'}
             </p>
           )}
-          {!!r.events?.length && (
+          {hub.admin && !!r.events?.length && (
             <Disclosure title={<>History</>}>
               {r.events.map((v, i) => (
                 <p className="mt-2 break-words" key={i}>

@@ -26,6 +26,8 @@ import { JourneyLifecycleLegend } from './AdminEnquiryLifecycle';
 import { useMarkInvoicePaid } from './useMarkInvoicePaid';
 import { useEnquiryData } from './useEnquiryData';
 import { useEnquiryFilters } from './useEnquiryFilters';
+import type { SalesView, CreditFilter } from './useEnquiryFilters';
+import { canClaimReferral, isPaidInFull, useOwnershipMap, useTeam } from './ownership';
 import { useEnquirySelection } from './useEnquirySelection';
 import { useEnquiryLifecycle } from './useEnquiryLifecycle';
 import { useAddEnquiry } from './useAddEnquiry';
@@ -63,7 +65,9 @@ import { useToast } from '../../components/ui/useToast';
 import LoadErrorState from '../../components/ui/LoadErrorState';
 
 export default function AdminEnquiries() {
-  const { can } = usePermissions();
+  const { can, isSales, isAdmin } = usePermissions();
+  // Both roles get one-tap work views; they need to know who handles each lead.
+  const hasWorkViews = isSales || isAdmin;
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { enquiries, trips, completedTrips, loading, loadError, load, retry: retryLoad, setTrips, newArrivals, dismissNewArrivals } = useEnquiryData();
@@ -81,6 +85,9 @@ export default function AdminEnquiries() {
     packageFilter, setPackageFilter,
     sourceFilter, setSourceFilter,
     followUpDueOnly, setFollowUpDueOnly,
+    viewFilter, setViewFilter,
+    handlerFilter, setHandlerFilter,
+    creditFilter, setCreditFilter,
     searchQuery, setSearchQuery, trimmedSearch,
     selectedTripKey, setSelectedTripKey,
     currentPage, setCurrentPage, pageSize: enquiriesPageSize,
@@ -90,6 +97,9 @@ export default function AdminEnquiries() {
     handleExportCsv,
   } = useEnquiryFilters();
   const { ref: tableScrollRef, isDragging, handlers: dragHandlers } = useDragScroll<HTMLDivElement>();
+  // Salespeople get "My work" views that depend on who is handling each lead, so load that for every row (one batched call).
+  const ownershipOf = useOwnershipMap(hasWorkViews ? enquiries.map(e => e.id) : []);
+  const team = useTeam(isAdmin);
   const [updating, setUpdating] = useState<string | null>(null);
   // Owns the desktop "View Details" popup — target/invoices state plus the
   // download/share invoice actions.
@@ -522,7 +532,35 @@ export default function AdminEnquiries() {
   const groupColorMap = buildGroupColorMap(sortedScoped);
   const groupColor = (e: Enquiry) => groupColorFor(e, groupColorMap);
 
+  // "My work" views (salespeople only). Each one answers a question a salesperson asks every day.
+  const salesViewMatch = (e: Enquiry, key: SalesView | string): boolean => {
+    const o = ownershipOf(e.id);
+    const live = !isCancelled(e) && !e.is_no_show && e.journey_stage !== 'not_interested' && e.journey_stage !== 'completed';
+    switch (key) {
+      case 'mine': return !!o?.mine;
+      case 'unassigned': return live && !!o && !o.handler;
+      // Admin sees every lead that still needs a first contact / a payment; a salesperson only their own (and unclaimed) ones.
+      case 'to_contact': return live && e.journey_stage === 'new_enquiry' && (!isSales || !o || !o.handler || o.mine);
+      case 'payment_due': return live && (!isSales || !!o?.mine) && ['advance_pending', 'advance_paid', 'confirmed', 'balance_pending'].includes(e.journey_stage);
+      case 'claims': return !!o && !o.seller && o.pending;
+      case 'claim_credit': return !!o?.mine && canClaimReferral(true, e, { seller: o.seller, pending: o.pending, coded: o.coded, paid: isPaidInFull(e) });
+      default: return true;
+    }
+  };
+
+  // Referral credit, for the admin's Credit filter: credited = a salesperson has been given credit; no_credit = fully paid with nobody credited or claiming.
+  const creditMatch = (e: Enquiry, key: CreditFilter | string): boolean => {
+    const o = ownershipOf(e.id);
+    if (!o) return false;
+    if (key === 'credited') return !!o.seller;
+    if (key === 'no_credit') return !o.seller && !o.pending && !o.coded && isPaidInFull(e) && !isCancelled(e) && !!e.trip_id;
+    return true;
+  };
+
   const filtered = sortedScoped
+    .filter(e => !hasWorkViews || viewFilter === 'all' || salesViewMatch(e, viewFilter))
+    .filter(e => !isAdmin || handlerFilter === 'all' || (handlerFilter === 'unassigned' ? (!!ownershipOf(e.id) && !ownershipOf(e.id)!.handler) : ownershipOf(e.id)?.handler === handlerFilter))
+    .filter(e => !isAdmin || creditFilter === 'all' || creditMatch(e, creditFilter))
     .filter(e => filter === 'all' || e.status === filter)
     .filter(e => journeyFilter === 'all' || e.journey_stage === journeyFilter)
     .filter(e => payFilter === 'all' || paymentFilterKey(e) === payFilter)
@@ -627,6 +665,9 @@ export default function AdminEnquiries() {
     return acc;
   }, { all: scopedEnquiries.length } as Record<string, number>);
   const followUpDueCount = scopedEnquiries.filter(e => hasDueFollowUp(e)).length;
+  const salesViewCount = (key: string) => (hasWorkViews ? scopedEnquiries.filter(e => salesViewMatch(e, key)).length : 0);
+  const handlerCount = (name: string) => scopedEnquiries.filter(e => (name === 'unassigned' ? (!!ownershipOf(e.id) && !ownershipOf(e.id)!.handler) : ownershipOf(e.id)?.handler === name)).length;
+  const creditCount = (key: string) => scopedEnquiries.filter(e => creditMatch(e, key)).length;
 
   return (
     <AdminLayout title="Enquiries" scrollRestorationReady={!loading}>
@@ -963,6 +1004,44 @@ export default function AdminEnquiries() {
                   })),
                 ],
               }}
+              simple={isSales}
+              viewLabel={isSales ? 'My work' : 'Needs attention'}
+              salesView={hasWorkViews ? {
+                value: viewFilter,
+                onChange: v => setViewFilter(v as SalesView),
+                options: isSales ? [
+                  { key: 'all', label: 'All', count: scopedEnquiries.length },
+                  { key: 'mine', label: 'My enquiries', count: salesViewCount('mine'), hint: 'Enquiries you are handling' },
+                  { key: 'unassigned', label: 'Unassigned', count: salesViewCount('unassigned'), hint: 'Nobody is handling these yet - tap Take on a row to pick one up' },
+                  { key: 'to_contact', label: 'To contact', count: salesViewCount('to_contact'), hint: 'New enquiries that have not been contacted yet' },
+                  { key: 'payment_due', label: 'Payment due', count: salesViewCount('payment_due'), hint: 'Your bookings where money is still to be collected' },
+                  { key: 'claim_credit', label: 'Claim credit', count: salesViewCount('claim_credit'), hint: 'Your travellers who have paid in full and have no referral credit yet' },
+                ] : [
+                  { key: 'all', label: 'All', count: scopedEnquiries.length },
+                  { key: 'unassigned', label: 'Unassigned', count: salesViewCount('unassigned'), hint: 'Active leads nobody is handling yet - assign them to a salesperson' },
+                  { key: 'claims', label: 'Claims to review', count: salesViewCount('claims'), hint: 'Referral credit claims waiting for your approval' },
+                  { key: 'to_contact', label: 'To contact', count: salesViewCount('to_contact'), hint: 'New enquiries that have not been contacted yet' },
+                  { key: 'payment_due', label: 'Payment due', count: salesViewCount('payment_due'), hint: 'Bookings where money is still to be collected' },
+                ],
+              } : undefined}
+              handler={isAdmin ? {
+                value: handlerFilter,
+                onChange: setHandlerFilter,
+                options: [
+                  { key: 'all', label: 'All', count: scopedEnquiries.length },
+                  { key: 'unassigned', label: 'Unassigned', count: handlerCount('unassigned') },
+                  ...team.map(t => ({ key: t.name, label: t.name, count: handlerCount(t.name) })),
+                ],
+              } : undefined}
+              credit={isAdmin ? {
+                value: creditFilter,
+                onChange: v => setCreditFilter(v as CreditFilter),
+                options: [
+                  { key: 'all', label: 'All', count: scopedEnquiries.length },
+                  { key: 'credited', label: 'Credited', count: creditCount('credited') },
+                  { key: 'no_credit', label: 'Paid, no credit', count: creditCount('no_credit') },
+                ],
+              } : undefined}
               searchQuery={searchQuery}
               onClearSearch={() => setSearchQuery('')}
               activeCount={activeFilterCount}

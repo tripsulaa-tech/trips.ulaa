@@ -836,6 +836,22 @@ export default function TripCountdownCard({
           )}
           </div>
 
+          {/* One-stop trips (e.g. a single village) have no route to play on,
+              but the chosen vehicle (train / bus / plane) still shows, parked
+              at the start of a dashed line that ends at the destination. */}
+          {stops.length === 1 && (
+            <div className="mt-6 relative flex items-center justify-between gap-3" aria-hidden="true">
+              <span className="relative flex shrink-0 items-center">
+                <PremiumVehicle mode={vehicle} size={40} />
+              </span>
+              <div className="flex-1 border-t-2 border-dashed border-white/30" />
+              <div className="flex shrink-0 items-center gap-2">
+                <span className="h-3 w-3 rounded-full border-2 border-gold-soft bg-gold-soft" />
+                <span className="text-sm whitespace-nowrap text-white font-semibold">{stops[0]}</span>
+              </div>
+            </div>
+          )}
+
           {/* The route. The plane flies it once on load, then it's a game. */}
           {stops.length >= 2 && (
             <div className="mt-6 relative flex items-start justify-between">

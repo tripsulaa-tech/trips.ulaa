@@ -22,7 +22,7 @@ import FilterDropdown from './AdminFilterDropdown';
 //    with a sticky footer: Clear + "Show N results". Changes apply live so the
 //    count on that button is always accurate.
 
-type Option<T extends string> = { key: T; label: string; count: number; icon?: ReactNode };
+type Option<T extends string> = { key: T; label: string; count: number; icon?: ReactNode; hint?: string };
 
 type ActiveChip = { id: string; label: string; clear: () => void };
 
@@ -50,6 +50,17 @@ export interface AdminEnquiryFilterPanelProps {
   food: FilterSet<string>;
   pkg: FilterSet<string>;
   source: FilterSet<string>;
+  /** Salespeople only: one-tap "My work" views. When present the panel switches to the simpler,
+   *  role-friendly layout (Trip, Stage, Payment, Source) and hides the ops-only filters. */
+  salesView?: FilterSet<string>;
+  /** Sales layout: hide the ops-only filters entirely (admins get them under "More filters"). */
+  simple?: boolean;
+  /** Heading of the one-tap view row ("My work" for sales, "Needs attention" for admins). */
+  viewLabel?: string;
+  /** Admin only: filter by the salesperson handling the lead. */
+  handler?: FilterSet<string>;
+  /** Admin only: referral-credit status. */
+  credit?: FilterSet<string>;
   searchQuery: string;
   onClearSearch: () => void;
   activeCount: number;
@@ -59,8 +70,9 @@ export interface AdminEnquiryFilterPanelProps {
 }
 
 function Chip({
-  selected, onClick, count, children, dim = false, className = '', tall = false,
+  selected, onClick, count, children, dim = false, className = '', tall = false, title,
 }: {
+  title?: string;
   selected: boolean;
   onClick: () => void;
   count?: number;
@@ -75,6 +87,7 @@ function Chip({
       type="button"
       onClick={onClick}
       aria-pressed={selected}
+      title={title}
       className={`inline-flex shrink-0 items-center gap-1.5 h-9 ${tall ? 'sm:h-10' : 'sm:h-8'} px-3 rounded-lg border-2 text-xs font-button font-semibold whitespace-nowrap transition-colors ${
         selected
           ? 'bg-primary text-white border-primary'
@@ -184,7 +197,14 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
   const secondaryActiveCount =
     (p.leadStatus.value !== 'all' ? 1 : 0) + (p.journey.value !== 'all' ? 1 : 0) +
     (p.group.value !== 'all' ? 1 : 0) + (p.food.value !== 'all' ? 1 : 0) +
-    (p.pkg.value !== 'all' ? 1 : 0) + (p.source.value !== 'all' ? 1 : 0);
+    (p.pkg.value !== 'all' ? 1 : 0) + (p.source.value !== 'all' ? 1 : 0) +
+    (p.handler && p.handler.value !== 'all' ? 1 : 0) + (p.credit && p.credit.value !== 'all' ? 1 : 0);
+  // Admin desktop: the less-used filters live behind "More filters".
+  const hasMore = !!p.salesView && !p.simple;
+  const moreActiveCount =
+    (p.leadStatus.value !== 'all' ? 1 : 0) + (p.booking.value !== 'all' ? 1 : 0) + (p.group.value !== 'all' ? 1 : 0) +
+    (p.food.value !== 'all' ? 1 : 0) + (p.pkg.value !== 'all' ? 1 : 0);
+  const [moreOpen, setMoreOpen] = useState(moreActiveCount > 0);
   // Filters that live inside the phone sheet (everything except Trip and search,
   // which stay on the page).
   const sheetActiveCount =
@@ -215,6 +235,8 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
     p.food.onChange('all');
     p.pkg.onChange('all');
     p.source.onChange('all');
+    p.handler?.onChange('all');
+    p.credit?.onChange('all');
   };
 
   const countOf = (set: FilterSet<string>, key: string) => set.options.find(o => o.key === key)?.count ?? 0;
@@ -226,6 +248,9 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
     },
     p.booking.value !== 'all' && { id: 'booking', label: labelOf(p.booking), clear: () => p.booking.onChange('all') },
     p.payment.value !== 'all' && { id: 'payment', label: labelOf(p.payment), clear: () => p.payment.onChange('all') },
+    p.salesView && p.salesView.value !== 'all' && { id: 'view', label: labelOf(p.salesView), clear: () => p.salesView!.onChange('all') },
+    p.handler && p.handler.value !== 'all' && { id: 'handler', label: `Handler: ${labelOf(p.handler)}`, clear: () => p.handler!.onChange('all') },
+    p.credit && p.credit.value !== 'all' && { id: 'credit', label: labelOf(p.credit), clear: () => p.credit!.onChange('all') },
     p.followUp.active && { id: 'followup', label: 'Follow-ups due', clear: p.followUp.onToggle },
     p.leadStatus.value !== 'all' && { id: 'lead', label: `Lead: ${labelOf(p.leadStatus)}`, clear: () => p.leadStatus.onChange('all') },
     p.journey.value !== 'all' && { id: 'journey', label: labelOf(p.journey), clear: () => p.journey.onChange('all') },
@@ -320,12 +345,22 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
 
         {/* Quick chips — the filters used most, one tap, scroll sideways */}
         <div className="flex gap-1.5 overflow-x-auto -mx-4 px-4 pb-1 [scrollbar-width:none]" role="group" aria-label="Quick filters">
-          {generalChip}
-          {quick(p.booking, 'booked', 'Booked')}
-          {quick(p.booking, 'not_booked', 'Not booked')}
-          {quick(p.payment, 'unpaid', 'Unpaid')}
-          {quick(p.payment, 'partial', 'Partial')}
-          {followUpChip}
+          {p.salesView ? (
+            <>
+              {p.salesView.options.filter(o => o.key !== 'all').map(o => quick(p.salesView!, o.key, o.label))}
+              {followUpChip}
+              {generalChip}
+            </>
+          ) : (
+            <>
+              {generalChip}
+              {quick(p.booking, 'booked', 'Booked')}
+              {quick(p.booking, 'not_booked', 'Not booked')}
+              {quick(p.payment, 'unpaid', 'Unpaid')}
+              {quick(p.payment, 'partial', 'Partial')}
+              {followUpChip}
+            </>
+          )}
         </div>
 
         {/* Applied filters + result count */}
@@ -391,19 +426,21 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
               </div>
 
               <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-5">
-                <Group label="Booking" set={p.booking} />
+                {p.handler && <Group label="Handler" set={p.handler} scroll />}
+                {p.credit && <Group label="Referral credit" set={p.credit} />}
+                {!p.simple && <Group label="Booking" set={p.booking} />}
                 <Group label="Payment" set={p.payment} />
-                {followUpChip && (
+                {!p.salesView && followUpChip && (
                   <div>
                     <p className="text-2xs font-button font-bold text-dark-muted uppercase tracking-wide mb-1.5">Follow-up</p>
                     {followUpChip}
                   </div>
                 )}
-                <Group label="Lead Status" set={p.leadStatus} />
-                <Group label="Group / Solo" set={p.group} />
-                <Group label="Food" set={p.food} />
-                <Group label="Price Tier" set={p.pkg} />
-                <Group label="Booking Journey" set={p.journey} />
+                {!p.simple && <Group label="Lead Status" set={p.leadStatus} />}
+                {!p.simple && <Group label="Group / Solo" set={p.group} />}
+                {!p.simple && <Group label="Food" set={p.food} />}
+                {!p.simple && <Group label="Price Tier" set={p.pkg} />}
+                <Group label={p.simple ? 'Stage' : 'Booking Journey'} set={p.journey} />
                 <Group label="Source" set={p.source} />
               </div>
 
@@ -435,6 +472,29 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
       {/* ───────────────────── Desktop / tablet (original layout) ───────────────────── */}
       <div className="hidden sm:block">
         {openDesk && <div className="fixed inset-0 z-20" onClick={() => setOpenDesk(null)} />}
+
+        {/* Salespeople: their day-to-day lists first, one tap each. */}
+        {p.salesView && (
+          <div className="flex flex-wrap items-center gap-2 pb-2.5 mb-2.5 border-b border-background-warm" role="group" aria-label={p.viewLabel ?? 'My work'}>
+            <span className="text-2xs font-button font-bold text-dark-muted uppercase tracking-wide mr-1">{p.viewLabel ?? 'My work'}</span>
+            {p.salesView.options.map(o => {
+              const selected = p.salesView!.value === o.key;
+              return (
+                <Chip
+                  key={o.key}
+                  selected={selected}
+                  count={o.count}
+                  title={o.hint}
+                  dim={o.count === 0 && o.key !== 'all'}
+                  onClick={() => p.salesView!.onChange(selected && o.key !== 'all' ? 'all' : o.key)}
+                >
+                  {o.label}
+                </Chip>
+              );
+            })}
+            {followUpChip}
+          </div>
+        )}
 
         <div className="flex items-start gap-2">
           <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
@@ -469,12 +529,22 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
               </button>
             )}
 
+            {p.handler && (
+              <DeskField
+                id="enq-filter-handler" label="Handler"
+                value={p.handler.value} display={labelOf(p.handler)} options={p.handler.options}
+                onSelect={k => { p.handler!.onChange(k); setOpenDesk(null); }}
+                open={openDesk === 'handler'}
+                onToggle={() => setOpenDesk(o => (o === 'handler' ? null : 'handler'))}
+              />
+            )}
+
             {([
               ['query', 'Lead Status', p.leadStatus],
-              ['journey', 'Booking Journey', p.journey],
+              ['journey', p.simple ? 'Stage' : 'Booking Journey', p.journey],
               ['pay', 'Payment', p.payment],
               ['booked', 'Booking', p.booking],
-            ] as const).map(([key, label, set]) => (
+            ] as const).filter(([key]) => !p.salesView || key === 'journey' || key === 'pay').map(([key, label, set]) => (
               <DeskField
                 key={key} id={`enq-filter-${key}`} label={label}
                 value={set.value} display={labelOf(set)} options={set.options}
@@ -484,7 +554,7 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
               />
             ))}
 
-            {(p.followUp.count > 0 || p.followUp.active) && (
+            {!p.salesView && (p.followUp.count > 0 || p.followUp.active) && (
               <button
                 type="button"
                 onClick={p.followUp.onToggle}
@@ -505,7 +575,7 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
               </button>
             )}
 
-            {([
+            {!p.salesView && ([
               ['group', 'Group / Solo', p.group],
               ['food', 'Food', p.food],
               ['package', 'Price Tier', p.pkg],
@@ -519,6 +589,16 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
               />
             ))}
 
+            {p.credit && (
+              <DeskField
+                id="enq-filter-credit" label="Credit"
+                value={p.credit.value} display={labelOf(p.credit)} options={p.credit.options}
+                onSelect={k => { p.credit!.onChange(k); setOpenDesk(null); }}
+                open={openDesk === 'credit'}
+                onToggle={() => setOpenDesk(o => (o === 'credit' ? null : 'credit'))}
+              />
+            )}
+
             <DeskField
               id="enq-filter-more" label="Source" align="right"
               value={p.source.value} display={labelOf(p.source)}
@@ -527,6 +607,24 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
               open={openDesk === 'more'}
               onToggle={() => setOpenDesk(o => (o === 'more' ? null : 'more'))}
             />
+
+            {hasMore && (
+              <button
+                type="button"
+                onClick={() => setMoreOpen(v => !v)}
+                aria-expanded={moreOpen}
+                className={`shrink-0 inline-flex items-center gap-1.5 text-xs font-button font-semibold rounded-md border-2 px-3 h-[38px] transition-colors whitespace-nowrap ${
+                  moreActiveCount > 0 ? 'border-primary/40 bg-primary/5 text-primary' : 'border-background-warm text-dark hover:border-primary/30'
+                }`}
+              >
+                <SlidersHorizontal size={13} className="shrink-0" aria-hidden="true" />
+                More filters
+                {moreActiveCount > 0 && (
+                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-md text-2xs bg-primary text-white">{moreActiveCount}</span>
+                )}
+                <ChevronDown size={12} className={`transition-transform ${moreOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+              </button>
+            )}
           </div>
 
           <button
@@ -542,6 +640,27 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
             <RefreshCw size={13} aria-hidden="true" /> Clear{p.activeCount > 0 ? ` (${p.activeCount})` : ''}
           </button>
         </div>
+
+        {/* Admin: the filters used less often, tucked away until asked for. */}
+        {hasMore && moreOpen && (
+          <div className="flex flex-wrap items-center gap-2 mt-2.5 pt-2.5 border-t border-background-warm">
+            {([
+              ['query', 'Lead Status', p.leadStatus],
+              ['booked', 'Booking', p.booking],
+              ['group', 'Group / Solo', p.group],
+              ['food', 'Food', p.food],
+              ['package', 'Price Tier', p.pkg],
+            ] as const).map(([key, label, set]) => (
+              <DeskField
+                key={key} id={`enq-filter-${key}`} label={label}
+                value={set.value} display={labelOf(set)} options={set.options}
+                onSelect={k => { set.onChange(k); setOpenDesk(null); }}
+                open={openDesk === key}
+                onToggle={() => setOpenDesk(o => (o === key ? null : key))}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

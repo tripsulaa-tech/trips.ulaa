@@ -36,7 +36,8 @@ import {
 import type { ActivityLogEntry, CancellationReason, ClosedReason, Enquiry, Payment, UpcomingTrip } from '../../types/types-index';
 import { downloadInvoicePdf, invoiceAsFile } from '../../utils/invoicePdf';
 import { sendBookingEmail, bookingEmailPreview } from '../../utils/bookingEmail';
-import { bookingEmailStatFromLog } from '../../services/api/enquiries/activity';
+import { bookingEmailStatFromLog, logActivity } from '../../services/api/enquiries/activity';
+import { supabase } from '../../services/supabase';
 import Modal from '../../components/ui/Modal';
 import { whatsAppUrl } from '../../utils/formatPhone';
 import { formatDate, formatPrice } from '../../utils/utils-index';
@@ -66,7 +67,7 @@ const emptyPaymentForm: PaymentForm = {
 };
 
 export default function AdminEnquiryDetail() {
-  const { can } = usePermissions();
+  const { can, isSales } = usePermissions();
   const canViewPayments = can('payments');
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -86,6 +87,8 @@ export default function AdminEnquiryDetail() {
   const [showAllInvoices, setShowAllInvoices] = useState(false);
   const [activityLog, setActivityLog] = useState<ActivityLogEntry[]>([]);
   const [activityLogLoading, setActivityLogLoading] = useState(false);
+  // Bumped after every reload / logged action so the Activity Timeline always re-reads the log, even when the enquiry row itself didn't change.
+  const [activityTick, setActivityTick] = useState(0);
   const [busyAction, setBusyAction] = useState(false);
   // Which one of the three invoice buttons (Download/Share/Email) is
   // currently in flight — tracked per-action, not a single shared flag, so
@@ -138,6 +141,7 @@ export default function AdminEnquiryDetail() {
         setEnquiry(found);
         setNotFound(!found);
         setLoadError(false);
+        setActivityTick(t => t + 1);
       })
       .catch(err => {
         console.error(err);
@@ -198,7 +202,7 @@ export default function AdminEnquiryDetail() {
       })
       .finally(() => { if (!cancelled) setActivityLogLoading(false); });
     return () => { cancelled = true; };
-  }, [enquiry?.id, enquiry?.updated_at]); // eslint-disable-line react-hooks/exhaustive-deps -- only enquiry.id/updated_at are read; re-fetching on every enquiry reference change would refetch unnecessarily
+  }, [enquiry?.id, enquiry?.updated_at, activityTick]); // eslint-disable-line react-hooks/exhaustive-deps -- only enquiry.id/updated_at are read; re-fetching on every enquiry reference change would refetch unnecessarily
 
   // Fixed lookup for a specific package (used once the admin has picked
   // Early Bird / Normal explicitly in the Track Payment modal).
@@ -747,12 +751,29 @@ export default function AdminEnquiryDetail() {
   };
 
   // ---- Invoice PDF actions -----------------------------------------------
+  // Admins read the payments table directly; a salesperson can't, so they get the
+  // same figures from the customer_account function the "Referral & payment" card uses.
+  const loadInvoiceData = async (): Promise<{ customer: Enquiry; rows: Payment[] }> => {
+    if (!enquiry) throw new Error('No enquiry');
+    if (canViewPayments) return { customer: enquiry, rows: await getPaymentsForEnquiry(enquiry.id) };
+    const { data, error } = await supabase.rpc('customer_account', { p_id: enquiry.id });
+    if (error || !data) throw new Error(error?.message || 'Account unavailable');
+    return { customer: { ...enquiry, ...data } as Enquiry, rows: (data.payments || []) as Payment[] };
+  };
+  // Every invoice action lands on the Activity Timeline (the database adds who did it).
+  const logInvoiceActivity = async (action: string, details?: string) => {
+    if (!enquiry) return;
+    await logActivity(enquiry.id, action, details || enquiry.booking_id || null);
+    setActivityTick(t => t + 1);
+  };
+
   const handleDownloadInvoice = async () => {
     if (!enquiry) return;
     setInvoiceBusyAction('download');
     try {
-      const rows = await getPaymentsForEnquiry(enquiry.id);
-      await downloadInvoicePdf(enquiry, rows);
+      const { customer, rows } = await loadInvoiceData();
+      await downloadInvoicePdf(customer, rows);
+      await logInvoiceActivity('Invoice downloaded');
     } catch (err) {
       console.error(err);
       toast.error('Failed to generate invoice.');
@@ -765,8 +786,8 @@ export default function AdminEnquiryDetail() {
     if (!enquiry) return;
     setInvoiceBusyAction('share');
     try {
-      const rows = await getPaymentsForEnquiry(enquiry.id);
-      const file = await invoiceAsFile(enquiry, rows);
+      const { customer, rows } = await loadInvoiceData();
+      const file = await invoiceAsFile(customer, rows);
       const canShareFile = typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] });
       if (canShareFile) {
         await navigator.share({
@@ -774,16 +795,18 @@ export default function AdminEnquiryDetail() {
           title: `Ulaa Invoice - ${enquiry.booking_id || ''}`,
           text: `Invoice for booking ${enquiry.booking_id || ''} (${enquiry.trip_title || 'Ulaa trip'})`,
         });
+        await logInvoiceActivity('Invoice shared', `${enquiry.booking_id || ''} · via share sheet`);
       } else {
-        await downloadInvoicePdf(enquiry, rows);
+        await downloadInvoicePdf(customer, rows);
         const text = encodeURIComponent(
           `Hi ${enquiry.full_name}, here's your Ulaa booking summary:\n` +
           `Booking ID: ${enquiry.booking_id || '-'}\n` +
           `Trip: ${enquiry.trip_title || '-'}\n` +
-          `Amount paid: ${formatPrice(enquiry.amount_paid || 0)}${enquiry.total_amount ? ` of ${formatPrice(enquiry.total_amount)}` : ''}\n` +
+          `Amount paid: ${formatPrice(customer.amount_paid || 0)}${customer.total_amount ? ` of ${formatPrice(customer.total_amount)}` : ''}\n` +
           `The invoice PDF has been downloaded - please attach it to this chat.`
         );
         window.open(whatsAppUrl(enquiry.phone, text), '_blank', 'noopener,noreferrer');
+        await logInvoiceActivity('Invoice shared', `${enquiry.booking_id || ''} · via WhatsApp`);
       }
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') return;
@@ -989,8 +1012,8 @@ export default function AdminEnquiryDetail() {
           onMarkNotInterested={handleMarkNotInterested}
           onOpenFollowUp={handleOpenFollowUp}
           rowActions={rowActions}
-          onDownloadInvoice={can('payments') && enquiry.booking_id ? handleDownloadInvoice : undefined}
-          onShareInvoice={can('payments') && enquiry.booking_id ? handleShareInvoice : undefined}
+          onDownloadInvoice={(canViewPayments || isSales) && enquiry.booking_id ? handleDownloadInvoice : undefined}
+          onShareInvoice={(canViewPayments || isSales) && enquiry.booking_id ? handleShareInvoice : undefined}
           onEmailBooking={can('sendEmails') && enquiry.booking_id && realEmail(enquiry.email) ? handleSendBookingEmail : undefined}
           emailStat={bookingEmailStatFromLog(activityLog)}
           onPreviewEmail={can('sendEmails') && enquiry.booking_id && realEmail(enquiry.email) ? handlePreviewEmail : undefined}

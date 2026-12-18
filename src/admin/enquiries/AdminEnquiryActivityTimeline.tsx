@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import {
   ClockCounterClockwise as History, XCircle, UserMinus, Clock,
   Globe, Phone, Camera, MapPin, Percent, CurrencyInr as IndianRupee,
+  Handshake, FileText, UserCheck,
 } from '@phosphor-icons/react';
 import { WhatsAppIcon } from '../../components/icons/WhatsAppIcon';
 import type { ActivityLogEntry } from '../../types/types-index';
@@ -17,6 +18,12 @@ function withPremiumHighlight(text: string): ReactNode {
   return text.split(/(premium\w*)/i).map((part, i) =>
     i % 2 === 1 ? <span key={i} className="premium-gold-text font-semibold">{part}</span> : part,
   );
+}
+
+// "kabs.sales@gmail.com" -> "Kabs": the first part of the address, tidied for reading.
+function displayActor(email: string): string {
+  const name = email.split('@')[0].split(/[._-]/)[0] || email;
+  return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
 interface AdminEnquiryActivityTimelineProps {
@@ -86,6 +93,16 @@ function timelineMeta(entry: ActivityLogEntry): { render: (size: number) => Reac
       ? { render: phosphorGlyphRegular(Percent), classes: 'bg-danger-bg text-danger-fg' }
       : { render: phosphorGlyphRegular(Percent), classes: 'bg-success-bg text-success-fg' };
   }
+  // Salesperson actions: referral credit claims, invoice downloads/shares and handler changes.
+  if (action.includes('claim') || action.includes('credit')) {
+    return { render: phosphorGlyph(Handshake), classes: 'bg-secondary/15 text-secondary' };
+  }
+  if (action.includes('invoice downloaded') || action.includes('invoice shared')) {
+    return { render: phosphorGlyphRegular(FileText), classes: 'bg-primary/10 text-primary' };
+  }
+  if (action.includes('handler')) {
+    return { render: phosphorGlyph(UserCheck), classes: 'bg-info-bg text-info-fg' };
+  }
   // No-show entries (and the cancel that records one) get their own orange
   // node so they read differently from an ordinary cancellation.
   if (action.includes('no show') || (action.includes('cancel') && details.includes('no-show'))) {
@@ -148,16 +165,19 @@ export default function AdminEnquiryActivityTimeline({ activityLog, loading }: A
                   {entry.details && <p className="text-dark-muted text-xs mt-0.5">{withPremiumHighlight(entry.details)}</p>}
                   <p className="text-dark-muted text-2xs mt-0.5">
                     {formatDate(entry.created_at, { day: 'numeric', month: 'short', year: 'numeric' })} · {formatTime(entry.created_at)}
-                    {entry.actor_email && (
+                    {entry.actor_email ? (
                       <>
                         {' · by '}
-                        <span className="font-medium text-dark" title={entry.actor_email}>{entry.actor_email.split('@')[0]}</span>
+                        <span className="font-medium text-dark" title={entry.actor_email}>{displayActor(entry.actor_email)}</span>
                         {entry.actor_role && (
                           <span className={`ml-1.5 inline-block rounded px-1.5 py-px text-[10px] font-semibold leading-tight align-middle ${entry.actor_role === 'sales' ? 'bg-secondary/15 text-secondary' : 'bg-primary/10 text-primary'}`}>
                             {entry.actor_role === 'sales' ? 'Sales' : 'Admin'}
                           </span>
                         )}
                       </>
+                    ) : (
+                      // No signed-in user behind the row: the traveller's own website form (or a row from before actors were recorded).
+                      /website|submitted/i.test(entry.action) && <> · by <span className="font-medium text-dark">Customer</span> <span className="ml-1.5 inline-block rounded px-1.5 py-px text-[10px] font-semibold leading-tight align-middle bg-slate-100 text-dark-muted">Website</span></>
                     )}
                   </p>
                 </div>

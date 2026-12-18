@@ -341,7 +341,7 @@ export default function AdminEnquiriesDesktopTable({
                     </span>
                     {/* A closed "Not Interested" enquiry is obviously not
                         booked — drop the second badge there. */}
-                    {!(isNotInterested(e) && seat.label === 'Not booked') && (
+                    {!(isNotInterested(e) && seat.label === 'Not booked') && !(e.cancelled_at && !e.is_no_show) && (
                       <span
                         title={seat.title}
                         className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${seat.color}`}

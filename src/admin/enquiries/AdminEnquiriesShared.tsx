@@ -185,6 +185,10 @@ export function isForfeited(e: Enquiry): boolean {
 
 export function paymentStatus(e: Enquiry): { label: string; color: string } {
   if (isForfeited(e)) return { label: 'Forfeited', color: 'bg-orange-100 text-orange-700' };
+  // Cancelled with only the non-refundable advance paid: nothing to give back, nothing more owed.
+  if (e.cancelled_at && e.amount_paid > 0 && refundDue(e) <= 0 && !(e.refund_amount > 0)) {
+    return { label: 'Advance kept', color: 'bg-slate-100 text-dark-muted' };
+  }
   const key = paymentFilterKey(e);
   if (key === 'not_set') {
     if (e.journey_stage === 'contacted') return { label: 'Needs Pricing', color: 'bg-danger-bg text-danger-fg' };
@@ -196,7 +200,7 @@ export function paymentStatus(e: Enquiry): { label: string; color: string } {
 }
 
 export function paymentBalance(e: Enquiry): number | null {
-  if (!e.total_amount || isForfeited(e)) return null;
+  if (!e.total_amount || isForfeited(e) || e.cancelled_at) return null;
   return Math.max(0, e.total_amount - (e.amount_paid || 0));
 }
 
@@ -276,6 +280,13 @@ export function isGroupEntry(e: Enquiry): boolean {
   return !!(e.group_size && e.group_size > 1);
 }
 
+// What is owed back on a cancelled booking: the advance is non-refundable (T&C), so only
+// the part beyond it. Uses the DB's suggested_refund_amount (set at cancellation) when present.
+function refundDue(e: Enquiry): number {
+  if (typeof e.suggested_refund_amount === 'number') return e.suggested_refund_amount;
+  return e.booking_amount > 0 ? Math.max(e.amount_paid - e.booking_amount, 0) : e.amount_paid;
+}
+
 // Only relevant for cancelled bookings that had money on them. Tracks
 // refund_amount against amount_paid independently, so partial refunds
 // (processed in installments) show correctly as "pending" until they
@@ -288,9 +299,17 @@ export function refundStatus(e: Enquiry, short = false): { label: string; color:
   // the payment line right above it.
   if (e.is_no_show) return { label: short ? 'No refund' : `No refund - ${formatPrice(e.amount_paid)} forfeited`, color: 'bg-orange-100 text-orange-700' };
   const refunded = e.refund_amount || 0;
-  if (refunded >= e.amount_paid) return { label: 'Refunded', color: 'bg-success-bg text-success-fg' };
-  if (refunded > 0) return { label: `Refund pending - ${formatPrice(e.amount_paid - refunded)} left`, color: 'bg-warning-bg text-warning-fg' };
-  return { label: `Refund pending - ${formatPrice(e.amount_paid)}`, color: 'bg-danger-bg text-danger-fg' };
+  // What is actually owed back: the advance is non-refundable (T&C), so only the
+  // part beyond it can ever be refunded. The DB works this out at cancellation
+  // (suggested_refund_amount: advance, date window and third-party charges). Without
+  // it, fall back to "paid minus the advance" when the advance is known.
+  const due = refundDue(e);
+  if (due <= 0 && refunded <= 0) {
+    return { label: short ? 'No refund due' : `No refund due - ${formatPrice(e.amount_paid)} advance kept`, color: 'bg-slate-100 text-dark-muted' };
+  }
+  if (refunded >= due) return { label: 'Refunded', color: 'bg-success-bg text-success-fg' };
+  if (refunded > 0) return { label: `Refund pending - ${formatPrice(due - refunded)} left`, color: 'bg-warning-bg text-warning-fg' };
+  return { label: `Refund pending - ${formatPrice(due)}`, color: 'bg-danger-bg text-danger-fg' };
 }
 
 export const STATUS_CONFIG = {

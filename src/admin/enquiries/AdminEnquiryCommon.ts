@@ -474,6 +474,9 @@ export function listStatusBadge(e: Enquiry) {
   if (e.cancelled_at && e.is_no_show) {
     return { label: 'No Show', color: 'bg-orange-100 text-orange-700', icon: XCircle };
   }
+  // A cancelled booking is no longer live, so show "Cancelled" rather than the
+  // stage it had reached (e.g. "Balance Pending", which implies money is still owed).
+  if (e.cancelled_at) return JOURNEY_STAGE_CONFIG.cancelled;
   return journeyBadge(e);
 }
 

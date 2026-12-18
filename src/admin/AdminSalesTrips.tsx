@@ -39,13 +39,20 @@ function seatsLeft(trip: UpcomingTrip) {
 
 /** When the balance is due, from the same per-trip setting the customer sees
  *  on the trip page and itinerary PDF. */
-function balanceDue(trip: UpcomingTrip) {
+function balanceDue(trip: UpcomingTrip, price: number | null | undefined) {
   const days = trip.cancellation_policy?.payment_due_days ?? DEFAULT_CANCELLATION_POLICY.payment_due_days;
   const [y, m, d] = trip.start_date.slice(0, 10).split('-').map(Number);
   const due = new Date(y, m - 1, d - days);
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  if (due <= today) return 'Full payment due at booking';
+  if (due <= today) {
+    // Close to the trip the usual due date has passed. With an advance, the customer still
+    // reserves with just the advance (same wording as the trip page), so don't say "full payment".
+    const advance = trip.advance_amount;
+    return advance && price && price > advance
+      ? `Remaining ${formatPrice(price - advance)} payable before the trip`
+      : 'Full payment due at booking';
+  }
   const iso = `${due.getFullYear()}-${String(due.getMonth() + 1).padStart(2, '0')}-${String(due.getDate()).padStart(2, '0')}`;
   return `Balance due by ${formatDate(iso, { day: 'numeric', month: 'short', year: 'numeric' })}`;
 }
@@ -59,7 +66,7 @@ function shareMessage(trip: UpcomingTrip, price: number | null | undefined, code
     price ? `${formatPrice(price)} per person` : null,
     soldOut ? 'Sold out - join the waitlist' : null,
     !soldOut && trip.advance_amount ? `Book with ${formatPrice(trip.advance_amount)} advance` : null,
-    !soldOut ? balanceDue(trip) : null,
+    !soldOut ? balanceDue(trip, price) : null,
     '',
     tripUrl(trip, code),
   ].filter(line => line !== null).join('\n');

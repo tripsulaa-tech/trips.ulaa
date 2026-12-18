@@ -1,4 +1,4 @@
-import type { RefObject } from 'react';
+import { useRef, type RefObject } from 'react';
 import TripHighlightIconDisplay from '../../components/ui/TripHighlightIconDisplay';
 import Button from '../../components/ui/Button';
 import PdfDownloadMenu from '../../components/ui/PdfDownloadMenu';
@@ -22,6 +22,7 @@ import {
 } from '@phosphor-icons/react';
 
 import { RESPONSE_TIME } from '../../constants/site';
+import { usePackedOrder } from './usePackedOrder';
 interface TripConfidenceBookingSectionProps {
   trip: UpcomingTrip;
   buttonLabels: ButtonLabelsConfig;
@@ -66,6 +67,9 @@ export default function TripConfidenceBookingSection({
   onBook,
 }: TripConfidenceBookingSectionProps) {
   const hasConfidenceItems = (confidenceItems?.length ?? 0) > 0;
+  const confidenceRef = useRef<HTMLDivElement>(null);
+  // Small icon (28) + gap (8) + padding (8 + 12)
+  const confidenceOrder = usePackedOrder(confidenceRef, (confidenceItems ?? []).map(x => x.description), 56);
   // Save = strikeThroughPrice - activePrice (marketing "was ₹X" price vs
   // what they pay). PLUS OFFER = trip.price - activePrice (actual regular
   // price vs what they pay) — same formula and gating as TripCard/
@@ -86,14 +90,17 @@ export default function TripConfidenceBookingSection({
         Travel with Confidence sits to its left as its own separate card. */
     <div className={`grid grid-cols-1 gap-5 sm:gap-6 ${hasConfidenceItems ? 'lg:grid-cols-[1fr_640px] lg:divide-x lg:divide-background-warm' : ''}`}>
       {hasConfidenceItems && (
-        <section id="confidence" className="scroll-mt-44 flex flex-col justify-center lg:pr-10">
+        <section id="confidence" className="scroll-mt-44 flex flex-col justify-center lg:justify-start lg:pt-10 lg:pr-10">
           <SectionTitle variant="plain" align="left" label="Book with ease" title="Travel with Confidence" titleClassName="mb-3" />
           {trip.confidence_description && (
             <p className="text-dark-muted text-base leading-relaxed mb-4 sm:mb-6">{trip.confidence_description}</p>
           )}
-          <div className="grid grid-cols-1 gap-0.5 w-fit">
-            {confidenceItems!.map((item, i) => (
-              <div key={i} className="group relative flex items-center justify-start gap-3 p-1">
+          <div ref={confidenceRef} className="flex flex-wrap lg:flex-col lg:items-start gap-2">
+            {/* Phones/tablets: packed order. Desktop: original order, one point per line. */}
+            {confidenceItems!.map((item, i) => {
+              const pos = confidenceOrder.indexOf(i);
+              return (
+              <div key={i} style={{ '--p': pos < 0 ? i : pos } as React.CSSProperties} className="order-[var(--p)] lg:order-none group relative inline-flex items-center gap-2 rounded-xl bg-background-warm/60 py-1.5 pl-2 pr-3">
                 <button
                   type="button"
                   onClick={() => toggleInSet(setActiveConfidenceItems, i)}
@@ -102,11 +109,12 @@ export default function TripConfidenceBookingSection({
                   className="absolute inset-0 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:pointer-events-none"
                 />
                 {item.icon && (
-                  <TripHighlightIconDisplay icon={item.icon} index={i} size="sm" filled={activeConfidenceItems.has(i)} hoverFill />
+                  <TripHighlightIconDisplay icon={item.icon} index={i} size="xs" filled={activeConfidenceItems.has(i)} hoverFill />
                 )}
-                <p className="text-dark text-base leading-relaxed">{item.description}</p>
+                <p className="text-dark text-sm font-medium leading-snug whitespace-nowrap">{item.description}</p>
               </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}

@@ -2,13 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CaretDown, MagnifyingGlass, PencilSimple, X } from '@phosphor-icons/react';
 import AdminLayout from './AdminLayout';
 import DraftConflictNotice from './DraftConflictNotice';
-import TripFinanceBreakdown from './trips/TripFinanceBreakdown';
+import TripFinancePanel from './trips/TripFinancePanel';
 import TripPricingSummary from './trips/TripPricingSummary';
 import TripFinanceEditor from './trips/TripFinanceEditor';
 import TripPricingEditor from './trips/TripPricingEditor';
 import { pricingDraftFrom, pricingFromDraft, type PricingDraft } from './trips/tripPricingDraft';
 import Modal from '../components/ui/Modal';
 import Button from '../components/ui/Button';
+import { outlineBtn } from './salesCredit';
 import { isBooked } from './enquiries/AdminEnquiriesShared';
 import {
   getEnquiries,
@@ -131,6 +132,18 @@ function buildRows(
     const pricing = up ? pricingFromTrip(up) : snap?.trip_pricing ?? null;
     const date = up?.start_date ?? done?.trip_date ?? snap?.trip_date ?? '';
     const status: TripFinanceRow['status'] = done || (date && date <= today) ? 'completed' : 'upcoming';
+
+    // A saved copy whose trip was deleted before it ever ran and that never had any
+    // money or bookings on it is just a leftover (e.g. a trip that was deleted and
+    // re-created under a new title). It adds nothing to the list, so it is hidden.
+    const emptyFinance = !finance || computeTripFinanceSummary(
+      finance, revenue.bookedCount, revenue.totalRevenue, revenue.childFareCount,
+      revenue.optionCounts, revenue.retainedRevenue ?? 0,
+    ).totalCosts === 0;
+    if (!up && !done && snap && status === 'upcoming' && bookings.length === 0
+        && (revenue.totalRevenue ?? 0) === 0 && (revenue.retainedRevenue ?? 0) === 0 && emptyFinance) {
+      return;
+    }
 
     rows.push({
       id,
@@ -462,7 +475,7 @@ export default function AdminTripFinance() {
               const s = r.summary;
               const profitTone = s && s.netProfit < 0 ? 'text-danger-fg' : 'text-success-fg';
               return (
-                <div key={r.id} className="bg-white rounded-lg shadow-card overflow-hidden">
+                <div key={r.id} className={`bg-white rounded-lg shadow-card overflow-hidden ${s && s.netProfit < 0 ? 'ring-1 ring-danger-border' : ''}`}>
                   <button
                     type="button"
                     onClick={() => setOpenId(open ? null : r.id)}
@@ -485,7 +498,7 @@ export default function AdminTripFinance() {
                         <div className="hidden md:grid grid-cols-3 gap-8 text-right">
                           <div><p className="text-sm text-dark">{formatPrice(s.grossRevenue)}</p><p className="text-[11px] text-dark-muted">Revenue{s.retainedRevenue > 0 ? ' (incl. kept)' : ''}</p></div>
                           <div><p className="text-sm text-dark">{formatPrice(s.totalCosts)}</p><p className="text-[11px] text-dark-muted">Costs</p></div>
-                          <div><p className={`text-sm font-semibold ${profitTone}`}>{formatPrice(s.netProfit)}</p><p className="text-[11px] text-dark-muted">Net profit</p></div>
+                          <div><p className={`text-sm font-semibold ${profitTone}`}>{formatPrice(s.netProfit)}</p><p className="text-[11px] text-dark-muted">{s.grossRevenue > 0 ? `${Math.round((s.netProfit / s.grossRevenue) * 100)}% margin` : 'Net profit'}</p></div>
                         </div>
                         <div className="md:hidden text-right">
                           <p className={`text-sm font-semibold ${profitTone}`}>{formatPrice(s.netProfit)}</p>
@@ -499,30 +512,47 @@ export default function AdminTripFinance() {
                   </button>
 
                   {open && (
-                    <div className="border-t border-background-warm p-4 grid gap-4 lg:grid-cols-2">
-                      <section>
-                        <div className="flex items-center justify-between gap-2 mb-2">
-                          <h3 className="text-xs font-medium text-dark-muted">Finances & Profit</h3>
-                          <Button variant="outline" size="sm" onClick={() => openEdit(r)}>
+                    <div className="border-t border-background-warm p-4 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-semibold text-dark">Finances & Profit</h3>
+                          {r.finance && s && (
+                            <p className="text-xs text-dark-muted">
+                              Commissions are split across {r.revenue?.bookedCount ?? 0} booked travellers. Finalising locks the figures.
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button type="button" onClick={() => openEdit(r)} className={outlineBtn}>
                             <PencilSimple size={14} aria-hidden="true" /> {r.finance ? 'Edit finances' : 'Add finances'}
-                          </Button>
+                          </button>
+                          {r.finance && s && (
+                            <PublishFinance trip={r.id} revenue={s.grossRevenue} costs={s.totalCosts} seats={r.revenue?.bookedCount ?? 0} />
+                          )}
                         </div>
-                        <div className="bg-background rounded-md p-3 space-y-1.5 text-sm">
-                          {r.finance && s
-                            ? <><TripFinanceBreakdown finance={r.finance} summary={s} />
-                              <PublishFinance trip={r.id} revenue={s.grossRevenue} costs={s.totalCosts} seats={r.revenue?.bookedCount ?? 0} /></>
-                            : <p className="text-dark-muted">No finances were entered for this trip.</p>}
-                        </div>
-                      </section>
-                      <section>
-                        <h3 className="text-xs font-medium text-dark-muted mb-2">Pricing</h3>
-                        <div className="bg-background rounded-md p-3 space-y-1.5 text-sm">
-                          {r.pricing
+                      </div>
+
+                      {r.finance && s ? (
+                        <TripFinancePanel
+                          finance={r.finance}
+                          summary={s}
+                          pricing={r.pricing
                             ? <TripPricingSummary pricing={r.pricing} totalSeats={r.totalSeats} optionCounts={r.revenue?.optionCounts} />
                             : <p className="text-dark-muted">No pricing was saved for this trip.</p>}
+                        />
+                      ) : (
+                        <div className="grid gap-3 lg:grid-cols-2">
+                          <p className="bg-background rounded-md p-3 text-sm text-dark-muted">No finances were entered for this trip.</p>
+                          <section className="bg-background rounded-md p-3 space-y-1 text-sm">
+                            <h3 className="text-xs font-medium text-dark-muted mb-1">Pricing</h3>
+                            {r.pricing
+                              ? <TripPricingSummary pricing={r.pricing} totalSeats={r.totalSeats} optionCounts={r.revenue?.optionCounts} />
+                              : <p className="text-dark-muted">No pricing was saved for this trip.</p>}
+                          </section>
                         </div>
-                      </section>
-                      <p className="lg:col-span-2 text-xs text-dark-muted">
+                      )}
+
+                      <p className="text-xs text-dark-muted">
                         {r.live
                           ? 'Live - updates as bookings, costs and prices change.'
                           : `Saved copy${r.capturedAt ? ` from ${fmtDate(r.capturedAt)}` : ''} - kept after the upcoming trip was removed.`}

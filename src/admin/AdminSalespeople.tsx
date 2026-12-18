@@ -26,6 +26,7 @@ interface Salesperson {
   address: string | null;
   aadhaar_last4: string | null;
   onboarded_at: string | null;
+  referral_code: string | null;
 }
 
 async function manage(fn: string, args: Record<string, unknown>): Promise<void> {
@@ -104,7 +105,7 @@ export default function AdminSalespeople() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
   const [limit, setLimit] = useState(PAGE);
-  const [editing, setEditing] = useState<{ id: string; name: string; phone: string; address: string; aadhaar: string; last4: string | null } | null>(null);
+  const [editing, setEditing] = useState<{ id: string; name: string; phone: string; address: string; aadhaar: string; last4: string | null; code: string; origCode: string } | null>(null);
 
   const load = () =>
     Promise.all([fetchSalespeople(), fetchUnadded(), fetchLastActive(), fetchWorkload()])
@@ -127,6 +128,11 @@ export default function AdminSalespeople() {
     const aadhaar = editing.aadhaar.replace(/\s/g, '');
     if (aadhaar && !isValidAadhaar(aadhaar)) return toast.error("That Aadhaar number isn't valid. Please check all 12 digits.");
     const p_aadhaar_last4 = aadhaar ? aadhaar.slice(-4) : null;
+    const code = editing.code.trim().toUpperCase();
+    if (code !== editing.origCode) {
+      if (!/^[A-Z0-9][A-Z0-9-]{2,23}$/.test(code)) return toast.error('Referral code: use 3 to 24 letters, numbers or hyphens, like ULAA-KAB.');
+      if (!(await run('admin_set_referral_code', { p_id: id, p_code: code }, ''))) return;
+    }
     if (await run('admin_update_salesperson', { p_id: id, p_name, p_phone, p_address, p_aadhaar_last4 }, 'Saved.')) setEditing(null);
   };
 
@@ -134,7 +140,7 @@ export default function AdminSalespeople() {
     setBusy(true);
     try {
       await manage(fn, args);
-      toast.success(done);
+      if (done) toast.success(done);
       return true;
     } catch (err) {
       toast.error((err as Error).message);
@@ -226,6 +232,7 @@ export default function AdminSalespeople() {
                         <div className="min-w-0">
                           <p className="font-semibold text-dark truncate">{p.name}</p>
                           <span className={`inline-block rounded-full px-2 text-xs font-medium ${STATUS_STYLE[status].pill}`}>{status}</span>
+                          {p.referral_code && <span className="ml-1.5 inline-block rounded-md bg-background-warm px-1.5 text-2xs font-mono font-semibold text-dark-muted" title="Referral code">{p.referral_code}</span>}
                         </div>
                       </div>
 
@@ -245,7 +252,7 @@ export default function AdminSalespeople() {
                           <span className="hidden xl:inline">Activity</span>
                         </button>
                         <button type="button" className={ICON_BUTTON} title="Edit" aria-label={`Edit ${p.name}`} disabled={busy}
-                          onClick={() => setEditing({ id: p.id, name: p.name, phone: p.phone ?? '', address: p.address ?? '', aadhaar: '', last4: p.aadhaar_last4 })}>
+                          onClick={() => setEditing({ id: p.id, name: p.name, phone: p.phone ?? '', address: p.address ?? '', aadhaar: '', last4: p.aadhaar_last4, code: p.referral_code ?? '', origCode: p.referral_code ?? '' })}>
                           <PencilSimple size={18} aria-hidden="true" />
                         </button>
                         <ActionsMenu variant="plain" disabled={busy} label={`More actions for ${p.name}`} items={[
@@ -323,6 +330,19 @@ export default function AdminSalespeople() {
               <label htmlFor="se-name" className="block text-sm font-medium text-dark mb-1">Name</label>
               <input id="se-name" value={editing.name} maxLength={100} className={inputClass}
                 onChange={e => setEditing({ ...editing, name: e.target.value })} />
+            </div>
+            <div>
+              <label htmlFor="se-code" className="block text-sm font-medium text-dark mb-1">Referral code</label>
+              <input id="se-code" value={editing.code} maxLength={24} autoComplete="off" className={`${inputClass} font-mono uppercase`}
+                onChange={e => setEditing({ ...editing, code: e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '') })} />
+              <p className="text-xs text-dark-muted mt-1">
+                Easy to remember, e.g.{' '}
+                <button type="button" className="font-mono font-semibold text-primary hover:underline"
+                  onClick={() => setEditing({ ...editing, code: `ULAA-${(editing.name.trim().split(/\s+/)[0] || 'SALES').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12)}` })}>
+                  ULAA-{(editing.name.trim().split(/\s+/)[0] || 'SALES').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12)}
+                </button>
+                . Changing it stops the old code from working for new enquiries.
+              </p>
             </div>
             <div>
               <label htmlFor="se-phone" className="block text-sm font-medium text-dark mb-1">Mobile number</label>
