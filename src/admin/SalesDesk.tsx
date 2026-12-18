@@ -1,10 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import Disclosure from '../components/ui/Disclosure';
+import { SalesDeskGuide } from './DeskGuides';
+import { AppliedTags, DeskStrip, FiltersButton } from './DeskChrome';
+import { Chip } from './enquiries/AdminEnquiryFilterPanel';
+import AppSelect from '../components/ui/AppSelect';
+import { useAdminPageSize } from '../hooks/useAdminPageSize';
+import { KpiCards, KpiCarousel } from '../components/ui/KpiCards';
+import { deskIconBtn, field, segBtn, segGroup } from './salesCredit';
 import OwnershipChip from './enquiries/OwnershipChip';
 import { supabase } from '../services/supabase';
 import {
-  ArrowsClockwise, Bell, CurrencyInr, Eye, ListChecks, NotePencil, Phone, PhoneCall, Sun, UserPlus, X,
+  Bell, CurrencyInr, Eye, ListChecks, NotePencil, Phone, PhoneCall, Sun, UserPlus, X,
 } from '@phosphor-icons/react';
 import ActionsMenu from '../components/ui/ActionsMenu';
 import { TableHeaderBar, TablePagination } from '../components/ui/DataTableChrome';
@@ -25,9 +31,8 @@ function getWhatsAppLink(phone: string, message: string) {
   return whatsAppUrl(phone, encodeURIComponent(message));
 }
 
-const PAGE = 10;
 const ICONS = { today: Sun, new: UserPlus, follow: PhoneCall, reminders: Bell, waitlist: ListChecks, payment: CurrencyInr };
-const icon = 'shrink-0 inline-flex items-center justify-center w-10 h-10 xl:w-9 xl:h-9 rounded-md border-2 border-background-warm text-dark hover:border-primary/40 hover:text-primary transition-colors';
+const icon = deskIconBtn.replace(' bg-white', '');
 const action = 'inline-flex flex-1 xl:flex-none items-center justify-center gap-1.5 h-10 xl:h-9 px-3 rounded-md border-2 border-primary text-primary text-xs font-button font-semibold whitespace-nowrap hover:bg-primary hover:text-white transition-colors';
 const chip = 'inline-flex items-center rounded-md px-1.5 py-0.5 text-2xs font-button font-semibold whitespace-nowrap ';
 const row = 'px-4 sm:px-5 py-3 text-sm border-t border-background-warm hover:bg-background/50 transition-colors grid gap-x-4 gap-y-2 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1.6fr)_14rem] xl:items-center';
@@ -40,6 +45,9 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
   const asked = params.get('queue') ?? '';
   const tab: Tab = Object.hasOwn(tabs, asked) ? asked as Tab : 'today';
   const [query, setQuery] = useState('');
+  const [tripId, setTripId] = useState('');
+  const [quick, setQuick] = useState('');
+  const [pageSize] = useAdminPageSize('sales-desk');
   const [page, setPage] = useState(1);
   const [updating, setUpdating] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
@@ -82,15 +90,52 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
   const queues = useMemo(() => salesQueues(scoped, today, trips), [scoped, today, trips]);
   const term = query.trim().toLowerCase();
   const offers = waitlistTasks(waitlist, trips, now);
-  const matches = offers.filter(({ entry }) => [entry.full_name, entry.phone, entry.trip_title].some(v => v?.toLowerCase().includes(term)));
+  const tabRows = tab === 'waitlist' ? [] : queues[tab];
+  const matches = offers.filter(({ entry }) => (!tripId || entry.trip_id === tripId) && [entry.full_name, entry.phone, entry.trip_title].some(v => v?.toLowerCase().includes(term)));
   const urgent = offers.filter(o => o.urgent).length;
-  const rows = (tab === 'waitlist' ? [] : queues[tab]).filter(({ e }) =>
+  // Trip filter options come from the open queue, so every option has at least one record.
+  const tripOptions = [...new Map<string, string>(tab === 'waitlist'
+    ? offers.filter(o => o.entry.trip_id).map(o => [o.entry.trip_id, o.entry.trip_title || 'Trip'] as const)
+    : tabRows.filter(({ e }) => e.trip_id).map(({ e }) => [e.trip_id as string, e.trip_title || 'Trip'] as const)).entries()]
+    .sort((a, b) => a[1].localeCompare(b[1]));
+  const byTrip = tabRows.filter(({ e }) => (!tripId || e.trip_id === tripId) &&
     [e.full_name, e.phone, e.trip_title, e.booking_id].some(v => v?.toLowerCase().includes(term)));
+  // Quick views: slice the open queue by when it is due, or by what is missing.
+  type QueueRow = (typeof tabRows)[number];
+  const dueIn = ({ key }: QueueRow) => key.startsWith('~') ? NaN : daysAway(key.slice(0, 10), today);
+  const tests: Record<string, (r: QueueRow) => boolean> = {
+    overdue: r => dueIn(r) < 0,
+    today: r => dueIn(r) === 0,
+    week: r => dueIn(r) > 0 && dueIn(r) <= 7,
+    waiting: r => r.e.status === 'new' && now.getTime() - Date.parse(r.e.created_at) >= 86400000,
+    nodate: r => tab === 'payment' ? r.key === '~' : r.unscheduled,
+  };
+  const quickViews: [string, string][] = ({
+    today: [['overdue', 'Overdue'], ['today', 'Due today'], ['waiting', 'Waiting 24h+'], ['nodate', 'No callback scheduled']],
+    new: [['waiting', 'Waiting 24h+']],
+    follow: [['overdue', 'Overdue'], ['today', 'Due today'], ['week', 'Next 7 days'], ['nodate', 'No callback scheduled']],
+    reminders: [['overdue', 'Overdue'], ['today', 'Due today'], ['week', 'Next 7 days']],
+    payment: [['overdue', 'Overdue'], ['week', 'Next 7 days'], ['nodate', 'No deadline set']],
+    waitlist: [],
+  } as Record<Tab, [string, string][]>)[tab];
+  const rows = byTrip.filter(r => !quick || tests[quick]?.(r));
   const total = tab === 'waitlist' ? matches.length : rows.length;
-  const pages = Math.max(1, Math.ceil(total / PAGE));
+  const pages = Math.max(1, Math.ceil(total / pageSize));
   const current = Math.min(page, pages);
-  const start = (current - 1) * PAGE;
-  const select = (key: Tab) => { setParams({ queue: key }, { replace: true }); setPage(1); setQuery(''); };
+  const start = (current - 1) * pageSize;
+  const tripTags = tripId ? [{ key: 'trip', text: 'Trip: ' + (tripOptions.find(([id]) => id === tripId)?.[1] ?? 'Trip'), clear: () => { setTripId(''); setPage(1); } }] : [];
+  const filtersButton = tripOptions.length > 1 || tripId ? (
+    <FiltersButton count={tripTags.length}>
+      <label className="block space-y-1">
+        <span className="text-xs text-dark-muted">Trip</span>
+        <AppSelect className={field + ' w-full'} aria-label="Trip" value={tripId} onChange={e => { setTripId(e.target.value); setPage(1); }}>
+          <option value="">All trips</option>
+          {tripOptions.map(([id, title]) => <option key={id} value={id}>{title}</option>)}
+        </AppSelect>
+      </label>
+    </FiltersButton>
+  ) : undefined;
+  const select = (key: Tab) => { setParams({ queue: key }, { replace: true }); setPage(1); setQuery(''); setTripId(''); setQuick(''); };
   const clear = async (e: Enquiry, booking: boolean) => {
     if (await confirm({
       title: 'Clear this reminder?', message: 'This removes the saved ' + (booking ? 'booking reminder' : 'callback') + ' for ' + e.full_name + ' for the whole team.',
@@ -100,52 +145,44 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
       else await actions.handleClearFollowUp(e);
     }
   };
-  function due(label: string, day: string, time?: string | null) {
+  // `badged`: the row already shows an Overdue/Today chip, so the line only needs the date (still red when late).
+  function due(label: string, day: string, time?: string | null, badged = false) {
     const late = day < today || (day === today && time && time.slice(0, 5) < localClock(now));
     return <span className={late ? 'text-danger-fg font-semibold' : 'text-dark'}>
-      {label} · {late && 'Overdue · '}{day === today ? 'Today' : dateFormat.format(new Date(day + 'T12:00:00'))}
+      {label} · {late && !badged && 'Overdue · '}{day === today ? 'Today' : dateFormat.format(new Date(day + 'T12:00:00'))}
       {time && ' · ' + time.slice(0, 5) + ' IST'}
     </span>;
   }
 
+  const queueCards = (Object.keys(tabs) as Tab[]).map(key => ({
+    label: tabs[key][0],
+    hint: ({today: 'Due now',new: 'Unanswered',follow: 'Need a next step',reminders: 'Scheduled',waitlist: 'Open offers',payment: 'Pending payments'} as Record<Tab, string>)[key],
+    value: loading ? '…' : key === 'waitlist' ? offers.length : queues[key].length,
+    icon: ICONS[key],
+    selected: key === tab,
+    onClick: () => select(key),
+  }));
+
   return (
     <section className="space-y-3 sm:space-y-4" aria-label="Sales desk">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs sm:text-sm text-dark-muted">
-          {scope === 'mine' ? 'My enquiries' : scope === 'unclaimed' ? 'Unclaimed enquiries' : 'Team enquiries'}, {dateFormat.format(new Date(today + 'T12:00:00'))}, {localClock(now)} IST
-        </p>
-        <div className="flex items-center gap-2">
-          <div role="group" aria-label="Whose enquiries" className="inline-flex rounded-md bg-background-warm p-0.5">
+      <KpiCards cards={queueCards} columns={6} />
+      <KpiCarousel cards={queueCards} />
+
+      <DeskStrip
+        caption={
+          <div role="group" aria-label="Whose enquiries" className={segGroup}>
             {([['mine', 'Mine', mineCount], ['unclaimed', 'Unclaimed', unclaimedCount], ['team', 'Team', enquiries.length]] as const).map(([key, label, n]) => (
               <button key={key} type="button" aria-pressed={scope === key} onClick={() => { setScope(key); setPage(1); }}
-                className={'rounded-md px-2.5 py-1.5 text-xs font-button font-semibold ' + (scope === key ? 'bg-primary text-white shadow-warm' : 'text-dark hover:bg-stone-200')}>
+                className={segBtn(scope === key)}>
                 {label} {owners ? n : ''}
               </button>
             ))}
           </div>
-          <button type="button" className={icon + ' bg-white'} onClick={reload} disabled={loading} aria-label="Refresh" title="Refresh">
-            <ArrowsClockwise className={loading ? 'animate-spin' : ''} size={16} />
-          </button>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-3 xl:grid-cols-6 gap-2 sm:gap-3" role="group" aria-label="Sales queues">
-        {(Object.keys(tabs) as Tab[]).map(key => {
-          const Icon = ICONS[key];
-          return (
-            <button key={key} type="button" aria-pressed={key === tab} onClick={() => select(key)}
-              className={`min-w-0 text-left rounded-lg p-2.5 sm:p-3 shadow-card border-2 transition-colors ${key === tab ? 'bg-primary-50 border-primary' : 'bg-white border-transparent hover:border-primary/30'}`}>
-              <span className="flex items-center gap-2">
-                <Icon size={18} className="shrink-0 text-primary" aria-hidden="true" />
-                <span className="text-xl sm:text-2xl font-bold leading-tight text-dark tabular-nums">
-                  {loading ? '…' : key === 'waitlist' ? offers.length : queues[key].length}
-                </span>
-              </span>
-              <span className="block mt-0.5 text-xs font-medium text-dark-muted truncate">{tabs[key][0]}</span>
-            </button>
-          );
-        })}
-      </div>
+        }
+        guide={<SalesDeskGuide />}
+        onRefresh={reload}
+        refreshing={loading}
+      />
 
       {tab === 'today' && !!urgent && !loading && (
         <button type="button" onClick={() => select('waitlist')}
@@ -155,10 +192,19 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
       )}
 
       <div className="bg-white rounded-lg shadow-card overflow-hidden">
-        <TableHeaderBar title={tabs[tab][0]} rangeStart={start + 1} rangeEnd={Math.min(start + PAGE, total)}
+        <TableHeaderBar title={tabs[tab][0]} rangeStart={start + 1} rangeEnd={Math.min(start + pageSize, total)}
           total={loading ? 0 : total} itemLabel="records" searchValue={query}
-          onSearchChange={value => { setQuery(value); setPage(1); }} searchPlaceholder="Name, phone, trip or booking ID" />
+          onSearchChange={value => { setQuery(value); setPage(1); }} searchPlaceholder="Name, phone, trip or booking ID" actions={filtersButton} pageSizeKey="sales-desk" />
         <p className="px-4 sm:px-5 -mt-2 pb-3 text-xs text-dark-muted">{tabs[tab][1]}</p>
+        {!loading && quickViews.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 px-4 sm:px-5 pb-3" role="group" aria-label="Quick views">
+            {quickViews.map(([key, text]) => {
+              const n = byTrip.filter(tests[key]).length;
+              return <Chip key={key} selected={quick === key} count={n} dim={n === 0} onClick={() => { setQuick(quick === key ? '' : key); setPage(1); }}>{text}</Chip>;
+            })}
+          </div>
+        )}
+        <AppliedTags tags={tripTags} onClearAll={() => { setTripId(''); setQuick(''); setPage(1); }} />
 
         <div aria-live="polite">
           {(loading || !total) && (
@@ -169,7 +215,7 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
         </div>
 
         <ul>
-          {!loading && tab === 'waitlist' && matches.slice(start, start + PAGE).map(({ entry, text, urgent }) => (
+          {!loading && tab === 'waitlist' && matches.slice(start, start + pageSize).map(({ entry, text, urgent }) => (
             <li key={entry.id} className={row}>
               <div className="min-w-0">
                 <p className="font-semibold text-dark truncate">{entry.full_name}</p>
@@ -185,7 +231,7 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
               </div>
             </li>
           ))}
-          {!loading && rows.slice(start, start + PAGE).map(({ e, payment, unscheduled, key }) => {
+          {!loading && rows.slice(start, start + pageSize).map(({ e, payment, unscheduled, key }) => {
             const gap = daysAway(key.slice(0, 10), today);
             const period = gap < 0 ? 'Overdue' : gap === 0 ? 'Today' : gap <= 7 ? 'Next 7 days' : 'Later';
             const untilDue = e.balance_due_date ? daysAway(e.balance_due_date, today) : 0;
@@ -193,6 +239,7 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
             const log = !(e.has_payment ?? e.amount_paid > 0) && ['new_enquiry', 'contacted', 'advance_pending'].includes(e.journey_stage);
             const callback = canSetFollowUp(e);
             const booking = canSetBookingFollowUp(e);
+            const badged = (tab === 'follow' || tab === 'reminders') && !unscheduled;
             const subject = e.trip_title || 'your trip';
             const reason = tab === 'payment' ? 'Could you confirm the payment status for ' + subject + '? If you’ve already paid, please let us know so we can check.' :
               e.status === 'new' ? 'Thanks for asking about ' + subject + '. Would you like the itinerary or a quick call?' :
@@ -211,7 +258,7 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Link className="font-semibold text-dark hover:text-primary truncate" to={'/admin/enquiries/' + e.id}>{e.full_name}</Link>
                     <OwnershipChip id={e.id} />
-                    {(tab === 'follow' || tab === 'reminders') && !unscheduled && <span className={chip + (gap < 0 ? 'bg-danger-bg text-danger-fg' : 'bg-info-bg text-info-fg')}>{period}</span>}
+                    {badged && <span className={chip + (gap < 0 ? 'bg-danger-bg text-danger-fg' : 'bg-info-bg text-info-fg')}>{period}</span>}
                     {e.status === 'new' && <span className={chip + (waiting ? 'bg-danger-bg text-danger-fg' : 'bg-success-bg text-success-fg')}>{waiting ? 'Waiting 24h+' : 'New'}</span>}
                     {payment && <span className={chip + 'bg-warning-bg text-warning-fg'}>{payment === 'Part paid' && (e.advance_short ?? e.amount_paid < e.booking_amount) ? 'Advance part paid' : payment === 'Unpaid' ? 'Advance pending' : payment}</span>}
                   </div>
@@ -222,8 +269,8 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
                   {e.status === 'new' && <p className="text-dark-muted">Received {dateFormat.format(new Date(e.created_at))}</p>}
                   {unscheduled && <p className="font-semibold text-warning-fg">No callback scheduled</p>}
                   {payment && <p>{e.balance_due_date ? due('Balance due', e.balance_due_date) : 'No payment deadline set'}{untilDue > 0 && untilDue <= 14 && ' (within 14 days)'}</p>}
-                  {e.follow_up_at && <p>{due('Callback', e.follow_up_at, e.follow_up_time)}</p>}
-                  {e.booking_follow_up_at && <p>{due(e.booking_follow_up_type ? BOOKING_FOLLOW_UP_TYPE_CONFIG[e.booking_follow_up_type].label : 'Booking reminder', e.booking_follow_up_at, e.booking_follow_up_time)}</p>}
+                  {e.follow_up_at && <p>{due('Callback', e.follow_up_at, e.follow_up_time, badged)}</p>}
+                  {e.booking_follow_up_at && <p>{due(e.booking_follow_up_type ? BOOKING_FOLLOW_UP_TYPE_CONFIG[e.booking_follow_up_type].label : 'Booking reminder', e.booking_follow_up_at, e.booking_follow_up_time, badged)}</p>}
                   {e.booking_follow_up_at && e.booking_follow_up_notes && <p className="text-dark-muted">{e.booking_follow_up_notes}</p>}
                   {e.last_contact_outcome && <p className="text-dark-muted line-clamp-2" title={e.last_contact_notes ?? undefined}>Last contact: {e.last_contact_outcome.replace(/_/g, ' ')}{e.last_contact_notes && ', ' + e.last_contact_notes}</p>}
                 </div>
@@ -248,10 +295,6 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
         {!loading && <TablePagination currentPage={current} totalPages={pages} onPageChange={setPage} />}
       </div>
 
-      <Disclosure title={<>How to use the desk and get alerts</>}>
-        <p className="mt-2">Start with overdue calls. Log the outcome or set the next callback. Use booking reminders for documents and balances. Clear a reminder once handled. Each traveller in a group has a separate record.</p>
-        <p className="mt-1">The team shares reminders. Times are in India Standard Time. Check the inbox bell for due alerts. Use the other bell to allow device notifications. No customer message is sent automatically.</p>
-      </Disclosure>
       <ContactOutcomeModal target={actions.contactOutcomeTarget} onClose={() => actions.setContactOutcomeTarget(null)}
         onSave={actions.handleSaveContactOutcome} saving={actions.savingContactOutcome} />
       <FollowUpModal target={actions.followUpTarget} onClose={() => actions.setFollowUpTarget(null)}

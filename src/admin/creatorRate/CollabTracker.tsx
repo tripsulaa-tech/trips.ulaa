@@ -9,6 +9,7 @@
 // derived by ./collabTrackerCalc so the numbers always agree with each other.
 // Deals can be Paid (cash), Barter (product / stay / experience) or Hybrid (both). Barter value is
 // shown beside the cash figures but never added to them, so it can't look like unpaid income.
+import { pillBtn, pillGroupInset } from '../../components/ui/pillTabs';
 import { useEffect, useMemo, useState } from 'react';
 import { PencilSimple as EditIcon, Trash as Trash2, Plus } from '@phosphor-icons/react';
 import Select from '../../components/ui/Select';
@@ -608,7 +609,7 @@ export default function CollabTracker() {
     <div className="bg-white rounded-lg shadow-card p-3 sm:p-4">
       <div>
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 mb-3">
-              <div role="tablist" aria-label="Tracker sections" className="grid grid-cols-4 gap-1 w-full sm:w-auto sm:flex sm:gap-1.5 sm:overflow-x-auto min-w-0">
+              <div role="tablist" aria-label="Tracker sections" className={pillGroupInset + ' !grid grid-cols-4 w-full sm:w-auto sm:!inline-flex sm:overflow-x-auto min-w-0'}>
                 {SUB_TABS.map(t => (
                   <button
                     key={t.id}
@@ -616,9 +617,7 @@ export default function CollabTracker() {
                     role="tab"
                     aria-selected={tab === t.id}
                     onClick={() => setTab(t.id)}
-                    className={`sm:shrink-0 rounded-full px-1 sm:px-3.5 py-2 sm:py-1.5 text-xs font-button font-bold text-center transition-colors ${
-                      tab === t.id ? 'bg-primary text-white' : 'bg-background-warm text-dark-muted hover:text-primary'
-                    }`}
+                    className={pillBtn(tab === t.id) + ' text-center !px-1 sm:!px-3.5'}
                   >
                     <span className="sm:hidden">{t.short}</span>
                     <span className="hidden sm:inline">{t.label}</span>

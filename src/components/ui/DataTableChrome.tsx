@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import {
   MagnifyingGlass as Search,
@@ -41,6 +42,8 @@ interface TableHeaderBarProps {
   exportVariant?: 'outline' | 'primary';
   // Optional — pass the table's page-size key (see useAdminPageSize) to show a "Rows" selector.
   pageSizeKey?: string;
+  // Optional — extra controls (e.g. a Filters button) shown between the search box and the Rows / Export controls.
+  actions?: ReactNode;
 }
 
 function PageSizeSelect({ storeKey }: { storeKey: string }) {
@@ -75,6 +78,7 @@ export function TableHeaderBar({
   exportLabel = 'Export CSV',
   exportVariant = 'outline',
   pageSizeKey,
+  actions,
 }: TableHeaderBarProps) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 pt-4 sm:pt-5 pb-4">
@@ -106,6 +110,7 @@ export function TableHeaderBar({
             </button>
           )}
         </div>
+        {actions}
         {pageSizeKey && <PageSizeSelect storeKey={pageSizeKey} />}
         {onExport && (
           <button

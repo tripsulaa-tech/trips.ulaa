@@ -1,3 +1,4 @@
+import { pillBtn, pillGroupInset } from '../components/ui/pillTabs';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -191,11 +192,11 @@ export default function AdminSalespeople() {
               <input type="search" value={query} aria-label="Search salespeople" placeholder="Search name, email or phone"
                 onChange={e => { setQuery(e.target.value); setLimit(PAGE); }} className={`${inputClass} pl-9`} />
             </div>
-            <div className="flex max-w-full overflow-x-auto scrollbar-hide rounded-md bg-background p-1">
+            <div className={pillGroupInset + ' overflow-x-auto scrollbar-hide'}>
               {FILTERS.map(f => (
                 <button key={f} type="button" aria-pressed={filter === f}
                   onClick={() => { setFilter(f); setLimit(PAGE); }}
-                  className={`shrink-0 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${filter === f ? 'bg-primary text-white' : 'text-dark-muted hover:text-dark'}`}>
+                  className={pillBtn(filter === f)}>
                   {f} <span className="tabular-nums opacity-70">{f === 'All' ? people.length : people.filter(p => statusOf(p) === f).length}</span>
                 </button>
               ))}

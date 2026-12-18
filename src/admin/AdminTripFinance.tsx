@@ -1,3 +1,4 @@
+import { pillBtn, pillGroup } from '../components/ui/pillTabs';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CaretDown, MagnifyingGlass, PencilSimple, X } from '@phosphor-icons/react';
 import AdminLayout from './AdminLayout';
@@ -426,16 +427,14 @@ export default function AdminTripFinance() {
         </p>
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-          <div className="flex gap-1.5" role="group" aria-label="Filter by trip status">
+          <div className={pillGroup} role="group" aria-label="Filter by trip status">
             {filters.map(f => (
               <button
                 key={f.id}
                 type="button"
                 onClick={() => setFilter(f.id)}
                 aria-pressed={filter === f.id}
-                className={`px-3.5 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                  filter === f.id ? 'bg-primary text-white' : 'bg-white text-dark-muted hover:text-dark shadow-card'
-                }`}
+                className={pillBtn(filter === f.id)}
               >
                 {f.label} <span className="opacity-70">{counts[f.id]}</span>
               </button>

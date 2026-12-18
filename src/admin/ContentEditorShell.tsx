@@ -1,3 +1,4 @@
+import { pillBtn, pillGroupInset } from '../components/ui/pillTabs';
 import type { ReactNode, RefObject } from 'react';
 import { MagnifyingGlass as Search, X, CaretLeft, CaretRight } from '@phosphor-icons/react';
 import AdminLayout from './AdminLayout';
@@ -160,7 +161,7 @@ export default function ContentEditorShell({
               />
             </div>
             <div className="hidden sm:block relative">
-              <div ref={tabBarRef} role="tablist" aria-label={tabBarAriaLabel} className="flex gap-2 overflow-x-auto scrollbar-hide">
+              <div ref={tabBarRef} role="tablist" aria-label={tabBarAriaLabel} className={pillGroupInset + ' overflow-x-auto scrollbar-hide'}>
                 {sectionTitles.map((title, i) => (
                   <button
                     key={title}
@@ -169,11 +170,7 @@ export default function ContentEditorShell({
                     role="tab"
                     aria-selected={activeSection === i}
                     onClick={() => handleTabSelect(i)}
-                    className={`shrink-0 px-4 py-2 rounded-md text-sm font-semibold whitespace-nowrap transition-colors ${
-                      activeSection === i
-                        ? 'bg-primary text-white'
-                        : 'bg-background text-dark-muted hover:text-dark'
-                    }`}
+                    className={pillBtn(activeSection === i)}
                   >
                     {title.replace(/^\d+ · /, '')}
                   </button>

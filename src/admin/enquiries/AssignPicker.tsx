@@ -11,16 +11,35 @@ interface Props {
   handler: string | null;
   team: TeamMember[];
   onAssign: (userId: string | null) => void;
+  /** Id of the person currently set. When omitted it is worked out from `handler` (the person's name). */
+  currentId?: string | null;
+  /** Wording, so the same picker can serve other roles (e.g. referral credit). Defaults suit "handler". */
+  wording?: { heading: string; empty: string; remove: string; titleSet: string; titleEmpty: string };
+  /** Show the remove option even when nothing is set (used by bulk actions). */
+  alwaysShowRemove?: boolean;
+  /** Adds an "Assign to me" entry at the top of the menu (admins taking an enquiry for themselves). */
+  onTakeMe?: () => void;
+  /** Greys the chip out and blocks the menu. `disabledReason` is shown as the hover text. */
+  disabled?: boolean;
+  disabledReason?: string;
 }
+
+const HANDLER_WORDING = {
+  heading: 'Assign to',
+  empty: 'Assign',
+  remove: 'Unassign',
+  titleSet: 'Change who handles this enquiry',
+  titleEmpty: 'Assign to a salesperson',
+};
 
 // Compact "assign to" chip for admins: same size as the other row chips, with a
 // small custom menu (portal, so table/card overflow never clips it).
-export default function AssignPicker({ handler, team, onAssign }: Props) {
+export default function AssignPicker({ handler, team, onAssign, currentId, wording = HANDLER_WORDING, alwaysShowRemove = false, onTakeMe, disabled = false, disabledReason }: Props) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const current = team.find(t => t.name === handler)?.user_id ?? null;
+  const current = currentId !== undefined ? currentId : (team.find(t => t.name === handler)?.user_id ?? null);
 
   useCloseOnOutsideClick(open, [btnRef, menuRef], () => setOpen(false), { escape: true });
 
@@ -49,9 +68,11 @@ export default function AssignPicker({ handler, team, onAssign }: Props) {
   };
 
   const base = 'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-2xs font-button font-semibold whitespace-nowrap max-w-[8.5rem] transition-colors ';
-  const tone = handler
-    ? 'bg-background-warm text-dark hover:bg-primary/10'
-    : 'border-2 border-primary text-primary hover:bg-primary hover:text-white';
+  const tone = disabled
+    ? 'border-2 border-background-warm bg-background-warm/40 text-dark-muted cursor-not-allowed opacity-70'
+    : handler
+      ? 'bg-background-warm text-dark hover:bg-primary/10'
+      : 'border-2 border-primary text-primary hover:bg-primary hover:text-white';
 
   return (
     <>
@@ -60,15 +81,17 @@ export default function AssignPicker({ handler, team, onAssign }: Props) {
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        title={handler ? 'Change who handles this enquiry' : 'Assign to a salesperson'}
-        onClick={ev => { ev.stopPropagation(); setOpen(o => !o); }}
+        aria-disabled={disabled || undefined}
+        disabled={disabled}
+        title={disabled && disabledReason ? disabledReason : handler ? wording.titleSet : wording.titleEmpty}
+        onClick={ev => { ev.stopPropagation(); if (!disabled) setOpen(o => !o); }}
         className={base + tone}
       >
         {!handler && <UserPlus size={11} weight="bold" aria-hidden="true" />}
-        <span className="truncate">{handler ? handler : 'Assign'}</span>
+        <span className="truncate">{handler ? handler : wording.empty}</span>
         <CaretDown size={9} weight="bold" aria-hidden="true" className="shrink-0 opacity-70" />
       </button>
-      {open && pos && createPortal(
+      {open && !disabled && pos && createPortal(
         <div
           ref={menuRef}
           role="menu"
@@ -76,8 +99,21 @@ export default function AssignPicker({ handler, team, onAssign }: Props) {
           style={{ position: 'fixed', top: pos.top, left: pos.left, width: MENU_WIDTH }}
           className="z-50 bg-white rounded-lg shadow-lg border border-background-warm py-1 max-h-64 overflow-y-auto"
         >
-          <p className="px-3 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-dark-muted/80">Assign to</p>
-          {team.length === 0 && <p className="px-3 py-2 text-xs text-dark-muted">No active salespeople</p>}
+          <p className="px-3 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-dark-muted/80">{wording.heading}</p>
+          {onTakeMe && (
+            <>
+              <button
+                role="menuitem"
+                type="button"
+                onClick={ev => { ev.stopPropagation(); setOpen(false); onTakeMe(); }}
+                className="w-full flex items-center gap-2 px-3 py-1.5 text-xs font-button font-semibold text-left text-primary hover:bg-primary/5 transition-colors"
+              >
+                <UserPlus size={12} weight="bold" className="shrink-0" aria-hidden="true" /> Assign to me
+              </button>
+              <div role="separator" className="my-1 border-t border-background-warm" />
+            </>
+          )}
+          {team.length === 0 && !onTakeMe && <p className="px-3 py-2 text-xs text-dark-muted">No active salespeople</p>}
           {team.map(t => (
             <button
               key={t.user_id}
@@ -93,7 +129,7 @@ export default function AssignPicker({ handler, team, onAssign }: Props) {
               {t.user_id === current && <Check size={12} weight="bold" className="text-primary shrink-0" aria-hidden="true" />}
             </button>
           ))}
-          {handler && (
+          {(handler || alwaysShowRemove) && (
             <>
               <div role="separator" className="my-1 border-t border-background-warm" />
               <button
@@ -102,7 +138,7 @@ export default function AssignPicker({ handler, team, onAssign }: Props) {
                 onClick={ev => pick(ev, null)}
                 className="w-full flex items-center gap-2 px-3 py-1.5 text-xs font-button font-medium text-left text-danger-fg hover:bg-danger-bg transition-colors"
               >
-                <X size={12} className="shrink-0" aria-hidden="true" /> Unassign
+                <X size={12} className="shrink-0" aria-hidden="true" /> {wording.remove}
               </button>
             </>
           )}

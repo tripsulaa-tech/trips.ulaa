@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { QRCodeCanvas } from 'qrcode.react';
 import AdminLayout from './AdminLayout';
 import Disclosure from '../components/ui/Disclosure';
+import { AppliedTags, DeskStrip, FiltersButton, SegTabs } from './DeskChrome';
+import { CommissionGuide } from './DeskGuides';
 import AppSelect from '../components/ui/AppSelect';
 import { supabase } from '../services/supabase';
 import { SITE_ORIGIN } from '../constants/site';
@@ -10,14 +12,24 @@ import { formatDate, formatTime } from '../utils/utils-index';
 import { useConfirm } from '../components/ui/useConfirm';
 import { CLAIM_AFTER_PAYMENT_HINT, CLAIM_SOURCES, REFERRAL_UPDATE_EVENT, claimEnquiry, claimInputOk } from './enquiries/ownership';
 import { useToast } from '../components/ui/useToast';
-import { CaretDown, CheckCircle, Clock, Handshake } from '@phosphor-icons/react';
+import { CaretDown, CheckCircle, ClipboardText, Clock, Handshake, HourglassMedium, Wallet } from '@phosphor-icons/react';
+import { KpiCards, KpiCarousel } from '../components/ui/KpiCards';
+import ReferralCustomers, { RolePicker, UI_KEY as CUSTOMERS_UI_KEY } from './ReferralCustomers';
+import { usePersistedState } from './usePersistedState';
+import { Chip } from './enquiries/AdminEnquiryFilterPanel';
+import { TableHeaderBar, TablePagination } from '../components/ui/DataTableChrome';
+import { paginate } from '../components/ui/dataTableUtils';
+import { useAdminPageSize } from '../hooks/useAdminPageSize';
 import {
   action,
   card,
   field,
+  chipBase,
   money,
   outlineBtn,
   primary,
+  shows,
+  stateChip,
   type Hub,
   type Credit,
 } from './salesCredit';
@@ -121,145 +133,32 @@ function Links({ hub }: { hub: Hub }) {
     </div>
   );
 }
-function Review({
-  r,
-  hub,
-  refresh,
-}: {
-  r: Credit;
-  hub: Hub;
-  refresh: () => void;
-}) {
-  const [operation, setOperation] = useState(
-    r.decision === 'Pending'
-      ? 'Approve'
-      : r.state === 'Ready'
-        ? 'Settle'
-        : 'Change credit',
-  );
-  const [user, setUser] = useState('');
-  const [note, setNote] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const select =
-    operation === 'Change credit' || operation === 'Assign handler';
-  async function save() {
-    if (
-      !confirm(
-        operation +
-          ' for ' +
-          r.full_name +
-          '? ' +
-          (operation === 'Settle'
-            ? 'Confirm you have already paid ' +
-              money(r.amount) +
-              '. This locks the record.'
-            : ''),
-      )
-    )
-      return;
-    setBusy(true);
-    const result = await supabase.rpc('sales_action', {
-      p_id: r.id,
-      p_action: operation,
-      p_note: note,
-      p_user: select && user !== 'none' ? user : null,
-    });
-    setBusy(false);
-    if (result.error) setError(result.error.message);
-    else refresh();
-  }
+/** Credit and handler pickers on a card: same menu as the Enquiries table, saves as soon as a person is picked. */
+function InlineAssign({ r, hub, refresh }: { r: Credit; hub: Hub; refresh: () => void }) {
+  const team = hub.team.filter((t) => t.enabled);
+  const tag = 'text-2xs font-button font-bold text-dark-muted uppercase tracking-wide';
   return (
-    <form
-      className="space-y-2 border-t border-stone-100 pt-3"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void save();
-      }}
-    >
-      <div className="flex flex-wrap gap-2">
-        <AppSelect
-          className={field}
-          value={operation}
-          aria-label="Review action"
-          onChange={(e) => {
-            setOperation(e.target.value);
-            setUser('');
-          }}
-        >
-          {r.decision === 'Pending' && (
-            <>
-              <option>Approve</option>
-              <option>Reject</option>
-            </>
-          )}
-          {r.state === 'Ready' && (
-            <option value="Settle">Mark commission paid</option>
-          )}
-          <option>Change credit</option>
-          <option>Assign handler</option>
-        </AppSelect>
-        {select && (
-          <AppSelect
-            required
-            className={field}
-            value={user}
-            aria-label="Recipient"
-            onChange={(e) => setUser(e.target.value)}
-          >
-            <option value="">Choose person</option>
-            <option value="none">
-              {operation === 'Change credit' ? 'Remove credit' : 'Team queue'}
-            </option>
-            {hub.team
-              .filter((t) => t.enabled)
-              .map((t) => (
-                <option key={t.user_id} value={t.user_id}>
-                  {t.name}
-                </option>
-              ))}
-          </AppSelect>
-        )}
-        <input
-          className={field + ' flex-auto'}
-          aria-label="Reason or payout reference"
-          required
-          minLength={3}
-          maxLength={500}
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          placeholder={
-            operation === 'Settle' ? 'Payout reference' : 'Reason for decision'
-          }
-        />
-        <button disabled={busy} className={primary}>
-          Save
-        </button>
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+      <div className="flex items-center gap-2">
+        <span className={tag}>Credit to</span>
+        <RolePicker r={r} kind="credit" hub={hub} team={team} refresh={refresh} />
       </div>
-      {error && <p role="alert">{error}</p>}
-    </form>
+      <div className="flex items-center gap-2">
+        <span className={tag}>Handled by</span>
+        <RolePicker r={r} kind="handler" hub={hub} team={team} refresh={refresh} />
+      </div>
+    </div>
   );
 }
 const TODO = 'To do';
 const rowCard = 'bg-white text-dark shadow-card rounded-lg px-4 py-3 text-sm';
 const heading = 'text-sm font-semibold text-dark';
-const chipBase =
-  'inline-flex items-center rounded-md px-2 py-0.5 text-xs font-button font-semibold whitespace-nowrap ';
-const STATE_STYLE: Record<string, string> = {
-  Ready: 'bg-success-bg text-success-fg',
-  Paid: 'bg-info-bg text-info-fg',
-  Estimate: 'bg-warning-bg text-warning-fg',
-  'Awaiting payment': 'bg-warning-bg text-warning-fg',
-  'Awaiting finance': 'bg-warning-bg text-warning-fg',
-  'Awaiting attendance': 'bg-warning-bg text-warning-fg',
-  Excluded: 'bg-danger-bg text-danger-fg',
-};
-const stateChip = (state: string) =>
-  chipBase + (STATE_STYLE[state] ?? 'bg-background-warm text-dark-muted');
-const shows = (r: Credit) =>
-  ['Paid', 'Ready', 'Estimate'].includes(r.state) && r.amount != null;
-
 type NameOf = (id: string) => string;
+type View = { query: string; tripFilter: string; stateFilter: string; handlerFilter: string; quick: string; page: number };
+const EMPTY_VIEW: View = { query: '', tripFilter: '', stateFilter: '', handlerFilter: '', quick: '', page: 1 };
+// A salesperson can ask for credit on a customer with no credit yet, a trip, no pending claim and a direct origin.
+const canAskCredit = (r: Credit) =>
+  r.state === 'Uncredited' && !!r.trip_id && r.decision !== 'Pending' && !['Referral', 'Duplicate withheld', 'Waitlist'].includes(r.origin);
 
 /** A salesperson asks for credit on an uncredited customer, same claim (and same admin approval) as in Log Call Outcome. */
 function AskCredit({ r, refresh }: { r: Credit; refresh: () => void }) {
@@ -327,25 +226,114 @@ function RecordRow({
   name,
   refresh,
   startOpen = false,
+  flat = false,
 }: {
   r: Credit;
   hub: Hub;
   name: NameOf;
   refresh: () => void;
   startOpen?: boolean;
+  /** Render as a divided row inside a list card instead of its own floating card. */
+  flat?: boolean;
 }) {
   const [open, setOpen] = useState(startOpen);
-  const manage = hub.admin && !r.paid;
+  const manage = hub.admin && !r.paid && r.state !== 'Excluded';
   // Salespeople only get Details when there are finance figures to show; the history lives on the enquiry's Activity Timeline.
-  const hasDetails = manage || !!r.finance || (hub.admin && !!r.events?.length);
-  const canAsk = !hub.admin && r.state === 'Uncredited' && !!r.trip_id && r.decision !== 'Pending'
-    && !['Referral', 'Duplicate withheld', 'Waitlist'].includes(r.origin);
+  const hasDetails = !!r.finance || (hub.admin && !!r.events?.length);
+  const canAsk = !hub.admin && canAskCredit(r);
   const askNow = canAsk && r.fully_paid;
   const waitingForPayment = canAsk && !r.fully_paid;
   const label = r.state === 'Uncredited' ? 'No credit yet' : r.state;
   const pill = 'inline-flex items-center gap-1 rounded-full bg-background-warm px-2.5 py-1 text-xs text-dark-muted';
+  const pills = (
+  <div className="flex flex-wrap gap-1.5">
+    {manage ? null : (
+      <>
+        <span className={pill} title="Who earns referral commission">Credit: <strong className="text-dark">{r.seller ? name(r.seller) : 'None'}</strong></span>
+    <span className={pill} title="Who is following up with this customer">Handler: <strong className="text-dark">{r.handler ? name(r.handler) : 'Team queue'}</strong></span>
+      </>
+    )}
+    <span className={pill} title="How this customer came in">Source: <strong className="text-dark">{r.origin}</strong></span>
+    {r.fully_paid
+      ? <span className={pill + ' !bg-success-bg !text-success-fg font-semibold'}><CheckCircle size={13} weight="fill" aria-hidden="true" /> Fully paid</span>
+      : !!r.trip_id && <span className={pill + ' !bg-warning-bg !text-warning-fg font-semibold'}><Clock size={13} weight="fill" aria-hidden="true" /> Payment pending</span>}
+  </div>
+  );
+  const notes = (
+    <>
+      {r.claimant && (
+        <p className="rounded-md bg-background-warm px-3 py-2 text-xs break-words">
+          Claim {r.decision?.toLowerCase()} · {name(r.claimant)} · {r.claim}
+        </p>
+      )}
+      {r.settled && (
+        <p className="rounded-md bg-success-bg px-3 py-2 text-xs text-success-fg break-words">
+          Paid on {new Date(r.settled).toLocaleDateString('en-IN')} · {r.reference}
+        </p>
+      )}
+    </>
+  );
+  const expanded = (
+    <>
+      {open && (
+        <div className="space-y-3">
+          {r.finance && <FinanceLine f={r.finance} />}
+          {hub.admin && !!r.creator && (
+            <p className="text-xs text-dark-muted break-all">
+              Added by {name(r.creator)}
+            </p>
+          )}
+          {hub.admin && !!r.events?.length && (
+            <Disclosure title={<>History ({r.events?.length})</>}>
+              {r.events.map((v, i) => (
+                <p className="mt-2 break-words" key={i}>
+                  {new Date(v.happened).toLocaleString('en-IN')} ·{' '}
+                  {v.action === 'Take handler'
+                    ? `${name(v.actor)} started handling this enquiry`
+                    : `${v.action} · ${name(v.actor)} → ${name(v.target)} · ${v.note}`}
+                </p>
+              ))}
+            </Disclosure>
+          )}
+        </div>
+      )}
+    </>
+  );
+  if (flat) {
+    // Compact one-row layout for long lists: name and trip, details chips, then status and actions.
+    return (
+      <article className={'px-4 sm:px-5 py-2.5 text-sm text-dark border-t border-background-warm hover:bg-background/50 transition-colors space-y-2' + (askNow ? ' border-l-4 border-l-primary' : '')}>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="min-w-0 flex-1 basis-56">
+            <Link className="font-display font-bold text-primary hover:underline" to={'/admin/enquiries/' + r.id}>
+              {r.full_name}
+              {r.group_size ? <span className="font-normal text-dark-muted text-xs"> · Seat {r.group_seq} of {r.group_size}</span> : null}
+            </Link>
+            <p className="text-xs text-dark-muted break-words">
+              {r.trip_title} · <span className="font-mono">{r.booking_id || 'Enquiry'}</span>
+            </p>
+          </div>
+          {pills}
+          <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+            <span className={stateChip(r.state)}>{label}</span>
+            {shows(r) && <strong className="tabular-nums">{money(r.amount)}</strong>}
+            {askNow && <AskCredit r={r} refresh={refresh} />}
+            {hasDetails && (
+              <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={action + ' gap-1'}>
+                {open ? 'Hide' : 'Details'}
+                <CaretDown size={14} className={open ? 'rotate-180' : ''} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </div>
+        {manage && <InlineAssign r={r} hub={hub} refresh={refresh} />}
+        {notes}
+        {expanded}
+      </article>
+    );
+  }
   return (
-    <article className={rowCard + ' space-y-3' + (askNow ? ' border-l-4 border-primary' : '')}>
+    <article className={(flat ? 'px-4 sm:px-5 py-3 text-sm text-dark border-t border-background-warm' : rowCard) + ' space-y-3' + (askNow ? ' border-l-4 border-l-primary' : '')}>
       <div className="flex items-start gap-3">
         <span className="shrink-0 w-10 h-10 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center font-display font-bold" aria-hidden="true">
           {(r.full_name || '?').trim().charAt(0).toUpperCase()}
@@ -367,25 +355,11 @@ function RecordRow({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5">
-        <span className={pill}>Credit: <strong className="text-dark">{r.seller ? name(r.seller) : 'None'}</strong></span>
-        <span className={pill}>Handler: <strong className="text-dark">{r.handler ? name(r.handler) : 'Team queue'}</strong></span>
-        <span className={pill}>{r.origin}</span>
-        {r.fully_paid
-          ? <span className={pill + ' !bg-success-bg !text-success-fg font-semibold'}><CheckCircle size={13} weight="fill" aria-hidden="true" /> Fully paid</span>
-          : !!r.trip_id && <span className={pill + ' !bg-warning-bg !text-warning-fg font-semibold'}><Clock size={13} weight="fill" aria-hidden="true" /> Payment pending</span>}
-      </div>
+      {pills}
 
-      {r.claimant && (
-        <p className="rounded-md bg-background-warm px-3 py-2 text-xs break-words">
-          Claim {r.decision?.toLowerCase()} · {name(r.claimant)} · {r.claim}
-        </p>
-      )}
-      {r.settled && (
-        <p className="rounded-md bg-success-bg px-3 py-2 text-xs text-success-fg break-words">
-          Paid on {new Date(r.settled).toLocaleDateString('en-IN')} · {r.reference}
-        </p>
-      )}
+      {manage && <InlineAssign r={r} hub={hub} refresh={refresh} />}
+
+      {notes}
       {waitingForPayment && (
         <p className="flex items-center gap-1.5 rounded-md bg-background-warm px-3 py-2 text-xs text-dark-muted">
           <Clock size={14} className="shrink-0" aria-hidden="true" /> {CLAIM_AFTER_PAYMENT_HINT}
@@ -406,36 +380,14 @@ function RecordRow({
                 onClick={() => setOpen(!open)}
                 className={action + ' gap-1'}
               >
-                {open ? 'Hide' : manage ? 'Manage' : 'Details'}
+                {open ? 'Hide' : 'Details'}
                 <CaretDown size={14} className={open ? 'rotate-180' : ''} aria-hidden="true" />
               </button>
             )}
           </div>
         </div>
       )}
-      {open && (
-        <div className="space-y-3">
-          {r.finance && <FinanceLine f={r.finance} />}
-          {manage && <Review r={r} hub={hub} refresh={refresh} />}
-          {hub.admin && (
-            <p className="text-xs text-dark-muted break-all">
-              Created by {r.creator ? name(r.creator) : '—'}
-            </p>
-          )}
-          {hub.admin && !!r.events?.length && (
-            <Disclosure title={<>History</>}>
-              {r.events.map((v, i) => (
-                <p className="mt-2 break-words" key={i}>
-                  {new Date(v.happened).toLocaleString('en-IN')} ·{' '}
-                  {v.action === 'Take handler'
-                    ? `${name(v.actor)} started handling this enquiry`
-                    : `${v.action} · ${name(v.actor)} → ${name(v.target)} · ${v.note}`}
-                </p>
-              ))}
-            </Disclosure>
-          )}
-        </div>
-      )}
+      {expanded}
     </article>
   );
 }
@@ -951,15 +903,13 @@ export default function Referrals() {
   const [hub, setHub] = useState<Hub>();
   const [version, setVersion] = useState(0);
   const [error, setError] = useState('');
-  const [query, setQuery] = useState('');
-  const [seller, setSeller] = useState('');
-  const [picked, setPicked] = useState<string | null>(null);
-  const [tripFilter, setTripFilter] = useState('');
-  const [stateFilter, setStateFilter] = useState('');
-  const [handlerFilter, setHandlerFilter] = useState('');
+  // Remembered for this browser tab: the open tab, the salesperson filter, and each tab's own filters and page.
+  const [seller, setSeller] = usePersistedState('ulaa:admin-referrals:seller', '');
+  const [picked, setPicked] = usePersistedState<string | null>('ulaa:admin-referrals:tab', null);
+  const [views, setViews] = usePersistedState<Record<string, View>>('ulaa:admin-referrals:views', {});
   const [seen, setSeen] = useState<Record<string, string>>({});
   const [work, setWork] = useState<Record<string, Workload[]>>({});
-  const [limit, setLimit] = useState(25);
+  const [pageSize] = useAdminPageSize('referrals');
   // Trips that are over. Their bookings stay under Earnings and Paid
   // (commission is settled after the trip) but are left out of Customers.
   const [over, setOver] = useState<Set<string>>(new Set());
@@ -992,7 +942,7 @@ export default function Referrals() {
   // re-read when the tab regains focus and every 45s while it is visible (a safety net if realtime drops).
   useEffect(() => {
     const reload = () => setVersion((v) => v + 1);
-    const tick = window.setInterval(() => { if (document.visibilityState === 'visible') reload(); }, 45000);
+    const tick = window.setInterval(() => { if (document.visibilityState === 'visible') reload(); }, 120000);
     window.addEventListener(REFERRAL_UPDATE_EVENT, reload);
     window.addEventListener('focus', reload);
     return () => {
@@ -1012,11 +962,11 @@ export default function Referrals() {
       active = false;
     };
   }, [version]);
-  function refresh() {
+  // Reload quietly: the list stays on screen, so filters, page and scroll position are kept.
+  const refresh = useCallback(() => {
     setError('');
-    setHub(undefined);
     setVersion((v) => v + 1);
-  }
+  }, []);
   function name(id: string) {
     return (
       hub?.team.find((t) => t.user_id === id)?.name ||
@@ -1044,26 +994,44 @@ export default function Referrals() {
   const groups: Record<string, Credit[]> = admin
     ? { [TODO]: [...pending, ...ready], Customers: customers, Earnings: credited, Paid: paid }
     : { Customers: customers, Claims: claims, Earnings: credited, Payable: ready, Paid: paid };
-  const tab = picked ?? (customer ? 'Customers' : admin ? TODO : 'Customers');
   const tabs = admin ? [TODO, 'Team', 'Customers', 'Earnings', 'Paid'] : Object.keys(groups);
+  const tab = customer
+    ? 'Customers'
+    : picked && [...tabs, 'Share links'].includes(picked)
+      ? picked
+      : admin
+        ? TODO
+        : 'Customers';
+  const view: View = { ...EMPTY_VIEW, ...views[tab] };
+  const { query, tripFilter, stateFilter, handlerFilter, quick, page } = view;
+  const patch = (p: Partial<View>) =>
+    setViews((v) => ({ ...v, [tab]: { ...EMPTY_VIEW, ...v[tab], ...p } }));
+  const setQuery = (v: string) => patch({ query: v });
+  const setTripFilter = (v: string) => patch({ tripFilter: v });
+  const setStateFilter = (v: string) => patch({ stateFilter: v });
+  const setHandlerFilter = (v: string) => patch({ handlerFilter: v });
+  const setQuick = (v: string) => patch({ quick: v, page: 1 });
+  const setPage = (v: number) => patch({ page: v });
+  // Clicking a tab brings back what that tab had. A link with a specific view (from Team or a summary card) starts it fresh.
   const openTab: Go = (next, o = {}) => {
     setPicked(next);
     setParams({});
-    setQuery('');
-    setTripFilter('');
-    setStateFilter(o.state ?? '');
-    setHandlerFilter(o.handler ?? '');
-    setSeller(o.seller ?? seller);
-    setLimit(25);
+    if (Object.keys(o).length) {
+      setViews((v) => ({ ...v, [next]: { ...EMPTY_VIEW, stateFilter: o.state ?? '', handlerFilter: o.handler ?? '' } }));
+      if (o.seller !== undefined) setSeller(o.seller);
+      if (next === 'Customers') window.sessionStorage.removeItem(CUSTOMERS_UI_KEY);
+    }
   };
   // A link to one customer (from a claim alert) still opens it, whatever its trip.
   const base = customer && tab === 'Customers' ? rows : (groups[tab] ?? []);
-  const needle = query.trim().toLowerCase();
+  const deferredQuery = useDeferredValue(query);
+  const needle = deferredQuery.trim().toLowerCase();
   const list = base.filter((r) =>
     customer
       ? r.id === customer
       : (!tripFilter || r.trip_id === tripFilter) &&
         (!stateFilter || r.state === stateFilter) &&
+        (!quick || (quick === 'ask' ? canAskCredit(r) && r.fully_paid : quick === 'pending' ? !!r.trip_id && !r.fully_paid : r.fully_paid)) &&
         (!handlerFilter ||
           ((handlerFilter === 'none' ? !r.handler : r.handler === handlerFilter) &&
             r.state !== 'Paid' &&
@@ -1083,33 +1051,74 @@ export default function Referrals() {
       : t === 'Claims'
         ? pending.length
         : (groups[t]?.length ?? 0);
-  const summary: { label: string; value: string | number; hint?: string; go: () => void; hot?: boolean }[] = [
+  const summary = [
     {
       label: 'Claims to review',
       value: pending.length,
+      icon: ClipboardText,
+      hint: pending.length ? 'Waiting for a decision' : 'All caught up',
       hot: pending.length > 0,
-      go: () => openTab(admin ? TODO : 'Claims'),
+      onClick: () => openTab(admin ? TODO : 'Claims'),
     },
     {
       label: 'Ready to pay',
       value: sum(ready),
+      icon: Wallet,
       hint: `${ready.length} ${ready.length === 1 ? 'traveller' : 'travellers'}`,
       hot: ready.length > 0,
-      go: () => openTab(admin ? TODO : 'Payable'),
+      onClick: () => openTab(admin ? TODO : 'Payable'),
     },
     {
       label: 'Estimated',
       value: sum(estimates),
+      icon: HourglassMedium,
       hint: 'Waiting for final figures',
-      go: () => openTab('Earnings', { state: 'Estimate' }),
+      onClick: () => openTab('Earnings', { state: 'Estimate' }),
     },
     {
       label: 'Paid so far',
       value: sum(paid),
+      icon: CheckCircle,
       hint: `${paid.length} ${paid.length === 1 ? 'traveller' : 'travellers'}`,
-      go: () => openTab('Paid'),
+      onClick: () => openTab('Paid'),
     },
-  ];
+  ] as const;
+  // Same header strip as the Daily Desk: a quiet date line on the left, controls on the right.
+  const utilBtn =
+    'inline-flex items-center justify-center gap-1.5 h-10 xl:h-9 px-3 rounded-md border-2 border-background-warm bg-white text-dark hover:border-primary/40 hover:text-primary font-button font-semibold text-xs whitespace-nowrap transition-colors';
+  // Page controls (How it works, Refresh, admin extras). `leading` is the tab bar, so everything sits on one row.
+  const toolbar = (leading?: ReactNode) => (
+    <DeskStrip
+      caption={leading}
+      guide={<CommissionGuide admin={!!hub?.admin} />}
+      onRefresh={refresh}
+    >
+      {hub?.admin && (
+        <>
+          <AppSelect
+            className={field + ' w-44 sm:w-52'}
+            aria-label="Filter salesperson"
+            value={seller}
+            onChange={(e) => {
+              setSeller(e.target.value);
+              setParams({});
+            }}
+          >
+            <option value="">All salespeople</option>
+            {hub.team.map((t) => (
+              <option key={t.user_id} value={t.user_id}>
+                {t.name}
+                {!t.enabled ? ' · inactive' : ''}
+              </option>
+            ))}
+          </AppSelect>
+          <Link to="/admin/trip-finance" className={utilBtn}>
+            Trip Finance
+          </Link>
+        </>
+      )}
+    </DeskStrip>
+  );
   return (
     <AdminLayout
       title={hub?.admin ? 'Referral Payouts' : 'My Earnings'}
@@ -1119,79 +1128,39 @@ export default function Referrals() {
           : 'Referral credit, trip profit and commission'
       }
     >
-      <div className="space-y-4 max-w-6xl mx-auto">
-        <div className="flex gap-2 items-center flex-wrap">
-          <button className={action} onClick={refresh}>
-            Refresh
-          </button>
-          {hub?.admin && (
-            <>
-              <Link to="/admin/trip-finance" className={action}>
-                Trip Finance
-              </Link>
-              <AppSelect
-                className={field}
-                aria-label="Filter salesperson"
-                value={seller}
-                onChange={(e) => {
-                  setSeller(e.target.value);
-                  setParams({});
-                }}
-              >
-                <option value="">All salespeople</option>
-                {hub.team.map((t) => (
-                  <option key={t.user_id} value={t.user_id}>
-                    {t.name}
-                    {!t.enabled ? ' · inactive' : ''}
-                  </option>
-                ))}
-              </AppSelect>
-            </>
-          )}
-        </div>
+      <div className="space-y-3 sm:space-y-4">
+        {error || !hub ? toolbar() : null}
         {error ? (
           <p role="alert">{error}</p>
         ) : !hub ? (
           <p>Loading referrals…</p>
         ) : (
           <>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              {summary.map((c) => (
-                <button
-                  key={c.label}
-                  type="button"
-                  onClick={c.go}
-                  className={
-                    card +
-                    ' !space-y-0 text-left border-2 transition-colors hover:border-primary/40 ' +
-                    (c.hot ? 'border-warning-border' : 'border-transparent')
-                  }
-                >
-                  <span className="text-xs text-dark-muted">{c.label}</span>
-                  <span className="block text-xl font-semibold leading-tight tabular-nums">
-                    {c.value}
-                  </span>
-                  {c.hint && <span className="block text-xs text-dark-muted">{c.hint}</span>}
-                </button>
-              ))}
-            </div>
-            <div className="flex gap-1.5 overflow-x-auto app-scroll pb-1">
-              {[...tabs, 'Share links'].map((t) => (
-                <button
-                  key={t}
-                  aria-pressed={tab === t}
-                  className={tab === t ? primary : action}
-                  onClick={() => openTab(t)}
-                >
-                  {t}
-                  {t !== 'Share links' && <> {tabLabel(t)}</>}
-                </button>
-              ))}
-            </div>
+            <KpiCards cards={summary} columns={4} />
+            <KpiCarousel cards={summary} />
+            {toolbar(
+              <SegTabs
+                active={tab}
+                onSelect={openTab}
+                items={[
+                  ...tabs.map((t) => ({ key: t, label: <>{t} {tabLabel(t)}</> })),
+                  { key: 'Share links', label: 'Share links' },
+                ]}
+              />,
+            )}
             {tab === 'Share links' ? (
               <Links hub={hub} />
             ) : tab === 'Team' && admin ? (
               <Team hub={hub} over={over} seen={seen} work={work} go={openTab} />
+            ) : tab === 'Customers' && admin && !customer ? (
+              <ReferralCustomers
+                hub={hub}
+                over={over}
+                seller={seller}
+                handler={handlerFilter}
+                setHandler={setHandlerFilter}
+                refresh={refresh}
+              />
             ) : tab === TODO && admin ? (
               <Todo
                 pending={pending}
@@ -1202,111 +1171,147 @@ export default function Referrals() {
               />
             ) : (
               <>
-                {customer ? (
+                {customer && (
                   <button className={action} onClick={() => setParams({})}>
                     Show all customers
                   </button>
-                ) : (
-                  <div className="flex flex-wrap gap-2">
-                    <input
-                      className={field + ' flex-1 min-w-[14rem]'}
-                      type="search"
-                      aria-label="Search"
-                      placeholder="Search customer, trip, booking ID or status"
-                      value={query}
-                      onChange={(e) => { setQuery(e.target.value); setLimit(25); }}
-                    />
-                    <AppSelect
-                      className={field}
-                      aria-label="Filter by trip"
-                      value={tripFilter}
-                      onChange={(e) => { setTripFilter(e.target.value); setLimit(25); }}
-                    >
-                      <option value="">All trips</option>
-                      {tripOptions.map(([id, title]) => (
-                        <option key={id} value={id}>
-                          {title || 'Trip'}
-                        </option>
-                      ))}
-                    </AppSelect>
-                    <AppSelect
-                      className={field}
-                      aria-label="Filter by status"
-                      value={stateFilter}
-                      onChange={(e) => { setStateFilter(e.target.value); setLimit(25); }}
-                    >
-                      <option value="">All statuses</option>
-                      {stateOptions.map((st) => (
-                        <option key={st} value={st}>
-                          {st}
-                        </option>
-                      ))}
-                    </AppSelect>
-                    {admin && (
-                      <AppSelect
-                        className={field}
-                        aria-label="Filter by handler"
-                        value={handlerFilter}
-                        onChange={(e) => { setHandlerFilter(e.target.value); setLimit(25); }}
-                      >
-                        <option value="">All handlers</option>
-                        <option value="none">Nobody (team queue)</option>
-                        {hub.team.map((t) => (
-                          <option key={t.user_id} value={t.user_id}>
-                            {t.name}
-                          </option>
+                )}
+                {(() => {
+                  const { pageItems, totalPages, safePage, rangeStart, rangeEnd } = paginate(list, page, pageSize);
+                  // Trip and Handler sit behind the Filters button; status shows as quick views (only when there is more than one).
+                  const tripName = (id: string) => tripOptions.find(([i]) => i === id)?.[1] || 'Trip';
+                  const states = stateOptions.includes(stateFilter) || !stateFilter ? stateOptions : [...stateOptions, stateFilter];
+                  const tags = [
+                    ...(tripFilter ? [{ key: 'trip', text: `Trip: ${tripName(tripFilter)}`, clear: () => patch({ tripFilter: '', page: 1 }) }] : []),
+                    ...(admin && handlerFilter
+                      ? [{ key: 'handler', text: `Handler: ${handlerFilter === 'none' ? 'Nobody' : name(handlerFilter)}`, clear: () => patch({ handlerFilter: '', page: 1 }) }]
+                      : []),
+                  ];
+                  const clearAll = () => patch({ tripFilter: '', stateFilter: '', handlerFilter: '', quick: '', page: 1 });
+                  const filtersButton =
+                    tripOptions.length > 1 || admin ? (
+                      <FiltersButton count={tags.length}>
+                        {tripOptions.length > 1 && (
+                          <label className="block space-y-1">
+                            <span className="text-xs text-dark-muted">Trip</span>
+                            <AppSelect
+                              className={field + ' w-full'}
+                              aria-label="Trip"
+                              value={tripFilter}
+                              onChange={(e) => { setTripFilter(e.target.value); setPage(1); }}
+                            >
+                              <option value="">All trips</option>
+                              {tripOptions.map(([id, title]) => (
+                                <option key={id} value={id}>
+                                  {title || 'Trip'}
+                                </option>
+                              ))}
+                            </AppSelect>
+                          </label>
+                        )}
+                        {admin && (
+                          <label className="block space-y-1">
+                            <span className="text-xs text-dark-muted">Handler</span>
+                            <AppSelect
+                              className={field + ' w-full'}
+                              aria-label="Handler"
+                              value={handlerFilter}
+                              onChange={(e) => { setHandlerFilter(e.target.value); setPage(1); }}
+                            >
+                              <option value="">All handlers</option>
+                              <option value="none">Nobody (team queue)</option>
+                              {hub.team.map((t) => (
+                                <option key={t.user_id} value={t.user_id}>
+                                  {t.name}
+                                </option>
+                              ))}
+                            </AppSelect>
+                          </label>
+                        )}
+                      </FiltersButton>
+                    ) : undefined;
+                  return (
+                    <div className="bg-white rounded-lg shadow-card overflow-hidden">
+                      {!customer && (
+                        <>
+                          <TableHeaderBar
+                            title={tab}
+                            rangeStart={rangeStart}
+                            rangeEnd={rangeEnd}
+                            total={list.length}
+                            itemLabel="records"
+                            searchValue={query}
+                            onSearchChange={(v) => { setQuery(v); setPage(1); }}
+                            searchPlaceholder="Search customer, trip or booking ID"
+                            actions={filtersButton}
+                            pageSizeKey="referrals"
+                          />
+                          {tab === 'Customers' && !admin && (
+                            <div className="px-4 sm:px-5 pb-3 space-y-2">
+                              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Quick views">
+                                {([
+                                  ['ask', 'Ready to ask for credit', 'Paid in full, no credit yet: ask for yours', base.filter((r) => canAskCredit(r) && r.fully_paid).length],
+                                  ['pending', 'Payment pending', 'Booked but not paid in full', base.filter((r) => !!r.trip_id && !r.fully_paid).length],
+                                  ['paid', 'Paid in full', undefined, base.filter((r) => r.fully_paid).length],
+                                ] as const).map(([key, text, tip, n]) => (
+                                  <Chip key={key} selected={quick === key} count={n} dim={n === 0} title={tip} onClick={() => setQuick(quick === key ? '' : key)}>
+                                    {text}
+                                  </Chip>
+                                ))}
+                                {states.map((st) => {
+                                  const n = base.filter((r) => r.state === st).length;
+                                  return (
+                                    <Chip key={st} selected={stateFilter === st} count={n} dim={n === 0} onClick={() => { setStateFilter(stateFilter === st ? '' : st); setPage(1); }}>
+                                      {st === 'Uncredited' ? 'No credit yet' : st}
+                                    </Chip>
+                                  );
+                                })}
+                              </div>
+                              <p className="text-xs text-dark-muted">{CLAIM_AFTER_PAYMENT_HINT}</p>
+                            </div>
+                          )}
+                          {!(tab === 'Customers' && !admin) && states.length > 1 && (
+                            <div className="flex flex-wrap items-center gap-2 px-4 sm:px-5 pb-3" role="group" aria-label="Quick views">
+                              {states.map((st) => {
+                                const n = base.filter((r) => r.state === st).length;
+                                return (
+                                  <Chip
+                                    key={st}
+                                    selected={stateFilter === st}
+                                    count={n}
+                                    dim={n === 0}
+                                    onClick={() => { setStateFilter(stateFilter === st ? '' : st); setPage(1); }}
+                                  >
+                                    {st}
+                                  </Chip>
+                                );
+                              })}
+                            </div>
+                          )}
+                          <AppliedTags tags={tags} onClearAll={clearAll} />
+                        </>
+                      )}
+                      {!list.length && (
+                        <p className="border-t border-background-warm px-4 py-10 text-center text-sm text-dark-muted">
+                          No matching records.{' '}
+                          <Link className="text-primary" to="/admin/enquiries">
+                            Open enquiries
+                          </Link>
+                        </p>
+                      )}
+                      <div aria-live="polite">
+                        {pageItems.map((r) => (
+                          <RecordRow key={r.id} r={r} hub={hub} name={name} refresh={refresh} startOpen={!!customer} flat />
                         ))}
-                      </AppSelect>
-                    )}
-                  </div>
-                )}
-                {!customer && (
-                  <p className="text-xs text-dark-muted" aria-live="polite">
-                    Showing {Math.min(limit, list.length)} of {list.length}
-                    {handlerFilter && ' · open enquiries only'}
-                  </p>
-                )}
-                {!list.length && (
-                  <p className={card}>
-                    No matching records.{' '}
-                    <Link className="text-primary" to="/admin/enquiries">
-                      Open enquiries
-                    </Link>
-                  </p>
-                )}
-                <div className="space-y-2">
-                  {list.slice(0, limit).map((r) => (
-                    <RecordRow
-                      key={r.id}
-                      r={r}
-                      hub={hub}
-                      name={name}
-                      refresh={refresh}
-                      startOpen={!!customer}
-                    />
-                  ))}
-                </div>
-                {list.length > limit && (
-                  <button className={action} onClick={() => setLimit(limit + 25)}>
-                    Show more
-                  </button>
-                )}
+                      </div>
+                      {!customer && totalPages > 1 && (
+                        <TablePagination currentPage={safePage} totalPages={totalPages} onPageChange={setPage} />
+                      )}
+                    </div>
+                  );
+                })()}
               </>
             )}
-            <Disclosure title={<>How commission works</>}>
-              <p className="mt-2">
-                Domestic trips pay 30% and international trips 15% of the positive profit, per booked
-                traveller. Publish estimates and finalise figures in Trip Finance. A commission becomes
-                payable only with final figures, full payment and confirmed attendance. Mark it paid
-                only after the money has been sent.
-              </p>
-              {!admin && (
-                <p className="mt-1">
-                  Open an enquiry to request referral credit. Handling calls or collecting money earns
-                  no automatic credit.
-                </p>
-              )}
-            </Disclosure>
           </>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { pillBtn } from '../components/ui/pillTabs';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
@@ -154,7 +155,7 @@ function Segmented<T extends string>({ value, onChange, options, label, tone = '
       ref={ref}
       role="tablist"
       aria-label={label}
-      className={`flex gap-1 rounded-lg p-1 overflow-x-auto no-scrollbar max-w-full ${stretch ? 'w-full sm:w-auto' : 'w-full sm:w-auto'} sm:inline-flex ${tone === 'white' ? 'bg-white shadow-card' : 'bg-background-warm/60'}`}
+      className={`flex gap-1 rounded-lg p-1 overflow-x-auto no-scrollbar max-w-full w-full sm:w-auto sm:inline-flex ${tone === 'white' ? 'bg-white shadow-card' : 'bg-background-warm'}`}
     >
       {options.map(o => {
         const on = value === o.id;
@@ -165,7 +166,7 @@ function Segmented<T extends string>({ value, onChange, options, label, tone = '
             role="tab"
             aria-selected={on}
             onClick={() => onChange(o.id)}
-            className={`shrink-0 whitespace-nowrap px-3 min-h-[36px] rounded-md text-sm font-button font-semibold transition-colors ${stretch ? 'max-sm:flex-1' : ''} ${on ? 'bg-primary text-white' : tone === 'white' ? 'text-dark hover:bg-background-warm' : 'text-dark hover:bg-white'}`}
+            className={`${pillBtn(on)} ${stretch ? 'max-sm:flex-1' : ''}`}
           >
             {o.label}
             {o.count !== undefined && <span className={`ml-1.5 text-xs font-semibold tabular-nums ${on ? 'text-white/85' : 'text-dark-muted'}`}>{o.count}</span>}

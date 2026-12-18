@@ -1,3 +1,4 @@
+import { pillBtn, pillGroup } from '../components/ui/pillTabs';
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -321,7 +322,7 @@ export default function AdminAlbums() {
                 </button>
               )}
             </div>
-            <div className="flex items-center gap-2" role="group" aria-label="Filter by status">
+            <div className={pillGroup} role="group" aria-label="Filter by status">
               {([
                 ['all', `All ${albums.length}`],
                 ['published', `${publishedCount} Published`],
@@ -332,9 +333,7 @@ export default function AdminAlbums() {
                   type="button"
                   aria-pressed={statusFilter === value}
                   onClick={() => setStatusFilter(value)}
-                  className={`text-xs font-button font-semibold px-3 py-2 rounded-md whitespace-nowrap transition-colors ${
-                    statusFilter === value ? 'bg-primary text-white' : 'bg-white text-dark-muted shadow-card hover:text-primary'
-                  }`}
+                  className={pillBtn(statusFilter === value)}
                 >
                   {label}
                 </button>

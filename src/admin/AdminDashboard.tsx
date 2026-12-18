@@ -163,7 +163,7 @@ export default function AdminDashboard({ deskOnly = false }: { deskOnly?: boolea
   if (deskOnly) {
     if (!isSales) return <Navigate to="/admin/dashboard" replace />;
     return (
-      <AdminLayout title="Daily Desk" scrollRestorationReady={!loading}>
+      <AdminLayout title="Daily Desk" subtitle="Calls, follow-ups and reminders for your day" scrollRestorationReady={!loading}>
         {loadError ? <LoadErrorState what="the sales desk" onRetry={retryLoad} /> :
           <SalesDesk enquiries={enquiries} trips={upcoming} waitlist={waitlist} loading={loading} reload={retryLoad} />}
       </AdminLayout>

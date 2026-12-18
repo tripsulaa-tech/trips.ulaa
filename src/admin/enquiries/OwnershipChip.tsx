@@ -27,8 +27,12 @@ export default function OwnershipChip({ id }: { id: string }) {
       toast.success(userId ? `Assigned to ${team.find(t => t.user_id === userId)?.name ?? 'salesperson'}.` : 'Moved back to unassigned.');
     } catch (err) { toast.error((err as Error).message); }
   };
+  const takeMe = async () => {
+    try { await takeEnquiry(id); toast.success('You are handling this enquiry.'); }
+    catch (err) { toast.error((err as Error).message); }
+  };
   // Admin: the chip is a compact picker so enquiries can be handed to a salesperson right from the table.
-  const adminPicker = <AssignPicker handler={o.handler} team={team} onAssign={id => { void assign(id); }} />;
+  const adminPicker = <AssignPicker handler={o.handler} team={team} onAssign={id => { void assign(id); }} onTakeMe={o.handler ? undefined : () => { void takeMe(); }} />;
   return (
     <>
       {isAdmin ? adminPicker : o.handler

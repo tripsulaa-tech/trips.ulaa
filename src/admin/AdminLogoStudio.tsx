@@ -1,3 +1,4 @@
+import { pillBtn, pillGroupInset } from '../components/ui/pillTabs';
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { DownloadSimple, ArrowCounterClockwise, Warning, Copy, ClipboardText } from '@phosphor-icons/react';
 import AdminLayout from './AdminLayout';
@@ -753,7 +754,8 @@ export default function AdminLogoStudio() {
       fixedHeight={lockHeight}
     >
       <div className={`bg-white sm:rounded-md sm:border sm:border-background-warm sm:shadow-card ${lockHeight ? 'flex-1 min-h-0 flex flex-col overflow-hidden' : '-m-4 min-h-[calc(100dvh-76px)] sm:m-0 sm:min-h-0'}`}>
-        <div role="tablist" aria-label="Logo Studio sections" onKeyDown={onTabsKeyDown} className={`flex flex-wrap gap-2 px-4 sm:px-6 pt-4 sm:pt-6`}>
+        <div className="px-4 sm:px-6 pt-4 sm:pt-6">
+        <div role="tablist" aria-label="Logo Studio sections" onKeyDown={onTabsKeyDown} className={pillGroupInset + ' flex-wrap'}>
           {TABS.map(([id, label]) => (
             <button
               key={id}
@@ -763,13 +765,12 @@ export default function AdminLogoStudio() {
               aria-selected={tab === id}
               tabIndex={tab === id ? 0 : -1}
               onClick={() => setTab(id)}
-              className={`min-h-[36px] rounded-md px-4 text-sm font-medium transition-colors ${
-                tab === id ? 'bg-primary text-white' : 'bg-background-warm text-dark hover:bg-background-warm/70'
-              }`}
+              className={pillBtn(tab === id)}
             >
               {label}
             </button>
           ))}
+        </div>
         </div>
 
         <div role="tabpanel" hidden={tab !== 'design'} className={lockHeight ? 'flex-1 min-h-0' : ''}>

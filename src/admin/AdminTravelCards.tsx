@@ -10,6 +10,7 @@
 //  - Badge: the round ULAA badge. One common design, so like the back card
 //    there is no list: download a single PNG or A3 print sheets.
 // The card artwork is drawn in utils/travelCard.ts.
+import { pillBtn } from '../components/ui/pillTabs';
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react';
 import { ArrowCounterClockwise, CaretLeft, CaretRight, Check, CircleNotch, DownloadSimple as Download, IdentificationCard, PencilSimple, X } from '@phosphor-icons/react';
 import AdminLayout from './AdminLayout';
@@ -497,7 +498,7 @@ export default function AdminTravelCards() {
   return (
     <AdminLayout title="Travel Cards" subtitle="Name tags, trip leader cards, the back of the card and the ULAA badge" scrollRestorationReady={!loading}>
       <div className="space-y-4">
-        <div role="tablist" aria-label="Card type" className="grid grid-cols-2 sm:inline-flex gap-1 bg-white rounded-lg p-1.5 shadow-card">
+        <div role="tablist" aria-label="Card type" className="grid grid-cols-2 sm:inline-flex gap-1 bg-white rounded-lg p-1 shadow-card">
           {TABS.map(t => (
             <button
               key={t.id}
@@ -505,9 +506,7 @@ export default function AdminTravelCards() {
               role="tab"
               aria-selected={tab === t.id}
               onClick={() => chooseTab(t.id)}
-              className={`px-4 py-2 rounded-md text-center text-sm font-button font-semibold transition-colors ${
-                tab === t.id ? 'bg-primary text-white' : 'text-dark hover:bg-background-warm'
-              }`}
+              className={pillBtn(tab === t.id) + ' text-center'}
             >
               {t.label}
             </button>

@@ -1,3 +1,4 @@
+import { pillBtn, pillGroupInset } from '../components/ui/pillTabs';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowCounterClockwise, UploadSimple } from '@phosphor-icons/react';
 import AdminEditorFooter from './AdminEditorFooter';
@@ -303,7 +304,7 @@ export default function LogoStudioMailEditor({ onDirtyChange, fit = false }: { o
     <div className={fit ? 'h-full min-h-0 flex flex-col' : ''}>
       <div className={`p-4 sm:p-6 grid gap-4 lg:gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] ${fit ? 'flex-1 min-h-0 !py-3 items-stretch' : 'items-start'}`}>
         <div className={`min-w-0 space-y-3 ${fit ? 'min-h-0 overflow-y-auto app-scroll pr-1' : ''}`}>
-          <div role="tablist" aria-label="Email sections" onKeyDown={onChipsKeyDown} className="flex flex-wrap gap-1.5">
+          <div role="tablist" aria-label="Email sections" onKeyDown={onChipsKeyDown} className={pillGroupInset + ' flex-wrap'}>
             {SECTION_CHIPS.map(t => (
               <button
                 key={t}
@@ -313,9 +314,7 @@ export default function LogoStudioMailEditor({ onDirtyChange, fit = false }: { o
                 aria-selected={section === t}
                 tabIndex={section === t ? 0 : -1}
                 onClick={() => chooseSection(t)}
-                className={`min-h-[30px] rounded-md border-2 px-2.5 text-xs font-medium transition-colors ${
-                  section === t ? 'border-primary bg-primary/5 text-primary' : 'border-background-warm text-dark hover:border-primary/50'
-                }`}
+                className={pillBtn(section === t)}
               >
                 {chipLabel(t)}
               </button>

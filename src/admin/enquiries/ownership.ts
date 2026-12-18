@@ -140,7 +140,7 @@ export function useTeam(enabled: boolean): TeamMember[] {
 
 /** Admin: hand an enquiry to a salesperson, or pass null to send it back to the unassigned queue. */
 export async function assignEnquiry(id: string, userId: string | null) {
-  const { error } = await supabase.rpc('sales_action', { p_id: id, p_action: 'Assign handler', p_note: '', p_user: userId });
+  const { error } = await supabase.rpc('sales_action', { p_id: id, p_action: 'Assign handler', p_note: userId ? 'Assigned from Enquiries' : 'Moved back to the unassigned queue', p_user: userId });
   if (error) throw new Error(error.message);
   await logActivityOnce(id, userId ? 'Handler assigned' : 'Handler removed', userId ? 'Handed to a salesperson' : 'Sent back to the unassigned queue', r => /handler|assign/i.test(r.action));
   cache.delete(id);

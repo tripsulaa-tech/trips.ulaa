@@ -1,3 +1,4 @@
+import { pillBtn, pillGroup } from '../components/ui/pillTabs';
 export const money = (n: number) =>
   n.toLocaleString('en-IN', {
     style: 'currency',
@@ -7,6 +8,12 @@ export const money = (n: number) =>
   });
 export const field =
   'bg-background border-2 border-background-warm rounded-md px-3 py-2 min-w-0 text-sm font-body max-w-full outline-none focus:border-primary';
+/** Square icon button used in the page header strip of Daily Desk and My Earnings (Refresh etc.). */
+export const deskIconBtn =
+  'shrink-0 inline-flex items-center justify-center w-10 h-10 xl:w-9 xl:h-9 rounded-md border-2 border-background-warm bg-white text-dark hover:border-primary/40 hover:text-primary transition-colors';
+/** Segmented switch (Mine / Unclaimed / Team, and the My Earnings tabs): one look on both pages. */
+export const segGroup = pillGroup;
+export const segBtn = pillBtn;
 export const action =
   'inline-flex items-center justify-center gap-1.5 rounded-md border-2 border-transparent bg-background-warm text-dark hover:bg-stone-200 font-button font-semibold text-sm px-3 py-2 whitespace-nowrap disabled:opacity-50'
 export const outlineBtn =
@@ -69,3 +76,20 @@ export type Hub = {
   rows: Credit[];
   trips: { title: string; slug: string; date: string }[];
 };
+
+export const chipBase =
+  'inline-flex items-center rounded-md px-2 py-0.5 text-xs font-button font-semibold whitespace-nowrap ';
+export const STATE_STYLE: Record<string, string> = {
+  Ready: 'bg-success-bg text-success-fg',
+  Paid: 'bg-info-bg text-info-fg',
+  Estimate: 'bg-warning-bg text-warning-fg',
+  'Awaiting payment': 'bg-warning-bg text-warning-fg',
+  'Awaiting finance': 'bg-warning-bg text-warning-fg',
+  'Awaiting attendance': 'bg-warning-bg text-warning-fg',
+  Excluded: 'bg-danger-bg text-danger-fg',
+};
+export const stateChip = (state: string) =>
+  chipBase + (STATE_STYLE[state] ?? 'bg-background-warm text-dark-muted');
+export const shows = (r: Credit) =>
+  ['Paid', 'Ready', 'Estimate'].includes(r.state) && r.amount != null;
+

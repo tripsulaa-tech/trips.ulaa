@@ -69,7 +69,7 @@ export interface AdminEnquiryFilterPanelProps {
   totalCount: number;
 }
 
-function Chip({
+export function Chip({
   selected, onClick, count, children, dim = false, className = '', tall = false, title,
 }: {
   title?: string;
@@ -151,7 +151,7 @@ function Group({
 
 /** Desktop filter box in the original style: label on top, a button showing the
  *  current value, and a dropdown list of options with counts underneath. */
-function DeskField({
+export function DeskField({
   id, label, value, display, options, onSelect, open, onToggle, className = '', align = 'left',
 }: {
   id: string;
