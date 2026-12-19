@@ -1,11 +1,20 @@
 import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { BOTTOM_NAV_ITEMS as navItems } from '../../constants/bottomNav';
+import { ACCOUNT_NAV_ID, BOTTOM_NAV_ITEMS } from '../../constants/bottomNav';
+import { useCustomerAuth } from '../../context/useCustomerAuth';
 
 export default function BottomNav() {
   const location = useLocation();
   const reduceMotion = useReducedMotion();
+  const { user: customer } = useCustomerAuth();
+
+  // The Account tab reads "Sign in" while signed out and "Account" once signed in.
+  const navItems = BOTTOM_NAV_ITEMS.map(item =>
+    item.id === ACCOUNT_NAV_ID
+      ? { ...item, label: customer ? 'Account' : 'Sign in', to: customer ? '/me' : '/sign-in' }
+      : item,
+  );
 
   // Tabs (names, routes, icons) are fixed in constants/bottomNav.ts: no database fetch,
   // no live subscription.
@@ -13,8 +22,12 @@ export default function BottomNav() {
   const isItemActive = (to: string) =>
     to === '/' ? location.pathname === to : location.pathname === to || location.pathname.startsWith(`${to}/`);
 
+  // The Account tab is lit on both the sign-in page and the account page, whichever way it currently points.
+  const isTabActive = (id: string, to: string) =>
+    id === ACCOUNT_NAV_ID ? isItemActive('/sign-in') || isItemActive('/me') : isItemActive(to);
+
   // -1 (no tab highlighted) on pages that are not a tab, e.g. /games.
-  const activeIndex = navItems.findIndex(({ to }) => isItemActive(to));
+  const activeIndex = navItems.findIndex(({ id, to }) => isTabActive(id, to));
 
   // Remember the last highlighted tab so that, on a non-tab page, the indicator just fades out
   // where it is instead of sliding somewhere else.
