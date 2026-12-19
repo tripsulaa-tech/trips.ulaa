@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getAllUpcomingTripsAdmin, getWaitlistEntries } from '../services/api';
+import { fetchChangeRequests } from '../services/api/adminAccounts';
 import { supabase } from '../services/supabase';
 import { getSessionRole } from '../context/permissions';
 import { useLiveRefresh } from '../hooks/useLiveRefresh';
@@ -13,6 +14,8 @@ import { loadSalesEnquiries, salesQueues, waitlistTasks, localDay } from './sale
  *   desk       sales only   Today's worklist (same queue as the dashboard's "Today on your desk")
  *   enquiries  both         New enquiries still to contact (same rule as the "To contact" chip)
  *   waitlist   both         Seats ready to offer, or offers expiring within 24 hours
+
+ *   changes    admin        Customer change requests (name, phone ...) still open, one per booking
  *   referrals  admin        Referral claims waiting for a decision
  *              sales        Credits ready to be paid to this salesperson
  */
@@ -31,11 +34,12 @@ const live = (e: Enquiry) =>
   !e.deleted_at && !e.cancelled_at && !e.is_no_show && e.journey_stage !== 'not_interested' && e.journey_stage !== 'completed';
 
 async function compute(role: 'admin' | 'sales'): Promise<NavBadges> {
-  const [enq, trips, wait, hub] = await Promise.allSettled([
+  const [enq, trips, wait, hub, changes] = await Promise.allSettled([
     loadSalesEnquiries(),
     getAllUpcomingTripsAdmin(),
     getWaitlistEntries(),
     supabase.rpc('sales_hub'),
+    role === 'admin' ? fetchChangeRequests('open') : Promise.resolve([]),
   ]);
   const next: NavBadges = {};
   const enquiries = enq.status === 'fulfilled' ? enq.value : null;
@@ -69,6 +73,10 @@ async function compute(role: 'admin' | 'sales'): Promise<NavBadges> {
     next.referrals = h.admin
       ? h.rows.filter(r => r.claimant && r.decision === 'Pending').length
       : h.rows.filter(r => r.seller === h.me && r.state === 'Ready').length;
+  }
+  if (role === 'admin' && changes.status === 'fulfilled') {
+    // One task per booking (or per customer, for requests with no booking), not one per edited field.
+    next.changes = new Set(changes.value.map(r => r.enquiry_id ?? r.customer_email ?? r.id)).size;
   }
   return next;
 }

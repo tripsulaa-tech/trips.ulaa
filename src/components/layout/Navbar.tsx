@@ -1,4 +1,5 @@
 import { useEffect, useState, type MouseEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -94,7 +95,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
   const { dark: overDark, scrolled } = useHeaderTheme(location.key);
   // The open mobile menu is a solid white panel, so the bar above it must
   // read as light no matter what is behind it.
-  const dark = (overDark || forceDark) && !isOpen;
+  const dark = overDark || forceDark; // the side menu covers the page, so the bar keeps its own look
 
   // Close the mobile menu whenever the route changes. Adjusted during render
   // (rather than in an effect) to avoid an extra cascading render.
@@ -105,6 +106,16 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
   }
 
   useEffect(() => { headerIntroPlayed = true; }, []);
+
+  // While the side menu is open: the page behind it does not scroll, and Escape closes it.
+  useEffect(() => {
+    if (!isOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setIsOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey); };
+  }, [isOpen]);
 
   const handleLogoClick = (e: MouseEvent) => {
     // Admin-only: toggle logo between the public home page and the admin dashboard.
@@ -122,9 +133,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
       initial={headerIntroPlayed ? false : { y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
-      className={`fixed top-0 left-0 right-0 z-40 px-4 sm:px-6 lg:px-8 transition-colors duration-300 ${
-        isOpen ? 'bg-white border-b border-background-warm shadow-card' : ''
-      }`}
+      className="fixed top-0 left-0 right-0 z-40 px-4 sm:px-6 lg:px-8 transition-colors duration-300"
     >
       {/* Seamless backing for the header once the page is scrolled: no size
           change, no shadow or border, so the switch is not noticeable. Over
@@ -134,7 +143,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 transform-gpu transition-opacity duration-200 ${
-          isOpen || (!scrolled && !forceDark) ? 'opacity-0' : 'opacity-100'
+          !scrolled && !forceDark ? 'opacity-0' : 'opacity-100'
         }`}
       >
         {/* Two solid layers that crossfade by opacity only (no blur and no
@@ -231,52 +240,80 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
         </div>
       </nav>
 
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25, ease: 'easeInOut' }}
-            className="lg:hidden bg-white border-t border-background-warm overflow-hidden"
-          >
-            <div className="px-4 py-6 space-y-1">
-              {navLinks.map(({ label, to }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  end={to === '/'}
-                  className={({ isActive }) => `
-                    block px-4 py-3.5 min-h-[44px] flex items-center rounded-lg font-body font-medium text-base transition-colors
-                    ${isActive ? 'text-primary bg-background-warm' : 'text-dark hover:bg-background-warm hover:text-primary'}
-                  `}
-                >
-                  {label}
-                </NavLink>
-              ))}
-              {CUSTOMER_LOGIN_ENABLED && (
-                <NavLink
-                  to={customer ? '/me' : '/sign-in'}
-                  className={({ isActive }) => `
-                    block px-4 py-3.5 min-h-[44px] flex items-center rounded-lg font-body font-medium text-base transition-colors
-                    ${isActive ? 'text-primary bg-background-warm' : 'text-dark hover:bg-background-warm hover:text-primary'}
-                  `}
-                >
-                  {customer ? 'My account' : 'Sign in'}
-                  {customer && updates > 0 && <span aria-label={`${updates} new update${updates === 1 ? '' : 's'}`} className="ml-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-xs font-bold leading-none text-white">{updates > 9 ? '9+' : updates}</span>}
-                </NavLink>
-              )}
-              <div className="pt-2">
-                <Link to="/trips" className="block">
-                  <Button variant="primary" size="md" fullWidth>
-                    Book Now
-                  </Button>
-                </Link>
-              </div>
+      {/* Phone menu: a side panel that glides in from the right (slow, soft ease) over a fading backdrop.
+          Portalled to <body> because the header is animated with a transform, which would trap a fixed panel inside it.
+          Swipe it to the right, tap outside, press Escape or tap the X to close. */}
+      {createPortal(
+        <AnimatePresence>
+          {isOpen && (
+            <div className="lg:hidden fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-label="Menu">
+              <motion.div
+                className="absolute inset-0 bg-black/45"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.45, ease: 'easeOut' }}
+                onClick={() => setIsOpen(false)}
+              />
+              <motion.div
+                className="absolute inset-y-0 right-0 flex w-[84%] max-w-sm flex-col bg-white shadow-warm-lg"
+                initial={{ x: '100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '100%' }}
+                transition={{ duration: 0.55, ease: [0.32, 0.72, 0, 1] }}
+                drag="x"
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={{ left: 0, right: 0.5 }}
+                onDragEnd={(_, info) => { if (info.offset.x > 90 || info.velocity.x > 500) setIsOpen(false); }}
+              >
+                <div className="flex h-20 shrink-0 items-center justify-between border-b border-background-warm px-5">
+                  <span className="font-display text-lg font-bold text-dark">Menu</span>
+                  <button type="button" onClick={() => setIsOpen(false)} aria-label="Close menu" className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-dark hover:bg-background">
+                    <X size={24} />
+                  </button>
+                </div>
+                <div className="flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
+            <div className="px-4 pb-8 pt-2 space-y-1">
+                  {navLinks.map(({ label, to }) => (
+                    <NavLink
+                      key={to}
+                      to={to}
+                      end={to === '/'}
+                      className={({ isActive }) => `
+                        block px-4 py-3.5 min-h-[44px] flex items-center rounded-lg font-body font-medium text-base transition-colors
+                        ${isActive ? 'text-primary bg-background-warm' : 'text-dark hover:bg-background-warm hover:text-primary'}
+                      `}
+                    >
+                      {label}
+                    </NavLink>
+                  ))}
+                  {CUSTOMER_LOGIN_ENABLED && (
+                    <NavLink
+                      to={customer ? '/me' : '/sign-in'}
+                      className={({ isActive }) => `
+                        block px-4 py-3.5 min-h-[44px] flex items-center rounded-lg font-body font-medium text-base transition-colors
+                        ${isActive ? 'text-primary bg-background-warm' : 'text-dark hover:bg-background-warm hover:text-primary'}
+                      `}
+                    >
+                      {customer ? 'My account' : 'Sign in'}
+                      {customer && updates > 0 && <span aria-label={`${updates} new update${updates === 1 ? '' : 's'}`} className="ml-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-xs font-bold leading-none text-white">{updates > 9 ? '9+' : updates}</span>}
+                    </NavLink>
+                  )}
+                  <div className="pt-2">
+                    <Link to="/trips" className="block">
+                      <Button variant="primary" size="md" fullWidth>
+                        Book Now
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+                </div>
+              </motion.div>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
     </motion.header>
   );
 }

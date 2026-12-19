@@ -1015,7 +1015,7 @@ export default function AdminLogoStudio() {
             </section>
             </div>
 
-            <div className={`${lockHeight ? 'shrink-0 border-t' : 'sticky bottom-0'} -mx-4 sm:mx-0 px-4 sm:px-0 py-2 bg-white/95 backdrop-blur ${lockHeight ? 'border-background-warm' : 'border-t border-background-warm sm:border-0 sm:bg-transparent'}`}>
+            <div className={`${lockHeight ? 'shrink-0 border-t' : 'sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:bottom-0 [body.nav-hidden_&]:bottom-0 transition-[bottom] duration-300'} -mx-4 sm:mx-0 px-4 sm:px-0 py-2 bg-white/95 backdrop-blur ${lockHeight ? 'border-background-warm' : 'border-t border-background-warm sm:border-0 sm:bg-transparent'}`}>
               <button
                 type="button"
                 onClick={handleDownload}

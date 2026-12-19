@@ -1,16 +1,16 @@
 import { useEffect, useState, type MouseEvent } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Briefcase, CalendarCheck, ChatCircle, Coins, House, List, ListChecks, type Icon } from '@phosphor-icons/react';
+import { Briefcase, CalendarCheck, ChatCircle, Coins, House, List, type Icon } from '@phosphor-icons/react';
 import { useNavBadges, badgeLabel, type NavBadges } from './useNavBadges';
 import NavBadge from './NavBadge';
 import { useHideOnScroll } from '../components/layout/BottomNav';
 
 // Phone / tablet floating bottom bar for staff logins, same look as the public site's bar: an
 // icon-only pill with a sliding highlight, hiding on scroll-down. Sales get Desk, Enquiries,
-// Dashboard, Trips and Earnings (Waitlist stays in the menu). Admins get Dashboard, Enquiries,
-// Trips, Waitlist and a Menu button that opens the full sidebar drawer.
-interface Item { id: string; label: string; to?: string; Icon: Icon; badge?: keyof NavBadges; what: string; tone?: 'good' | 'urgent' }
+// Dashboard, Trips and Earnings (Waitlist stays in the menu). Admins get Dashboard, Trips,
+// Enquiries (centre), Trip Finance and a Menu button that opens the full sidebar drawer.
+interface Item { id: string; label: string; to?: string; Icon: Icon; badge?: keyof NavBadges | 'menu'; what: string; tone?: 'good' | 'urgent' }
 
 const SALES_ITEMS: Item[] = [
   { id: 'desk', label: 'Desk', to: '/admin/sales-desk', Icon: CalendarCheck, badge: 'desk', what: 'pending' },
@@ -22,11 +22,12 @@ const SALES_ITEMS: Item[] = [
 
 const ADMIN_ITEMS: Item[] = [
   { id: 'dashboard', label: 'Dashboard', to: '/admin/dashboard', Icon: House, what: '' },
-  { id: 'enquiries', label: 'Enquiries', to: '/admin/enquiries', Icon: ChatCircle, badge: 'enquiries', what: 'pending' },
   { id: 'trips', label: 'Trips', to: '/admin/trips', Icon: Briefcase, what: '' },
-  { id: 'waitlist', label: 'Waitlist', to: '/admin/waitlist', Icon: ListChecks, badge: 'waitlist', what: 'to act on' },
-  // Opens the sidebar drawer. Carries the referral claims waiting for a decision (the only count not on the bar).
-  { id: 'menu', label: 'Menu', Icon: List, badge: 'referrals', what: 'waiting for a decision' },
+  { id: 'enquiries', label: 'Enquiries', to: '/admin/enquiries', Icon: ChatCircle, badge: 'enquiries', what: 'pending' },
+  { id: 'finance', label: 'Trip Finance', to: '/admin/trip-finance', Icon: Coins, what: '' },
+  // Opens the sidebar drawer. Carries what is waiting inside it that is not on the bar: seats to offer on the
+  // waitlist, referral claims waiting for a decision and customer change requests.
+  { id: 'menu', label: 'Menu', Icon: List, badge: 'menu', what: 'waiting' },
 ];
 
 // Each admin page renders its own copy of this bar, so it is rebuilt on every tab change. Remember
@@ -80,7 +81,7 @@ export default function SalesBottomNav({ guardNavigate, role = 'sales', onMenu }
         </div>
         {ITEMS.map(({ id, label, to, Icon, badge, what, tone }, index) => {
           const active = index === activeIndex;
-          const count = (badge ? badges[badge] : 0) ?? 0;
+          const count = (badge === 'menu' ? (badges.waitlist ?? 0) + (badges.referrals ?? 0) + (badges.changes ?? 0) : badge ? badges[badge] : 0) ?? 0;
           const cls = 'relative z-10 flex h-full flex-1 items-center justify-center rounded-full outline-none transition-transform duration-200 focus-visible:ring-2 focus-visible:ring-primary active:scale-90';
           const inner = (
             <div className="relative flex h-9 w-9 items-center justify-center">

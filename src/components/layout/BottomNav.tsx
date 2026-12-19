@@ -117,7 +117,7 @@ export default function BottomNav() {
             >
               <div className="relative flex h-9 w-9 items-center justify-center">
                 {showPhoto ? (
-                  <span className={`flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-primary-light/30 ${isActive ? 'ring-2 ring-primary ring-offset-2 ring-offset-white' : 'ring-1 ring-background-warm'}`}>
+                  <span className={`flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-primary-light/30 ring-1 ring-black/10`}>
                     {avatar ? (
                       <img src={avatar} alt="" width={32} height={32} className="h-full w-full object-cover" draggable={false} />
                     ) : (
