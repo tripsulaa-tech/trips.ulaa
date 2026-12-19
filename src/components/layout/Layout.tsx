@@ -91,7 +91,7 @@ export default function Layout({ children, darkHeader = false, hideFooterOnMobil
           footer. Colored to match the footer background so this spacer
           reads as part of the footer instead of a visible gap between it
           and the bottom nav bar. */}
-      <div className={`h-28 lg:hidden ${hideFooterOnMobile ? 'bg-background' : 'bg-footer'}`} aria-hidden="true" />
+      <div className={`h-[calc(7rem+var(--sticky-bar-lift,0px))] lg:hidden ${hideFooterOnMobile ? 'bg-background' : 'bg-footer'}`} aria-hidden="true" />
       <FloatingWhatsApp />
       <ScrollToTopButton />
     </div>

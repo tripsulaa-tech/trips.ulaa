@@ -29,6 +29,8 @@ import {
   PencilSimpleLine,
 } from '@phosphor-icons/react';
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { motion, AnimatePresence, useDragControls, useReducedMotion } from 'framer-motion';
 import { useAuth } from '../context/useAuth';
 import { useSalesName } from './useSalesName';
 import { SALES_NAV_LABELS } from '../context/permissions';
@@ -258,6 +260,8 @@ interface SidebarContentProps {
   onToggleCollapse?: () => void;
   guardNavigate?: (e: React.MouseEvent, proceed?: () => void) => void;
   onSignOut: () => void;
+  /** Phone drawer only: the profile menu is hidden on phones, so "Change password" lives here instead. */
+  onChangePassword?: () => void;
 }
 
 interface DragTarget {
@@ -266,7 +270,7 @@ interface DragTarget {
   label?: string;
 }
 
-function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed = false, onToggleCollapse, guardNavigate, onSignOut }: SidebarContentProps) {
+function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed = false, onToggleCollapse, guardNavigate, onSignOut, onChangePassword }: SidebarContentProps) {
   const { urls: brand } = useBranding();
   const { role } = useAuth();
   // Live "waiting for action" numbers (shared with the sales bottom bar and the menu button).
@@ -277,6 +281,9 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
   // the desktop sidebar stays compact so every tab fits.
   const roomy = !onToggleCollapse;
   const navRef = useRef<HTMLElement>(null);
+  // Phone drawer: the drag handles are hidden until "Reorder menu" is switched on, so every row gets
+  // the full width and a stray touch can't start a drag while scrolling or swiping the drawer shut.
+  const [reorder, setReorder] = useState(false);
 
   // Put the menu back where it was left. With nothing saved yet (first visit),
   // bring the current page's link into view instead.
@@ -443,6 +450,7 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
       }}
       role="button"
       tabIndex={0}
+      data-no-swipe
       aria-label={`Reorder ${label}. Use the up and down arrow keys to move it.`}
       className={`shrink-0 flex items-center justify-center ${roomy ? 'w-7 h-11' : 'w-6 h-8'} -ml-1 touch-none select-none cursor-grab active:cursor-grabbing text-dark-muted/60 hover:text-dark-muted rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
       style={{
@@ -465,7 +473,7 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
         ref={el => { if (el) rowsRef.current.set(label, { el, target: { list, label } }); else rowsRef.current.delete(label); }}
         className={`flex items-center gap-1 rounded-md ${collapsed ? 'justify-center' : ''} ${draggedLabel === label ? 'opacity-40' : ''}`}
       >
-        {!collapsed && renderGrip(label, list, roomy ? 14 : 12)}
+        {!collapsed && (!roomy || reorder) && renderGrip(label, list, roomy ? 14 : 12)}
         <NavLink
           to={to}
           end={label === 'Dashboard'}
@@ -492,7 +500,7 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
       {/* Announces keyboard-driven reorders, which otherwise only show up
           as a visual position change. */}
       <div aria-live="polite" className="sr-only">{moveAnnouncement}</div>
-      <div className={`relative flex items-center ${collapsed ? 'flex-col justify-center gap-2 px-2 py-3' : `${roomy ? 'h-20' : 'h-16'} justify-start pl-6 pr-16`}`}>
+      <div className={`relative flex items-center ${collapsed ? 'flex-col justify-center gap-2 px-2 py-3' : `${roomy ? 'h-20 border-b border-background-warm' : 'h-16'} justify-start pl-6 pr-16`}`}>
         <Link to="/" className="inline-block shrink-0" onClick={guardNavigate}>
           {collapsed ? (
             <img src={brand.admin_icon} onError={brandingImgFallback('admin_icon')} alt="Ulaa" className="h-8 w-8 object-contain" />
@@ -608,6 +616,20 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
         })}
       </nav>
 
+      {roomy && (
+        <div className="flex items-center justify-between gap-3 border-t border-background-warm px-4 py-1.5">
+          <p className="text-xs text-dark-muted" aria-live="polite">{reorder ? 'Drag the handles to reorder.' : ''}</p>
+          <button
+            type="button"
+            onClick={() => setReorder(r => !r)}
+            aria-pressed={reorder}
+            className="min-h-[44px] rounded-md px-3 text-sm font-semibold text-primary hover:bg-background-warm transition-colors"
+          >
+            {reorder ? 'Done' : 'Reorder menu'}
+          </button>
+        </div>
+      )}
+
       <div className={`border-t border-background-warm ${collapsed ? 'p-2 flex flex-col items-center gap-2' : roomy ? 'px-4 py-4' : 'px-4 py-2.5'}`}>
         <div className={`flex items-center ${collapsed ? 'flex-col gap-2' : 'gap-2.5'}`}>
           <div
@@ -621,6 +643,17 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
               <p className={`${roomy ? 'text-xs' : 'text-[11px]'} leading-tight text-dark-muted`}>{role === 'sales' ? 'Sales' : 'Admin'}</p>
               <p className={`${roomy ? 'text-sm' : 'text-xs'} font-semibold leading-tight text-dark truncate`}>{salesName ?? userEmail}</p>
             </div>
+          )}
+          {onChangePassword && (
+            <button
+              type="button"
+              onClick={onChangePassword}
+              title="Change password"
+              aria-label="Change password"
+              className="shrink-0 flex items-center justify-center w-11 h-11 rounded-md text-dark-muted hover:bg-background-warm hover:text-primary transition-colors"
+            >
+              <Key size={22} aria-hidden="true" />
+            </button>
           )}
           <button
             type="button"
@@ -660,6 +693,8 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
   }, []);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const mobileCloseBtnRef = useRef<HTMLButtonElement>(null);
+  const dragControls = useDragControls();
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     if (sidebarOpen) mobileCloseBtnRef.current?.focus();
@@ -690,12 +725,19 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
     };
   }, [fixedHeight]);
 
+  // While the phone drawer is open the page behind it does not scroll, and Escape closes it. (Fixed-height
+  // pages already lock the body above, so they are left alone to avoid restoring a stale value.)
   useEffect(() => {
     if (!sidebarOpen) return;
     const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') setSidebarOpen(false); };
     window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, [sidebarOpen]);
+    const prev = document.body.style.overflow;
+    if (!fixedHeight) document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', handler);
+      if (!fixedHeight) document.body.style.overflow = prev;
+    };
+  }, [sidebarOpen, fixedHeight]);
   const [profileOpen, setProfileOpen] = useState(false);
   // Change-password dialog. Opens from the profile menu, and by itself when the
   // person arrives from a "forgot password" email (see context/passwordReset.ts).
@@ -809,23 +851,59 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
         />
       </aside>
 
-      {/* Mobile sidebar overlay — always renders full-width; collapsing is
-          a desktop-only affordance since this is already dismissible. */}
-      {sidebarOpen && (
-        <div className="lg:hidden fixed inset-0 z-40 flex">
-          <div className="fixed inset-0 bg-dark/50" onClick={() => setSidebarOpen(false)} />
-          <div role="dialog" aria-modal="true" aria-label="Admin navigation menu" className="relative w-80 max-w-[85vw] bg-white flex flex-col z-50">
-            <button
-              ref={mobileCloseBtnRef}
-              onClick={() => setSidebarOpen(false)}
-              aria-label="Close navigation menu"
-              className="absolute top-[22px] right-4 p-2 rounded-md text-dark-muted hover:bg-background"
-            >
-              <X size={20} aria-hidden="true" />
-            </button>
-            <SidebarContent userEmail={user?.email} salesName={salesName} initial={initial} onNavigate={() => setSidebarOpen(false)} guardNavigate={guardNavigate} onSignOut={handleSignOut} />
-          </div>
-        </div>
+      {/* Phone / tablet menu: a side panel that glides in from the right over a fading backdrop, the same as
+          the public site's menu. Portalled to <body> so no page layout can trap it. Swipe it to the right, tap
+          outside, press Escape or tap the X to close. Swipes that start on a reorder handle are ignored. */}
+      {createPortal(
+        <AnimatePresence>
+          {sidebarOpen && (
+            <div className="lg:hidden fixed inset-0 z-[70]">
+              <motion.div
+                className="absolute inset-0 bg-black/45"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: reduceMotion ? 0 : 0.35, ease: 'easeOut' }}
+                onClick={() => setSidebarOpen(false)}
+              />
+              <motion.div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Admin navigation menu"
+                className="absolute inset-y-0 right-0 flex w-[88%] max-w-sm flex-col bg-white shadow-warm-lg"
+                style={{ touchAction: 'pan-y' }}
+                initial={{ x: '100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '100%' }}
+                transition={reduceMotion ? { duration: 0 } : { duration: 0.45, ease: [0.32, 0.72, 0, 1] }}
+                drag="x"
+                dragListener={false}
+                dragControls={dragControls}
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={{ left: 0, right: 0.5 }}
+                onPointerDown={e => { if (!(e.target as HTMLElement).closest('[data-no-swipe]')) dragControls.start(e); }}
+                onDragEnd={(_, info) => { if (info.offset.x > 90 || info.velocity.x > 500) setSidebarOpen(false); }}
+              >
+                <button
+                  ref={mobileCloseBtnRef}
+                  onClick={() => setSidebarOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="absolute top-[18px] right-3 z-10 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-dark hover:bg-background"
+                >
+                  <X size={24} aria-hidden="true" />
+                </button>
+                <SidebarContent
+                  userEmail={user?.email} salesName={salesName} initial={initial}
+                  onNavigate={() => setSidebarOpen(false)}
+                  guardNavigate={guardNavigate}
+                  onSignOut={handleSignOut}
+                  onChangePassword={() => { setSidebarOpen(false); setPwFromEmail(false); setPwOpen(true); }}
+                />
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>,
+        document.body,
       )}
 
       {/* Main */}
@@ -833,14 +911,6 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
         {/* Top bar */}
         <header className="bg-white border-b border-background-warm px-4 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-[76px] sm:min-h-[92px] flex items-center justify-between sticky top-0 z-20">
           <div className="flex items-center gap-3 min-w-0">
-            <button
-              onClick={() => setSidebarOpen(true)}
-              aria-label={menuNeedsAttention ? 'Open navigation menu, something needs attention' : 'Open navigation menu'}
-              className="relative lg:hidden p-2 rounded-md text-dark hover:bg-background flex-shrink-0"
-            >
-              <Menu size={20} aria-hidden="true" />
-              {menuNeedsAttention && <NavDot className="absolute right-1 top-1" />}
-            </button>
             <div className="min-w-0">
               <h1 className="font-display text-xl sm:text-2xl font-bold text-dark truncate">{title}</h1>
               {subtitle && (
@@ -849,11 +919,12 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
             </div>
           </div>
 
-          <div className="flex items-center gap-3 flex-shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
             <PushNotificationToggle />
             <NotificationsPanel />
 
-            <div className="relative">
+            {/* Desktop only: on phones the account name, change password and sign out live in the menu. */}
+            <div className="relative hidden lg:block">
               <button
                 onClick={() => setProfileOpen(o => !o)}
                 aria-haspopup="menu"
@@ -892,6 +963,15 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
                 </>
               )}
             </div>
+
+            <button
+              onClick={() => setSidebarOpen(true)}
+              aria-label={menuNeedsAttention ? 'Open navigation menu, something needs attention' : 'Open navigation menu'}
+              className="relative lg:hidden flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-dark hover:bg-background flex-shrink-0"
+            >
+              <Menu size={24} aria-hidden="true" />
+              {menuNeedsAttention && <NavDot className="absolute right-2 top-2" />}
+            </button>
           </div>
         </header>
 

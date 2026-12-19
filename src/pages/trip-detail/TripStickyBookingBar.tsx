@@ -1,7 +1,7 @@
 import Button from '../../components/ui/Button';
 import type { UpcomingTrip, ButtonLabelsConfig } from '../../types/types-index';
 import { formatDate, formatPrice, specialOfferDaysLeft, earlyBirdSeatsLabelWhenLow } from '../../utils/utils-index';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Clock, Sparkle, Gift, Fire } from '@phosphor-icons/react';
 
@@ -71,6 +71,19 @@ export default function TripStickyBookingBar({
   }, []);
   const animateButton = planeLanded && !reduceMotion;
 
+  // Tell the rest of the page how tall this bar is (--sticky-bar-lift on <body>), so the floating
+  // WhatsApp / back-to-top buttons ride above it and the page end leaves room for it (see Layout).
+  const barRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el) return;
+    const publish = () => document.body.style.setProperty('--sticky-bar-lift', `${Math.ceil(el.getBoundingClientRect().height)}px`);
+    publish();
+    const ro = new ResizeObserver(publish);
+    ro.observe(el);
+    return () => { ro.disconnect(); document.body.style.removeProperty('--sticky-bar-lift'); };
+  }, []);
+
   // Save = strikeThroughPrice - activePrice (marketing "was ₹X" price vs
   // what they pay). PLUS OFFER = trip.price - activePrice (actual regular
   // price vs what they pay) — same formula and gating as TripCard/
@@ -86,9 +99,15 @@ export default function TripStickyBookingBar({
   const showPlusOffer = showSpecialOfferPromo && plusOfferAmount != null && plusOfferAmount > 0 && plusOfferAmount !== saveAmount;
 
   return (
+    // Phones and tablets. A floating card that matches the bottom nav pill: it rides just above the nav, and when
+    // the nav slides away on scroll-down (body.nav-hidden) it settles at the bottom, with the same timing.
+    // The wrapper ignores touches so only the card itself is tappable.
+    <div className="pointer-events-none lg:hidden fixed inset-x-0 z-50 px-4 bottom-[calc(max(env(safe-area-inset-bottom),0.75rem)+4.5rem)] [body.nav-hidden_&]:bottom-[max(env(safe-area-inset-bottom),0.75rem)] transition-[bottom] duration-300 ease-out">
     <div
+      ref={barRef}
       data-sticky-booking-bar
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-background-warm shadow-warm-lg px-3 py-2.5"
+      data-toast-avoid
+      className="pointer-events-auto mx-auto max-w-md rounded-2xl bg-white border border-background-warm shadow-[0_8px_30px_rgba(61,32,16,0.18)] px-3 py-2.5"
     >
       <div className="flex items-center justify-between gap-2">
         {/* Left: price + meta */}
@@ -259,6 +278,7 @@ export default function TripStickyBookingBar({
           )}
         </Button>
       </div>
+    </div>
     </div>
   );
 }
