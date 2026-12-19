@@ -1,4 +1,4 @@
-import { CaretRight, Clock, ClockCounterClockwise, IdentificationBadge, ListBullets, Prohibit, SignOut } from '@phosphor-icons/react';
+import { Camera, CaretRight, Clock, ClockCounterClockwise, CreditCard, Gift, IdentificationBadge, ListBullets, Prohibit, SignOut, UsersThree } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import Button from '../../components/ui/Button';
 import LoadErrorState from '../../components/ui/LoadErrorState';
@@ -6,19 +6,25 @@ import { WHATSAPP_NUMBER } from '../../constants/site';
 import { formatDate, getWhatsAppLink } from '../../utils/utils-index';
 import type { MyBooking, MyWaitlistSpot } from '../../services/api/myBookings';
 import {
-  EMPTY_COPY, TAB_LABEL, TAB_ORDER, balanceOf, dateLine, initialsOf, isActiveUpcoming, isCancelled, isInFuture,
-  isOverdue, isPast, money, statusOf, type Tab, type ViewProps,
+  COUNTED_TABS, EMPTY_COPY, TAB_LABEL, TAB_ORDER, balanceOf, dateLine, initialsOf, isActiveUpcoming, isCancelled, isInFuture,
+  isListTab, isOverdue, isPast, money, statusOf, type Tab, type ViewProps,
 } from './helpers';
 import {
-  ChangeDetailsNote, DownloadButtons, DueAlert, EmptyTab, LoadingRows, NothingAtAll, PayBalanceButton,
-  PersonCard, Pill, ProgressBar, Thumb,
+  DownloadButtons, DueAlert, EmptyTab, LoadingRows, NothingAtAll, PayBalanceButton,
+  Pill, ProgressBar, Thumb,
 } from './parts';
+import { CopyButton, Countdown, MapsLink } from './extras';
+import { ExtraTabBody } from './tabs';
 
 const TAB_ICON: Record<Tab, ReactNode> = {
   upcoming: <Clock size={18} aria-hidden="true" />,
   past: <ClockCounterClockwise size={18} aria-hidden="true" />,
   cancelled: <Prohibit size={18} aria-hidden="true" />,
   waitlist: <ListBullets size={18} aria-hidden="true" />,
+  payments: <CreditCard size={18} aria-hidden="true" />,
+  photos: <Camera size={18} aria-hidden="true" />,
+  travellers: <UsersThree size={18} aria-hidden="true" />,
+  rewards: <Gift size={18} aria-hidden="true" />,
   details: <IdentificationBadge size={18} aria-hidden="true" />,
 };
 
@@ -27,7 +33,11 @@ const HEADING: Record<Tab, string> = {
   past: 'Past trips',
   cancelled: 'Cancelled bookings',
   waitlist: 'Waitlist',
-  details: 'My details',
+  payments: 'Payments and receipts',
+  photos: 'Trip photos',
+  travellers: 'Saved travellers',
+  rewards: 'Refer and earn',
+  details: 'Profile and settings',
 };
 
 function Meta({ label, value }: { label: string; value: ReactNode }) {
@@ -51,9 +61,9 @@ function BookingCard({ b, onOpen }: { b: MyBooking; onOpen: () => void }) {
       <div className="flex items-center gap-8 border-b border-background-warm bg-background-warm/50 px-6 py-3">
         <Meta label="Trip date" value={b.start_date ? formatDate(b.start_date, { month: 'short' }) : 'To be confirmed'} />
         <Meta label="Trip total" value={total > 0 ? money(total) : '—'} />
-        {b.booking_id && <Meta label="Booking ID" value={b.booking_id} />}
+        {b.booking_id && <Meta label="Booking ID" value={<span className="inline-flex items-center gap-2">{b.booking_id}<CopyButton text={b.booking_id} label="Copy" toastText="Booking ID copied" /></span>} />}
         {(b.group_size ?? 0) > 1 && <Meta label="Group" value={`${b.group_size} travellers`} />}
-        <div className="ml-auto"><Pill tone={st.tone}>{st.label}</Pill></div>
+        <div className="ml-auto flex items-center gap-2"><Countdown b={b} /><Pill tone={st.tone}>{st.label}</Pill></div>
       </div>
       <div className="flex gap-6 p-6">
         <button type="button" onClick={onOpen} className="shrink-0" aria-label={`View ${b.trip_title ?? 'trip'} booking`}>
@@ -81,7 +91,7 @@ function BookingCard({ b, onOpen }: { b: MyBooking; onOpen: () => void }) {
             </div>
           )}
           {isActiveUpcoming(b) && b.meeting_point && (
-            <p className="mt-3 truncate text-sm text-dark"><span className="font-semibold">Meeting point:</span> {b.meeting_point}{b.meeting_time ? ` · ${b.meeting_time}` : ''}</p>
+            <p className="mt-3 flex items-center gap-2 text-sm text-dark"><span className="min-w-0 truncate"><span className="font-semibold">Meeting point:</span> {b.meeting_point}{b.meeting_time ? ` · ${b.meeting_time}` : ''}</span><MapsLink place={b.meeting_point} /></p>
           )}
         </div>
         <div className="flex w-52 shrink-0 flex-col gap-2">
@@ -146,7 +156,7 @@ export default function DesktopView(p: ViewProps) {
               >
                 {TAB_ICON[t]}
                 <span className="flex-1">{TAB_LABEL[t]}</span>
-                {t !== 'details' && (
+                {COUNTED_TABS.includes(t) && (
                   <span className={`inline-flex h-5 min-w-[22px] items-center justify-center rounded-full px-1.5 text-xs font-semibold ${tab === t ? 'bg-white/25 text-white' : 'bg-background-warm text-dark-muted'}`}>{p.counts[t]}</span>
                 )}
               </button>
@@ -160,24 +170,16 @@ export default function DesktopView(p: ViewProps) {
 
         <main className="min-w-0 space-y-4">
           <h1 className="font-display text-3xl font-bold text-dark">{HEADING[tab]}</h1>
-          {tab === 'details' && <p className="-mt-2 text-sm text-dark-muted">This is what you gave our team when you booked.</p>}
 
           {tab === 'upcoming' && data && <DueAlert dueCount={p.dueSoon.length} overdueCount={p.overdueCount} />}
           {failed && <LoadErrorState what="your trips" onRetry={p.onRetry} />}
           {!data && !failed && <LoadingRows />}
-          {p.nothingAtAll && <NothingAtAll />}
+          {p.nothingAtAll && isListTab(tab) && <NothingAtAll />}
 
-          {data && !p.nothingAtAll && tab === 'details' && (
-            p.people.length === 0 ? <EmptyTab text="No details on file yet." /> : (
-              <>
-                <div className="grid grid-cols-2 gap-4">{p.people.map((person) => <PersonCard key={person.key} p={person} />)}</div>
-                <ChangeDetailsNote />
-              </>
-            )
-          )}
+          {data && !isListTab(tab) && <ExtraTabBody {...p} />}
 
-          {data && !p.nothingAtAll && tab !== 'details' && p.counts[tab] === 0 && <EmptyTab text={EMPTY_COPY[tab]} browse={tab === 'upcoming'} />}
-          {tab !== 'waitlist' && tab !== 'details' && p.lists[tab].map((b) => <BookingCard key={b.id} b={b} onOpen={() => p.onOpen({ kind: 'booking', b })} />)}
+          {data && !p.nothingAtAll && isListTab(tab) && p.counts[tab] === 0 && <EmptyTab text={EMPTY_COPY[tab]} browse={tab === 'upcoming'} />}
+          {(tab === 'upcoming' || tab === 'past' || tab === 'cancelled') && p.lists[tab].map((b) => <BookingCard key={b.id} b={b} onOpen={() => p.onOpen({ kind: 'booking', b })} />)}
           {tab === 'waitlist' && p.waitlist.map((w) => <WaitlistCard key={w.id} w={w} onOpen={() => p.onOpen({ kind: 'waitlist', w })} />)}
         </main>
       </div>

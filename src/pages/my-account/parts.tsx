@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { FileArrowDown, IdentificationCard, WarningCircle } from '@phosphor-icons/react';
 import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
@@ -17,6 +17,9 @@ import {
 } from './helpers';
 import { actionClass } from './actionStyles';
 import TravelCardView from './TravelCardView';
+import { CopyButton, Countdown, DocsChecklist, MapsLink } from './extras';
+import { setRebookPrefill } from '../../utils/rebookPrefill';
+import type { MyProfile, ProfileData } from '../../services/api/myProfile';
 
 /* ---------- small building blocks ---------- */
 
@@ -161,7 +164,7 @@ export function ChangeDetailsNote() {
 
 /* ---------- booking / waitlist detail ---------- */
 
-function BookingDetail({ b }: { b: MyBooking }) {
+function BookingDetail({ b, profile, updateProfile }: { b: MyBooking; profile: MyProfile; updateProfile: (patch: Partial<ProfileData>) => Promise<boolean> }) {
   const st = statusOf(b);
   const cancelled = isCancelled(b);
   const past = isPast(b);
@@ -172,7 +175,7 @@ function BookingDetail({ b }: { b: MyBooking }) {
       <div className="flex gap-3">
         <Thumb src={b.cover_image} crop={b.cover_image_crop} alt={b.trip_title ?? ''} className="h-20 w-24 sm:h-24 sm:w-32" />
         <div className="min-w-0">
-          <Pill tone={st.tone}>{st.label}</Pill>
+          <div className="flex flex-wrap items-center gap-1.5"><Pill tone={st.tone}>{st.label}</Pill><Countdown b={b} /></div>
           <p className="mt-1.5 font-display text-lg font-bold leading-snug text-dark">{b.trip_title ?? 'Ulaa trip'}</p>
           <p className="text-sm text-dark-muted">{dateLine(b)}</p>
         </div>
@@ -189,7 +192,7 @@ function BookingDetail({ b }: { b: MyBooking }) {
       )}
 
       <dl className="divide-y divide-background-warm rounded-lg border border-background-warm px-3">
-        {b.booking_id && <DetailRow label="Booking ID" value={b.booking_id} />}
+        {b.booking_id && <DetailRow label="Booking ID" value={<span className="inline-flex items-center gap-2">{b.booking_id}<CopyButton text={b.booking_id} label="Copy" toastText="Booking ID copied" /></span>} />}
         {(b.group_size ?? 0) > 1 && <DetailRow label="Group" value={`${b.group_size} travellers`} />}
         {total > 0 && <DetailRow label="Trip total" value={money(total)} />}
         <DetailRow label="Paid" value={money(b.amount_paid)} />
@@ -199,9 +202,11 @@ function BookingDetail({ b }: { b: MyBooking }) {
         )}
         {cancelled && b.cancelled_at && <DetailRow label="Cancelled on" value={formatDate(b.cancelled_at, { month: 'short' })} />}
         {cancelled && <DetailRow label="Refunded" value={money(b.refund_amount)} />}
-        {!cancelled && !past && b.meeting_point && <DetailRow label="Meeting point" value={b.meeting_point} />}
+        {!cancelled && !past && b.meeting_point && <DetailRow label="Meeting point" value={<span className="flex flex-col items-end gap-1.5">{b.meeting_point}<MapsLink place={b.meeting_point} /></span>} />}
         {!cancelled && !past && b.meeting_time && <DetailRow label="Meeting time" value={b.meeting_time} />}
       </dl>
+
+      {isActiveUpcoming(b) && <DocsChecklist b={b} profile={profile} updateProfile={updateProfile} />}
 
       <div>
         <h4 className="mb-2 text-sm font-bold text-dark">Traveller details</h4>
@@ -247,6 +252,7 @@ function BookingDetail({ b }: { b: MyBooking }) {
 function BookingActions({ b }: { b: MyBooking }) {
   const cancelled = isCancelled(b);
   const past = isPast(b);
+  const navigate = useNavigate();
   return (
     <div className="grid grid-cols-2 gap-2">
       {!cancelled && !past && balanceOf(b) > 0 && <div className="col-span-2"><PayBalanceButton b={b} /></div>}
@@ -256,6 +262,11 @@ function BookingActions({ b }: { b: MyBooking }) {
       )}
       {!cancelled && !past && b.trip_kind === 'upcoming' && b.trip_status === 'published' && b.trip_slug && (
         <Link to={`/trips/${b.trip_slug}`} className="col-span-2"><Button variant="ghost" size="md" fullWidth>Open trip page</Button></Link>
+      )}
+      {past && !cancelled && (
+        <div className="col-span-2">
+          <Button variant="outline" size="md" fullWidth onClick={() => { setRebookPrefill(b); navigate('/trips'); }}>Book again with these details</Button>
+        </div>
       )}
       <a href={getWhatsAppLink(WHATSAPP_NUMBER, `Hi! I need help with my booking${b.booking_id ? ` ${b.booking_id}` : ''}.`)} target="_blank" rel="noopener noreferrer" className="col-span-2">
         <Button variant="ghost" size="md" fullWidth>Need help? Chat with us</Button>
@@ -300,11 +311,11 @@ function WaitlistActions({ w }: { w: MyWaitlistSpot }) {
 }
 
 /** Bottom sheet on phones, dialog on desktop. */
-export function DetailView({ selected, onClose }: { selected: Selected; onClose: () => void }) {
+export function DetailView({ selected, onClose, profile, updateProfile }: { selected: Selected; onClose: () => void; profile: MyProfile; updateProfile: (patch: Partial<ProfileData>) => Promise<boolean> }) {
   const phone = useIsPhone();
   const open = selected !== null;
   const title = selected?.kind === 'booking' ? 'Booking details' : 'Waitlist spot';
-  const body = selected?.kind === 'booking' ? <BookingDetail b={selected.b} /> : selected ? <WaitlistDetail w={selected.w} /> : null;
+  const body = selected?.kind === 'booking' ? <BookingDetail b={selected.b} profile={profile} updateProfile={updateProfile} /> : selected ? <WaitlistDetail w={selected.w} /> : null;
   const actions = selected?.kind === 'booking' ? <BookingActions b={selected.b} /> : selected ? <WaitlistActions w={selected.w} /> : null;
   if (phone) return <BottomSheet open={open} onClose={onClose} title={title} footer={actions}>{body}</BottomSheet>;
   return <Modal isOpen={open} onClose={onClose} title={title} size="md" footer={actions}>{body}</Modal>;

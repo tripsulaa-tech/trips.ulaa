@@ -1,0 +1,407 @@
+import { useState, type ReactNode } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Camera, FileArrowDown, Gift, PencilSimple, ShareNetwork, Trash, UserPlus } from '@phosphor-icons/react';
+import Button from '../../components/ui/Button';
+import { useToast } from '../../components/ui/useToast';
+import { WHATSAPP_NUMBER } from '../../constants/site';
+import { formatDate, getWhatsAppLink } from '../../utils/utils-index';
+import { setRebookPrefill, type RebookPerson } from '../../utils/rebookPrefill';
+import { requestBookingChange, DEFAULT_NOTIFY, type ChangeField, type NotifyPrefs, type SavedTraveller } from '../../services/api/myProfile';
+import type { MyBooking, MyPayment } from '../../services/api/myBookings';
+import { PAYMENT_LABEL, isActiveUpcoming, isCancelled, isPast, money, type ViewProps } from './helpers';
+import { ChangeDetailsNote, EmptyTab, PersonCard, Pill, Thumb } from './parts';
+import { CopyButton, ResponsiveSheet, inputClass } from './extras';
+import { actionClass } from './actionStyles';
+
+const Card = ({ children }: { children: ReactNode }) => <section className="rounded-xl bg-white p-4 shadow-card sm:p-5">{children}</section>;
+const H = ({ children }: { children: ReactNode }) => <h3 className="mb-2 font-display text-lg font-bold text-dark">{children}</h3>;
+
+/* ---------- payments ---------- */
+
+function PaymentsTab({ bookings }: Pick<ViewProps, 'bookings'>) {
+  const toast = useToast();
+  const [busy, setBusy] = useState<string | null>(null);
+  const rows = bookings
+    .flatMap((b) => b.payments.map((p) => ({ b, p })))
+    .sort((x, y) => y.p.paid_at.localeCompare(x.p.paid_at));
+  const paid = rows.filter((r) => r.p.status === 'paid' && r.p.payment_type !== 'refund').reduce((s, r) => s + (Number(r.p.amount) || 0), 0);
+  const refunded = rows.filter((r) => r.p.payment_type === 'refund').reduce((s, r) => s + (Number(r.p.amount) || 0), 0);
+  if (rows.length === 0) return <EmptyTab text="No payments yet. They will show up here after your first payment." />;
+
+  async function receipt(b: MyBooking, p: MyPayment) {
+    if (busy) return;
+    setBusy(p.id);
+    try {
+      const { downloadReceiptPdf } = await import('../../utils/customerReceiptPdf');
+      await downloadReceiptPdf(b, p);
+    } catch (err) {
+      console.error('Receipt failed', err);
+      toast.error("Couldn't create the receipt. Please try again.");
+    } finally { setBusy(null); }
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-3">
+        <Card><p className="text-xs text-dark-muted">Total paid</p><p className="font-display text-xl font-bold text-dark">{money(paid)}</p></Card>
+        <Card><p className="text-xs text-dark-muted">Refunded</p><p className="font-display text-xl font-bold text-dark">{money(refunded)}</p></Card>
+      </div>
+      <ul className="divide-y divide-background-warm overflow-hidden rounded-xl bg-white shadow-card">
+        {rows.map(({ b, p }) => (
+          <li key={p.id} className="flex items-center gap-3 px-4 py-3">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-dark">
+                {PAYMENT_LABEL[p.payment_type] ?? p.payment_type} · {b.trip_title ?? 'Ulaa trip'}
+                {p.status === 'pending' && <span className="ml-2"><Pill tone="warning">Unpaid invoice</Pill></span>}
+              </p>
+              <p className="truncate text-xs text-dark-muted">
+                {formatDate(p.paid_at, { month: 'short' })}
+                {p.payment_method ? ` · ${p.payment_method.toUpperCase()}` : ''}
+                {p.invoice_number ? ` · ${p.invoice_number}` : ''}
+                {b.booking_id ? ` · ${b.booking_id}` : ''}
+              </p>
+            </div>
+            <p className={`shrink-0 text-sm font-semibold ${p.payment_type === 'refund' ? 'text-success-fg' : 'text-dark'}`}>{p.payment_type === 'refund' ? '+' : ''}{money(p.amount)}</p>
+            {p.status === 'paid' && (
+              <button
+                type="button"
+                onClick={() => { void receipt(b, p); }}
+                disabled={busy === p.id}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-dark hover:bg-primary/20 disabled:opacity-60"
+                aria-label={`Download receipt for ${money(p.amount)} on ${formatDate(p.paid_at, { month: 'short' })}`}
+              >
+                <FileArrowDown size={18} aria-hidden="true" />
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs text-dark-muted">Need an official GST invoice? <a className="font-semibold text-primary underline" href={getWhatsAppLink(WHATSAPP_NUMBER, 'Hi! I need an invoice for my booking.')} target="_blank" rel="noopener noreferrer">Message us</a> with your booking ID.</p>
+    </div>
+  );
+}
+
+/* ---------- photos ---------- */
+
+function PhotosTab({ bookings }: Pick<ViewProps, 'bookings'>) {
+  const albums = bookings.filter((b) => !isCancelled(b) && isPast(b) && b.album_published && b.trip_slug);
+  const seen = new Set<string>();
+  const unique = albums.filter((b) => (seen.has(b.trip_slug!) ? false : (seen.add(b.trip_slug!), true)));
+  if (unique.length === 0) return <EmptyTab text="Photo albums from your past trips will appear here once we publish them." />;
+  return (
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {unique.map((b) => (
+        <Link key={b.trip_slug} to={`/completed-trips/${b.trip_slug}`} className="group overflow-hidden rounded-xl bg-white shadow-card">
+          <Thumb src={b.cover_image} crop={b.cover_image_crop} alt="" className="h-40 w-full !rounded-none" />
+          <div className="flex items-center gap-2 p-3">
+            <Camera size={18} className="shrink-0 text-primary" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="truncate font-display text-base font-bold text-dark group-hover:text-primary">{b.trip_title ?? 'Ulaa trip'}</p>
+              {b.start_date && <p className="text-xs text-dark-muted">{formatDate(b.start_date, { month: 'short' })}</p>}
+            </div>
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+/* ---------- saved travellers ---------- */
+
+const blankTraveller = (): SavedTraveller => ({ id: '', full_name: '', age: '', phone: '', email: '', city: '', emergency_contact: '' });
+const newId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `t${Date.now()}${Math.random().toString(16).slice(2)}`);
+const personKey = (name: string, phone: string) => `${name.trim().toLowerCase()}|${phone.replace(/\D/g, '')}`;
+
+function TravellerForm({ initial, onSave, onClose }: { initial: SavedTraveller | null; onSave: (t: SavedTraveller) => Promise<void>; onClose: () => void }) {
+  const [t, setT] = useState<SavedTraveller>(initial ?? blankTraveller());
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const set = (k: keyof SavedTraveller) => (e: { target: { value: string } }) => setT((x) => ({ ...x, [k]: e.target.value }));
+
+  async function submit() {
+    if (t.full_name.trim().length < 2) return setErr('Please enter the full name.');
+    if (t.phone && t.phone.replace(/\D/g, '').length < 10) return setErr('Enter a 10-digit phone number, or leave it empty.');
+    if (t.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t.email.trim())) return setErr('That email does not look right.');
+    setBusy(true);
+    setErr(null);
+    await onSave({ ...t, id: t.id || newId(), full_name: t.full_name.trim(), email: t.email.trim() });
+    setBusy(false);
+    onClose();
+  }
+
+  const field = (k: keyof SavedTraveller, label: string, type = 'text', mode?: 'numeric' | 'tel') => (
+    <label className="block">
+      <span className="mb-1 block text-xs font-semibold text-dark-muted">{label}</span>
+      <input className={inputClass} type={type} inputMode={mode} value={t[k]} onChange={set(k)} maxLength={120} />
+    </label>
+  );
+
+  return (
+    <ResponsiveSheet
+      open
+      onClose={onClose}
+      title={initial ? 'Edit traveller' : 'Add a traveller'}
+      footer={<Button variant="primary" size="md" fullWidth onClick={() => { void submit(); }} disabled={busy}>{busy ? 'Saving…' : 'Save traveller'}</Button>}
+    >
+      <div className="space-y-3 pb-2">
+        {field('full_name', 'Full name (as on ID)')}
+        <div className="grid grid-cols-2 gap-3">{field('age', 'Age', 'text', 'numeric')}{field('city', 'City')}</div>
+        {field('phone', 'Phone', 'tel', 'tel')}
+        {field('email', 'Email', 'email')}
+        {field('emergency_contact', 'Emergency contact (name and phone)')}
+        {err && <p role="alert" className="text-sm text-danger-fg">{err}</p>}
+      </div>
+    </ResponsiveSheet>
+  );
+}
+
+function TravellersTab({ people, profile, updateProfile }: Pick<ViewProps, 'people' | 'profile' | 'updateProfile'>) {
+  const toast = useToast();
+  const navigate = useNavigate();
+  const [editing, setEditing] = useState<SavedTraveller | 'new' | null>(null);
+  const known = new Set(people.map((p) => p.key));
+  const saved = (profile.data.travellers ?? []).filter((t) => !known.has(personKey(t.full_name, t.phone)));
+
+  function bookWith(p: RebookPerson) {
+    setRebookPrefill(p);
+    toast.info(`Pick a trip and we'll fill in ${p.full_name.split(' ')[0]}'s details.`);
+    navigate('/trips');
+  }
+
+  async function save(t: SavedTraveller) {
+    const list = profile.data.travellers ?? [];
+    const next = list.some((x) => x.id === t.id) ? list.map((x) => (x.id === t.id ? t : x)) : [...list, t];
+    if (!(await updateProfile({ travellers: next }))) toast.error("Couldn't save. Please try again.");
+    else toast.success('Traveller saved');
+  }
+  async function remove(t: SavedTraveller) {
+    if (!(await updateProfile({ travellers: (profile.data.travellers ?? []).filter((x) => x.id !== t.id) }))) toast.error("Couldn't remove. Please try again.");
+  }
+
+  const row = (key: string, name: string, sub: string, onBook: () => void, extra?: ReactNode) => (
+    <li key={key} className="flex items-center gap-3 px-4 py-3">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 font-display text-sm font-bold text-primary" aria-hidden="true">{name.trim()[0]?.toUpperCase() ?? '?'}</span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-semibold text-dark">{name}</p>
+        <p className="truncate text-xs text-dark-muted">{sub}</p>
+      </div>
+      {extra}
+      <button type="button" onClick={onBook} className={`${actionClass('tonal')} !h-9 shrink-0`}>Book a trip</button>
+    </li>
+  );
+
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-dark-muted">Save the people you travel with. Tap “Book a trip” and their details fill in the booking form for you.</p>
+      {people.length + saved.length === 0 ? <EmptyTab text="No saved travellers yet." /> : (
+        <ul className="divide-y divide-background-warm overflow-hidden rounded-xl bg-white shadow-card">
+          {people.map((p) => row(p.key, p.full_name, `From your bookings${p.city ? ` · ${p.city}` : ''}`, () => bookWith(p)))}
+          {saved.map((t) => row(t.id, t.full_name, [t.city, t.phone].filter(Boolean).join(' · ') || 'Saved traveller', () => bookWith(t), (
+            <span className="flex shrink-0 gap-1">
+              <button type="button" onClick={() => setEditing(t)} className="flex h-9 w-9 items-center justify-center rounded-lg text-dark-muted hover:bg-background-warm" aria-label={`Edit ${t.full_name}`}><PencilSimple size={16} aria-hidden="true" /></button>
+              <button type="button" onClick={() => { void remove(t); }} className="flex h-9 w-9 items-center justify-center rounded-lg text-dark-muted hover:bg-background-warm" aria-label={`Remove ${t.full_name}`}><Trash size={16} aria-hidden="true" /></button>
+            </span>
+          )))}
+        </ul>
+      )}
+      <Button variant="outline" size="md" onClick={() => setEditing('new')}><UserPlus size={18} aria-hidden="true" /> Add a traveller</Button>
+      {editing && <TravellerForm initial={editing === 'new' ? null : editing} onSave={save} onClose={() => setEditing(null)} />}
+    </div>
+  );
+}
+
+/* ---------- refer & earn ---------- */
+
+function RewardsTab({ profile }: Pick<ViewProps, 'profile'>) {
+  const code = profile.referral_code;
+  const credits = profile.referral_credits;
+  const share = `Join me on an Ulaa trip! Mention my code ${code} when you book: ${window.location.origin}/trips`;
+  return (
+    <div className="space-y-3">
+      <Card>
+        <div className="flex items-center gap-2"><Gift size={22} className="text-primary" aria-hidden="true" /><H>Your referral code</H></div>
+        {code ? (
+          <>
+            <div className="flex items-center justify-between gap-3 rounded-lg border-2 border-dashed border-primary/40 bg-primary/5 px-4 py-3">
+              <span className="font-display text-2xl font-bold tracking-widest text-primary-dark">{code}</span>
+              <CopyButton text={code} label="Copy code" toastText="Code copied" />
+            </div>
+            <a href={`https://wa.me/?text=${encodeURIComponent(share)}`} target="_blank" rel="noopener noreferrer" className={`${actionClass('pay', { full: true })} mt-3`}>
+              <ShareNetwork size={18} aria-hidden="true" /> Share on WhatsApp
+            </a>
+          </>
+        ) : <p className="text-sm text-dark-muted">Your code isn't ready yet. Please try again in a moment.</p>}
+      </Card>
+      <Card>
+        <p className="text-xs text-dark-muted">Rewards earned</p>
+        <p className="font-display text-2xl font-bold text-dark">{money(credits)}</p>
+        <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-dark">
+          <li>Share your code with a friend.</li>
+          <li>They mention it when they book with us.</li>
+          <li>After their trip, our team adds your reward here.</li>
+        </ol>
+        <p className="mt-3 text-xs text-dark-muted">Not sure about the current reward? <a className="font-semibold text-primary underline" href={getWhatsAppLink(WHATSAPP_NUMBER, `Hi! What is the referral reward? My code is ${code ?? ''}.`)} target="_blank" rel="noopener noreferrer">Ask us</a>.</p>
+      </Card>
+    </div>
+  );
+}
+
+/* ---------- profile: contact, notifications, request a change ---------- */
+
+function Switch({ on, onChange, label, hint }: { on: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-2.5">
+      <div className="min-w-0"><p className="text-sm font-medium text-dark">{label}</p>{hint && <p className="text-xs text-dark-muted">{hint}</p>}</div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-label={label}
+        onClick={() => onChange(!on)}
+        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-primary' : 'bg-dark-muted/30'}`}
+      >
+        <span className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-5' : ''}`} />
+      </button>
+    </div>
+  );
+}
+
+const FIELD_LABEL: Record<ChangeField, string> = {
+  phone: 'Phone number', email: 'Email', emergency_contact: 'Emergency contact', name: 'Name', city: 'City', other: 'Something else',
+};
+
+function RequestChangeSheet({ bookings, onClose }: { bookings: MyBooking[]; onClose: () => void }) {
+  const toast = useToast();
+  const options = bookings.filter(isActiveUpcoming);
+  const [enquiryId, setEnquiryId] = useState(options[0]?.id ?? '');
+  const [field, setField] = useState<ChangeField>('phone');
+  const [value, setValue] = useState('');
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function submit() {
+    if (!enquiryId) return setErr('Choose a booking.');
+    if (!value.trim()) return setErr('Tell us the new value.');
+    setBusy(true);
+    setErr(null);
+    try {
+      await requestBookingChange(enquiryId, field, value, note);
+      toast.success('Request sent. Our team will confirm the change.');
+      onClose();
+    } catch {
+      setErr("Couldn't send the request. Please try again, or message us on WhatsApp.");
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <ResponsiveSheet
+      open
+      onClose={onClose}
+      title="Request a change"
+      footer={options.length > 0 ? <Button variant="primary" size="md" fullWidth onClick={() => { void submit(); }} disabled={busy}>{busy ? 'Sending…' : 'Send request'}</Button> : undefined}
+    >
+      {options.length === 0 ? <ChangeDetailsNote /> : (
+        <div className="space-y-3 pb-2">
+          <p className="text-sm text-dark-muted">For your safety, our team checks and applies changes to a booking. We'll confirm once it's done.</p>
+          <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">Booking</span>
+            <select className={inputClass} value={enquiryId} onChange={(e) => setEnquiryId(e.target.value)}>
+              {options.map((b) => <option key={b.id} value={b.id}>{b.trip_title ?? 'Ulaa trip'}{b.booking_id ? ` · ${b.booking_id}` : ''} · {b.full_name}</option>)}
+            </select>
+          </label>
+          <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">What should change?</span>
+            <select className={inputClass} value={field} onChange={(e) => setField(e.target.value as ChangeField)}>
+              {(Object.keys(FIELD_LABEL) as ChangeField[]).map((f) => <option key={f} value={f}>{FIELD_LABEL[f]}</option>)}
+            </select>
+          </label>
+          <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">New value</span>
+            <input className={inputClass} value={value} onChange={(e) => setValue(e.target.value)} maxLength={300} />
+          </label>
+          <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">Note (optional)</span>
+            <textarea className={inputClass} rows={2} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
+          </label>
+          {err && <p role="alert" className="text-sm text-danger-fg">{err}</p>}
+        </div>
+      )}
+    </ResponsiveSheet>
+  );
+}
+
+function ProfileTab(p: ViewProps) {
+  const toast = useToast();
+  const first = p.people[0];
+  const saved = p.profile.data.contact;
+  const [phone, setPhone] = useState(saved?.phone ?? first?.phone ?? '');
+  const [email, setEmail] = useState(saved?.email ?? first?.email ?? p.user.email ?? '');
+  const [emergency, setEmergency] = useState(saved?.emergency_contact ?? first?.emergency_contact ?? '');
+  const [busy, setBusy] = useState(false);
+  const [requesting, setRequesting] = useState(false);
+  const notify: NotifyPrefs = { ...DEFAULT_NOTIFY, ...(p.profile.data.notify ?? {}) };
+
+  async function saveContact() {
+    if (phone && phone.replace(/\D/g, '').length < 10) return toast.error('Enter a 10-digit phone number.');
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) return toast.error('That email does not look right.');
+    setBusy(true);
+    const ok = await p.updateProfile({ contact: { phone: phone.trim(), email: email.trim(), emergency_contact: emergency.trim() } });
+    setBusy(false);
+    if (ok) toast.success('Contact details saved'); else toast.error("Couldn't save. Please try again.");
+  }
+  async function setNotify(patch: Partial<NotifyPrefs>) {
+    if (!(await p.updateProfile({ notify: { ...notify, ...patch } }))) toast.error("Couldn't save. Please try again.");
+  }
+
+  return (
+    <div className="space-y-4">
+      <Card>
+        <H>My contact details</H>
+        <p className="mb-3 text-xs text-dark-muted">Saved on your account and used to fill future booking forms. Signed in as {p.user.email}. To change details on an existing booking, send a request below.</p>
+        <div className="space-y-3">
+          <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">Phone</span><input className={inputClass} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} /></label>
+          <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">Email for updates</span><input className={inputClass} type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={120} /></label>
+          <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">Emergency contact (name and phone)</span><input className={inputClass} value={emergency} onChange={(e) => setEmergency(e.target.value)} maxLength={120} /></label>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button variant="primary" size="md" onClick={() => { void saveContact(); }} disabled={busy}>{busy ? 'Saving…' : 'Save details'}</Button>
+          <Button variant="outline" size="md" onClick={() => setRequesting(true)}>Request change on a booking</Button>
+        </div>
+      </Card>
+
+      <Card>
+        <H>Notifications</H>
+        <div className="divide-y divide-background-warm">
+          <Switch on={notify.payments} onChange={(v) => { void setNotify({ payments: v }); }} label="Payment reminders" hint="Balance due dates" />
+          <Switch on={notify.tripUpdates} onChange={(v) => { void setNotify({ tripUpdates: v }); }} label="Trip updates" hint="Meeting point, timings, what to carry" />
+          <Switch on={notify.offers} onChange={(v) => { void setNotify({ offers: v }); }} label="Offers and new trips" />
+        </div>
+        <label className="mt-3 block"><span className="mb-1 block text-xs font-semibold text-dark-muted">Reach me on</span>
+          <select className={inputClass} value={notify.channel} onChange={(e) => { void setNotify({ channel: e.target.value as NotifyPrefs['channel'] }); }}>
+            <option value="whatsapp">WhatsApp</option><option value="email">Email</option><option value="both">WhatsApp and email</option>
+          </select>
+        </label>
+      </Card>
+
+      {p.people.length > 0 && (
+        <div className="space-y-3">
+          <H>As given on your bookings</H>
+          <div className="grid gap-4 lg:grid-cols-2">{p.people.map((person) => <PersonCard key={person.key} p={person} />)}</div>
+        </div>
+      )}
+      <button type="button" onClick={p.onShowGuide} className="text-sm font-semibold text-primary underline">How does My Account work?</button>
+      {requesting && <RequestChangeSheet bookings={p.bookings} onClose={() => setRequesting(false)} />}
+    </div>
+  );
+}
+
+/** Body of every tab that is not a list of bookings. Shared by the phone and desktop layouts. */
+export function ExtraTabBody(p: ViewProps) {
+  if (!p.data) return null;
+  switch (p.tab) {
+    case 'payments': return <PaymentsTab bookings={p.bookings} />;
+    case 'photos': return <PhotosTab bookings={p.bookings} />;
+    case 'travellers': return <TravellersTab people={p.people} profile={p.profile} updateProfile={p.updateProfile} />;
+    case 'rewards': return <RewardsTab profile={p.profile} />;
+    case 'details': return <ProfileTab {...p} />;
+    default: return null;
+  }
+}
+

@@ -84,3 +84,12 @@ Until then rely on Supabase's built-in per-email and per-IP limits.
 - Wrong code and expired code show a clear message. Resend is disabled for 60 seconds.
 - `/sign-in?next=https://example.com` goes to `/me`, never off the site.
 - Staff still cannot be reached from the customer session: `/admin` still asks for the staff login.
+
+
+## My Account extras (profile, saved travellers, referral code, change requests)
+Run `supabase/migration/add_customer_profile.sql` once in the Supabase SQL Editor (after `add_my_bookings.sql`).
+It adds two tables with no direct access (only the `my_profile`, `save_my_profile` and `request_booking_change`
+functions can touch them). Without it `/me` still works; saved items just won't persist.
+- Change requests land in `customer_change_requests` and raise an admin notification. They never edit a booking.
+- Referral rewards: set `customer_profiles.referral_credits` (rupees) by hand in the dashboard; it shows on the Refer and earn tab.
+- The first-visit "Meet My Account" guide shows once per device (`ulaa-account-guide-seen` in localStorage) and only when `VITE_CUSTOMER_LOGIN=true`.

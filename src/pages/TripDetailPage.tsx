@@ -40,6 +40,7 @@ import { getEarlyBirdSeatsOffer } from '../components/ui/earlyBirdSeatsOffer';
 import { useIsDesktop } from './trip-detail/tripDetailUtils';
 
 import { pageTitle } from '../constants/site';
+import { readRebookPrefill } from '../utils/rebookPrefill';
 export default function TripDetailPage() {
   const { slug, id: previewId } = useParams<{ slug: string; id: string }>();
   // Admin "Preview page" route (/admin/trips/:id/preview): renders the real
@@ -61,7 +62,7 @@ export default function TripDetailPage() {
   // here (not inside BookingForm) so it survives the modal being closed
   // and reopened without a submission — see BookingForm's initialDraft /
   // onDraftChange props and isBookingDraftDirty.
-  const [bookingDraft, setBookingDraft] = useState<BookingFormDraft | null>(null);
+  const [bookingDraft, setBookingDraft] = useState<BookingFormDraft | null>(() => readRebookPrefill());
   const [activeSection, setActiveSection] = useState('highlights');
   const [calendarMenuOpen, setCalendarMenuOpen] = useState(false);
   const accommodationCarouselRef = useRef<PagedCarouselHandle>(null);

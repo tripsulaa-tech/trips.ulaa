@@ -1,8 +1,14 @@
 import type { User } from '@supabase/supabase-js';
 import { formatDate, formatPrice } from '../../utils/utils-index';
 import type { MyBooking, MyBookingsData, MyPayment, MyWaitlistSpot } from '../../services/api/myBookings';
+import type { MyProfile, ProfileData } from '../../services/api/myProfile';
 
-export type Tab = 'upcoming' | 'past' | 'cancelled' | 'waitlist' | 'details';
+export type Tab = 'upcoming' | 'past' | 'cancelled' | 'waitlist' | 'payments' | 'photos' | 'travellers' | 'rewards' | 'details';
+/** The tabs that list bookings or waitlist spots (drawn by each layout); the rest share one body in tabs.tsx. */
+export type ListTab = 'upcoming' | 'past' | 'cancelled' | 'waitlist';
+export const isListTab = (t: Tab): t is ListTab => t === 'upcoming' || t === 'past' || t === 'cancelled' || t === 'waitlist';
+/** Tabs that show a count badge. */
+export const COUNTED_TABS: Tab[] = ['upcoming', 'past', 'cancelled', 'waitlist', 'payments', 'photos', 'travellers'];
 export type Tone = 'success' | 'warning' | 'danger' | 'info' | 'neutral';
 export type Selected = { kind: 'booking'; b: MyBooking } | { kind: 'waitlist'; w: MyWaitlistSpot } | null;
 
@@ -22,6 +28,11 @@ export interface Person {
 export interface ViewProps {
   user: User;
   data: MyBookingsData | null;
+  /** Every booking, cancelled ones included. */
+  bookings: MyBooking[];
+  profile: MyProfile;
+  updateProfile: (patch: Partial<ProfileData>) => Promise<boolean>;
+  onShowGuide: () => void;
   failed: boolean;
   onRetry: () => void;
   tab: Tab;
@@ -42,11 +53,15 @@ export const TAB_LABEL: Record<Tab, string> = {
   past: 'Past',
   cancelled: 'Cancelled',
   waitlist: 'Waitlist',
-  details: 'My details',
+  payments: 'Payments',
+  photos: 'Photos',
+  travellers: 'Travellers',
+  rewards: 'Refer & earn',
+  details: 'Profile',
 };
-export const TAB_ORDER: Tab[] = ['upcoming', 'past', 'cancelled', 'waitlist', 'details'];
+export const TAB_ORDER: Tab[] = ['upcoming', 'past', 'cancelled', 'waitlist', 'payments', 'photos', 'travellers', 'rewards', 'details'];
 
-export const EMPTY_COPY: Record<Exclude<Tab, 'details'>, string> = {
+export const EMPTY_COPY: Record<ListTab, string> = {
   upcoming: 'No upcoming trips yet.',
   past: 'No past trips yet.',
   cancelled: 'No cancelled bookings.',

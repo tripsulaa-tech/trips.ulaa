@@ -1,0 +1,72 @@
+import { getCustomerSupabase } from '../customerSupabase';
+
+/** A person the customer saved (or that appeared on an earlier booking) so they can rebook faster. */
+export interface SavedTraveller {
+  id: string;
+  full_name: string;
+  age: string;
+  phone: string;
+  email: string;
+  city: string;
+  emergency_contact: string;
+}
+
+export interface NotifyPrefs {
+  payments: boolean;
+  tripUpdates: boolean;
+  offers: boolean;
+  channel: 'whatsapp' | 'email' | 'both';
+}
+
+export interface ContactPrefs {
+  phone: string;
+  email: string;
+  emergency_contact: string;
+}
+
+/** Everything the customer keeps on their own account (stored as one JSON document). */
+export interface ProfileData {
+  contact?: ContactPrefs;
+  travellers?: SavedTraveller[];
+  notify?: NotifyPrefs;
+  /** booking row id -> ids of the checklist items they have ticked */
+  docs?: Record<string, string[]>;
+}
+
+export interface MyProfile {
+  data: ProfileData;
+  referral_code: string | null;
+  /** Rupees of referral reward our team has granted. */
+  referral_credits: number;
+}
+
+export const EMPTY_PROFILE: MyProfile = { data: {}, referral_code: null, referral_credits: 0 };
+
+export const DEFAULT_NOTIFY: NotifyPrefs = { payments: true, tripUpdates: true, offers: false, channel: 'whatsapp' };
+
+/** Run supabase/migration/add_customer_profile.sql once, or these calls fail and the page shows defaults. */
+export async function fetchMyProfile(): Promise<MyProfile> {
+  const { data, error } = await getCustomerSupabase().rpc('my_profile');
+  if (error) throw error;
+  const d = (data ?? {}) as Partial<MyProfile>;
+  return {
+    data: d.data ?? {},
+    referral_code: d.referral_code ?? null,
+    referral_credits: Number(d.referral_credits) || 0,
+  };
+}
+
+export async function saveMyProfile(data: ProfileData): Promise<void> {
+  const { error } = await getCustomerSupabase().rpc('save_my_profile', { p_data: data });
+  if (error) throw error;
+}
+
+export type ChangeField = 'name' | 'phone' | 'email' | 'emergency_contact' | 'city' | 'other';
+
+/** Sends a note to our team asking to change a detail on a booking. Never edits the booking itself. */
+export async function requestBookingChange(enquiryId: string, field: ChangeField, newValue: string, note: string): Promise<void> {
+  const { error } = await getCustomerSupabase().rpc('request_booking_change', {
+    p_enquiry_id: enquiryId, p_field: field, p_new_value: newValue, p_note: note || null,
+  });
+  if (error) throw error;
+}

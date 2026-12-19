@@ -7,6 +7,7 @@ import { useAuth } from '../context/useAuth';
 import { roleCanOpenPath } from '../context/permissions';
 import { motion } from 'framer-motion';
 import InstallAppBanner from '../components/ui/InstallAppBanner';
+import AccountWelcomeGate from '../components/layout/AccountWelcomeGate';
 import BottomNav from '../components/layout/BottomNav';
 import { scrollToInstant } from '../utils/scroll';
 import BrandingFavicon from '../components/layout/BrandingFavicon';
@@ -213,6 +214,7 @@ export default function AppRouter() {
         <ScrollToTop />
         <BrandingFavicon />
         <InstallAppBanner />
+        <AccountWelcomeGate />
         <PersistentBottomNav />
         <Suspense fallback={<PageLoader />}>
           <Routes>

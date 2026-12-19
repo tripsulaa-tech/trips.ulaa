@@ -6,6 +6,8 @@ import { useIsDesktop } from '../hooks/useIsDesktop';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { pageTitle } from '../constants/site';
 import { fetchMyBookings, type MyBookingsData } from '../services/api/myBookings';
+import { EMPTY_PROFILE, fetchMyProfile, saveMyProfile, type MyProfile, type ProfileData } from '../services/api/myProfile';
+import AccountGuide from '../components/ui/AccountGuide';
 import DesktopView from './my-account/DesktopView';
 import MobileView from './my-account/MobileView';
 import { DetailView } from './my-account/parts';
@@ -17,6 +19,8 @@ import {
  * The signed-in customer's trips, laid out like a shopping app's "My orders".
  * Phones and desktops get separate designs (MobileView / DesktopView) fed from the same data.
  */
+const TOUR_SEEN_KEY = 'ulaa-account-tour-seen';
+
 export default function MyAccountPage() {
   usePageMeta({ title: pageTitle('My account'), path: '/me' });
   const { user, loading, signOut } = useCustomerAuth();
@@ -25,7 +29,42 @@ export default function MyAccountPage() {
   const [failed, setFailed] = useState(false);
   const [tab, setTab] = useState<Tab | null>(null);
   const [selected, setSelected] = useState<Selected>(null);
+  const [profile, setProfile] = useState<MyProfile>(EMPTY_PROFILE);
+  const [guideOpen, setGuideOpen] = useState(false);
   const userId = user?.id;
+
+  // Load the saved profile (contacts, travellers, checklist, preferences, referral code). If the
+  // database function isn't installed yet the page simply works with empty defaults.
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    fetchMyProfile().then((p) => { if (active) setProfile(p); }).catch(() => { /* defaults */ });
+    return () => { active = false; };
+  }, [userId]);
+
+  // First time inside the account: show the short tour once per device.
+  useEffect(() => {
+    if (!userId) return;
+    try {
+      if (localStorage.getItem(TOUR_SEEN_KEY)) return;
+      localStorage.setItem(TOUR_SEEN_KEY, '1');
+    } catch { return; }
+    const id = window.setTimeout(() => setGuideOpen(true), 800);
+    return () => window.clearTimeout(id);
+  }, [userId]);
+
+  const updateProfile = useCallback(async (patch: Partial<ProfileData>): Promise<boolean> => {
+    const before = profile;
+    const next: MyProfile = { ...before, data: { ...before.data, ...patch } };
+    setProfile(next); // show the change straight away
+    try {
+      await saveMyProfile(next.data);
+      return true;
+    } catch {
+      setProfile(before);
+      return false;
+    }
+  }, [profile]);
 
   const load = useCallback(() => {
     setFailed(false);
@@ -61,9 +100,16 @@ export default function MyAccountPage() {
     cancelled: bookings.filter(isCancelled),
   };
   const people = peopleFrom(bookings);
+  const albums = new Set(live.filter((b) => isPast(b) && b.album_published && b.trip_slug).map((b) => b.trip_slug));
+  const known = new Set(people.map((p) => p.key));
+  const extraTravellers = (profile.data.travellers ?? []).filter((t) => !known.has(`${t.full_name.trim().toLowerCase()}|${t.phone.replace(/\D/g, '')}`)).length;
   const counts: Record<Tab, number> = {
     upcoming: lists.upcoming.length, past: lists.past.length, cancelled: lists.cancelled.length,
-    waitlist: waitlist.length, details: people.length,
+    waitlist: waitlist.length, details: 0,
+    payments: bookings.reduce((n, b) => n + b.payments.length, 0),
+    photos: albums.size,
+    travellers: people.length + extraTravellers,
+    rewards: 0,
   };
   // Open on the first tab that has something in it, until the customer picks one.
   const firstFilled = (['upcoming', 'past', 'cancelled', 'waitlist'] as Tab[]).find((t) => counts[t] > 0);
@@ -71,7 +117,8 @@ export default function MyAccountPage() {
   const dueSoon = lists.upcoming.filter((b) => isActiveUpcoming(b) && balanceOf(b) > 0);
 
   const view: ViewProps = {
-    user, data, failed, onRetry: () => { void load(); },
+    user, data, bookings, profile, updateProfile, onShowGuide: () => setGuideOpen(true),
+    failed, onRetry: () => { void load(); },
     tab: activeTab, setTab,
     lists, waitlist, people, counts,
     nothingAtAll: !!data && bookings.length === 0 && waitlist.length === 0,
@@ -83,7 +130,8 @@ export default function MyAccountPage() {
   return (
     <Layout darkHeader>
       {desktop ? <DesktopView {...view} /> : <MobileView {...view} />}
-      <DetailView selected={selected} onClose={() => setSelected(null)} />
+      <DetailView selected={selected} onClose={() => setSelected(null)} profile={profile} updateProfile={updateProfile} />
+      <AccountGuide open={guideOpen} onClose={() => setGuideOpen(false)} signedIn />
     </Layout>
   );
 }

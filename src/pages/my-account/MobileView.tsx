@@ -8,13 +8,15 @@ import { WHATSAPP_NUMBER } from '../../constants/site';
 import { formatDate, getWhatsAppLink } from '../../utils/utils-index';
 import type { MyBooking, MyWaitlistSpot } from '../../services/api/myBookings';
 import {
-  EMPTY_COPY, TAB_LABEL, TAB_ORDER, balanceOf, dateLine, initialsOf, isActiveUpcoming, isCancelled, isInFuture,
-  isOverdue, isPast, money, statusOf, type Tab, type ViewProps,
+  COUNTED_TABS, EMPTY_COPY, TAB_LABEL, TAB_ORDER, balanceOf, dateLine, initialsOf, isActiveUpcoming, isCancelled, isInFuture,
+  isListTab, isOverdue, isPast, money, statusOf, type Tab, type ViewProps,
 } from './helpers';
 import {
-  ChangeDetailsNote, DownloadButtons, DueAlert, EmptyTab, LoadingRows, NothingAtAll, PayBalanceButton,
-  PersonCard, Pill, Thumb,
+  DownloadButtons, DueAlert, EmptyTab, LoadingRows, NothingAtAll, PayBalanceButton,
+  Pill, Thumb,
 } from './parts';
+import { Countdown, MapsLink } from './extras';
+import { ExtraTabBody } from './tabs';
 import { actionClass } from './actionStyles';
 
 /* ---------- gestures ---------- */
@@ -94,6 +96,7 @@ function BookingRow({ b, onOpen, onQuick }: { b: MyBooking; onOpen: () => void; 
           <Pill tone={st.tone}>{st.label}</Pill>
           <h3 className="mt-1.5 truncate font-display text-base font-bold text-dark">{b.trip_title ?? 'Ulaa trip'}</h3>
           <p className="text-xs text-dark-muted">{dateLine(b)}</p>
+          {active && <div className="mt-1"><Countdown b={b} /></div>}
           <p className="mt-1 text-sm text-dark">
             {cancelled
               ? <>Refunded <span className="font-semibold">{money(b.refund_amount)}</span></>
@@ -115,6 +118,12 @@ function BookingRow({ b, onOpen, onQuick }: { b: MyBooking; onOpen: () => void; 
               </p>
               <PayBalanceButton b={b} />
             </>
+          )}
+          {b.meeting_point && (
+            <div className="flex items-center justify-between gap-2 text-xs text-dark">
+              <span className="min-w-0 truncate"><span className="font-semibold">Meet:</span> {b.meeting_point}{b.meeting_time ? ` · ${b.meeting_time}` : ''}</span>
+              <MapsLink place={b.meeting_point} />
+            </div>
           )}
           <DownloadButtons b={b} />
         </div>
@@ -227,7 +236,7 @@ export default function MobileView(p: ViewProps) {
       </div>
 
       {/* Sticky filter chips */}
-      {!p.nothingAtAll && !failed && (
+      {!failed && (
         <div className="sticky top-20 z-10 bg-background/95 py-2.5 shadow-[0_1px_0_rgba(0,0,0,0.05)] backdrop-blur">
           <div className="relative">
             <div
@@ -248,7 +257,7 @@ export default function MobileView(p: ViewProps) {
                     className={`flex h-10 shrink-0 snap-start items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-sm font-button font-medium transition-colors ${tab === t ? 'bg-primary text-white' : 'bg-white text-dark shadow-card'}`}
                   >
                     {TAB_LABEL[t]}
-                    {t !== 'details' && (
+                    {COUNTED_TABS.includes(t) && (
                       <span className={`inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-2xs font-semibold ${tab === t ? 'bg-white/25 text-white' : 'bg-background-warm text-dark-muted'}`}>{p.counts[t]}</span>
                     )}
                   </button>
@@ -274,20 +283,12 @@ export default function MobileView(p: ViewProps) {
         {tab === 'upcoming' && data && <DueAlert dueCount={p.dueSoon.length} overdueCount={p.overdueCount} />}
         {failed && <LoadErrorState what="your trips" onRetry={p.onRetry} />}
         {!data && !failed && <LoadingRows />}
-        {p.nothingAtAll && <NothingAtAll />}
+        {p.nothingAtAll && isListTab(tab) && <NothingAtAll />}
 
-        {data && !p.nothingAtAll && tab === 'details' && (
-          p.people.length === 0 ? <EmptyTab text="No details on file yet." /> : (
-            <>
-              <p className="text-xs text-dark-muted">This is what you gave our team when you booked.</p>
-              {p.people.map((person) => <PersonCard key={person.key} p={person} />)}
-              <ChangeDetailsNote />
-            </>
-          )
-        )}
+        {data && !isListTab(tab) && <ExtraTabBody {...p} />}
 
-        {data && !p.nothingAtAll && tab !== 'details' && p.counts[tab] === 0 && <EmptyTab text={EMPTY_COPY[tab]} browse={tab === 'upcoming'} />}
-        {tab !== 'waitlist' && tab !== 'details' && p.lists[tab].map((b) => (
+        {data && !p.nothingAtAll && isListTab(tab) && p.counts[tab] === 0 && <EmptyTab text={EMPTY_COPY[tab]} browse={tab === 'upcoming'} />}
+        {(tab === 'upcoming' || tab === 'past' || tab === 'cancelled') && p.lists[tab].map((b) => (
           <BookingRow key={b.id} b={b} onOpen={() => p.onOpen({ kind: 'booking', b })} onQuick={() => setQuick(b)} />
         ))}
         {tab === 'waitlist' && p.waitlist.map((w) => <WaitlistRow key={w.id} w={w} onOpen={() => p.onOpen({ kind: 'waitlist', w })} />)}
