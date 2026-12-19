@@ -415,7 +415,7 @@ export function bookingEmailSample(t: BookingEmailTemplate, fullyPaid: boolean):
  *  "Edge Function returned a non-2xx status code" and keeps the real answer in
  *  `error.context` (the Response). Read it so the admin sees WHY a send
  *  failed (not signed in as an admin, bad payload, Resend rejected it…). */
-async function describeEmailError(error: { message?: string; context?: unknown }): Promise<string> {
+export async function describeEmailError(error: { message?: string; context?: unknown }): Promise<string> {
   const res = error.context;
   if (res instanceof Response) {
     try {

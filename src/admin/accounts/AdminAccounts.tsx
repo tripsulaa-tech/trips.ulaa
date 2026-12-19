@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CheckCircle, MagnifyingGlass, UserCircle, UserPlus, UsersThree, WarningCircle } from '@phosphor-icons/react';
+import { CheckCircle, MagnifyingGlass, PaperPlaneTilt, UserCircle, UserPlus, UsersThree, WarningCircle } from '@phosphor-icons/react';
 import AdminLayout from '../AdminLayout';
+import SendTripsModal from './SendTripsModal';
 import { KpiCards, KpiCarousel } from '../../components/ui/KpiCards';
 import LoadErrorState from '../../components/ui/LoadErrorState';
 import { useToast } from '../../components/ui/useToast';
@@ -55,6 +56,8 @@ export default function AdminAccounts() {
   const [failed, setFailed] = useState(false);
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
+  // Who the "send upcoming trips" window is open for.
+  const [sendTo, setSendTo] = useState<CustomerAccount | null>(null);
 
   const load = useCallback(() => {
     setFailed(false);
@@ -129,6 +132,7 @@ export default function AdminAccounts() {
                         </div>
                         <div className="mt-3"><Status a={a} /></div>
                         <Trips a={a} />
+                        <button type="button" onClick={() => setSendTo(a)} className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border-2 border-primary text-sm font-button font-semibold text-primary hover:bg-primary/5"><PaperPlaneTilt size={16} aria-hidden="true" /> Send upcoming trips</button>
                         <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
                           <div><dt className="text-dark-muted">Joined</dt><dd className="font-medium text-dark">{formatDate(a.created_at, { month: 'short' })}</dd></div>
                           <div><dt className="text-dark-muted">Last sign-in</dt><dd className="font-medium text-dark">{ago(a.last_sign_in_at)}</dd></div>
@@ -143,7 +147,7 @@ export default function AdminAccounts() {
                   <div className="hidden overflow-x-auto rounded-lg bg-white shadow-card md:block">
                     <table className="w-full text-left text-sm">
                       <thead className="bg-background-warm/50 text-xs uppercase tracking-wide text-dark-muted">
-                        <tr><th className="px-4 py-3">Customer</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Joined</th><th className="px-4 py-3">Last sign-in</th><th className="px-4 py-3">Via</th><th className="px-4 py-3 text-right">Paid so far</th></tr>
+                        <tr><th className="px-4 py-3">Customer</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Joined</th><th className="px-4 py-3">Last sign-in</th><th className="px-4 py-3">Via</th><th className="px-4 py-3 text-right">Paid so far</th><th className="px-4 py-3"><span className="sr-only">Actions</span></th></tr>
                       </thead>
                       <tbody className="divide-y divide-background-warm">
                         {shown.map((a) => (
@@ -154,6 +158,7 @@ export default function AdminAccounts() {
                             <td className="whitespace-nowrap px-4 py-3 text-dark">{ago(a.last_sign_in_at)}</td>
                             <td className="whitespace-nowrap px-4 py-3 text-dark">{providerLabel(a.provider)}</td>
                             <td className="whitespace-nowrap px-4 py-3 text-right font-medium text-dark">{a.booking_count > 0 ? formatPrice(a.amount_paid) : '-'}</td>
+                            <td className="whitespace-nowrap px-4 py-3 text-right"><button type="button" onClick={() => setSendTo(a)} className="inline-flex items-center gap-1.5 rounded-lg border-2 border-primary px-3 py-1.5 text-xs font-button font-semibold text-primary hover:bg-primary/5"><PaperPlaneTilt size={14} aria-hidden="true" /> Send trips</button></td>
                           </tr>
                         ))}
                       </tbody>
@@ -165,6 +170,7 @@ export default function AdminAccounts() {
           </>
         )}
       </div>
+      <SendTripsModal account={sendTo} onClose={() => setSendTo(null)} />
     </AdminLayout>
   );
 }
