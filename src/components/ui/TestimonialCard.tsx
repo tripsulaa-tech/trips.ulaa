@@ -4,7 +4,6 @@ import {
   Star,
 } from '@phosphor-icons/react';
 import type { Testimonial } from '../../types/types-index';
-import { PLACEHOLDER_IMAGE } from '../../utils/utils-index';
 import { siteThumbImgProps } from '../../utils/imageUrls';
 
 interface TestimonialCardProps {
@@ -25,6 +24,38 @@ interface TestimonialCardProps {
 // Reviews longer than this are truncated behind a "Read more" toggle so
 // cards stay a consistent, scannable height in the grid.
 const TRUNCATE_LENGTH = 180;
+
+// Round avatar: the reviewer's photo when there is one, otherwise (or if the
+// photo fails to load) a circle with their initial, so an icon is always visible.
+function TestimonialAvatar({ name, photo }: { name: string; photo?: string }) {
+  const [failed, setFailed] = useState(false);
+  const initial = (name || '?').trim().charAt(0).toUpperCase() || '?';
+  if (!photo || failed) {
+    return (
+      <div
+        aria-hidden="true"
+        className="w-12 h-12 rounded-full flex-shrink-0 flex items-center justify-center bg-primary/10 text-primary font-display font-bold text-lg border-2 border-background-warm"
+      >
+        {initial}
+      </div>
+    );
+  }
+  const { onError, ...imgProps } = siteThumbImgProps(photo);
+  return (
+    <img
+      {...imgProps}
+      onError={e => {
+        // Let the thumbnail -> original retry run first; show the initial only if that also fails.
+        const retried = e.currentTarget.dataset.thumbFallback === '1';
+        onError?.(e);
+        if (!onError || retried) setFailed(true);
+      }}
+      alt={name}
+      loading="lazy" decoding="async"
+      className="w-12 h-12 rounded-full flex-shrink-0 object-cover border-2 border-background-warm"
+    />
+  );
+}
 
 export default function TestimonialCard({ testimonial, index = 0, animateEntrance = true }: TestimonialCardProps) {
   const [expanded, setExpanded] = useState(false);
@@ -77,12 +108,7 @@ export default function TestimonialCard({ testimonial, index = 0, animateEntranc
 
       {/* Author */}
       <div className="flex items-center gap-4">
-        <img
-          {...siteThumbImgProps(testimonial.photo || PLACEHOLDER_IMAGE)}
-          alt={testimonial.name}
-          loading="lazy" decoding="async"
-          className="w-12 h-12 rounded-full object-cover border-2 border-background-warm"
-        />
+        <TestimonialAvatar name={testimonial.name} photo={testimonial.photo} />
         <div>
           <p className="font-semibold text-dark">{testimonial.name}</p>
           {testimonial.destination && (

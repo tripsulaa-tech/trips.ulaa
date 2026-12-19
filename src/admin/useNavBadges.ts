@@ -19,7 +19,7 @@ import { loadSalesEnquiries, salesQueues, waitlistTasks, localDay } from './sale
  *   referrals  admin        Referral claims waiting for a decision
  *              sales        Credits ready to be paid to this salesperson
  */
-export type NavBadges = Partial<Record<'desk' | 'enquiries' | 'waitlist' | 'referrals', number>>;
+export type NavBadges = Partial<Record<'desk' | 'enquiries' | 'waitlist' | 'referrals' | 'changes', number>>;
 
 // Every admin page renders its own sidebar and bottom bar, so they are rebuilt on each page change.
 // The numbers therefore live here, outside React, and each new copy starts from the last known
