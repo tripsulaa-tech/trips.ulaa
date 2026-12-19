@@ -30,7 +30,16 @@ Do these in order. Keep sign-ups OFF until the end.
    two-factor, so a stray sign-up has no staff rights.
 6. Set `VITE_CUSTOMER_LOGIN=true` in your hosting environment variables and redeploy.
 
-## Continue with Google (optional)
+## Google only (default) or Google plus email code
+With `VITE_CUSTOMER_GOOGLE_LOGIN=true`, `/sign-in` shows only **Continue with Google**, so the email steps above
+(custom SMTP, edited templates, email rate limits) are not needed for customers. Set `VITE_CUSTOMER_EMAIL_CODE=true`
+to bring the emailed code back as a second option; do the email steps first. With Google sign-in off, the email code
+stays on automatically so the page is never empty.
+
+Note: the sign-in endpoints on Supabase are project-wide, so email sign-in cannot be blocked at Supabase without also
+blocking Google sign-ups and the staff login. The page simply doesn't offer it; accounts are still verified by email.
+
+## Continue with Google
 The button appears on `/sign-in` only when both `VITE_CUSTOMER_LOGIN=true` and
 `VITE_CUSTOMER_GOOGLE_LOGIN=true`. Set it up in this order, and only then switch the flag on:
 

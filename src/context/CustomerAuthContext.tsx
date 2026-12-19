@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { getCustomerSupabase } from '../services/customerSupabase';
-import { CUSTOMER_LOGIN_ENABLED, CUSTOMER_GOOGLE_LOGIN_ENABLED } from '../constants/features';
+import { CUSTOMER_LOGIN_ENABLED, CUSTOMER_GOOGLE_LOGIN_ENABLED, CUSTOMER_EMAIL_CODE_ENABLED } from '../constants/features';
 import { safeNextPath } from '../utils/safeNextPath';
 import { SIGN_IN_NEXT_KEY } from './signInNext';
 import {
@@ -24,7 +24,9 @@ function messageFor(error: { code?: string; message?: string }): string {
       return 'That code is wrong or has expired. Ask for a new one.';
     case 'provider_disabled':
     case 'oauth_provider_not_supported':
-      return 'Google sign-in is not available right now. Please use an email code instead.';
+      return CUSTOMER_EMAIL_CODE_ENABLED
+        ? 'Google sign-in is not available right now. Please use an email code instead.'
+        : "Google sign-in isn't available right now. Please try again later, or message us on WhatsApp.";
     case 'validation_failed':
     case 'email_address_invalid':
       return 'Please enter a valid email address.';
@@ -55,6 +57,7 @@ function LiveCustomerAuth({ children }: { children: ReactNode }) {
   }, []);
 
   const sendCode = useCallback(async (email: string): Promise<CustomerAuthResult> => {
+    if (!CUSTOMER_EMAIL_CODE_ENABLED) return { ok: false, message: SIGN_IN_NOT_OPEN };
     const { error } = await getCustomerSupabase().auth.signInWithOtp({
       email: normalise(email),
       options: { shouldCreateUser: true },
@@ -63,6 +66,7 @@ function LiveCustomerAuth({ children }: { children: ReactNode }) {
   }, []);
 
   const verifyCode = useCallback(async (email: string, code: string): Promise<CustomerAuthResult> => {
+    if (!CUSTOMER_EMAIL_CODE_ENABLED) return { ok: false, message: SIGN_IN_NOT_OPEN };
     const { error } = await getCustomerSupabase().auth.verifyOtp({
       email: normalise(email),
       token: code.replace(/\s+/g, ''),

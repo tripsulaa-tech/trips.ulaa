@@ -12,3 +12,12 @@ export const CUSTOMER_LOGIN_ENABLED = import.meta.env.VITE_CUSTOMER_LOGIN === 't
  */
 export const CUSTOMER_GOOGLE_LOGIN_ENABLED =
   CUSTOMER_LOGIN_ENABLED && import.meta.env.VITE_CUSTOMER_GOOGLE_LOGIN === 'true';
+
+/**
+ * The emailed sign-in code. When Google sign-in is on, customers use Google only, unless
+ * VITE_CUSTOMER_EMAIL_CODE=true brings the email code back as a second option. When Google sign-in is
+ * off, the email code stays on so the sign-in page is never empty.
+ */
+export const CUSTOMER_EMAIL_CODE_ENABLED =
+  CUSTOMER_LOGIN_ENABLED &&
+  (!CUSTOMER_GOOGLE_LOGIN_ENABLED || import.meta.env.VITE_CUSTOMER_EMAIL_CODE === 'true');

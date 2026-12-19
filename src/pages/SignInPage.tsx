@@ -6,7 +6,7 @@ import { useCustomerAuth } from '../context/useCustomerAuth';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { pageTitle } from '../constants/site';
 import { safeNextPath } from '../utils/safeNextPath';
-import { CUSTOMER_GOOGLE_LOGIN_ENABLED } from '../constants/features';
+import { CUSTOMER_EMAIL_CODE_ENABLED, CUSTOMER_GOOGLE_LOGIN_ENABLED } from '../constants/features';
 import { SIGN_IN_NEXT_KEY } from '../context/signInNext';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -14,7 +14,9 @@ const RESEND_SECONDS = 60;
 const inputClass =
   'w-full px-4 py-3 rounded-md border-2 border-background-warm bg-background font-body text-dark placeholder-dark-muted/75 transition-all duration-200 outline-none focus:border-primary focus:bg-white';
 
-const GOOGLE_FAILED = "Google sign-in didn't complete. Please try again, or use an email code instead.";
+const GOOGLE_FAILED = CUSTOMER_EMAIL_CODE_ENABLED
+  ? "Google sign-in didn't complete. Please try again, or use an email code instead."
+  : "Google sign-in didn't complete. Please try again.";
 
 function readStoredNext(): string | null {
   try { return sessionStorage.getItem(SIGN_IN_NEXT_KEY); } catch { return null; }
@@ -40,7 +42,7 @@ function GoogleMark() {
   );
 }
 
-/** Sign in with an emailed one-time code, or with Google. No password to remember; the same screen creates the account the first time. */
+/** Sign in with Google (the default), plus an emailed one-time code when VITE_CUSTOMER_EMAIL_CODE=true. No password to remember; the same screen creates the account the first time. */
 export default function SignInPage() {
   usePageMeta({
     title: pageTitle('Sign in'),
@@ -128,12 +130,28 @@ export default function SignInPage() {
         <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-warm sm:p-8">
           <h1 className="font-display text-2xl font-bold text-dark sm:text-3xl">Sign in</h1>
           <p className="mt-2 text-sm text-dark-muted">
-            {step === 'email'
-              ? "We'll email you a code. No password needed. Use the same email you booked with to see your trips."
-              : `We sent a code to ${email.trim()}. It can take a minute to arrive; check your spam folder too.`}
+            {!CUSTOMER_EMAIL_CODE_ENABLED
+              ? 'Sign in with your Google account. New here? Your account is created the first time you sign in. Use the Google account with the same email you booked with to see your trips.'
+              : step === 'email'
+                ? "We'll email you a code. No password needed. Use the same email you booked with to see your trips."
+                : `We sent a code to ${email.trim()}. It can take a minute to arrive; check your spam folder too.`}
           </p>
 
-          {step === 'email' ? (
+          {!CUSTOMER_EMAIL_CODE_ENABLED ? (
+            <div className="mt-6 space-y-4">
+              {error && <p id="signin-error" role="alert" className="text-sm text-danger-fg">{error}</p>}
+              <button
+                type="button"
+                onClick={() => { void continueWithGoogle(); }}
+                disabled={googleBusy}
+                aria-busy={googleBusy || undefined}
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-3 rounded-md border-2 border-background-warm bg-white px-4 py-2.5 font-button text-base font-semibold text-dark shadow-warm transition-colors hover:bg-background disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <GoogleMark />
+                {googleBusy ? 'Opening Google…' : 'Continue with Google'}
+              </button>
+            </div>
+          ) : step === 'email' ? (
             <form onSubmit={requestCode} className="mt-6 space-y-4" noValidate>
               <div>
                 <label htmlFor="signin-email" className="mb-1.5 block text-sm font-medium text-dark">Email</label>
