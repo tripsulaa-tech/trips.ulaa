@@ -117,6 +117,12 @@ export function balanceMessage(b: MyBooking): string {
   return `Hi! I'd like to pay the balance of ${money(balanceOf(b))} for ${b.trip_title ?? 'my trip'}${b.booking_id ? ` (booking ${b.booking_id})` : ''}.`;
 }
 
+/** Name shown in the greeting: the name on the newest booking (so an approved change shows up), else the name
+ *  saved on the account, else the part of the email before the "@" (never the whole address). */
+export function greetingName(people: Person[], profile: MyProfile, email: string | undefined): string {
+  return people[0]?.full_name?.trim() || profile.data.contact?.name?.trim() || (email ? email.split('@')[0] : '') || 'Traveller';
+}
+
 export const initialsOf = (name: string) =>
   name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? '').join('') || '?';
 

@@ -8,7 +8,7 @@ import { formatDate, getWhatsAppLink } from '../../utils/utils-index';
 import type { MyBooking, MyWaitlistSpot } from '../../services/api/myBookings';
 import {
   COUNTED_TABS, EMPTY_COPY, TAB_LABEL, TAB_ORDER, balanceOf, dateLine, isActiveUpcoming, isCancelled, isInFuture,
-  isListTab, isOverdue, isPast, money, statusOf, type Tab, type ViewProps,
+  greetingName, isListTab, isOverdue, isPast, money, statusOf, type Tab, type ViewProps,
 } from './helpers';
 import {
   DownloadButtons, DueAlert, EmptyTab, LoadingRows, NothingAtAll, PayBalanceButton,
@@ -131,7 +131,7 @@ function WaitlistCard({ w, onOpen }: { w: MyWaitlistSpot; onOpen: () => void }) 
 
 export default function DesktopView(p: ViewProps) {
   const { user, data, failed, tab } = p;
-  const name = p.people[0]?.full_name ?? user.email ?? 'Traveller';
+  const name = greetingName(p.people, p.profile, user.email);
 
   return (
     <section className="bg-background px-8 pb-20 pt-32 xl:px-12">

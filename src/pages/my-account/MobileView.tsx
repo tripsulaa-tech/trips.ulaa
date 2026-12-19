@@ -10,7 +10,7 @@ import { formatDate, getWhatsAppLink } from '../../utils/utils-index';
 import type { MyBooking, MyWaitlistSpot } from '../../services/api/myBookings';
 import {
   EMPTY_COPY, TAB_LABEL, balanceOf, dateLine, isActiveUpcoming, isCancelled, isInFuture,
-  isListTab, isOverdue, isPast, money, statusOf, type Tab, type ViewProps,
+  greetingName, isListTab, isOverdue, isPast, money, statusOf, type Tab, type ViewProps,
 } from './helpers';
 import {
   DownloadButtons, DueAlert, EmptyTab, LoadingRows, NothingAtAll, PayBalanceButton,
@@ -205,7 +205,7 @@ function Stat({ label, value }: { label: string; value: string | number }) {
 
 export default function MobileView(p: ViewProps) {
   const { user, data, failed, tab } = p;
-  const name = p.people[0]?.full_name ?? user.email ?? 'Traveller';
+  const name = greetingName(p.people, p.profile, user.email);
   const swipe = useSwipeTabs(tab, p.setTab);
   const [quick, setQuick] = useState<MyBooking | null>(null);
 
