@@ -41,6 +41,7 @@ import { useIsDesktop } from './trip-detail/tripDetailUtils';
 
 import { pageTitle } from '../constants/site';
 import { readRebookPrefill } from '../utils/rebookPrefill';
+import { useAccountPrefill } from '../hooks/useAccountPrefill';
 export default function TripDetailPage() {
   const { slug, id: previewId } = useParams<{ slug: string; id: string }>();
   // Admin "Preview page" route (/admin/trips/:id/preview): renders the real
@@ -62,7 +63,14 @@ export default function TripDetailPage() {
   // here (not inside BookingForm) so it survives the modal being closed
   // and reopened without a submission — see BookingForm's initialDraft /
   // onDraftChange props and isBookingDraftDirty.
-  const [bookingDraft, setBookingDraft] = useState<BookingFormDraft | null>(() => readRebookPrefill());
+  // Details picked on the account page ("Book a trip" for a saved traveller) win; otherwise a signed-in
+  // customer's own saved details fill the form. Either way they only seed it: everything stays editable.
+  const [rebookPrefill] = useState<BookingFormDraft | null>(() => readRebookPrefill());
+  const accountPrefill = useAccountPrefill();
+  const [bookingDraft, setBookingDraft] = useState<BookingFormDraft | null>(rebookPrefill);
+  useEffect(() => {
+    if (accountPrefill) setBookingDraft((d) => d ?? accountPrefill);
+  }, [accountPrefill]);
   const [activeSection, setActiveSection] = useState('highlights');
   const [calendarMenuOpen, setCalendarMenuOpen] = useState(false);
   const accommodationCarouselRef = useRef<PagedCarouselHandle>(null);
@@ -627,6 +635,7 @@ export default function TripDetailPage() {
             isOpen={bookingOpen}
             onClose={() => setBookingOpen(false)}
             bookingDraft={bookingDraft}
+            draftBaseline={rebookPrefill ?? accountPrefill}
             onDraftChange={setBookingDraft}
             initialPackageId={preselectedPackageId}
           />

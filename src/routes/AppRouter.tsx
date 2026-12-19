@@ -146,6 +146,8 @@ const AdminTripFinance = lazy(() => import('../admin/AdminTripFinance'));
 const AdminEnquiries = lazy(() => import('../admin/enquiries/AdminEnquiries'));
 const AdminEnquiryDetail = lazy(() => import('../admin/enquiries/AdminEnquiryDetail'));
 const AdminTravellers = lazy(() => import('../admin/travellers/AdminTravellers'));
+const AdminAccounts = lazy(() => import('../admin/accounts/AdminAccounts'));
+const AdminChangeRequests = lazy(() => import('../admin/accounts/AdminChangeRequests'));
 const AdminWaitlist = lazy(() => import('../admin/AdminWaitlist'));
 const AdminReports = lazy(() => import('../admin/AdminReports'));
 const AdminAbout = lazy(() => import('../admin/AdminAbout'));
@@ -276,6 +278,12 @@ export default function AppRouter() {
             } />
             <Route path="/admin/travellers" element={
               <ProtectedRoute><AdminTravellers /></ProtectedRoute>
+            } />
+            <Route path="/admin/accounts" element={
+              <ProtectedRoute><AdminAccounts /></ProtectedRoute>
+            } />
+            <Route path="/admin/change-requests" element={
+              <ProtectedRoute><AdminChangeRequests /></ProtectedRoute>
             } />
             <Route path="/admin/salespeople" element={
               <ProtectedRoute><AdminSalespeople /></ProtectedRoute>

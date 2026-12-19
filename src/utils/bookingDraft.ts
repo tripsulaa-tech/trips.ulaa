@@ -13,15 +13,19 @@ export const MAX_GROUP_SIZE = 15;
 // form. Used by the page hosting the booking modal (TripDetailPage) to
 // decide whether closing it (backdrop click, Escape, the X button) needs
 // a confirmation step first.
-export function isBookingDraftDirty(draft?: BookingFormDraft | null): boolean {
+// `baseline` is a draft the page filled in itself (a signed-in customer's saved details): fields still
+// equal to it are not the visitor's own typing, so they don't count as something worth warning about.
+export function isBookingDraftDirty(draft?: BookingFormDraft | null, baseline?: BookingFormDraft | null): boolean {
   if (!draft) return false;
+  const changed = (k: 'full_name' | 'age' | 'phone' | 'email' | 'city' | 'emergency_contact') =>
+    draft[k].trim() !== (baseline?.[k] ?? '').trim();
   return (
-    draft.full_name.trim() !== '' ||
-    draft.age.trim() !== '' ||
-    draft.phone.trim() !== '' ||
-    draft.email.trim() !== '' ||
-    draft.city.trim() !== '' ||
-    draft.emergency_contact.trim() !== '' ||
+    changed('full_name') ||
+    changed('age') ||
+    changed('phone') ||
+    changed('email') ||
+    changed('city') ||
+    changed('emergency_contact') ||
     draft.message.trim() !== '' ||
     draft.terms_accepted ||
     draft.foodPreference !== null ||

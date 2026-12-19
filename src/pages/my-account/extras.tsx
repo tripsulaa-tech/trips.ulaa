@@ -140,13 +140,15 @@ export function DocsChecklist({ b, profile, updateProfile }: {
           const on = ticked.includes(item.id);
           return (
             <li key={item.id}>
-              <label className="flex cursor-pointer items-start gap-3 px-3 py-2.5">
-                <input type="checkbox" checked={on} onChange={() => { void toggle(item.id); }} className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-primary,#c2410c)]" />
+              <button type="button" role="checkbox" aria-checked={on} onClick={() => { void toggle(item.id); }} className="flex w-full items-start gap-3 px-3 py-3 text-left active:bg-background-warm/60">
+                <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${on ? 'border-primary bg-primary text-white' : 'border-dark-muted/40 bg-white'}`} aria-hidden="true">
+                  {on && <Check size={14} weight="bold" />}
+                </span>
                 <span className="min-w-0">
                   <span className={`block text-sm font-medium ${on ? 'text-dark-muted line-through' : 'text-dark'}`}>{item.label}</span>
                   <span className="block text-xs text-dark-muted">{item.hint}</span>
                 </span>
-              </label>
+              </button>
             </li>
           );
         })}

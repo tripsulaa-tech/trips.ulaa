@@ -25,6 +25,8 @@ import {
   GameController,
   Key,
   UserPlus,
+  UserCircle,
+  PencilSimpleLine,
 } from '@phosphor-icons/react';
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { useAuth } from '../context/useAuth';
@@ -66,6 +68,8 @@ const NAV_ITEM_DEFS: Record<string, AdminNavItemDef> = {
   Enquiries: { to: '/admin/enquiries', icon: MessageCircle },
   Waitlist: { to: '/admin/waitlist', icon: ListChecks },
   Travellers: { to: '/admin/travellers', icon: AddressBook },
+  Accounts: { to: '/admin/accounts', icon: UserCircle },
+  'Change Requests': { to: '/admin/change-requests', icon: PencilSimpleLine },
   Reports: { to: '/admin/reports', icon: BarChart3 },
   Salespeople: { to: '/admin/salespeople', icon: UserPlus },
   'Referral Payouts': { to: '/admin/referrals', icon: Coins },
@@ -91,7 +95,7 @@ const DEFAULT_TOP_ITEMS = ['Dashboard'];
 // its branding (touched least often, so it sits last).
 const NAV_GROUPS: NavGroupDef[] = [
   { id: 'trips', label: 'Trips', items: ['Upcoming Trips', 'Completed Trips', 'Trip Leaders', 'Travel Cards'] },
-  { id: 'customers', label: 'Customers', items: ['Enquiries', 'Waitlist', 'Travellers'] },
+  { id: 'customers', label: 'Customers', items: ['Enquiries', 'Waitlist', 'Travellers', 'Accounts', 'Change Requests'] },
   { id: 'business', label: 'Business', items: ['Trip Finance', 'Reports', 'Salespeople', 'Referral Payouts'] },
   { id: 'website', label: 'Website', items: ['Home Page', 'About Page', 'Games', 'Logo Studio'] },
 ];

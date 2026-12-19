@@ -33,11 +33,16 @@ export function readRebookPrefill(): BookingFormDraft | null {
     if (!raw) return null;
     const { at, p } = JSON.parse(raw) as { at: number; p: Record<string, string> };
     if (!at || Date.now() - at > TTL_MS) { sessionStorage.removeItem(KEY); return null; }
-    return {
-      bookingMode: 'solo', groupSize: MIN_GROUP_SIZE, groupVegCount: MIN_GROUP_SIZE, foodPreference: null,
-      packageId: null, groupPackageCounts: {},
-      full_name: p.full_name ?? '', age: p.age ?? '', phone: p.phone ?? '', email: p.email ?? '',
-      city: p.city ?? '', emergency_contact: p.emergency_contact ?? '', message: '', terms_accepted: false,
-    };
+    return draftFromPerson(p);
   } catch { return null; }
+}
+
+/** A booking-form draft holding only a person's contact details. Food choice is left empty on purpose: it changes trip to trip. */
+export function draftFromPerson(p: { full_name?: string | null; age?: string | number | null; phone?: string | null; email?: string | null; city?: string | null; emergency_contact?: string | null }): BookingFormDraft {
+  return {
+    bookingMode: 'solo', groupSize: MIN_GROUP_SIZE, groupVegCount: MIN_GROUP_SIZE, foodPreference: null,
+    packageId: null, groupPackageCounts: {},
+    full_name: p.full_name ?? '', age: p.age == null ? '' : String(p.age), phone: p.phone ?? '', email: p.email ?? '',
+    city: p.city ?? '', emergency_contact: p.emergency_contact ?? '', message: '', terms_accepted: false,
+  };
 }

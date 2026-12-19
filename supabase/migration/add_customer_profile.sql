@@ -151,7 +151,7 @@ begin
   insert into public.notifications (type, title, body, link)
   values ('enquiry', 'Customer change request',
           coalesce(v_name, 'A customer') || ' (' || coalesce(v_booking, 'booking') || ') asked to change ' || p_field,
-          '/admin/enquiries');
+          '/admin/change-requests');
   return true;
 end;
 $function$;

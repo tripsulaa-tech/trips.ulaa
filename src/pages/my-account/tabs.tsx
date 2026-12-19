@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Camera, FileArrowDown, Gift, PencilSimple, ShareNetwork, Trash, UserPlus } from '@phosphor-icons/react';
 import Button from '../../components/ui/Button';
+import AppSelect from '../../components/ui/AppSelect';
 import { useToast } from '../../components/ui/useToast';
 import { WHATSAPP_NUMBER } from '../../constants/site';
 import { formatDate, getWhatsAppLink } from '../../utils/utils-index';
@@ -192,7 +193,7 @@ function TravellersTab({ people, profile, updateProfile }: Pick<ViewProps, 'peop
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-dark-muted">Save the people you travel with. Tap “Book a trip” and their details fill in the booking form for you.</p>
+      <p className="text-sm text-dark-muted">Booking for family or friends? Save them once here. Tap “Book a trip” and their name and contact details fill in the booking form. Food choice is asked per trip.</p>
       {people.length + saved.length === 0 ? <EmptyTab text="No saved travellers yet." /> : (
         <ul className="divide-y divide-background-warm overflow-hidden rounded-xl bg-white shadow-card">
           {people.map((p) => row(p.key, p.full_name, `From your bookings${p.city ? ` · ${p.city}` : ''}`, () => bookWith(p)))}
@@ -204,7 +205,7 @@ function TravellersTab({ people, profile, updateProfile }: Pick<ViewProps, 'peop
           )))}
         </ul>
       )}
-      <Button variant="outline" size="md" onClick={() => setEditing('new')}><UserPlus size={18} aria-hidden="true" /> Add a traveller</Button>
+      <Button variant="outline" size="md" onClick={() => setEditing('new')}><UserPlus size={18} aria-hidden="true" /> Add family or a friend</Button>
       {editing && <TravellerForm initial={editing === 'new' ? null : editing} onSave={save} onClose={() => setEditing(null)} />}
     </div>
   );
@@ -305,14 +306,14 @@ function RequestChangeSheet({ bookings, onClose }: { bookings: MyBooking[]; onCl
         <div className="space-y-3 pb-2">
           <p className="text-sm text-dark-muted">For your safety, our team checks and applies changes to a booking. We'll confirm once it's done.</p>
           <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">Booking</span>
-            <select className={inputClass} value={enquiryId} onChange={(e) => setEnquiryId(e.target.value)}>
+            <AppSelect className="w-full" aria-label="Booking" value={enquiryId} onChange={(e) => setEnquiryId(e.target.value)}>
               {options.map((b) => <option key={b.id} value={b.id}>{b.trip_title ?? 'Ulaa trip'}{b.booking_id ? ` · ${b.booking_id}` : ''} · {b.full_name}</option>)}
-            </select>
+            </AppSelect>
           </label>
           <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">What should change?</span>
-            <select className={inputClass} value={field} onChange={(e) => setField(e.target.value as ChangeField)}>
+            <AppSelect className="w-full" aria-label="What should change" value={field} onChange={(e) => setField(e.target.value as ChangeField)}>
               {(Object.keys(FIELD_LABEL) as ChangeField[]).map((f) => <option key={f} value={f}>{FIELD_LABEL[f]}</option>)}
-            </select>
+            </AppSelect>
           </label>
           <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">New value</span>
             <input className={inputClass} value={value} onChange={(e) => setValue(e.target.value)} maxLength={300} />
@@ -374,9 +375,9 @@ function ProfileTab(p: ViewProps) {
           <Switch on={notify.offers} onChange={(v) => { void setNotify({ offers: v }); }} label="Offers and new trips" />
         </div>
         <label className="mt-3 block"><span className="mb-1 block text-xs font-semibold text-dark-muted">Reach me on</span>
-          <select className={inputClass} value={notify.channel} onChange={(e) => { void setNotify({ channel: e.target.value as NotifyPrefs['channel'] }); }}>
+          <AppSelect className="w-full" aria-label="Reach me on" value={notify.channel} onChange={(e) => { void setNotify({ channel: e.target.value as NotifyPrefs['channel'] }); }}>
             <option value="whatsapp">WhatsApp</option><option value="email">Email</option><option value="both">WhatsApp and email</option>
-          </select>
+          </AppSelect>
         </label>
       </Card>
 

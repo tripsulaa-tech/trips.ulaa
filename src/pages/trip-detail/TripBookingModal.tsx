@@ -16,6 +16,8 @@ interface TripBookingModalProps {
   isOpen: boolean;
   onClose: () => void;
   bookingDraft: BookingFormDraft | null;
+  /** Details the page pre-filled for a signed-in customer; untouched, they don't trigger the close warning. */
+  draftBaseline?: BookingFormDraft | null;
   onDraftChange: (draft: BookingFormDraft | null) => void;
   // Package the visitor tapped on the trip page's package cards, if any.
   initialPackageId?: string | null;
@@ -32,6 +34,7 @@ export default function TripBookingModal({
   isOpen,
   onClose,
   bookingDraft,
+  draftBaseline,
   onDraftChange,
   initialPackageId,
 }: TripBookingModalProps) {
@@ -45,7 +48,7 @@ export default function TripBookingModal({
     // lose. The draft itself is kept either way (see bookingDraft/
     // onDraftChange below), so even a deliberate close doesn't lose what
     // was typed — reopening the form brings it right back.
-    if (isBookingDraftDirty(bookingDraft)) {
+    if (isBookingDraftDirty(bookingDraft, draftBaseline)) {
       const ok = await confirm({
         title: 'Close without submitting?',
         message: "You've entered some details for this booking. If you close now they won't be submitted - but we'll keep them ready for you if you come back to this form.",
