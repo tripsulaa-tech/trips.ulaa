@@ -8,8 +8,12 @@ no `/sign-in` or `/me` page, and no customer client is created. Nothing changes 
   browser key (`ulaa-customer-auth`). Staff keep using the existing client, so the two can never see or
   overwrite each other's login, and `AuthContext` never sees (or signs out) a customer.
 - `/sign-in`: enter email, receive a code, type it in. The first sign-in creates the account.
-- `/me`: for now only shows who is signed in. Trips, bookings and payments come in the next steps
-  (a `my_bookings()` database function that returns only that person's rows).
+- `/me`: shows the signed-in customer's upcoming trips, waitlist spots, past trips (with album links) and
+  cancelled bookings, each with payment status and payment history. Data comes from the `my_bookings()`
+  database function (`supabase/migration/add_my_bookings.sql`), which finds the person from the login itself
+  and returns only rows whose email matches their verified account email. Run that migration once in the
+  Supabase SQL Editor before turning customer login on; without it `/me` shows a "couldn't load" message.
+  Bookings are matched by email, so a customer must sign in with the email they booked with.
 - A customer's login role is the same Postgres role as staff, but every staff permission checks the
   `admins` list (and two-factor for admins), which customers are never on. Step 1 verified this.
 
