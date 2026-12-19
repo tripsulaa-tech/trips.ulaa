@@ -31,6 +31,8 @@ import TripDetailsSection from './trip-detail/TripDetailsSection';
 import TripFaqCancellationSection from './trip-detail/TripFaqCancellationSection';
 import TripStickyBookingBar from './trip-detail/TripStickyBookingBar';
 import TripEndBanner from './trip-detail/TripEndBanner';
+import TripPhaseBanner from './trip-detail/TripPhaseBanner';
+import { tripPhase, isBookingClosed } from '../utils/tripPhase';
 import TripBookingModal from './trip-detail/TripBookingModal';
 import TripSpecialOfferPopup from './trip-detail/TripSpecialOfferPopup';
 import TripEarlyBirdPopup from './trip-detail/TripEarlyBirdPopup';
@@ -313,13 +315,18 @@ export default function TripDetailPage() {
     { ...PUBLIC_LIVE, enabled: !loading && !!trip },
   );
 
+  // Once the trip reaches its start date it can't be booked: every booking button turns into
+  // "See Upcoming Trips" and the booking popups and modal are not shown.
+  const phase = trip ? tripPhase(trip) : null;
+  const bookingClosed = !!phase && isBookingClosed(phase);
+
   // Deep-link support for "?book=1" (e.g. the downloaded itinerary PDF's
   // "Pack Your Bags" link) — opens the booking modal automatically once
   // the trip has loaded, instead of requiring the visitor to find the CTA.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- opening the booking modal in response to a "?book=1" deep link, not syncing an external system
-    if (trip && !isPreview && searchParams.get('book') === '1') setBookingOpen(true);
-  }, [trip, searchParams, isPreview]);
+    if (trip && !isPreview && !bookingClosed && searchParams.get('book') === '1') setBookingOpen(true);
+  }, [trip, searchParams, isPreview, bookingClosed]);
 
   // Highlight the quick-jump tab for whichever section is currently in view.
   useEffect(() => {
@@ -361,8 +368,8 @@ export default function TripDetailPage() {
   // Package card the visitor tapped (null = opened via a plain Book button).
   const [preselectedPackageId, setPreselectedPackageId] = useState<string | null>(null);
   // Preview is look-only: booking buttons do nothing so no real enquiry can be made.
-  const openBooking = () => { if (isPreview) return; setPreselectedPackageId(null); setBookingOpen(true); };
-  const choosePackage = (packageId: string) => { if (isPreview) return; setPreselectedPackageId(packageId); setBookingOpen(true); };
+  const openBooking = () => { if (isPreview) return; if (bookingClosed) { navigate('/trips'); return; } setPreselectedPackageId(null); setBookingOpen(true); };
+  const choosePackage = (packageId: string) => { if (isPreview) return; if (bookingClosed) { navigate('/trips'); return; } setPreselectedPackageId(packageId); setBookingOpen(true); };
 
   if (loading) {
     return (
@@ -417,8 +424,10 @@ export default function TripDetailPage() {
   }
 
   const remaining = publicSeatsLeft(trip.total_seats, trip.seats_booked, trip.waitlist_reserved || 0);
-  const isFull = remaining === 0;
-  const isAlmostFull = remaining > 0 && remaining <= 5;
+  // Seat scarcity means nothing once booking is closed.
+  const isFull = !bookingClosed && remaining === 0;
+  const isAlmostFull = !bookingClosed && remaining > 0 && remaining <= 5;
+  const shownLabels = bookingClosed ? { ...buttonLabels, primaryCta: 'See Upcoming Trips', waitlistCta: 'See Upcoming Trips' } : buttonLabels;
   // Headline price = the first package's (Basic) price when the trip has
   // packages; Premium etc. show in "Choose Your Package" and the booking form.
   const pricedTrip = withBasicPricing(trip);
@@ -443,7 +452,7 @@ export default function TripDetailPage() {
       {previewBanner}
       <TripHero
         trip={trip}
-        buttonLabels={buttonLabels}
+        buttonLabels={shownLabels}
         isFull={isFull}
         isAlmostFull={isAlmostFull}
         isEarlyBird={isEarlyBird}
@@ -453,6 +462,8 @@ export default function TripDetailPage() {
         setDescriptionExpanded={setDescriptionExpanded}
         onBook={openBooking}
       />
+
+      {phase && <TripPhaseBanner phase={phase} />}
 
       <TripQuickNav
         trip={trip}
@@ -479,7 +490,7 @@ export default function TripDetailPage() {
             startDate={trip.start_date}
             destination={trip.destination}
             totalSeats={trip.total_seats}
-            ctaLabel={isFull ? buttonLabels.waitlistCta : buttonLabels.primaryCta}
+            ctaLabel={isFull ? shownLabels.waitlistCta : shownLabels.primaryCta}
             onCtaClick={openBooking}
             isAlmostFull={isAlmostFull}
             isFull={isFull}
@@ -536,7 +547,7 @@ export default function TripDetailPage() {
 
           <TripPackagesSection
             trip={trip}
-            buttonLabels={buttonLabels}
+            buttonLabels={shownLabels}
             onChoose={choosePackage}
           />
 
@@ -554,7 +565,7 @@ export default function TripDetailPage() {
 
           <TripConfidenceBookingSection
             trip={pricedTrip}
-            buttonLabels={buttonLabels}
+            buttonLabels={shownLabels}
             confidenceItems={trip.confidence_items}
             activeConfidenceItems={activeConfidenceItems}
             setActiveConfidenceItems={setActiveConfidenceItems}
@@ -586,51 +597,57 @@ export default function TripDetailPage() {
         </div>
       </div>
 
-      <TripStickyBookingBar
-        trip={pricedTrip}
-        buttonLabels={buttonLabels}
-        activePrice={activePrice}
-        strikeThroughPrice={strikeThroughPrice}
-        isEarlyBird={isEarlyBird}
-        isSpecialOffer={isSpecialOffer}
-        isFull={isFull}
-        isAlmostFull={isAlmostFull}
-        remaining={remaining}
-        onBook={openBooking}
-      />
+      {!bookingClosed && (
+        <TripStickyBookingBar
+          trip={pricedTrip}
+          buttonLabels={shownLabels}
+          activePrice={activePrice}
+          strikeThroughPrice={strikeThroughPrice}
+          isEarlyBird={isEarlyBird}
+          isSpecialOffer={isSpecialOffer}
+          isFull={isFull}
+          isAlmostFull={isAlmostFull}
+          remaining={remaining}
+          onBook={openBooking}
+        />
+      )}
 
       {trip.end_banner && (
         <TripEndBanner endBanner={trip.end_banner} onBook={openBooking} />
       )}
 
-      <TripBookingModal
-        trip={trip}
-        buttonLabels={buttonLabels}
-        isFull={isFull}
-        remaining={remaining}
-        isOpen={bookingOpen}
-        onClose={() => setBookingOpen(false)}
-        bookingDraft={bookingDraft}
-        onDraftChange={setBookingDraft}
-        initialPackageId={preselectedPackageId}
-      />
+      {!bookingClosed && (
+        <>
+          <TripBookingModal
+            trip={trip}
+            buttonLabels={shownLabels}
+            isFull={isFull}
+            remaining={remaining}
+            isOpen={bookingOpen}
+            onClose={() => setBookingOpen(false)}
+            bookingDraft={bookingDraft}
+            onDraftChange={setBookingDraft}
+            initialPackageId={preselectedPackageId}
+          />
 
-      <TripSpecialOfferPopup
-        trip={pricedTrip}
-        isSpecialOffer={isSpecialOffer}
-        activePrice={activePrice}
-        strikeThroughPrice={strikeThroughPrice}
-        isAlmostFull={isAlmostFull}
-        remaining={remaining}
-        onBook={openBooking}
-      />
+          <TripSpecialOfferPopup
+            trip={pricedTrip}
+            isSpecialOffer={isSpecialOffer}
+            activePrice={activePrice}
+            strikeThroughPrice={strikeThroughPrice}
+            isAlmostFull={isAlmostFull}
+            remaining={remaining}
+            onBook={openBooking}
+          />
 
-      <TripEarlyBirdPopup
-        trip={trip}
-        remaining={remaining}
-        enabled={!isPreview && !bookingOpen && searchParams.get('book') !== '1'}
-        onBook={openBooking}
-      />
+          <TripEarlyBirdPopup
+            trip={trip}
+            remaining={remaining}
+            enabled={!isPreview && !bookingOpen && searchParams.get('book') !== '1'}
+            onBook={openBooking}
+          />
+        </>
+      )}
     </Layout>
   );
 }

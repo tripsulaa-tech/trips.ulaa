@@ -155,6 +155,11 @@ export default function Footer() {
           <p className="mt-2 text-xs text-cream/50">
             © {year} {SITE_SHORT_NAME} · <a href={SITE_ORIGIN} className="hover:text-secondary transition-colors">{SITE_HOST}</a> · All rights reserved.
           </p>
+          <p className="mt-2 text-xs text-cream/50">
+            <Link to="/privacy" className="hover:text-secondary transition-colors">Privacy Policy</Link>
+            {' · '}
+            <Link to="/terms" className="hover:text-secondary transition-colors">Terms of Service</Link>
+          </p>
         </div>
       </div>
 
@@ -261,6 +266,11 @@ export default function Footer() {
           </span>
           <span className="h-3.5 w-px bg-white/15" />
           <span>© {year} {SITE_SHORT_NAME} · <a href={SITE_ORIGIN} className="hover:text-secondary transition-colors">{SITE_HOST}</a> · All rights reserved.</span>
+          <span className="h-3.5 w-px bg-white/15" />
+          <span className="flex items-center gap-3">
+            <Link to="/privacy" className="hover:text-secondary transition-colors">Privacy Policy</Link>
+            <Link to="/terms" className="hover:text-secondary transition-colors">Terms of Service</Link>
+          </span>
         </div>
       </div>
     </footer>

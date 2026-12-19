@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from '../context/AuthContext';
+import { CustomerAuthProvider } from '../context/CustomerAuthContext';
+import { CUSTOMER_LOGIN_ENABLED } from '../constants/features';
 import { useAuth } from '../context/useAuth';
 import { roleCanOpenPath } from '../context/permissions';
 import { motion } from 'framer-motion';
@@ -114,6 +116,8 @@ function PersistentBottomNav() {
 
 // Public Pages
 const HomePage = lazy(() => import('../pages/HomePage'));
+const SignInPage = lazy(() => import('../pages/SignInPage'));
+const MyAccountPage = lazy(() => import('../pages/MyAccountPage'));
 const UpcomingTripsPage = lazy(() => import('../pages/UpcomingTripsPage'));
 const TripDetailPage = lazy(() => import('../pages/TripDetailPage'));
 const CompletedTripsPage = lazy(() => import('../pages/CompletedTripsPage'));
@@ -121,6 +125,8 @@ const AlbumPage = lazy(() => import('../pages/AlbumPage'));
 const AboutPage = lazy(() => import('../pages/AboutPage'));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 const ContactPage = lazy(() => import('../pages/ContactPage'));
+const PrivacyPage = lazy(() => import('../pages/PrivacyPage'));
+const TermsPage = lazy(() => import('../pages/TermsPage'));
 const GamesPage = lazy(() => import('../pages/GamesPage'));
 const TruthOrDarePlayPage = lazy(() => import('../pages/TruthOrDarePlayPage'));
 const YaaruAvanJoinPage = lazy(() => import('../pages/YaaruAvanJoinPage'));
@@ -203,6 +209,7 @@ export default function AppRouter() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <CustomerAuthProvider>
         <ScrollToTop />
         <BrandingFavicon />
         <InstallAppBanner />
@@ -211,6 +218,12 @@ export default function AppRouter() {
           <Routes>
             {/* Public Routes */}
             <Route path="/" element={<HomePage />} />
+            {/* Customer sign-in: only exists while VITE_CUSTOMER_LOGIN=true */}
+            {CUSTOMER_LOGIN_ENABLED && <Route path="/sign-in" element={<SignInPage />} />}
+            {CUSTOMER_LOGIN_ENABLED && <Route path="/me" element={<MyAccountPage />} />}
+            {/* Legal pages: always public (Google sign-in and customers need these links) */}
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
             <Route path="/trips" element={<UpcomingTripsPage />} />
             <Route path="/trips/:slug" element={<TripDetailPage />} />
             <Route path="/completed-trips" element={<CompletedTripsPage />} />
@@ -296,6 +309,7 @@ export default function AppRouter() {
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
+        </CustomerAuthProvider>
       </AuthProvider>
     </BrowserRouter>
   );

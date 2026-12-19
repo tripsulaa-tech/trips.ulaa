@@ -7,6 +7,8 @@ import {
 } from '@phosphor-icons/react';
 import Button from '../ui/Button';
 import { useAuth } from '../../context/useAuth';
+import { useCustomerAuth } from '../../context/useCustomerAuth';
+import { CUSTOMER_LOGIN_ENABLED } from '../../constants/features';
 import { HEADER_LOGO_SRC } from '../../constants/site';
 
 const navLinks = [
@@ -82,6 +84,7 @@ export default function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { user: customer } = useCustomerAuth();
   const { dark: overDark, scrolled } = useHeaderTheme(location.key);
   // The open mobile menu is a solid white panel, so the bar above it must
   // read as light no matter what is behind it.
@@ -194,7 +197,12 @@ export default function Navbar() {
             ))}
           </div>
 
-          <div className="hidden lg:block">
+          <div className="hidden lg:flex items-center gap-4">
+            {CUSTOMER_LOGIN_ENABLED && (
+              <Link to={customer ? '/me' : '/sign-in'} className="text-sm font-button font-semibold text-dark transition-colors hover:text-primary">
+                {customer ? 'My account' : 'Sign in'}
+              </Link>
+            )}
             <Link to="/trips">
               <Button variant="primary" size="sm">
                 Book Now
@@ -237,6 +245,17 @@ export default function Navbar() {
                   {label}
                 </NavLink>
               ))}
+              {CUSTOMER_LOGIN_ENABLED && (
+                <NavLink
+                  to={customer ? '/me' : '/sign-in'}
+                  className={({ isActive }) => `
+                    block px-4 py-3.5 min-h-[44px] flex items-center rounded-lg font-body font-medium text-base transition-colors
+                    ${isActive ? 'text-primary bg-background-warm' : 'text-dark hover:bg-background-warm hover:text-primary'}
+                  `}
+                >
+                  {customer ? 'My account' : 'Sign in'}
+                </NavLink>
+              )}
               <div className="pt-2">
                 <Link to="/trips" className="block">
                   <Button variant="primary" size="md" fullWidth>

@@ -6,6 +6,7 @@ import {
 } from '@phosphor-icons/react';
 import SectionTitle from '../../components/ui/SectionTitle';
 import TripCard from '../../components/ui/TripCard';
+import OngoingTripsStrip from '../../components/ui/OngoingTripsStrip';
 import { SkeletonGrid } from '../../components/ui/Skeletons';
 import Button from '../../components/ui/Button';
 import PagedCarousel from '../../components/ui/PagedCarousel';
@@ -47,6 +48,8 @@ export default function UpcomingTripsPreview() {
   return (
     <section className="pt-12 pb-6 sm:pt-24 sm:pb-12 px-4 sm:px-6 lg:px-8 bg-background">
       <div className="max-w-[1344px] mx-auto">
+        {/* Trips that have left and are still running (empty when none). The strip has its own side padding, so cancel the section's. */}
+        <OngoingTripsStrip className="-mx-4 sm:-mx-6 lg:-mx-8 mb-8 sm:mb-12" />
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-8 sm:mb-12">
           <SectionTitle
             label="What's Coming"

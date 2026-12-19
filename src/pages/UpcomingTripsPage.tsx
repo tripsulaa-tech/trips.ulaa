@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import Layout from '../components/layout/Layout';
 import TripCard from '../components/ui/TripCard';
 import BrowseShell from '../components/ui/BrowseShell';
+import OngoingTripsStrip from '../components/ui/OngoingTripsStrip';
 import { getUpcomingTrips } from '../services/api';
 import { subscribeToTable } from '../services/realtime';
 import { useScrollRestoration } from '../hooks/useScrollRestoration';
@@ -100,6 +101,7 @@ export default function UpcomingTripsPage() {
           title: 'Upcoming Trips',
           subtitle: "Handpicked adventures to India's most beautiful hidden destinations.",
         }}
+        beforeFilters={<OngoingTripsStrip className="pt-6" />}
         filters={{
           search,
           onSearchChange: setSearch,

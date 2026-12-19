@@ -15,6 +15,7 @@
 export {
   syncStartedTripAlbums,
   getUpcomingTrips,
+  getOngoingTrips,
   getUpcomingTripBySlug,
   getUpcomingTripRedirectSlug,
   renameUpcomingTripSlug,

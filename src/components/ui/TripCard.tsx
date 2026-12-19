@@ -21,6 +21,8 @@ import { getTripHighlightIcon, suggestTripHighlightIcons } from '../../constants
 import type { TripHighlightIconType } from '../../constants/tripHighlightIcons';
 import Button from './Button';
 import TripCardCover from './TripCardCover';
+import TripPhaseBadge from './TripPhaseBadge';
+import { tripPhase, isBookingClosed } from '../../utils/tripPhase';
 import { getEarlyBirdSeatsOffer } from './earlyBirdSeatsOffer';
 
 interface TripCardProps {
@@ -136,6 +138,10 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
   const remaining = publicSeatsLeft(trip.total_seats, trip.seats_booked, trip.waitlist_reserved || 0);
   const isAlmostFull = remaining <= 5 && remaining > 0;
   const isFull = remaining === 0;
+  // A trip that has reached its start date ("Leaves today" / "Happening now") is no longer bookable:
+  // the card shows its status instead of price, seats and offers.
+  const phase = tripPhase(trip);
+  const closed = isBookingClosed(phase);
   // Trips with packages show the first package's (Basic) price on the card;
   // Premium etc. are picked on the trip page / booking form.
   const priced = withBasicPricing(trip);
@@ -158,7 +164,7 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
   // Trips) silences the border/badges below without touching the price
   // itself — special_offer_price still applies via isSpecialOffer above,
   // it just does so quietly. See add_trip_hide_special_offer_promo.sql.
-  const showSpecialOfferPromo = isSpecialOffer && !trip.hide_special_offer_promo;
+  const showSpecialOfferPromo = isSpecialOffer && !trip.hide_special_offer_promo && !closed;
   // PLUS OFFER only makes sense as part of a live special offer, so it's
   // gated on showSpecialOfferPromo too — same on/off switch as the other
   // special-offer promo elements below.
@@ -174,7 +180,7 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
   // every trip's card useful even before an admin fills in custom copy.
   const destinationCount = trip.destination.split(',').map(s => s.trim()).filter(Boolean).length;
   const fallbackFeatureTags: TripCardFeatureTag[] = [
-    { icon: 'users', label: isFull ? 'Full' : isAlmostFull ? `${remaining} left` : `${trip.total_seats}`, sublabel: 'Travelers' },
+    { icon: 'users', label: !closed && isFull ? 'Full' : !closed && isAlmostFull ? `${remaining} left` : `${trip.total_seats}`, sublabel: 'Travelers' },
     { icon: 'clock', label: formatDuration(trip.duration), sublabel: 'Duration' },
     { icon: 'map-pin', label: String(destinationCount), sublabel: destinationCount === 1 ? 'Place' : 'Places' },
   ];
@@ -211,7 +217,9 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
 
         {/* Badges */}
         <div className="absolute top-4 left-4 flex gap-2">
-          {isFull ? (
+          {closed ? (
+            <TripPhaseBadge phase={phase} />
+          ) : isFull ? (
             <span className="bg-red-500 text-white text-xs font-button font-semibold px-3 py-1 rounded-md">
               Sold Out
             </span>
@@ -220,7 +228,7 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
               Only {remaining} left!
             </span>
           ) : null}
-          {showSpecialOfferPromo && trip.special_offer_name ? (
+          {closed ? null : showSpecialOfferPromo && trip.special_offer_name ? (
             <span className="offer-badge-gradient-shift inline-flex items-center gap-1.5 text-white text-xs font-button font-bold uppercase tracking-wide px-3 py-1.5 rounded-md shadow-warm-lg ring-1 ring-inset ring-white/15">
               <Sparkle size={14} weight="fill" />
               {trip.special_offer_name}
@@ -295,7 +303,7 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
             </div>
           </div>
 
-          {activePrice != null && (
+          {!closed && activePrice != null && (
             <div className="mb-3">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-display text-2xl font-bold text-primary">{formatPrice(activePrice)}</span>
@@ -360,7 +368,7 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
             })}
           </div>
 
-          {activePrice != null && trip.advance_amount != null && (
+          {!closed && activePrice != null && trip.advance_amount != null && (
             <Link
               to={isFull ? `/trips/${trip.slug}` : `/trips/${trip.slug}?book=1`}
               onClick={(e) => e.stopPropagation()}
@@ -379,7 +387,7 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
             </Link>
           )}
 
-          {showSpecialOfferPromo && trip.special_offer_date ? (
+          {closed ? null : showSpecialOfferPromo && trip.special_offer_date ? (
             <div className="offer-badge-gradient-shift flex items-center gap-1.5 rounded-lg px-3 py-2 mb-5 shadow-warm-lg ring-1 ring-inset ring-white/15">
               <Timer size={14} className="text-white shrink-0" />
               <p className="text-white text-2xs leading-tight">
@@ -419,12 +427,12 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
 
         <Link to={`/trips/${trip.slug}`}>
           <Button
-            variant={isFull ? 'outline' : 'primary'}
+            variant={closed || isFull ? 'outline' : 'primary'}
             size="sm"
             fullWidth
             className="group/btn"
           >
-            {isFull ? 'Join Waitlist' : 'Explore Trip'}
+            {closed ? 'View Trip' : isFull ? 'Join Waitlist' : 'Explore Trip'}
             <ArrowRight size={14} className="transition-transform group-hover/btn:translate-x-1" />
           </Button>
         </Link>

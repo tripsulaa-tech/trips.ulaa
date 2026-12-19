@@ -7,6 +7,7 @@ import { publicUrlForPath } from '../../utils/storageUrls';
 
 import { STORAGE_BUCKET } from '../../constants/storage';
 import { getSessionRole } from '../../context/permissions';
+import { todayInIndia } from '../../utils/tripPhase';
 
 // =============================================
 // Trip lifecycle
@@ -159,7 +160,8 @@ function adminTripSelect(): string {
 }
 
 export async function getUpcomingTrips(): Promise<UpcomingTrip[]> {
-  const today = new Date().toISOString().slice(0, 10);
+  // India's calendar date (not UTC's), so a trip stays listed all through the day it leaves.
+  const today = todayInIndia();
   const [{ data, error }, reservedCounts, earlyTaken] = await Promise.all([
     supabase
       .from('upcoming_trips')
@@ -177,6 +179,27 @@ export async function getUpcomingTrips(): Promise<UpcomingTrip[]> {
   ]);
   if (error) throw error;
   // The select string is built at runtime, so Supabase can't infer the row type; cast explicitly.
+  const rows = (data || []) as unknown as (Record<string, unknown> & { id: string })[];
+  return rows.map(trip => ({ ...trip, waitlist_reserved: reservedCounts[trip.id] || 0, early_bird_seats_taken: earlyTaken[trip.id] || 0 })) as unknown as UpcomingTrip[];
+}
+
+/** Public: trips that have already left and are still running (after their start date, up to and
+ *  including their end date). They are not in getUpcomingTrips (nothing left to book) but must not
+ *  vanish from the site while the trip is on. */
+export async function getOngoingTrips(): Promise<UpcomingTrip[]> {
+  const today = todayInIndia();
+  const [{ data, error }, reservedCounts, earlyTaken] = await Promise.all([
+    supabase
+      .from('upcoming_trips')
+      .select(PUBLIC_UPCOMING_TRIP_SELECT)
+      .eq('status', 'published')
+      .lt('start_date', today)
+      .gte('end_date', today)
+      .order('start_date', { ascending: true }),
+    getWaitlistReservedCounts(),
+    getEarlyBirdSeatsTaken(),
+  ]);
+  if (error) throw error;
   const rows = (data || []) as unknown as (Record<string, unknown> & { id: string })[];
   return rows.map(trip => ({ ...trip, waitlist_reserved: reservedCounts[trip.id] || 0, early_bird_seats_taken: earlyTaken[trip.id] || 0 })) as unknown as UpcomingTrip[];
 }
