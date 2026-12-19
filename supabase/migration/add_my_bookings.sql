@@ -12,6 +12,8 @@
 --     caller cannot ask for someone else's bookings.
 --   * An account whose email is not confirmed gets nothing.
 --   * Anonymous callers get nothing (EXECUTE is revoked from anon and public).
+--   * The only personal data returned is what the customer themselves gave us for their own
+--     bookings (name, phone, email, age, city, emergency contact).
 --   * Internal-only fields are left out: payment notes, UTR numbers, ownership,
 --     follow-ups, third-party charges, sales data, other travellers' details.
 --   * Soft-deleted rows are hidden.
@@ -57,6 +59,13 @@ begin
         jsonb_build_object(
           'id',               e.id,
           'booking_id',       e.booking_id,
+          -- The details this customer gave our team for this booking (their own data).
+          'full_name',         e.full_name,
+          'phone',             e.phone,
+          'email',             e.email,
+          'age',               e.age,
+          'city',              e.city,
+          'emergency_contact', e.emergency_contact,
           'trip_id',          e.trip_id,
           'trip_title',       coalesce(ut.title, ct.title, e.trip_title),
           'trip_slug',        coalesce(ut.slug, ct.slug),

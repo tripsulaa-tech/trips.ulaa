@@ -16,6 +16,13 @@ export interface MyPayment {
 export interface MyBooking {
   id: string;
   booking_id: string | null;
+  /** What the customer gave our team for this booking. */
+  full_name: string;
+  phone: string;
+  email: string;
+  age: number | null;
+  city: string | null;
+  emergency_contact: string | null;
   trip_id: string | null;
   trip_title: string | null;
   trip_slug: string | null;

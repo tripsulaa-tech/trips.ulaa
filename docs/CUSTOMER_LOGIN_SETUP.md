@@ -14,6 +14,9 @@ no `/sign-in` or `/me` page, and no customer client is created. Nothing changes 
   and returns only rows whose email matches their verified account email. Run that migration once in the
   Supabase SQL Editor before turning customer login on; without it `/me` shows a "couldn't load" message.
   Bookings are matched by email, so a customer must sign in with the email they booked with.
+  The page has separate phone and desktop layouts (`src/pages/my-account/MobileView.tsx` and `DesktopView.tsx`),
+  lets customers download the trip itinerary PDF and their Travel Card (with their name), and shows the
+  personal details they gave our team (read-only; changes go through WhatsApp).
 - A customer's login role is the same Postgres role as staff, but every staff permission checks the
   `admins` list (and two-factor for admins), which customers are never on. Step 1 verified this.
 
