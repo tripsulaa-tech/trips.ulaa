@@ -9,9 +9,11 @@ interface LayoutProps {
   children: ReactNode;
   /** Keeps the header deep brown with the light logo at every scroll position (e.g. the account page). */
   darkHeader?: boolean;
+  /** Hides the big footer on phones (the account page is app-like and the bottom bar already has the links). Desktop keeps it. */
+  hideFooterOnMobile?: boolean;
 }
 
-export default function Layout({ children, darkHeader = false }: LayoutProps) {
+export default function Layout({ children, darkHeader = false, hideFooterOnMobile = false }: LayoutProps) {
   const reduceMotion = useReducedMotion();
 
   return (
@@ -72,14 +74,14 @@ export default function Layout({ children, darkHeader = false }: LayoutProps) {
       >
         {children}
       </motion.main>
-      <Footer />
+      <div className={hideFooterOnMobile ? 'hidden lg:block' : undefined}><Footer /></div>
       {/* Reserves space at the very end of the page on mobile so the fixed,
           edge-to-edge BottomNav (its height varies slightly with the
           device's safe-area inset) never overlaps the last line of the
           footer. Colored to match the footer background so this spacer
           reads as part of the footer instead of a visible gap between it
           and the bottom nav bar. */}
-      <div className="h-28 lg:hidden bg-footer" aria-hidden="true" />
+      <div className={`h-28 lg:hidden ${hideFooterOnMobile ? 'bg-background' : 'bg-footer'}`} aria-hidden="true" />
       <FloatingWhatsApp />
       <ScrollToTopButton />
     </div>

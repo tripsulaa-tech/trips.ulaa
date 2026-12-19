@@ -19,7 +19,7 @@ import {
  * The signed-in customer's trips, laid out like a shopping app's "My orders".
  * Phones and desktops get separate designs (MobileView / DesktopView) fed from the same data.
  */
-const TOUR_SEEN_KEY = 'ulaa-account-tour-seen';
+const TOUR_SEEN_KEY = 'ulaa-account-tour-seen-v2';
 
 export default function MyAccountPage() {
   usePageMeta({ title: pageTitle('My account'), path: '/me' });
@@ -128,7 +128,7 @@ export default function MyAccountPage() {
   };
 
   return (
-    <Layout darkHeader>
+    <Layout darkHeader hideFooterOnMobile>
       {desktop ? <DesktopView {...view} /> : <MobileView {...view} />}
       <DetailView selected={selected} onClose={() => setSelected(null)} profile={profile} updateProfile={updateProfile} />
       <AccountGuide open={guideOpen} onClose={() => setGuideOpen(false)} signedIn />

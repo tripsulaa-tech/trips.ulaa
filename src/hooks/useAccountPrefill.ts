@@ -26,11 +26,11 @@ export function useAccountPrefill(): BookingFormDraft | null {
         ? [...bk.value.bookings].sort((a, b) => (b.booked_on ?? '').localeCompare(a.booked_on ?? ''))[0]
         : undefined;
       setDraft(draftFromPerson({
-        full_name: newest?.full_name ?? meta.full_name ?? meta.name ?? '',
-        age: newest?.age ?? null,
+        full_name: contact?.name || newest?.full_name || meta.full_name || meta.name || '',
+        age: contact?.age || newest?.age || null,
         phone: contact?.phone || newest?.phone || '',
         email: contact?.email || user?.email || newest?.email || '',
-        city: newest?.city ?? '',
+        city: contact?.city || newest?.city || '',
         emergency_contact: contact?.emergency_contact || newest?.emergency_contact || '',
       }));
     });

@@ -60,11 +60,16 @@ function useLongPress(onLong: () => void) {
   };
 }
 
-/** Swipe left / right on the list to move to the next / previous tab. */
+/** Swipe left / right to move to the next / previous tab. The trip lists swipe among themselves; Payments, Photos, Travellers and Profile swipe among themselves. */
 function useSwipeTabs(tab: Tab, setTab: (t: Tab) => void) {
   const start = useRef<{ x: number; y: number } | null>(null);
   return {
-    onTouchStart: (e: TouchEvent) => { const t = e.touches[0]; start.current = { x: t.clientX, y: t.clientY }; },
+    onTouchStart: (e: TouchEvent) => {
+      // Don't treat dragging inside a field or a switch as a swipe.
+      if ((e.target as HTMLElement).closest('input, textarea, select, [role="switch"]')) { start.current = null; return; }
+      const t = e.touches[0];
+      start.current = { x: t.clientX, y: t.clientY };
+    },
     onTouchEnd: (e: TouchEvent) => {
       const s = start.current;
       start.current = null;
@@ -73,10 +78,11 @@ function useSwipeTabs(tab: Tab, setTab: (t: Tab) => void) {
       const dx = t.clientX - s.x;
       const dy = t.clientY - s.y;
       if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < Math.abs(dy) * 1.6) return; // too short, or mostly vertical
-      const at = LIST_TABS.indexOf(tab);
+      const group = LIST_TABS.includes(tab) ? LIST_TABS : MORE_TABS.map((m) => m.id);
+      const at = group.indexOf(tab);
       if (at < 0) return;
-      const next = LIST_TABS[at + (dx < 0 ? 1 : -1)];
-      if (next) { haptic('select'); setTab(next); }
+      const next = group[at + (dx < 0 ? 1 : -1)];
+      if (next) { haptic('select'); setTab(next); window.scrollTo({ top: 0 }); }
     },
   };
 }
@@ -271,18 +277,26 @@ export default function MobileView(p: ViewProps) {
           <button type="button" onClick={() => p.setTab('upcoming')} className="flex h-10 items-center gap-1 rounded-lg bg-white px-3 text-sm font-button font-semibold text-dark shadow-card">
             <CaretLeft size={16} aria-hidden="true" /> My trips
           </button>
-          <h2 className="min-w-0 truncate font-display text-lg font-bold text-dark">{tab === 'details' ? 'Profile' : TAB_LABEL[tab]}</h2>
+          <h2 className="min-w-0 flex-1 truncate font-display text-lg font-bold text-dark">{tab === 'details' ? 'Profile' : TAB_LABEL[tab]}</h2>
+          {/* Four dots: where you are among Payments, Photos, Travellers and Profile (swipe or tap to move) */}
+          <div className="flex shrink-0 items-center" role="group" aria-label="Switch section">
+            {MORE_TABS.map((m) => (
+              <button key={m.id} type="button" onClick={() => { haptic('select'); p.setTab(m.id); }} aria-label={m.id === 'details' ? 'Profile' : TAB_LABEL[m.id]} aria-current={tab === m.id} className="flex h-8 w-5 items-center justify-center">
+                <span className={`h-1.5 rounded-full transition-all ${tab === m.id ? 'w-4 bg-primary' : 'w-1.5 bg-dark-muted/30'}`} />
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
-      {/* Swipe anywhere on the list to change tab */}
+      {/* Swipe anywhere on the page to change tab */}
       <motion.div
         key={tab}
         initial={{ opacity: 0, x: 14 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.2, ease: 'easeOut' }}
         className="min-h-[55vh] space-y-3 px-4 pt-1"
-        {...(isList ? swipe : {})}
+        {...swipe}
       >
         {tab === 'upcoming' && data && <DueAlert dueCount={p.dueSoon.length} overdueCount={p.overdueCount} />}
         {failed && <LoadErrorState what="your trips" onRetry={p.onRetry} />}
@@ -297,6 +311,9 @@ export default function MobileView(p: ViewProps) {
         ))}
         {tab === 'waitlist' && p.waitlist.map((w) => <WaitlistRow key={w.id} w={w} onOpen={() => p.onOpen({ kind: 'waitlist', w })} />)}
 
+        {!isList && data && (
+          <p className="pt-1 text-center text-2xs text-dark-muted">Swipe left or right to switch between Payments, Photos, Travellers and Profile</p>
+        )}
         {tab === 'upcoming' && hasUpcoming && (
           <p className="pt-1 text-center text-2xs text-dark-muted">Press and hold a trip for quick actions · swipe to switch tabs</p>
         )}

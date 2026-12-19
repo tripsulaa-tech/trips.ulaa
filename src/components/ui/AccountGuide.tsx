@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Camera, CreditCard, IdentificationCard, MapPin, Timer, UserCircle, UsersThree,
+  ArrowsLeftRight, Camera, CreditCard, HandTap, IdentificationCard, MapPin, Timer, UserCircle, UsersThree,
 } from '@phosphor-icons/react';
 import Modal from './Modal';
 import BottomSheet from './BottomSheet';
@@ -9,6 +9,7 @@ import Button from './Button';
 import { useIsPhone } from '../../hooks/useIsPhone';
 import { useCustomerAuth } from '../../context/useCustomerAuth';
 import { CUSTOMER_GOOGLE_LOGIN_ENABLED } from '../../constants/features';
+import { ACCOUNT_NAV_ID, BOTTOM_NAV_ITEMS } from '../../constants/bottomNav';
 
 interface Props {
   open: boolean;
@@ -23,11 +24,31 @@ const FEATURES: { icon: ReactNode; title: string; text: string }[] = [
   { icon: <IdentificationCard size={22} aria-hidden="true" />, title: 'Itinerary and Travel Card', text: 'Download them any time, even offline.' },
   { icon: <UsersThree size={22} aria-hidden="true" />, title: 'Saved travellers', text: 'Rebook in seconds with details filled in.' },
   { icon: <Camera size={22} aria-hidden="true" />, title: 'Trip photos', text: 'Your past trip albums in one place.' },
+  { icon: <UserCircle size={22} aria-hidden="true" />, title: 'Profile', text: 'Keep your name, age, city, phone and emergency contact. Booking forms fill in from it.' },
 ];
+
+/** A small picture of the phone's bottom bar with the Account / Sign in tab lit, so people know where to tap. */
+function NavMock({ signedIn }: { signedIn: boolean }) {
+  return (
+    <div className="rounded-xl border border-background-warm bg-white p-2 shadow-card" aria-hidden="true">
+      <div className="flex">
+        {BOTTOM_NAV_ITEMS.map(({ id, label, Icon }) => {
+          const isAccount = id === ACCOUNT_NAV_ID;
+          return (
+            <div key={id} className="flex min-w-0 flex-1 flex-col items-center gap-0.5 py-1">
+              <span className={`flex h-8 w-8 items-center justify-center rounded-full ${isAccount ? 'bg-primary text-white ring-4 ring-primary/20' : 'text-dark-muted'}`}><Icon size={18} /></span>
+              <span className={`truncate text-2xs ${isAccount ? 'font-bold text-primary' : 'text-dark-muted'}`}>{isAccount ? (signedIn ? 'Account' : 'Sign in') : label}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 const TIPS = [
   'Press and hold a trip for quick actions.',
-  'Swipe left or right to switch tabs.',
+  'Swipe left or right to switch tabs, even inside Payments, Photos, Travellers and Profile.',
   'Tick off your documents checklist before you travel.',
   'Set your reminders in Profile, under Notifications.',
   'Need to correct a detail? Use Request change in Profile.',
@@ -41,7 +62,7 @@ export default function AccountGuide({ open, onClose, signedIn = false }: Props)
   const [step, setStep] = useState(0);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const last = 2;
+  const last = signedIn ? 3 : 2;
 
   const close = () => { setStep(0); setErr(null); onClose(); };
 
@@ -80,7 +101,18 @@ export default function AccountGuide({ open, onClose, signedIn = false }: Props)
           </ul>
         </div>
       )}
-      {step === 2 && (signedIn ? (
+      {signedIn && step === 2 && (
+        <div className="space-y-3">
+          <h3 className="text-center font-display text-xl font-bold text-dark">Finding your way around</h3>
+          <NavMock signedIn />
+          <ul className="space-y-2">
+            <li className="flex items-start gap-2 text-sm text-dark"><UserCircle size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" /><span><b>Account</b> in the bottom bar always brings you back here. On a computer, use <b>My account</b> in the top menu.</span></li>
+            <li className="flex items-start gap-2 text-sm text-dark"><HandTap size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" /><span>Tap <b>Payments, Photos, Travellers or Profile</b> under your header. Tap <b>My trips</b> to come back.</span></li>
+            <li className="flex items-start gap-2 text-sm text-dark"><ArrowsLeftRight size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" /><span><b>Swipe</b> left or right to move between trips (Upcoming, Past, Cancelled, Waitlist) and between those four sections.</span></li>
+          </ul>
+        </div>
+      )}
+      {((signedIn && step === 3) || (!signedIn && step === 2)) && (signedIn ? (
         <div>
           <h3 className="mb-3 text-center font-display text-xl font-bold text-dark">Quick tips</h3>
           <ul className="space-y-2">{TIPS.map((t) => <li key={t} className="flex items-start gap-2 text-sm text-dark"><MapPin size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />{t}</li>)}</ul>
@@ -88,6 +120,8 @@ export default function AccountGuide({ open, onClose, signedIn = false }: Props)
       ) : (
         <div className="space-y-3">
           <h3 className="text-center font-display text-xl font-bold text-dark">Getting in is one tap</h3>
+          <NavMock signedIn={false} />
+          <p className="text-center text-xs text-dark-muted">On your phone, tap <b>Sign in</b> in the bottom bar. On a computer, use <b>Sign in</b> at the top right. Or just continue with Google below.</p>
           <div className="rounded-xl bg-background p-3">
             <p className="text-sm font-semibold text-dark">New to Ulaa?</p>
             <p className="text-xs text-dark-muted">Continue with Google. Your account is created the first time you sign in.</p>
@@ -100,7 +134,7 @@ export default function AccountGuide({ open, onClose, signedIn = false }: Props)
         </div>
       ))}
       <div className="mt-4 flex justify-center gap-1.5" aria-hidden="true">
-        {[0, 1, 2].map((i) => <span key={i} className={`h-1.5 rounded-full transition-all ${i === step ? 'w-5 bg-primary' : 'w-1.5 bg-background-warm'}`} />)}
+        {Array.from({ length: last + 1 }, (_, i) => i).map((i) => <span key={i} className={`h-1.5 rounded-full transition-all ${i === step ? 'w-5 bg-primary' : 'w-1.5 bg-background-warm'}`} />)}
       </div>
     </div>
   );

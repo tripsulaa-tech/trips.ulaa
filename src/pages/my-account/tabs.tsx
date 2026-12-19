@@ -369,6 +369,10 @@ function ProfileTab(p: ViewProps) {
   const toast = useToast();
   const first = p.people[0];
   const saved = p.profile.data.contact;
+  const meta = (p.user.user_metadata ?? {}) as { full_name?: string; name?: string };
+  const [name, setName] = useState(saved?.name ?? first?.full_name ?? meta.full_name ?? meta.name ?? '');
+  const [age, setAge] = useState(saved?.age ?? (first?.age != null ? String(first.age) : ''));
+  const [city, setCity] = useState(saved?.city ?? first?.city ?? '');
   const [phone, setPhone] = useState(saved?.phone ?? first?.phone ?? '');
   const [email, setEmail] = useState(saved?.email ?? first?.email ?? p.user.email ?? '');
   const [emergency, setEmergency] = useState(saved?.emergency_contact ?? first?.emergency_contact ?? '');
@@ -377,10 +381,12 @@ function ProfileTab(p: ViewProps) {
   const notify: NotifyPrefs = { ...DEFAULT_NOTIFY, ...(p.profile.data.notify ?? {}) };
 
   async function saveContact() {
+    if (name.trim().length < 2) return toast.error('Please enter your full name.');
+    if (age && !(Number(age) >= 1 && Number(age) <= 110)) return toast.error('Enter a valid age.');
     if (phone && phone.replace(/\D/g, '').length < 10) return toast.error('Enter a 10-digit phone number.');
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) return toast.error('That email does not look right.');
     setBusy(true);
-    const ok = await p.updateProfile({ contact: { phone: phone.trim(), email: email.trim(), emergency_contact: emergency.trim() } });
+    const ok = await p.updateProfile({ contact: { name: name.trim(), age: age.trim(), city: city.trim(), phone: phone.trim(), email: email.trim(), emergency_contact: emergency.trim() } });
     setBusy(false);
     if (ok) toast.success('Contact details saved'); else toast.error("Couldn't save. Please try again.");
   }
@@ -394,13 +400,18 @@ function ProfileTab(p: ViewProps) {
         <H>My contact details</H>
         <p className="mb-3 text-xs text-dark-muted">Saved on your account and used to fill future booking forms. Signed in as {p.user.email}. To change details on an existing booking, send a request below.</p>
         <div className="space-y-3">
+          <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">Full name</span><input className={inputClass} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></label>
+          <div className="grid grid-cols-[6rem_1fr] gap-3">
+            <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">Age</span><input className={inputClass} inputMode="numeric" value={age} onChange={(e) => setAge(e.target.value.replace(/\D/g, '').slice(0, 3))} maxLength={3} /></label>
+            <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">City</span><input className={inputClass} autoComplete="address-level2" value={city} onChange={(e) => setCity(e.target.value)} maxLength={80} /></label>
+          </div>
           <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">Phone</span><input className={inputClass} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} /></label>
           <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">Email for updates</span><input className={inputClass} type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={120} /></label>
           <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">Emergency contact (name and phone)</span><input className={inputClass} value={emergency} onChange={(e) => setEmergency(e.target.value)} maxLength={120} /></label>
         </div>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Button variant="primary" size="md" onClick={() => { void saveContact(); }} disabled={busy}>{busy ? 'Saving…' : 'Save details'}</Button>
-          <Button variant="outline" size="md" onClick={() => setRequesting(true)}>Request change on a booking</Button>
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <Button variant="primary" size="md" fullWidth onClick={() => { void saveContact(); }} disabled={busy}>{busy ? 'Saving…' : 'Save details'}</Button>
+          <Button variant="outline" size="md" fullWidth onClick={() => setRequesting(true)}>Request change</Button>
         </div>
       </Card>
 

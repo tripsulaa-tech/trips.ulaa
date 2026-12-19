@@ -19,6 +19,9 @@ export interface NotifyPrefs {
 }
 
 export interface ContactPrefs {
+  name?: string;
+  age?: string;
+  city?: string;
   phone: string;
   email: string;
   emergency_contact: string;
