@@ -383,7 +383,7 @@ function ProfileTab(p: ViewProps) {
       {p.people.length > 0 && (
         <div className="space-y-3">
           <H>As given on your bookings</H>
-          <div className="grid gap-4 lg:grid-cols-2">{p.people.map((person) => <PersonCard key={person.key} p={person} />)}</div>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0">{p.people.map((person) => <PersonCard key={person.key} p={person} />)}</div>
         </div>
       )}
       <button type="button" onClick={p.onShowGuide} className="text-sm font-semibold text-primary underline">How does My Account work?</button>

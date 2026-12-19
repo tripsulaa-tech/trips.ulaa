@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react';
+import { useRef, useState, type ReactNode, type TouchEvent } from 'react';
 import { motion } from 'framer-motion';
-import { CaretRight } from '@phosphor-icons/react';
+import { Camera, CaretLeft, CaretRight, CreditCard, IdentificationBadge, UsersThree } from '@phosphor-icons/react';
 import BottomSheet from '../../components/ui/BottomSheet';
 import LoadErrorState from '../../components/ui/LoadErrorState';
 import { haptic } from '../../components/ui/haptics';
@@ -8,7 +8,7 @@ import { WHATSAPP_NUMBER } from '../../constants/site';
 import { formatDate, getWhatsAppLink } from '../../utils/utils-index';
 import type { MyBooking, MyWaitlistSpot } from '../../services/api/myBookings';
 import {
-  COUNTED_TABS, EMPTY_COPY, TAB_LABEL, TAB_ORDER, balanceOf, dateLine, initialsOf, isActiveUpcoming, isCancelled, isInFuture,
+  EMPTY_COPY, TAB_LABEL, balanceOf, dateLine, initialsOf, isActiveUpcoming, isCancelled, isInFuture,
   isListTab, isOverdue, isPast, money, statusOf, type Tab, type ViewProps,
 } from './helpers';
 import {
@@ -23,6 +23,13 @@ import { actionClass } from './actionStyles';
 
 const LONG_PRESS_MS = 450;
 const SWIPE_MIN_PX = 70;
+const LIST_TABS: Tab[] = ['upcoming', 'past', 'cancelled', 'waitlist'];
+const MORE_TABS: { id: Tab; icon: ReactNode }[] = [
+  { id: 'payments', icon: <CreditCard size={22} aria-hidden="true" /> },
+  { id: 'photos', icon: <Camera size={22} aria-hidden="true" /> },
+  { id: 'travellers', icon: <UsersThree size={22} aria-hidden="true" /> },
+  { id: 'details', icon: <IdentificationBadge size={22} aria-hidden="true" /> },
+];
 
 /** Press and hold (about half a second) without moving: fires once and swallows the tap that follows. */
 function useLongPress(onLong: () => void) {
@@ -66,7 +73,9 @@ function useSwipeTabs(tab: Tab, setTab: (t: Tab) => void) {
       const dx = t.clientX - s.x;
       const dy = t.clientY - s.y;
       if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < Math.abs(dy) * 1.6) return; // too short, or mostly vertical
-      const next = TAB_ORDER[TAB_ORDER.indexOf(tab) + (dx < 0 ? 1 : -1)];
+      const at = LIST_TABS.indexOf(tab);
+      if (at < 0) return;
+      const next = LIST_TABS[at + (dx < 0 ? 1 : -1)];
       if (next) { haptic('select'); setTab(next); }
     },
   };
@@ -93,10 +102,9 @@ function BookingRow({ b, onOpen, onQuick }: { b: MyBooking; onOpen: () => void; 
       >
         <Thumb src={b.cover_image} crop={b.cover_image_crop} alt="" className="h-20 w-20" />
         <div className="min-w-0 flex-1">
-          <Pill tone={st.tone}>{st.label}</Pill>
-          <h3 className="mt-1.5 truncate font-display text-base font-bold text-dark">{b.trip_title ?? 'Ulaa trip'}</h3>
+          <div className="flex flex-wrap items-center gap-1.5"><Pill tone={st.tone}>{st.label}</Pill>{active && <Countdown b={b} />}</div>
+          <h3 className="mt-1.5 line-clamp-2 break-words font-display text-base font-bold leading-snug text-dark">{b.trip_title ?? 'Ulaa trip'}</h3>
           <p className="text-xs text-dark-muted">{dateLine(b)}</p>
-          {active && <div className="mt-1"><Countdown b={b} /></div>}
           <p className="mt-1 text-sm text-dark">
             {cancelled
               ? <>Refunded <span className="font-semibold">{money(b.refund_amount)}</span></>
@@ -120,9 +128,10 @@ function BookingRow({ b, onOpen, onQuick }: { b: MyBooking; onOpen: () => void; 
             </>
           )}
           {b.meeting_point && (
-            <div className="flex items-center justify-between gap-2 text-xs text-dark">
-              <span className="min-w-0 truncate"><span className="font-semibold">Meet:</span> {b.meeting_point}{b.meeting_time ? ` · ${b.meeting_time}` : ''}</span>
-              <MapsLink place={b.meeting_point} />
+            <div className="rounded-lg bg-background p-2.5">
+              <p className="text-2xs font-semibold uppercase tracking-wide text-dark-muted">Meeting point</p>
+              <p className="break-words text-sm font-medium text-dark">{b.meeting_point}{b.meeting_time ? ` · ${b.meeting_time}` : ''}</p>
+              <MapsLink place={b.meeting_point} block />
             </div>
           )}
           <DownloadButtons b={b} />
@@ -141,7 +150,7 @@ function WaitlistRow({ w, onOpen }: { w: MyWaitlistSpot; onOpen: () => void }) {
         <Thumb src={w.cover_image} crop={w.cover_image_crop} alt="" className="h-20 w-20" />
         <div className="min-w-0 flex-1">
           {live ? <Pill tone="success">Seat available for you</Pill> : passed ? <Pill tone="warning">Offer time passed</Pill> : <Pill tone="info">On the waitlist</Pill>}
-          <h3 className="mt-1.5 truncate font-display text-base font-bold text-dark">{w.trip_title ?? 'Ulaa trip'}</h3>
+          <h3 className="mt-1.5 line-clamp-2 break-words font-display text-base font-bold leading-snug text-dark">{w.trip_title ?? 'Ulaa trip'}</h3>
           {w.start_date && <p className="text-xs text-dark-muted">{formatDate(w.start_date, { month: 'short' })}</p>}
           {!live && !passed && <p className="mt-1 text-sm text-dark">Your place in the queue: <span className="font-semibold">{w.position}</span></p>}
         </div>
@@ -193,23 +202,7 @@ export default function MobileView(p: ViewProps) {
   const swipe = useSwipeTabs(tab, p.setTab);
   const [quick, setQuick] = useState<MyBooking | null>(null);
 
-  // Filter chips: keep the chosen one in view, and show a fade while more chips are hidden to the right.
-  const scroller = useRef<HTMLDivElement>(null);
-  const chipRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
-  const [moreRight, setMoreRight] = useState(false);
-  const measure = useCallback(() => {
-    const el = scroller.current;
-    if (el) setMoreRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
-  }, []);
-  useEffect(() => {
-    measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, [measure, p.counts]);
-  useEffect(() => {
-    chipRefs.current[tab]?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
-  }, [tab]);
-
+  const isList = isListTab(tab);
   const live = (data?.bookings ?? []).filter((b) => !isCancelled(b));
   const totalPaid = live.reduce((sum, b) => sum + (Number(b.amount_paid) || 0), 0);
   const hasUpcoming = p.lists.upcoming.length > 0;
@@ -235,39 +228,50 @@ export default function MobileView(p: ViewProps) {
         )}
       </div>
 
-      {/* Sticky filter chips */}
-      {!failed && (
-        <div className="sticky top-20 z-10 bg-background/95 py-2.5 shadow-[0_1px_0_rgba(0,0,0,0.05)] backdrop-blur">
-          <div className="relative">
-            <div
-              ref={scroller}
-              onScroll={measure}
-              className="touch-pan-x snap-x overflow-x-auto overscroll-x-contain scroll-px-4 px-4 scrollbar-hide"
-              role="group"
-              aria-label="Filter your trips"
+      {/* Quick links: big tap targets for everything that is not a trip list */}
+      {isList && !failed && (
+        <div className="grid grid-cols-4 gap-2 px-4 pt-4">
+          {MORE_TABS.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => { haptic('select'); p.setTab(m.id); window.scrollTo({ top: 0 }); }}
+              className="flex min-w-0 flex-col items-center gap-1.5 rounded-xl bg-white px-1 py-3 text-primary shadow-card active:bg-background-warm"
             >
-              <div className="flex w-max gap-2 pr-6">
-                {TAB_ORDER.map((t) => (
-                  <button
-                    key={t}
-                    ref={(el) => { chipRefs.current[t] = el; }}
-                    type="button"
-                    aria-pressed={tab === t}
-                    onClick={() => p.setTab(t)}
-                    className={`flex h-10 shrink-0 snap-start items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-sm font-button font-medium transition-colors ${tab === t ? 'bg-primary text-white' : 'bg-white text-dark shadow-card'}`}
-                  >
-                    {TAB_LABEL[t]}
-                    {COUNTED_TABS.includes(t) && (
-                      <span className={`inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-2xs font-semibold ${tab === t ? 'bg-white/25 text-white' : 'bg-background-warm text-dark-muted'}`}>{p.counts[t]}</span>
-                    )}
-                  </button>
-                ))}
-              </div>
-            </div>
-            {moreRight && (
-              <span className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-background via-background/80 to-transparent" aria-hidden="true" />
-            )}
+              {m.icon}
+              <span className="w-full text-center text-xs font-semibold leading-tight text-dark">{m.id === 'details' ? 'Profile' : TAB_LABEL[m.id]}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Trip filter: four equal tiles, no sideways scrolling */}
+      {isList && !failed && (
+        <div className="sticky top-20 z-10 bg-background/95 px-4 py-3 backdrop-blur" role="group" aria-label="Filter your trips">
+          <div className="grid grid-cols-4 gap-2">
+            {LIST_TABS.map((t) => (
+              <button
+                key={t}
+                type="button"
+                aria-pressed={tab === t}
+                onClick={() => p.setTab(t)}
+                className={`flex h-14 min-w-0 flex-col items-center justify-center rounded-xl transition-colors ${tab === t ? 'bg-primary text-white' : 'bg-white text-dark shadow-card'}`}
+              >
+                <span className="text-lg font-bold leading-none">{p.counts[t]}</span>
+                <span className="mt-1 text-xs font-medium leading-none">{TAB_LABEL[t]}</span>
+              </button>
+            ))}
           </div>
+        </div>
+      )}
+
+      {/* Back bar for Payments, Photos, Travellers and Profile */}
+      {!isList && (
+        <div className="sticky top-20 z-10 flex items-center gap-2 bg-background/95 px-4 py-3 backdrop-blur">
+          <button type="button" onClick={() => p.setTab('upcoming')} className="flex h-10 items-center gap-1 rounded-lg bg-white px-3 text-sm font-button font-semibold text-dark shadow-card">
+            <CaretLeft size={16} aria-hidden="true" /> My trips
+          </button>
+          <h2 className="min-w-0 truncate font-display text-lg font-bold text-dark">{tab === 'details' ? 'Profile' : TAB_LABEL[tab]}</h2>
         </div>
       )}
 
@@ -277,8 +281,8 @@ export default function MobileView(p: ViewProps) {
         initial={{ opacity: 0, x: 14 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.2, ease: 'easeOut' }}
-        className="min-h-[55vh] space-y-3 px-4 pt-3"
-        {...swipe}
+        className="min-h-[55vh] space-y-3 px-4 pt-1"
+        {...(isList ? swipe : {})}
       >
         {tab === 'upcoming' && data && <DueAlert dueCount={p.dueSoon.length} overdueCount={p.overdueCount} />}
         {failed && <LoadErrorState what="your trips" onRetry={p.onRetry} />}

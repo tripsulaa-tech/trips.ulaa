@@ -59,7 +59,7 @@ export const TAB_LABEL: Record<Tab, string> = {
   rewards: 'Refer & earn',
   details: 'Profile',
 };
-export const TAB_ORDER: Tab[] = ['upcoming', 'past', 'cancelled', 'waitlist', 'payments', 'photos', 'travellers', 'rewards', 'details'];
+export const TAB_ORDER: Tab[] = ['upcoming', 'past', 'cancelled', 'waitlist', 'payments', 'photos', 'travellers', 'details'];
 
 export const EMPTY_COPY: Record<ListTab, string> = {
   upcoming: 'No upcoming trips yet.',

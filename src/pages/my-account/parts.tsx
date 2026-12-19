@@ -132,12 +132,12 @@ export function PayBalanceButton({ b }: { b: MyBooking }) {
 
 export function PersonCard({ p }: { p: Person }) {
   return (
-    <section className="rounded-xl bg-white p-4 shadow-card sm:p-5">
+    <section className="min-w-0 rounded-xl bg-white p-4 shadow-card sm:p-5">
       <div className="flex items-center gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 font-display text-base font-bold text-primary" aria-hidden="true">{initialsOf(p.full_name)}</span>
         <div className="min-w-0">
-          <h3 className="truncate font-display text-lg font-bold text-dark">{p.full_name}</h3>
-          <p className="truncate text-xs text-dark-muted">On: {p.trips.join(', ')}</p>
+          <h3 className="break-words font-display text-lg font-bold text-dark">{p.full_name}</h3>
+          <p className="break-words text-xs text-dark-muted">On: {p.trips.join(', ')}</p>
         </div>
       </div>
       <dl className="mt-3 divide-y divide-background-warm">

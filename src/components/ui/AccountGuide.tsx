@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Camera, CreditCard, Gift, IdentificationCard, MapPin, Timer, UserCircle, UsersThree,
+  Camera, CreditCard, IdentificationCard, MapPin, Timer, UserCircle, UsersThree,
 } from '@phosphor-icons/react';
 import Modal from './Modal';
 import BottomSheet from './BottomSheet';
@@ -23,7 +23,6 @@ const FEATURES: { icon: ReactNode; title: string; text: string }[] = [
   { icon: <IdentificationCard size={22} aria-hidden="true" />, title: 'Itinerary and Travel Card', text: 'Download them any time, even offline.' },
   { icon: <UsersThree size={22} aria-hidden="true" />, title: 'Saved travellers', text: 'Rebook in seconds with details filled in.' },
   { icon: <Camera size={22} aria-hidden="true" />, title: 'Trip photos', text: 'Your past trip albums in one place.' },
-  { icon: <Gift size={22} aria-hidden="true" />, title: 'Refer and earn', text: 'Share your code and get rewarded.' },
 ];
 
 const TIPS = [
