@@ -7,9 +7,11 @@ import ScrollToTopButton from './ScrollToTopButton';
 
 interface LayoutProps {
   children: ReactNode;
+  /** Keeps the header deep brown with the light logo at every scroll position (e.g. the account page). */
+  darkHeader?: boolean;
 }
 
-export default function Layout({ children }: LayoutProps) {
+export default function Layout({ children, darkHeader = false }: LayoutProps) {
   const reduceMotion = useReducedMotion();
 
   return (
@@ -37,7 +39,7 @@ export default function Layout({ children }: LayoutProps) {
       >
         Skip to content
       </a>
-      <Navbar />
+      <Navbar forceDark={darkHeader} />
       {/* Every public page is wrapped in this Layout, and React swaps one
           page's Layout instance for another's on navigation (mount, not
           update) — so this entrance animation plays automatically on every

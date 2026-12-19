@@ -15,6 +15,8 @@ import {
   PAYMENT_LABEL, balanceMessage, balanceOf, dateLine, initialsOf, isActiveUpcoming, isCancelled, isInFuture,
   isOverdue, isPast, money, statusOf, type Person, type Selected, type Tone,
 } from './helpers';
+import { actionClass } from './actionStyles';
+import TravelCardView from './TravelCardView';
 
 /* ---------- small building blocks ---------- */
 
@@ -55,17 +57,22 @@ export function DetailRow({ label, value, tone }: { label: string; value: ReactN
   );
 }
 
-/* ---------- downloads: itinerary PDF and Travel Card ---------- */
+/* ---------- actions: itinerary PDF, Travel Card, pay balance ---------- */
 
-/** "Itinerary" (PDF) and "Travel Card" (PNG with the traveller's name) for a booking that hasn't travelled yet. */
-export function DownloadButtons({ b, size = 'sm', className = '' }: { b: MyBooking; size?: 'sm' | 'md'; className?: string }) {
+/**
+ * "Itinerary" (PDF) and "Travel Card" for a booking that hasn't travelled yet. Both are the same height,
+ * keep their label on one line, and share a row (or stack when `stack` is set, e.g. in a narrow column).
+ * Travel Card opens a viewer with the front and the back of the card instead of downloading blindly.
+ */
+export function DownloadButtons({ b, stack = false }: { b: MyBooking; stack?: boolean }) {
   const toast = useToast();
-  const [busy, setBusy] = useState<'pdf' | 'card' | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [cardOpen, setCardOpen] = useState(false);
   if (!isActiveUpcoming(b)) return null;
 
   async function itinerary() {
     if (!b.trip_slug || busy) return;
-    setBusy('pdf');
+    setBusy(true);
     try {
       const trip = await getUpcomingTripBySlug(b.trip_slug);
       if (!trip || trip.hide_pdf_download) {
@@ -78,43 +85,42 @@ export function DownloadButtons({ b, size = 'sm', className = '' }: { b: MyBooki
       console.error('Failed to generate itinerary PDF', err);
       toast.error("Couldn't create the itinerary PDF. Please try again.");
     } finally {
-      setBusy(null);
+      setBusy(false);
     }
   }
 
-  async function travelCard() {
-    if (busy) return;
-    setBusy('card');
-    try {
-      const { downloadTravelCard } = await import('../../utils/travelCard');
-      await downloadTravelCard(b.full_name, 'traveler');
-    } catch (err) {
-      console.error('Failed to create Travel Card', err);
-      toast.error("Couldn't create your Travel Card. Please try again.");
-    } finally {
-      setBusy(null);
-    }
-  }
-
+  const cls = actionClass('tonal', { grow: !stack, full: stack });
   return (
     <>
-      {b.trip_kind === 'upcoming' && b.trip_slug && (
-        <Button variant="outline" size={size} loading={busy === 'pdf'} disabled={busy !== null} onClick={() => { void itinerary(); }} className={className}>
-          <FileArrowDown size={18} aria-hidden="true" /> Itinerary
-        </Button>
-      )}
-      <Button variant="outline" size={size} loading={busy === 'card'} disabled={busy !== null} onClick={() => { void travelCard(); }} className={className}>
-        <IdentificationCard size={18} aria-hidden="true" /> Travel Card
-      </Button>
+      <div className={`flex gap-2 ${stack ? 'flex-col' : ''}`}>
+        {b.trip_kind === 'upcoming' && b.trip_slug && (
+          <button type="button" className={cls} disabled={busy} aria-busy={busy || undefined} onClick={() => { void itinerary(); }}>
+            {busy
+              ? <span className="h-[18px] w-[18px] animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+              : <FileArrowDown size={18} aria-hidden="true" />}
+            Itinerary
+          </button>
+        )}
+        <button type="button" className={cls} onClick={() => setCardOpen(true)}>
+          <IdentificationCard size={18} aria-hidden="true" /> Travel Card
+        </button>
+      </div>
+      <TravelCardView name={b.full_name} open={cardOpen} onClose={() => setCardOpen(false)} />
     </>
   );
 }
 
-export function PayBalanceButton({ b, size = 'sm', fullWidth = false }: { b: MyBooking; size?: 'sm' | 'md'; fullWidth?: boolean }) {
+/** Solid, full-width "Pay balance" with the amount, on one line. Red once the balance is overdue. */
+export function PayBalanceButton({ b }: { b: MyBooking }) {
   if (!isActiveUpcoming(b) || balanceOf(b) <= 0) return null;
   return (
-    <a href={getWhatsAppLink(WHATSAPP_NUMBER, balanceMessage(b))} target="_blank" rel="noopener noreferrer" className={fullWidth ? 'block w-full' : undefined}>
-      <Button variant={isOverdue(b) ? 'outlineDanger' : 'primary'} size={size} fullWidth={fullWidth}>Pay balance</Button>
+    <a
+      href={getWhatsAppLink(WHATSAPP_NUMBER, balanceMessage(b))}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={actionClass(isOverdue(b) ? 'payDanger' : 'pay', { full: true })}
+    >
+      Pay balance · {money(balanceOf(b))}
     </a>
   );
 }
@@ -243,8 +249,8 @@ function BookingActions({ b }: { b: MyBooking }) {
   const past = isPast(b);
   return (
     <div className="grid grid-cols-2 gap-2">
-      {!cancelled && !past && balanceOf(b) > 0 && <div className="col-span-2"><PayBalanceButton b={b} size="md" fullWidth /></div>}
-      <DownloadButtons b={b} size="md" className="w-full" />
+      {!cancelled && !past && balanceOf(b) > 0 && <div className="col-span-2"><PayBalanceButton b={b} /></div>}
+      {isActiveUpcoming(b) && <div className="col-span-2"><DownloadButtons b={b} /></div>}
       {past && !cancelled && b.album_published && b.trip_slug && (
         <Link to={`/completed-trips/${b.trip_slug}`} className="col-span-2"><Button variant="primary" size="md" fullWidth>See the trip album</Button></Link>
       )}

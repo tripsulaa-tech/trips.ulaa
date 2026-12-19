@@ -85,8 +85,8 @@ function BookingCard({ b, onOpen }: { b: MyBooking; onOpen: () => void }) {
           )}
         </div>
         <div className="flex w-52 shrink-0 flex-col gap-2">
-          <PayBalanceButton b={b} fullWidth />
-          <DownloadButtons b={b} className="w-full" />
+          <PayBalanceButton b={b} />
+          <DownloadButtons b={b} stack />
           <Button variant="ghost" size="sm" onClick={onOpen}>View details <CaretRight size={14} aria-hidden="true" /></Button>
         </div>
       </div>

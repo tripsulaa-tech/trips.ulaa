@@ -1,0 +1,31 @@
+/**
+ * One shape for every action button on the account page, so they all line up:
+ * same 44px height, a single line of text (never wraps), icon + label centred.
+ *
+ * The tones are deliberately different so the three actions don't look alike:
+ *  - pay       solid terracotta: the one thing that needs doing (Pay balance)
+ *  - payDanger solid red: the same, when the balance is overdue
+ *  - primary   solid terracotta, used inside the Travel Card sheet
+ *  - tonal     soft tinted fill, no border: the "take this with you" extras (Itinerary, Travel Card)
+ *  - ghost     plain text, for low-priority rows (Need help?)
+ *  - onDark    outlined, for the dark brown header (Sign out)
+ */
+export type ActionTone = 'pay' | 'payDanger' | 'primary' | 'tonal' | 'ghost' | 'onDark';
+
+const BASE =
+  'inline-flex h-11 min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-button font-semibold leading-none ' +
+  'transition-[background-color,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60';
+
+const TONE: Record<ActionTone, string> = {
+  pay: 'bg-primary text-white shadow-warm hover:bg-primary-dark active:bg-primary-dark',
+  payDanger: 'bg-red-600 text-white shadow-warm hover:bg-red-700 active:bg-red-700',
+  primary: 'bg-primary text-white hover:bg-primary-dark active:bg-primary-dark',
+  tonal: 'bg-primary/10 text-primary-dark hover:bg-primary/20 active:bg-primary/20',
+  ghost: 'bg-transparent text-dark hover:bg-background-warm active:bg-background-warm',
+  onDark: 'border border-white/30 bg-transparent text-white hover:bg-white/10 active:bg-white/10',
+};
+
+/** Class string for a button or link. `grow` makes it share a row equally with its neighbours. */
+export function actionClass(tone: ActionTone, opts: { grow?: boolean; full?: boolean } = {}): string {
+  return `${BASE} ${TONE[tone]} ${opts.grow ? 'flex-1 basis-0' : ''} ${opts.full ? 'w-full' : ''}`.replace(/\s+/g, ' ').trim();
+}

@@ -79,7 +79,7 @@ function useHeaderTheme(routeKey: string) {
   return { dark, scrolled };
 }
 
-export default function Navbar() {
+export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -88,7 +88,7 @@ export default function Navbar() {
   const { dark: overDark, scrolled } = useHeaderTheme(location.key);
   // The open mobile menu is a solid white panel, so the bar above it must
   // read as light no matter what is behind it.
-  const dark = overDark && !isOpen;
+  const dark = (overDark || forceDark) && !isOpen;
 
   // Close the mobile menu whenever the route changes. Adjusted during render
   // (rather than in an effect) to avoid an extra cascading render.
@@ -126,7 +126,7 @@ export default function Navbar() {
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 transform-gpu transition-opacity duration-200 ${
-          isOpen || !scrolled ? 'opacity-0' : 'opacity-100'
+          isOpen || (!scrolled && !forceDark) ? 'opacity-0' : 'opacity-100'
         }`}
       >
         {/* Two solid layers that crossfade by opacity only (no blur and no
@@ -138,7 +138,7 @@ export default function Navbar() {
           }`}
         />
         <div
-          className={`absolute inset-0 bg-dark/95 transition-opacity duration-300 ${
+          className={`absolute inset-0 ${forceDark ? 'bg-footer' : 'bg-dark/95'} transition-opacity duration-300 ${
             dark ? 'opacity-100' : 'opacity-0'
           }`}
         />
@@ -199,7 +199,7 @@ export default function Navbar() {
 
           <div className="hidden lg:flex items-center gap-4">
             {CUSTOMER_LOGIN_ENABLED && (
-              <Link to={customer ? '/me' : '/sign-in'} className="text-sm font-button font-semibold text-dark transition-colors hover:text-primary">
+              <Link to={customer ? '/me' : '/sign-in'} className={`text-sm font-button font-semibold transition-colors ${dark ? 'text-white/90 hover:text-white' : 'text-dark hover:text-primary'}`}>
                 {customer ? 'My account' : 'Sign in'}
               </Link>
             )}

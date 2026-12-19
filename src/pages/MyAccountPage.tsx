@@ -43,7 +43,7 @@ export default function MyAccountPage() {
 
   if (loading) {
     return (
-      <Layout>
+      <Layout darkHeader>
         <section className="flex min-h-[70vh] items-center justify-center bg-background px-4 pt-28">
           <p className="text-sm text-dark-muted" role="status">Loading your account…</p>
         </section>
@@ -81,7 +81,7 @@ export default function MyAccountPage() {
   };
 
   return (
-    <Layout>
+    <Layout darkHeader>
       {desktop ? <DesktopView {...view} /> : <MobileView {...view} />}
       <DetailView selected={selected} onClose={() => setSelected(null)} />
     </Layout>
