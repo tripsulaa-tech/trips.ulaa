@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { NavLink, useLocation } from 'react-router-dom';
 import { ACCOUNT_NAV_ID, BOTTOM_NAV_ITEMS } from '../../constants/bottomNav';
 import { useCustomerAuth } from '../../context/useCustomerAuth';
@@ -43,6 +44,7 @@ export default function BottomNav() {
   const location = useLocation();
   const { user: customer } = useCustomerAuth();
   const { count: updates } = useAccountUpdates();
+  const reduceMotion = useReducedMotion();
   const hidden = useHideOnScroll(location.pathname);
   const avatar = useAvatarUrl(customer?.id);
 
@@ -62,17 +64,42 @@ export default function BottomNav() {
   const isTabActive = (id: string, to: string) =>
     id === ACCOUNT_NAV_ID ? isItemActive('/sign-in') || isItemActive('/me') : isItemActive(to);
 
+  // -1 on pages that are not a tab (e.g. /games).
+  const activeIndex = navItems.findIndex(({ id, to }) => isTabActive(id, to));
+  // Keep the last lit tab so, on a non-tab page, the highlight fades out in place instead of sliding away.
+  const [indicatorIndex, setIndicatorIndex] = useState(Math.max(activeIndex, 0));
+  if (activeIndex >= 0 && activeIndex !== indicatorIndex) setIndicatorIndex(activeIndex);
+
   return (
-    // Instagram-style bar: icons only (filled when selected), the last tab is the customer's profile
-    // photo. translateY slides it off-screen on scroll-down; the safe-area inset is padding *inside*
-    // the bar so the white background extends under the home-indicator / gesture bar.
+    // Floating Instagram-style pill: inset from the screen edges and lifted off the bottom, icons only,
+    // the selected tab sits in a soft tinted pill. The outer <nav> is transparent and click-through so the
+    // page stays tappable around the pill; it slides fully off-screen on scroll-down.
     <nav
       aria-label="Primary mobile navigation"
       data-toast-avoid
       aria-hidden={hidden || undefined}
-      className={`fixed bottom-0 inset-x-0 z-40 lg:hidden w-full border-t border-background-warm bg-white pb-[env(safe-area-inset-bottom)] transition-transform duration-300 ease-out [backface-visibility:hidden] ${hidden ? 'pointer-events-none [transform:translateY(100%)]' : '[transform:translateY(0)]'}`}
+      className={`pointer-events-none fixed bottom-0 inset-x-0 z-40 lg:hidden px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] transition-transform duration-300 ease-out [backface-visibility:hidden] ${hidden ? '[transform:translateY(calc(100%+1rem))]' : '[transform:translateY(0)]'}`}
     >
-      <div className="mx-auto flex h-14 w-full max-w-md">
+      <div className={`relative mx-auto flex h-16 w-full max-w-md items-center rounded-full border border-background-warm bg-white p-1.5 shadow-[0_8px_30px_rgba(61,32,16,0.18)] ${hidden ? 'pointer-events-none' : 'pointer-events-auto'}`}>
+        {/* One highlight for the whole bar. It only ever slides along X (one tab width per step), so moving
+            to a tab on the right glides right and to the left glides left, with a soft spring and no overshoot
+            sideways jitter. Drawn first so the icons paint on top. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-1.5">
+        <motion.div
+          initial={false}
+          animate={{ x: `${indicatorIndex * 100}%`, opacity: activeIndex >= 0 ? 1 : 0 }}
+          transition={
+            reduceMotion
+              ? { duration: 0 }
+              : { x: { type: 'spring', stiffness: 260, damping: 30, mass: 0.9 }, opacity: { duration: 0.2 } }
+          }
+          style={{ width: `${100 / navItems.length}%` }}
+          className="h-full will-change-transform"
+        >
+          <span className="block h-full w-full rounded-full bg-primary/10" />
+        </motion.div>
+        </div>
+
         {navItems.map(({ id, label, to, Icon }) => {
           const isActive = isTabActive(id, to);
           const isAccount = id === ACCOUNT_NAV_ID;
@@ -86,13 +113,13 @@ export default function BottomNav() {
               aria-label={label}
               aria-current={isActive ? 'page' : undefined}
               tabIndex={hidden ? -1 : undefined}
-              className="relative flex flex-1 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-90 transition-transform"
+              className="relative z-10 flex h-full flex-1 items-center justify-center rounded-full outline-none transition-transform duration-200 focus-visible:ring-2 focus-visible:ring-primary active:scale-90"
             >
               <div className="relative flex h-9 w-9 items-center justify-center">
                 {showPhoto ? (
-                  <span className={`flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-primary-light/30 ${isActive ? 'ring-2 ring-primary ring-offset-2 ring-offset-white' : 'ring-1 ring-background-warm'}`}>
+                  <span className={`flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-primary-light/30 ${isActive ? 'ring-2 ring-primary ring-offset-2 ring-offset-white' : 'ring-1 ring-background-warm'}`}>
                     {avatar ? (
-                      <img src={avatar} alt="" width={28} height={28} className="h-full w-full object-cover" draggable={false} />
+                      <img src={avatar} alt="" width={32} height={32} className="h-full w-full object-cover" draggable={false} />
                     ) : (
                       <Icon size={26} weight={isActive ? 'fill' : 'regular'} className="text-primary" />
                     )}
