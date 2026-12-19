@@ -192,6 +192,7 @@ function PagedCarouselInner<T>(
       >
         <motion.div
           className={`flex ${autoHeight ? 'items-start' : ''}`}
+          data-no-swipe
           drag={enableDrag ? 'x' : false}
           dragConstraints={{ left: -maxOffset, right: 0 }}
           dragElastic={0.08}

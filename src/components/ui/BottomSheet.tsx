@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import { X } from '@phosphor-icons/react';
 
 /** The app's phone bottom sheet — slides up from the screen edge over a dimmed backdrop.
@@ -18,6 +18,9 @@ export default function BottomSheet({
   /** Pinned under the scrolling content (e.g. a "Done" button). */
   footer?: ReactNode;
 }) {
+  // Swipe down on the header / grab handle to dismiss (the content below still scrolls normally).
+  const dragControls = useDragControls();
+
   useEffect(() => {
     if (!open) return;
     const prevOverflow = document.body.style.overflow;
@@ -47,8 +50,20 @@ export default function BottomSheet({
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'tween', duration: 0.22 }}
+            drag="y"
+            dragControls={dragControls}
+            dragListener={false}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0, bottom: 0.7 }}
+            onDragEnd={(_, info) => { if (info.offset.y > 90 || info.velocity.y > 600) onClose(); }}
           >
-            <div className="flex items-center gap-2 px-4 pt-4 pb-3 border-b border-background-warm">
+            <div
+              className="touch-none cursor-grab pt-2"
+              onPointerDown={(e) => dragControls.start(e)}
+            >
+              <div className="mx-auto h-1.5 w-10 rounded-full bg-dark-muted/25" aria-hidden="true" />
+            </div>
+            <div className="flex items-center gap-2 px-4 pt-2 pb-3 border-b border-background-warm touch-none" onPointerDown={(e) => dragControls.start(e)}>
               <h2 className="font-button font-bold text-dark text-base flex-1 min-w-0 truncate">{title}</h2>
               <button
                 type="button"

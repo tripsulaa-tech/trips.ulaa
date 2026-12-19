@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   MapPin,
@@ -11,8 +12,9 @@ import {
   Sparkle,
   CaretRight,
   Gift,
+  WhatsappLogo,
 } from '@phosphor-icons/react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import type { UpcomingTrip, TripCardFeatureTag } from '../../types/types-index';
 import { formatDateRange, formatDate, formatPrice, getActivePrice, earlyBirdSeatsLabel, getStrikeThroughPrice, publicSeatsLeft, PLACEHOLDER_IMAGE, formatDestinationDotsCompact, daysUntil, specialOfferDaysLeft, formatDuration } from '../../utils/utils-index';
 import { addToCalendar } from '../../utils/calendar';
@@ -24,6 +26,11 @@ import TripCardCover from './TripCardCover';
 import TripPhaseBadge from './TripPhaseBadge';
 import { tripPhase, isBookingClosed } from '../../utils/tripPhase';
 import { getEarlyBirdSeatsOffer } from './earlyBirdSeatsOffer';
+import BottomSheet from './BottomSheet';
+import { useLongPress } from './useLongPress';
+import { useToast } from './useToast';
+import { WHATSAPP_NUMBER } from '../../constants/site';
+import { getWhatsAppLink } from '../../utils/utils-index';
 
 interface TripCardProps {
   trip: UpcomingTrip;
@@ -91,6 +98,16 @@ function resolveFeatureTagIcon(label: string, iconKey: string): { Icon: TripHigh
 }
 
 export default function TripCard({ trip, index = 0 }: TripCardProps) {
+  // Press and hold a card (phones) for quick actions: open, share, calendar, ask on WhatsApp.
+  const [quickOpen, setQuickOpen] = useState(false);
+  const press = useLongPress(() => setQuickOpen(true));
+  const navigate = useNavigate();
+  const toast = useToast();
+  const shareTrip = () => {
+    const url = `${window.location.origin}/trips/${trip.slug}`;
+    if (navigator.share) { void navigator.share({ title: trip.title, url }).catch(() => { /* cancelled */ }); return; }
+    void navigator.clipboard?.writeText(url).then(() => toast.success('Link copied'), () => toast.error("Couldn't copy the link"));
+  };
   // Seat-limited early bird ("first N travellers", set per trip by the admin):
   // drives the badge, the seats strip and the strike-through price below. The
   // heads-up popup itself lives on the trip details page, not on this card.
@@ -193,7 +210,21 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
     // the whole card (separate offer-border-gradient-shift class, kept
     // distinct from the offer-badge-gradient-shift badge/banner colour) —
     // early-bird / plain cards are untouched.
-    <div className={showSpecialOfferPromo ? 'offer-border-gradient-shift rounded-2xl p-[3px] shadow-warm-lg' : ''}>
+    <div {...press} className={`[-webkit-touch-callout:none] ${showSpecialOfferPromo ? 'offer-border-gradient-shift rounded-2xl p-[3px] shadow-warm-lg' : ''}`}>
+      <BottomSheet open={quickOpen} onClose={() => setQuickOpen(false)} title={trip.title}>
+        <div className="space-y-1 pb-1">
+          {([
+            { label: 'Open trip', icon: <ArrowRight size={20} aria-hidden="true" />, run: () => navigate(`/trips/${trip.slug}`) },
+            { label: 'Share trip', icon: <Share2 size={20} aria-hidden="true" />, run: shareTrip },
+            { label: 'Add to calendar', icon: <CalendarPlus size={20} aria-hidden="true" />, run: () => addToCalendar(trip) },
+            { label: 'Ask us on WhatsApp', icon: <WhatsappLogo size={20} aria-hidden="true" />, run: () => window.open(getWhatsAppLink(WHATSAPP_NUMBER, `Hi! I'd like to know more about ${trip.title}.`), '_blank', 'noopener,noreferrer') },
+          ]).map((a) => (
+            <button key={a.label} type="button" onClick={() => { setQuickOpen(false); a.run(); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium text-dark active:bg-background-warm">
+              <span className="text-primary">{a.icon}</span>{a.label}
+            </button>
+          ))}
+        </div>
+      </BottomSheet>
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}

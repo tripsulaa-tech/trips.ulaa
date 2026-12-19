@@ -118,9 +118,12 @@ export function balanceMessage(b: MyBooking): string {
 }
 
 /** Name shown in the greeting: the name on the newest booking (so an approved change shows up), else the name
- *  saved on the account, else the part of the email before the "@" (never the whole address). */
-export function greetingName(people: Person[], profile: MyProfile, email: string | undefined): string {
-  return people[0]?.full_name?.trim() || profile.data.contact?.name?.trim() || (email ? email.split('@')[0] : '') || 'Traveller';
+ *  saved on the account, else the Google name, else the part of the email before the "@" (never the whole address). */
+export function greetingName(people: Person[], profile: MyProfile, user: User): string {
+  const meta = (user.user_metadata ?? {}) as { full_name?: string; name?: string };
+  const google = (meta.full_name || meta.name || '').trim();
+  const email = user.email;
+  return people[0]?.full_name?.trim() || profile.data.contact?.name?.trim() || google || (email ? email.split('@')[0] : '') || 'Traveller';
 }
 
 export const initialsOf = (name: string) =>

@@ -1,7 +1,7 @@
 import { ACCOUNT_NAV_ID, BOTTOM_NAV_ITEMS } from '../constants/bottomNav';
 
 /** Which bottom-bar tab a path belongs to (-1 for pages that are not a tab, such as /games). Mirrors BottomNav. */
-function tabIndexOf(pathname: string): number {
+export function tabIndexOf(pathname: string): number {
   const on = (to: string) => (to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`));
   return BOTTOM_NAV_ITEMS.findIndex(({ id, to }) => (id === ACCOUNT_NAV_ID ? on('/sign-in') || on('/me') : on(to)));
 }
@@ -26,4 +26,11 @@ export function navSlideDirection(pathname: string): -1 | 0 | 1 {
 export function commitNavTab(pathname: string): void {
   lastPath = pathname;
   lastTab = tabIndexOf(pathname);
+}
+
+/** The path a bottom-bar tab leads to right now (the Account tab is /me once signed in). */
+export function tabPath(index: number, signedIn: boolean): string | null {
+  const item = BOTTOM_NAV_ITEMS[index];
+  if (!item) return null;
+  return item.id === ACCOUNT_NAV_ID ? (signedIn ? '/me' : '/sign-in') : item.to;
 }

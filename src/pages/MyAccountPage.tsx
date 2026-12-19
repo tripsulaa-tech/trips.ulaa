@@ -9,6 +9,8 @@ import { fetchMyBookings, type MyBookingsData } from '../services/api/myBookings
 import { EMPTY_PROFILE, fetchMyProfile, saveMyProfile, type MyProfile, type ProfileData } from '../services/api/myProfile';
 import AccountGuide from '../components/ui/AccountGuide';
 import { setAvatar } from '../hooks/useAvatar';
+import { usePullToRefresh } from '../hooks/usePullToRefresh';
+import { ArrowDown } from '@phosphor-icons/react';
 import { isAvatarUrl } from '../services/avatarStorage';
 import { markAccountUpdatesSeen, useAccountUpdates } from '../hooks/useAccountUpdates';
 import DesktopView from './my-account/DesktopView';
@@ -106,6 +108,14 @@ export default function MyAccountPage() {
     return () => { active = false; };
   }, [userId]);
 
+  const reloadAll = useCallback(async () => {
+    await Promise.all([
+      load(),
+      fetchMyProfile().then(setProfile).catch(() => { /* keep what we have */ }),
+    ]);
+  }, [load]);
+  const { pull, refreshing } = usePullToRefresh(reloadAll, !!userId && !desktop);
+
   const contentReady = !!data || failed;
   const scrolls = useRef<Record<string, number>>(loadScrolls());
   const restoreFor = useRef<string | null>(tab ?? '__first');
@@ -190,6 +200,15 @@ export default function MyAccountPage() {
 
   return (
     <Layout darkHeader hideFooterOnMobile>
+      {(pull > 0 || refreshing) && (
+        <div className="pointer-events-none fixed inset-x-0 top-20 z-30 flex justify-center" style={{ transform: `translateY(${pull * 0.6}px)` }} role="status" aria-label={refreshing ? 'Refreshing' : 'Pull to refresh'}>
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-primary shadow-warm-lg">
+            {refreshing
+              ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+              : <ArrowDown size={18} weight="bold" style={{ transform: `rotate(${pull >= 70 ? 180 : 0}deg)`, transition: 'transform 150ms' }} aria-hidden="true" />}
+          </span>
+        </div>
+      )}
       {desktop ? <DesktopView {...view} /> : <MobileView {...view} />}
       <DetailView selected={selected} onClose={() => setSelected(null)} profile={profile} updateProfile={updateProfile} />
       <AccountGuide open={guideOpen} onClose={() => setGuideOpen(false)} signedIn />

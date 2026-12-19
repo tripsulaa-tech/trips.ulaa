@@ -4,10 +4,10 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { ACCOUNT_NAV_ID, BOTTOM_NAV_ITEMS } from '../../constants/bottomNav';
 import { useCustomerAuth } from '../../context/useCustomerAuth';
 import { useAccountUpdates } from '../../hooks/useAccountUpdates';
-import { loadAvatar, useAvatarUrl } from '../../hooks/useAvatar';
+import { googlePhoto, loadAvatar, useAvatarUrl } from '../../hooks/useAvatar';
 
 /** Scrolling down slides the bar away, scrolling up (or reaching the very top / bottom) brings it back. */
-function useHideOnScroll(resetKey: string): boolean {
+export function useHideOnScroll(resetKey: string): boolean {
   const [hidden, setHidden] = useState(false);
 
   // A new page always starts with the bar showing.
@@ -46,7 +46,7 @@ export default function BottomNav() {
   const { count: updates } = useAccountUpdates();
   const reduceMotion = useReducedMotion();
   const hidden = useHideOnScroll(location.pathname);
-  const avatar = useAvatarUrl(customer?.id);
+  const avatar = useAvatarUrl(customer?.id) ?? googlePhoto(customer);
 
   useEffect(() => { if (customer?.id) loadAvatar(customer.id); }, [customer?.id]);
 

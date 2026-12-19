@@ -6,6 +6,7 @@ import Footer from './Footer';
 import FloatingWhatsApp from './FloatingWhatsApp';
 import ScrollToTopButton from './ScrollToTopButton';
 import { commitNavTab, navSlideDirection } from '../../utils/navDirection';
+import { useSwipeBetweenTabs } from '../../hooks/useSwipeBetweenTabs';
 
 interface LayoutProps {
   children: ReactNode;
@@ -23,6 +24,7 @@ export default function Layout({ children, darkHeader = false, hideFooterOnMobil
   const [slide] = useState(() => navSlideDirection(pathname));
   useEffect(() => { commitNavTab(pathname); }, [pathname]);
   const sliding = slide !== 0 && !reduceMotion;
+  useSwipeBetweenTabs();
 
   return (
     <div

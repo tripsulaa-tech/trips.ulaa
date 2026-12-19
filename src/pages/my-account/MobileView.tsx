@@ -205,7 +205,7 @@ function Stat({ label, value }: { label: string; value: string | number }) {
 
 export default function MobileView(p: ViewProps) {
   const { user, data, failed, tab } = p;
-  const name = greetingName(p.people, p.profile, user.email);
+  const name = greetingName(p.people, p.profile, user);
   const swipe = useSwipeTabs(tab, p.setTab);
   const [quick, setQuick] = useState<MyBooking | null>(null);
 

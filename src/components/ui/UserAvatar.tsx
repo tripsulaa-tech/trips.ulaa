@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Camera } from '@phosphor-icons/react';
-import { useAvatarUrl, setAvatar } from '../../hooks/useAvatar';
+import { googlePhoto, useAvatarUrl, setAvatar } from '../../hooks/useAvatar';
+import { useCustomerAuth } from '../../context/useCustomerAuth';
 import { deleteAvatarFile, uploadAvatar } from '../../services/avatarStorage';
 import { useToast } from './useToast';
 
@@ -9,7 +10,8 @@ const initialsOf = (name: string) =>
 
 /** Round profile picture: the customer's photo, or their initials when they have none. */
 export function UserAvatar({ uid, name, className = 'h-12 w-12 text-base' }: { uid: string | undefined; name: string; className?: string }) {
-  const url = useAvatarUrl(uid);
+  const { user } = useCustomerAuth();
+  const url = useAvatarUrl(uid) ?? googlePhoto(user);
   return (
     <span className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary font-display font-bold text-white ${className}`} aria-hidden="true">
       {url ? <img src={url} alt="" width={256} height={256} className="h-full w-full object-cover" draggable={false} /> : initialsOf(name)}

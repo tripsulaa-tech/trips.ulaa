@@ -131,7 +131,7 @@ function WaitlistCard({ w, onOpen }: { w: MyWaitlistSpot; onOpen: () => void }) 
 
 export default function DesktopView(p: ViewProps) {
   const { user, data, failed, tab } = p;
-  const name = greetingName(p.people, p.profile, user.email);
+  const name = greetingName(p.people, p.profile, user);
 
   return (
     <section className="bg-background px-8 pb-20 pt-32 xl:px-12">

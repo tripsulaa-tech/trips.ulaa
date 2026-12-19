@@ -1,18 +1,32 @@
 import { useEffect, useState, type MouseEvent } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Briefcase, CalendarCheck, ChatCircle, Coins, House, type Icon } from '@phosphor-icons/react';
-import { useNavBadges, badgeLabel } from './useNavBadges';
+import { Briefcase, CalendarCheck, ChatCircle, Coins, House, List, ListChecks, type Icon } from '@phosphor-icons/react';
+import { useNavBadges, badgeLabel, type NavBadges } from './useNavBadges';
 import NavBadge from './NavBadge';
+import { useHideOnScroll } from '../components/layout/BottomNav';
 
-// Mobile / tablet bottom bar for sales logins only (admins keep the sidebar). Same look as the
-// public site's BottomNav: five tabs, with Dashboard in the centre. Waitlist stays in the menu.
-const ITEMS: { id: string; label: string; to: string; Icon: Icon }[] = [
-  { id: 'desk', label: 'Desk', to: '/admin/sales-desk', Icon: CalendarCheck },
-  { id: 'enquiries', label: 'Enquiries', to: '/admin/enquiries', Icon: ChatCircle },
-  { id: 'dashboard', label: 'Dashboard', to: '/admin/dashboard', Icon: House },
-  { id: 'trips', label: 'Trips', to: '/admin/trips', Icon: Briefcase },
-  { id: 'earnings', label: 'Earnings', to: '/admin/referrals', Icon: Coins },
+// Phone / tablet floating bottom bar for staff logins, same look as the public site's bar: an
+// icon-only pill with a sliding highlight, hiding on scroll-down. Sales get Desk, Enquiries,
+// Dashboard, Trips and Earnings (Waitlist stays in the menu). Admins get Dashboard, Enquiries,
+// Trips, Waitlist and a Menu button that opens the full sidebar drawer.
+interface Item { id: string; label: string; to?: string; Icon: Icon; badge?: keyof NavBadges; what: string; tone?: 'good' | 'urgent' }
+
+const SALES_ITEMS: Item[] = [
+  { id: 'desk', label: 'Desk', to: '/admin/sales-desk', Icon: CalendarCheck, badge: 'desk', what: 'pending' },
+  { id: 'enquiries', label: 'Enquiries', to: '/admin/enquiries', Icon: ChatCircle, badge: 'enquiries', what: 'pending' },
+  { id: 'dashboard', label: 'Dashboard', to: '/admin/dashboard', Icon: House, what: '' },
+  { id: 'trips', label: 'Trips', to: '/admin/trips', Icon: Briefcase, what: '' },
+  { id: 'earnings', label: 'Earnings', to: '/admin/referrals', Icon: Coins, badge: 'referrals', what: 'ready to be paid', tone: 'good' },
+];
+
+const ADMIN_ITEMS: Item[] = [
+  { id: 'dashboard', label: 'Dashboard', to: '/admin/dashboard', Icon: House, what: '' },
+  { id: 'enquiries', label: 'Enquiries', to: '/admin/enquiries', Icon: ChatCircle, badge: 'enquiries', what: 'pending' },
+  { id: 'trips', label: 'Trips', to: '/admin/trips', Icon: Briefcase, what: '' },
+  { id: 'waitlist', label: 'Waitlist', to: '/admin/waitlist', Icon: ListChecks, badge: 'waitlist', what: 'to act on' },
+  // Opens the sidebar drawer. Carries the referral claims waiting for a decision (the only count not on the bar).
+  { id: 'menu', label: 'Menu', Icon: List, badge: 'referrals', what: 'waiting for a decision' },
 ];
 
 // Each admin page renders its own copy of this bar, so it is rebuilt on every tab change. Remember
@@ -20,76 +34,70 @@ const ITEMS: { id: string; label: string; to: string; Icon: Icon }[] = [
 // instead of appearing already in place.
 let lastIndicatorIndex: number | null = null;
 
-export default function SalesBottomNav({ guardNavigate }: { guardNavigate?: (e: MouseEvent) => void }) {
+export default function SalesBottomNav({ guardNavigate, role = 'sales', onMenu }: {
+  guardNavigate?: (e: MouseEvent) => void;
+  role?: 'admin' | 'sales';
+  onMenu?: () => void;
+}) {
+  const ITEMS = role === 'admin' ? ADMIN_ITEMS : SALES_ITEMS;
   const location = useLocation();
   const reduceMotion = useReducedMotion();
-  const isActive = (to: string) => location.pathname === to || location.pathname.startsWith(to + '/');
+  const hidden = useHideOnScroll(location.pathname);
+  const isActive = (to?: string) => !!to && (location.pathname === to || location.pathname.startsWith(to + '/'));
   const activeIndex = ITEMS.findIndex(({ to }) => isActive(to));
-  // Desk, Enquiries and Earnings carry a count; Dashboard and Trips have nothing to count.
-  // It is the live remaining total, so it goes down as items are handled and is not cleared by tapping.
+  // Live "still waiting" totals: they go down as items are handled and are not cleared by tapping.
   const badges = useNavBadges();
 
-  // Keep the indicator where it was on pages that are not a tab (it just fades out).
+  // Keep the highlight where it was on pages that are not a tab (it just fades out).
   const [indicatorIndex, setIndicatorIndex] = useState(Math.max(activeIndex, 0));
   if (activeIndex >= 0 && activeIndex !== indicatorIndex) setIndicatorIndex(activeIndex);
   const [startIndex] = useState(() => lastIndicatorIndex ?? indicatorIndex);
   useEffect(() => { lastIndicatorIndex = indicatorIndex; }, [indicatorIndex]);
 
   return (
-    // Plain <nav> with no transform animation of its own, on its own compositor layer, so it
-    // stays pinned to the bottom edge and never moves or shakes.
     <nav
-      aria-label="Sales mobile navigation"
+      aria-label={role === 'admin' ? 'Admin mobile navigation' : 'Sales mobile navigation'}
       data-toast-avoid
-      className="fixed bottom-0 inset-x-0 z-40 lg:hidden w-full border-t border-background-warm bg-white shadow-[0_-4px_20px_rgba(168,90,42,0.08)] pb-[env(safe-area-inset-bottom)] [transform:translateZ(0)] [backface-visibility:hidden]"
+      aria-hidden={hidden || undefined}
+      className={`pointer-events-none fixed bottom-0 inset-x-0 z-40 lg:hidden px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] transition-transform duration-300 ease-out [backface-visibility:hidden] ${hidden ? '[transform:translateY(calc(100%+1rem))]' : '[transform:translateY(0)]'}`}
     >
-      <div className="relative mx-auto flex h-16 w-full max-w-md">
-        {/* Single indicator that only translates along X, so tab changes slide strictly left/right. */}
-        <motion.div
-          aria-hidden="true"
-          initial={{ x: `${startIndex * 100}%`, opacity: activeIndex >= 0 ? 1 : 0 }}
-          animate={{ x: `${indicatorIndex * 100}%`, opacity: activeIndex >= 0 ? 1 : 0 }}
-          transition={
-            reduceMotion
-              ? { duration: 0 }
-              : {
-                  x: { type: 'tween', duration: 0.3, ease: [0.22, 1, 0.36, 1] },
-                  opacity: { duration: 0.15 },
-                }
-          }
-          style={{ width: `${100 / ITEMS.length}%` }}
-          className="pointer-events-none absolute left-0 top-0 flex h-full justify-center pt-1.5"
-        >
-          <span className="h-9 w-9 rounded-full bg-gradient-to-br from-primary to-primary-light shadow-[0_4px_14px_-2px_rgba(168,90,42,0.55)]" />
-        </motion.div>
-        {ITEMS.map(({ id, label, to, Icon }, index) => {
+      <div className={`relative mx-auto flex h-16 w-full max-w-md items-center rounded-full border border-background-warm bg-white p-1.5 shadow-[0_8px_30px_rgba(61,32,16,0.18)] ${hidden ? 'pointer-events-none' : 'pointer-events-auto'}`}>
+        {/* One highlight for the whole bar; it only slides along X, so tab changes glide strictly left/right. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-1.5">
+          <motion.div
+            initial={{ x: `${startIndex * 100}%`, opacity: activeIndex >= 0 ? 1 : 0 }}
+            animate={{ x: `${indicatorIndex * 100}%`, opacity: activeIndex >= 0 ? 1 : 0 }}
+            transition={
+              reduceMotion
+                ? { duration: 0 }
+                : { x: { type: 'spring', stiffness: 260, damping: 30, mass: 0.9 }, opacity: { duration: 0.2 } }
+            }
+            style={{ width: `${100 / ITEMS.length}%` }}
+            className="h-full will-change-transform"
+          >
+            <span className="block h-full w-full rounded-full bg-primary/10" />
+          </motion.div>
+        </div>
+        {ITEMS.map(({ id, label, to, Icon, badge, what, tone }, index) => {
           const active = index === activeIndex;
-          const count = (id === 'desk' ? badges.desk : id === 'enquiries' ? badges.enquiries : id === 'earnings' ? badges.referrals : 0) ?? 0;
-          const what = id === 'earnings' ? 'ready to be paid' : 'pending';
-          return (
-            <NavLink
-              key={id}
-              to={to}
-              aria-label={badgeLabel(label, count, what)}
-              aria-current={active ? 'page' : undefined}
-              onClick={guardNavigate}
-              className="relative flex flex-1 flex-col items-center justify-center gap-1 rounded-[6px] outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              <div className="relative flex h-9 w-9 items-center justify-center">
-                <Icon
-                  size={20}
-                  weight={active ? 'bold' : 'regular'}
-                  className={`relative z-10 transition-colors duration-200 ${active ? 'text-white' : 'text-dark-muted'}`}
-                />
-                {/* Count badge: pinned to the icon's top-right corner, never changes the tab's size, so
-                    the bar and the sliding indicator stay exactly where they are. Earnings is money
-                    waiting to be paid to you (good news), the others are work waiting (urgent). */}
-                <NavBadge count={count} tone={id === 'earnings' ? 'good' : 'urgent'} className="absolute -right-1.5 -top-0.5 z-20 ring-2 ring-white" />
-              </div>
-              <span className={`relative z-10 text-xs leading-none transition-colors duration-200 ${active ? 'font-button font-semibold text-primary' : 'font-medium text-dark-muted/80'}`}>
-                {label}
-              </span>
+          const count = (badge ? badges[badge] : 0) ?? 0;
+          const cls = 'relative z-10 flex h-full flex-1 items-center justify-center rounded-full outline-none transition-transform duration-200 focus-visible:ring-2 focus-visible:ring-primary active:scale-90';
+          const inner = (
+            <div className="relative flex h-9 w-9 items-center justify-center">
+              <Icon size={26} weight={active ? 'fill' : 'regular'} className={`transition-colors duration-150 ${active ? 'text-primary' : 'text-dark-muted'}`} />
+              {/* Count badge pinned to the icon's top-right corner; never changes the tab's size. Earnings is money
+                  waiting to be paid to you (good news), the others are work waiting (urgent). */}
+              <NavBadge count={count} tone={tone ?? 'urgent'} className="absolute -right-1.5 -top-0.5 z-20 ring-2 ring-white" />
+            </div>
+          );
+          return to ? (
+            <NavLink key={id} to={to} aria-label={badgeLabel(label, count, what)} aria-current={active ? 'page' : undefined} onClick={guardNavigate} tabIndex={hidden ? -1 : undefined} className={cls}>
+              {inner}
             </NavLink>
+          ) : (
+            <button key={id} type="button" aria-label={badgeLabel(label, count, what)} onClick={onMenu} tabIndex={hidden ? -1 : undefined} className={cls}>
+              {inner}
+            </button>
           );
         })}
       </div>

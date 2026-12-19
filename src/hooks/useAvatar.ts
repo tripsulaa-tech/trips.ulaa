@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import type { User } from '@supabase/supabase-js';
 import { fetchMyProfile } from '../services/api/myProfile';
 import { isAvatarUrl } from '../services/avatarStorage';
 
@@ -40,4 +41,17 @@ export function loadAvatar(uid: string): void {
   fetchMyProfile()
     .then((p) => setAvatar(uid, isAvatarUrl(p.data.avatar_url) ? p.data.avatar_url : null))
     .catch(() => { requested.delete(uid); /* keep the remembered photo; retry next time */ });
+}
+
+/** The Google profile photo of a user who signed in with Google (used until they upload their own). Only Google's
+ *  own image host is accepted, and it is asked for at 128 px so it stays small. */
+export function googlePhoto(user: User | null | undefined): string | null {
+  const m = (user?.user_metadata ?? {}) as { avatar_url?: string; picture?: string };
+  const raw = m.avatar_url || m.picture;
+  if (!raw) return null;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'https:' || !/(^|\.)googleusercontent\.com$/.test(u.hostname)) return null;
+    return raw.replace(/=s\d+(-c)?$/, '') + '=s128-c';
+  } catch { return null; }
 }

@@ -829,7 +829,7 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
       )}
 
       {/* Main */}
-      <div className={`flex-1 min-w-0 ${fixedHeight ? 'h-screen overflow-hidden' : 'min-h-screen'} flex flex-col transition-all duration-200 ${collapsed ? 'lg:pl-16' : 'lg:pl-60'} ${role === 'sales' ? 'pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0' : ''}`}>
+      <div className={`flex-1 min-w-0 ${fixedHeight ? 'h-screen overflow-hidden' : 'min-h-screen'} flex flex-col transition-all duration-200 ${collapsed ? 'lg:pl-16' : 'lg:pl-60'} pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0`}>
         {/* Top bar */}
         <header className="bg-white border-b border-background-warm px-4 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-[76px] sm:min-h-[92px] flex items-center justify-between sticky top-0 z-20">
           <div className="flex items-center gap-3 min-w-0">
@@ -900,7 +900,7 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
         </main>
       </div>
 
-      {role === 'sales' && <SalesBottomNav guardNavigate={guardNavigate} />}
+      {(role === 'sales' || role === 'admin') && <SalesBottomNav role={role} guardNavigate={guardNavigate} onMenu={() => setSidebarOpen(true)} />}
       <ScrollToTopButton leftClass="left-6" />
       <ChangePasswordModal
         isOpen={pwOpen}
