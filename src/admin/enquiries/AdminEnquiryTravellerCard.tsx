@@ -293,7 +293,7 @@ export default function AdminEnquiryTravellerCard({
           )}
 
           {canChangeTrip && editForm.trip_id !== (enquiry.trip_id || '') && (
-            <p className="sm:col-span-2 text-2xs text-warning-fg bg-warning-bg rounded px-2 py-1.5">
+            <p className="sm:col-span-2 text-2xs text-warning-fg bg-warning-bg rounded-md px-2 py-1.5">
               {can('payments') ? 'Check the price in Payment after changing the trip.' : 'The new trip’s price will apply automatically.'}
             </p>
           )}
@@ -476,7 +476,7 @@ export default function AdminEnquiryTravellerCard({
                     options={[{ value: '', label: '- No trip -' }, ...trips.map(t => ({ value: t.id, label: t.title }))]}
                   />
                   {editForm.trip_id !== (enquiry.trip_id || '') && (
-                    <p className="text-2xs text-warning-fg bg-warning-bg rounded px-2 py-1.5 mt-1.5">
+                    <p className="text-2xs text-warning-fg bg-warning-bg rounded-md px-2 py-1.5 mt-1.5">
                       {can('payments') ? 'Check the price in Payment after changing the trip.' : 'The new trip’s price will apply automatically.'}
                     </p>
                   )}

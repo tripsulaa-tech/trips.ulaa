@@ -98,7 +98,7 @@ function BookingRow({ b, onOpen, onQuick }: { b: MyBooking; onOpen: () => void; 
   const active = isActiveUpcoming(b);
   const press = useLongPress(onQuick);
   return (
-    <article className="rounded-xl bg-white p-3 shadow-card">
+    <article className="rounded-lg bg-white p-3 shadow-card">
       <button
         type="button"
         onClick={onOpen}
@@ -151,7 +151,7 @@ function WaitlistRow({ w, onOpen }: { w: MyWaitlistSpot; onOpen: () => void }) {
   const live = w.status === 'notified' && (!w.offer_expiry || isInFuture(w.offer_expiry));
   const passed = w.status === 'notified' && !live;
   return (
-    <article className="rounded-xl bg-white p-3 shadow-card">
+    <article className="rounded-lg bg-white p-3 shadow-card">
       <button type="button" onClick={onOpen} className="flex w-full items-center gap-3 text-left" aria-label={`View ${w.trip_title ?? 'trip'} waitlist spot`}>
         <Thumb src={w.cover_image} crop={w.cover_image_crop} alt="" className="h-20 w-20" />
         <div className="min-w-0 flex-1">
@@ -226,7 +226,7 @@ export default function MobileView(p: ViewProps) {
           <button type="button" onClick={p.signOut} className={`${actionClass('onDark')} !h-10`}>Sign out</button>
         </div>
         {data && !p.nothingAtAll && (
-          <div className="mt-4 flex divide-x divide-white/15 rounded-xl bg-white/10 py-2.5">
+          <div className="mt-4 flex divide-x divide-white/15 rounded-lg bg-white/10 py-2.5">
             <Stat label="Upcoming" value={p.counts.upcoming} />
             <Stat label="Travelled" value={p.counts.past} />
             <Stat label="Paid so far" value={money(totalPaid)} />
@@ -242,7 +242,7 @@ export default function MobileView(p: ViewProps) {
               key={m.id}
               type="button"
               onClick={() => { haptic('select'); p.setTab(m.id); window.scrollTo({ top: 0 }); }}
-              className="flex min-w-0 flex-col items-center gap-1.5 rounded-xl bg-white px-1 py-3 text-primary shadow-card active:bg-background-warm"
+              className="flex min-w-0 flex-col items-center gap-1.5 rounded-lg bg-white px-1 py-3 text-primary shadow-card active:bg-background-warm"
             >
               {m.icon}
               <span className="w-full text-center text-xs font-semibold leading-tight text-dark">{m.id === 'details' ? 'Profile' : TAB_LABEL[m.id]}</span>
@@ -261,7 +261,7 @@ export default function MobileView(p: ViewProps) {
                 type="button"
                 aria-pressed={tab === t}
                 onClick={() => p.setTab(t)}
-                className={`flex h-14 min-w-0 flex-col items-center justify-center rounded-xl transition-colors ${tab === t ? 'bg-primary text-white' : 'bg-white text-dark shadow-card'}`}
+                className={`flex h-14 min-w-0 flex-col items-center justify-center rounded-lg transition-colors ${tab === t ? 'bg-primary text-white' : 'bg-white text-dark shadow-card'}`}
               >
                 <span className="text-lg font-bold leading-none">{p.counts[t]}</span>
                 <span className="mt-1 text-xs font-medium leading-none">{TAB_LABEL[t]}</span>
@@ -301,11 +301,11 @@ export default function MobileView(p: ViewProps) {
         {tab === 'upcoming' && data && <DueAlert dueCount={p.dueSoon.length} overdueCount={p.overdueCount} />}
         {failed && <LoadErrorState what="your trips" onRetry={p.onRetry} />}
         {!data && !failed && <LoadingRows />}
-        {p.nothingAtAll && isListTab(tab) && <NothingAtAll />}
+        {p.nothingAtAll && isListTab(tab) && <NothingAtAll tab={tab} />}
 
         {data && !isListTab(tab) && <ExtraTabBody {...p} />}
 
-        {data && !p.nothingAtAll && isListTab(tab) && p.counts[tab] === 0 && <EmptyTab text={EMPTY_COPY[tab]} browse={tab === 'upcoming'} />}
+        {data && !p.nothingAtAll && isListTab(tab) && p.counts[tab] === 0 && <EmptyTab text={EMPTY_COPY[tab]} browse={tab === 'upcoming'} motivate={p.bookings.length === 0 ? tab : undefined} />}
         {(tab === 'upcoming' || tab === 'past' || tab === 'cancelled') && p.lists[tab].map((b) => (
           <BookingRow key={b.id} b={b} onOpen={() => p.onOpen({ kind: 'booking', b })} onQuick={() => setQuick(b)} />
         ))}

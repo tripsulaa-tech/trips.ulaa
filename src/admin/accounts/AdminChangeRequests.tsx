@@ -27,7 +27,7 @@ interface Group { key: string; rows: ChangeRequest[]; head: ChangeRequest }
 function groupRequests(rows: ChangeRequest[]): Group[] {
   const map = new Map<string, Group>();
   for (const r of rows) {
-    const key = `${r.enquiry_id ?? r.id}|${r.created_at}`;
+    const key = `${r.enquiry_id ?? `account:${r.customer_email ?? r.id}`}|${r.created_at}`;
     const g = map.get(key);
     if (g) g.rows.push(r); else map.set(key, { key, rows: [r], head: r });
   }
@@ -80,7 +80,7 @@ export default function AdminChangeRequests() {
       <div className="space-y-4">
         <div className="flex gap-2" role="group" aria-label="Request status">
           {TABS.map((t) => (
-            <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)} className={`rounded-lg border-2 px-4 py-1.5 text-sm font-button font-semibold transition-colors ${tab === t.id ? 'border-primary bg-primary text-white' : 'border-background-warm text-dark-muted hover:border-primary/30'}`}>{t.label}</button>
+            <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)} className={`rounded-md border-2 px-4 py-1.5 text-sm font-button font-semibold transition-colors ${tab === t.id ? 'border-primary bg-primary text-white' : 'border-background-warm text-dark-muted hover:border-primary/30'}`}>{t.label}</button>
           ))}
         </div>
 
@@ -93,11 +93,11 @@ export default function AdminChangeRequests() {
                 const r = g.head;
                 const canApply = !!r.enquiry_id && g.rows.some((x) => x.field !== 'other');
                 return (
-                  <li key={g.key} className="rounded-xl bg-white p-4 shadow-card sm:p-5">
+                  <li key={g.key} className="rounded-lg bg-white p-4 shadow-card sm:p-5">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="break-words font-semibold text-dark">{r.customer_name ?? 'Customer'}</p>
-                        <p className="break-words text-sm font-medium text-primary-dark">{r.trip_title ?? 'Trip not found'}{r.booking_id ? ` · ${r.booking_id}` : ''}</p>
+                        <p className="break-words text-sm font-medium text-primary-dark">{r.enquiry_id ? (r.trip_title ?? 'Trip not found') : 'New account · no booking yet'}{r.booking_id ? ` · ${r.booking_id}` : ''}</p>
                         {r.customer_email && <p className="break-all text-xs text-dark-muted">{r.customer_email}</p>}
                       </div>
                       <p className="text-xs text-dark-muted">{formatDate(r.created_at, { month: 'short', hour: 'numeric', minute: '2-digit' })}</p>
@@ -115,6 +115,10 @@ export default function AdminChangeRequests() {
                         </li>
                       ))}
                     </ul>
+
+                    {!r.enquiry_id && r.status === 'open' && (
+                      <p className="mt-2 rounded-md bg-background-warm px-3 py-2 text-xs text-dark-muted">This customer has no booking yet, so there is nothing to apply. Save the details on your side, then tap Mark done and they will be told.</p>
+                    )}
 
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       {r.enquiry_id && <Link to={`/admin/enquiries/${r.enquiry_id}`} className="text-sm font-semibold text-primary underline">Open booking</Link>}

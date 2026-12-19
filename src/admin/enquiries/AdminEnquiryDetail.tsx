@@ -1404,7 +1404,7 @@ export default function AdminEnquiryDetail() {
                 <button
                   type="button"
                   onClick={() => setEmailPreviewMode('light')}
-                  className={`px-3 py-1.5 rounded text-xs font-button font-semibold transition-colors ${emailPreviewMode === 'light' ? 'bg-primary text-white' : 'text-dark-muted hover:text-dark'}`}
+                  className={`px-3 py-1.5 rounded-md text-xs font-button font-semibold transition-colors ${emailPreviewMode === 'light' ? 'bg-primary text-white' : 'text-dark-muted hover:text-dark'}`}
                 >
                   Light
                 </button>
@@ -1412,7 +1412,7 @@ export default function AdminEnquiryDetail() {
                   type="button"
                   onClick={() => setEmailPreviewMode('dark')}
                   title="Simulates clients that ignore the email's light-mode setting and auto-invert colors (e.g. Gmail's Android app) - not a separate dark template"
-                  className={`px-3 py-1.5 rounded text-xs font-button font-semibold transition-colors ${emailPreviewMode === 'dark' ? 'bg-primary text-white' : 'text-dark-muted hover:text-dark'}`}
+                  className={`px-3 py-1.5 rounded-md text-xs font-button font-semibold transition-colors ${emailPreviewMode === 'dark' ? 'bg-primary text-white' : 'text-dark-muted hover:text-dark'}`}
                 >
                   Dark
                 </button>

@@ -189,7 +189,7 @@ export default function AdminWaitlistDesktopTable({
                       <button
                         onClick={() => onConvert(e)}
                         title="Convert to enquiry"
-                        className={`shrink-0 inline-flex items-center gap-1 text-xs font-button font-semibold px-2.5 h-7 rounded border transition-colors whitespace-nowrap ${
+                        className={`shrink-0 inline-flex items-center gap-1 text-xs font-button font-semibold px-2.5 h-7 rounded-md border transition-colors whitespace-nowrap ${
                           hasSeatOpen(e, seatsAvailable)
                             ? 'bg-green-600 text-white border-green-600 hover:bg-green-700'
                             : 'border-primary/40 text-primary hover:bg-primary/10'
@@ -205,7 +205,7 @@ export default function AdminWaitlistDesktopTable({
                       disabled={updating === e.id}
                       title={`Remove ${e.full_name} from waitlist`}
                       aria-label={`Remove ${e.full_name} from waitlist`}
-                      className="shrink-0 w-7 h-7 inline-flex items-center justify-center rounded border border-primary/30 text-primary hover:bg-primary/5 transition-colors"
+                      className="shrink-0 w-7 h-7 inline-flex items-center justify-center rounded-md border border-primary/30 text-primary hover:bg-primary/5 transition-colors"
                     >
                       <Trash2 size={13} aria-hidden="true" />
                     </button>

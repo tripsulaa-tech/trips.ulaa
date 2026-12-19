@@ -763,10 +763,10 @@ export default function AdminEnquiries() {
                 <p className="font-display font-bold text-dark truncate flex items-center gap-2">
                   <span className="truncate">{activeGroup ? (activeGroup.title || activeGroup.trip?.title || 'Untitled Trip') : 'All Trips'}</span>
                   {activeGroup?.isCompletedTrip && (
-                    <span className="shrink-0 text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-background-warm text-dark-muted">Completed</span>
+                    <span className="shrink-0 text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-background-warm text-dark-muted">Completed</span>
                   )}
                   {activeGroup?.isDeletedTrip && (
-                    <span className="shrink-0 text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-danger-bg text-danger-fg">Deleted</span>
+                    <span className="shrink-0 text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-danger-bg text-danger-fg">Deleted</span>
                   )}
                 </p>
                 {activeGroup?.trip?.start_date && activeGroup.trip.end_date && (
@@ -861,7 +861,7 @@ export default function AdminEnquiries() {
               {activeGroup?.trip && (
                 <Link
                   to="/admin/trips"
-                  className="shrink-0 self-center text-xs font-button font-semibold px-4 py-2.5 rounded border border-primary/30 text-primary hover:bg-primary/5 transition-colors whitespace-nowrap"
+                  className="shrink-0 self-center text-xs font-button font-semibold px-4 py-2.5 rounded-md border border-primary/30 text-primary hover:bg-primary/5 transition-colors whitespace-nowrap"
                 >
                   View Trip Details
                 </Link>
@@ -888,7 +888,7 @@ export default function AdminEnquiries() {
             </p>
             <Link
               to={`/admin/waitlist?trip=${activeGroup.key}`}
-              className="shrink-0 text-xs font-button font-semibold px-3 py-1.5 rounded bg-orange-700 text-white hover:bg-orange-800 transition-colors whitespace-nowrap"
+              className="shrink-0 text-xs font-button font-semibold px-3 py-1.5 rounded-md bg-orange-700 text-white hover:bg-orange-800 transition-colors whitespace-nowrap"
             >
               Go to Waitlist
             </Link>

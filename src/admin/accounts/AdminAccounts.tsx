@@ -119,7 +119,7 @@ export default function AdminAccounts() {
                   {/* Phones: one card each */}
                   <ul className="space-y-3 md:hidden">
                     {shown.map((a) => (
-                      <li key={a.user_id} className="rounded-xl bg-white p-4 shadow-card">
+                      <li key={a.user_id} className="rounded-lg bg-white p-4 shadow-card">
                         <div className="flex items-start gap-3">
                           <UserCircle size={36} weight="duotone" className="shrink-0 text-primary" aria-hidden="true" />
                           <div className="min-w-0 flex-1">
@@ -140,7 +140,7 @@ export default function AdminAccounts() {
                   </ul>
 
                   {/* Desktop: table */}
-                  <div className="hidden overflow-x-auto rounded-xl bg-white shadow-card md:block">
+                  <div className="hidden overflow-x-auto rounded-lg bg-white shadow-card md:block">
                     <table className="w-full text-left text-sm">
                       <thead className="bg-background-warm/50 text-xs uppercase tracking-wide text-dark-muted">
                         <tr><th className="px-4 py-3">Customer</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Joined</th><th className="px-4 py-3">Last sign-in</th><th className="px-4 py-3">Via</th><th className="px-4 py-3 text-right">Paid so far</th></tr>

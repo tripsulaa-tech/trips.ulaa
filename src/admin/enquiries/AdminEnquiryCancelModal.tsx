@@ -52,7 +52,7 @@ export default function AdminEnquiryCancelModal({
             placeholder="e.g. airline/hotel penalty"
           />
         </div>
-        <label className="flex items-start gap-2 text-xs text-dark cursor-pointer bg-background-warm rounded px-2 py-1.5">
+        <label className="flex items-start gap-2 text-xs text-dark cursor-pointer bg-background-warm rounded-md px-2 py-1.5">
           <input type="checkbox" checked={cancelIsNoShow} onChange={e => setCancelIsNoShow(e.target.checked)} className="mt-0.5" />
           <span>
             This is a <span className="font-medium">no-show</span>

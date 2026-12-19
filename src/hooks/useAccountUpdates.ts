@@ -9,11 +9,12 @@ let items: ChangeUpdate[] = [];
 const subs = new Set<() => void>();
 const set = (next: ChangeUpdate[]) => { items = next; subs.forEach((f) => f()); };
 
-/** One badge count per booking and outcome, not one per field. */
+/** One badge count per booking (or per account) and outcome, not one per field. */
 export function groupUpdates(list: ChangeUpdate[]): { key: string; rows: ChangeUpdate[] }[] {
   const map = new Map<string, ChangeUpdate[]>();
   for (const u of list) {
-    const key = `${u.enquiry_id ?? u.id}|${u.status}|${u.applied}`;
+    // Requests with no booking (a new account) belong to the account itself: group them by when our team handled them.
+    const key = `${u.enquiry_id ?? `account:${u.resolved_at ?? u.id}`}|${u.status}|${u.applied}`;
     map.set(key, [...(map.get(key) ?? []), u]);
   }
   return [...map.entries()].map(([key, rows]) => ({ key, rows }));

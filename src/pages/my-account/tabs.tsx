@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Camera, CaretDown, CaretUp, FileArrowDown, Gift, PencilSimple, ShareNetwork, Trash, UserPlus } from '@phosphor-icons/react';
 import Button from '../../components/ui/Button';
@@ -7,14 +7,16 @@ import { useToast } from '../../components/ui/useToast';
 import { WHATSAPP_NUMBER } from '../../constants/site';
 import { formatDate, getWhatsAppLink } from '../../utils/utils-index';
 import { setRebookPrefill, type RebookPerson } from '../../utils/rebookPrefill';
-import { requestBookingChanges, DEFAULT_NOTIFY, type ChangeField, type NotifyPrefs, type SavedTraveller } from '../../services/api/myProfile';
+import { requestBookingChanges, requestProfileChanges, DEFAULT_NOTIFY, type ChangeField, type NotifyPrefs, type SavedTraveller } from '../../services/api/myProfile';
 import type { MyBooking, MyPayment } from '../../services/api/myBookings';
 import { PAYMENT_LABEL, balanceOf, dateLine, isActiveUpcoming, isCancelled, isPast, money, statusOf, type ViewProps } from './helpers';
-import { ChangeDetailsNote, EmptyTab, PersonCard, Pill, ProgressBar, Thumb } from './parts';
+import { ChangeDetailsNote, EmptyTab, MotivationCard, PersonCard, Pill, ProgressBar, Thumb } from './parts';
 import { CopyButton, ResponsiveSheet, inputClass } from './extras';
 import { actionClass } from './actionStyles';
+import ContactFields from '../../components/ui/ContactFields';
+import { focusFirstContactError, validateContact, type ContactValues } from '../../utils/contactValidation';
 
-const Card = ({ children }: { children: ReactNode }) => <section className="rounded-xl bg-white p-4 shadow-card sm:p-5">{children}</section>;
+const Card = ({ children }: { children: ReactNode }) => <section className="rounded-lg bg-white p-4 shadow-card sm:p-5">{children}</section>;
 const H = ({ children }: { children: ReactNode }) => <h3 className="mb-2 font-display text-lg font-bold text-dark">{children}</h3>;
 
 /* ---------- payments ---------- */
@@ -32,7 +34,7 @@ function PaymentsTab({ bookings }: Pick<ViewProps, 'bookings'>) {
   const all = withPayments.flatMap((b) => b.payments);
   const paid = all.filter((p) => p.status === 'paid' && p.payment_type !== 'refund').reduce((s, p) => s + (Number(p.amount) || 0), 0);
   const refunded = all.filter((p) => p.payment_type === 'refund').reduce((s, p) => s + (Number(p.amount) || 0), 0);
-  if (trips.length === 0) return <EmptyTab text="No payments yet. They will show up here after your first payment." />;
+  if (trips.length === 0) return <EmptyTab text="No payments yet. They will show up here after your first payment." motivate={bookings.length === 0 ? 'payments' : undefined} />;
 
   async function receipt(b: MyBooking, p: MyPayment) {
     if (busy) return;
@@ -60,7 +62,7 @@ function PaymentsTab({ bookings }: Pick<ViewProps, 'bookings'>) {
         const cancelled = isCancelled(b);
         const st = statusOf(b);
         return (
-          <section key={b.id} className="overflow-hidden rounded-xl bg-white shadow-card">
+          <section key={b.id} className="overflow-hidden rounded-lg bg-white shadow-card">
             <button type="button" onClick={() => toggle(b.id)} aria-expanded={open} className="block w-full p-4 text-left active:bg-background-warm/50">
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
@@ -125,11 +127,11 @@ function PhotosTab({ bookings }: Pick<ViewProps, 'bookings'>) {
   const albums = bookings.filter((b) => !isCancelled(b) && isPast(b) && b.album_published && b.trip_slug);
   const seen = new Set<string>();
   const unique = albums.filter((b) => (seen.has(b.trip_slug!) ? false : (seen.add(b.trip_slug!), true)));
-  if (unique.length === 0) return <EmptyTab text="Photo albums from your past trips will appear here once we publish them." />;
+  if (unique.length === 0) return <EmptyTab text="Photo albums from your past trips will appear here once we publish them." motivate={bookings.length === 0 ? 'photos' : undefined} />;
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {unique.map((b) => (
-        <Link key={b.trip_slug} to={`/completed-trips/${b.trip_slug}`} className="group overflow-hidden rounded-xl bg-white shadow-card">
+        <Link key={b.trip_slug} to={`/completed-trips/${b.trip_slug}`} className="group overflow-hidden rounded-lg bg-white shadow-card">
           <Thumb src={b.cover_image} crop={b.cover_image_crop} alt="" className="h-40 w-full !rounded-none" />
           <div className="flex items-center gap-2 p-3">
             <Camera size={18} className="shrink-0 text-primary" aria-hidden="true" />
@@ -152,27 +154,23 @@ const personKey = (name: string, phone: string) => `${name.trim().toLowerCase()}
 
 function TravellerForm({ initial, onSave, onClose }: { initial: SavedTraveller | null; onSave: (t: SavedTraveller) => Promise<void>; onClose: () => void }) {
   const [t, setT] = useState<SavedTraveller>(initial ?? blankTraveller());
-  const [err, setErr] = useState<string | null>(null);
+  const [attempted, setAttempted] = useState(false);
   const [busy, setBusy] = useState(false);
-  const set = (k: keyof SavedTraveller) => (e: { target: { value: string } }) => setT((x) => ({ ...x, [k]: e.target.value }));
+  const bodyRef = useRef<HTMLDivElement>(null);
 
   async function submit() {
-    if (t.full_name.trim().length < 2) return setErr('Please enter the full name.');
-    if (t.phone && t.phone.replace(/\D/g, '').length < 10) return setErr('Enter a 10-digit phone number, or leave it empty.');
-    if (t.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t.email.trim())) return setErr('That email does not look right.');
+    setAttempted(true);
+    const errors = validateContact(t);
+    if (Object.keys(errors).length > 0) { focusFirstContactError(bodyRef.current, errors); return; }
     setBusy(true);
-    setErr(null);
-    await onSave({ ...t, id: t.id || newId(), full_name: t.full_name.trim(), email: t.email.trim() });
+    await onSave({
+      ...t, id: t.id || newId(),
+      full_name: t.full_name.trim(), age: t.age.trim(), city: t.city.trim(),
+      phone: t.phone.trim(), email: t.email.trim(), emergency_contact: t.emergency_contact.trim(),
+    });
     setBusy(false);
     onClose();
   }
-
-  const field = (k: keyof SavedTraveller, label: string, type = 'text', mode?: 'numeric' | 'tel') => (
-    <label className="block">
-      <span className="mb-1 block text-xs font-semibold text-dark-muted">{label}</span>
-      <input className={inputClass} type={type} inputMode={mode} value={t[k]} onChange={set(k)} maxLength={120} />
-    </label>
-  );
 
   return (
     <ResponsiveSheet
@@ -181,19 +179,14 @@ function TravellerForm({ initial, onSave, onClose }: { initial: SavedTraveller |
       title={initial ? 'Edit traveller' : 'Add a traveller'}
       footer={<Button variant="primary" size="md" fullWidth onClick={() => { void submit(); }} disabled={busy}>{busy ? 'Saving…' : 'Save traveller'}</Button>}
     >
-      <div className="space-y-3 pb-2">
-        {field('full_name', 'Full name (as on ID)')}
-        <div className="grid grid-cols-2 gap-3">{field('age', 'Age', 'text', 'numeric')}{field('city', 'City')}</div>
-        {field('phone', 'Phone', 'tel', 'tel')}
-        {field('email', 'Email', 'email')}
-        {field('emergency_contact', 'Emergency contact (name and phone)')}
-        {err && <p role="alert" className="text-sm text-danger-fg">{err}</p>}
+      <div ref={bodyRef} className="pb-2">
+        <ContactFields values={t} onChange={(patch) => setT((x) => ({ ...x, ...patch }))} showAllErrors={attempted} inputClass={inputClass} />
       </div>
     </ResponsiveSheet>
   );
 }
 
-function TravellersTab({ people, profile, updateProfile }: Pick<ViewProps, 'people' | 'profile' | 'updateProfile'>) {
+function TravellersTab({ people, profile, updateProfile, joinedNone }: Pick<ViewProps, 'people' | 'profile' | 'updateProfile'> & { joinedNone: boolean }) {
   const toast = useToast();
   const navigate = useNavigate();
   const [editing, setEditing] = useState<SavedTraveller | 'new' | null>(null);
@@ -231,8 +224,8 @@ function TravellersTab({ people, profile, updateProfile }: Pick<ViewProps, 'peop
   return (
     <div className="space-y-3">
       <p className="text-sm text-dark-muted">Booking for family or friends? Save them once here. Tap “Book a trip” and their name and contact details fill in the booking form. Food choice is asked per trip.</p>
-      {people.length + saved.length === 0 ? <EmptyTab text="No saved travellers yet." /> : (
-        <ul className="divide-y divide-background-warm overflow-hidden rounded-xl bg-white shadow-card">
+      {people.length + saved.length === 0 ? <EmptyTab text="No saved travellers yet." motivate={joinedNone ? 'travellers' : undefined} /> : (
+        <ul className="divide-y divide-background-warm overflow-hidden rounded-lg bg-white shadow-card">
           {people.map((p) => row(p.key, p.full_name, `From your bookings${p.city ? ` · ${p.city}` : ''}`, () => bookWith(p)))}
           {saved.map((t) => row(t.id, t.full_name, [t.city, t.phone].filter(Boolean).join(' · ') || 'Saved traveller', () => bookWith(t), (
             <span className="flex shrink-0 gap-1">
@@ -313,12 +306,16 @@ function ProfileTab(p: ViewProps) {
   const first = p.people[0];
   const saved = p.profile.data.contact;
   const meta = (p.user.user_metadata ?? {}) as { full_name?: string; name?: string };
-  const [name, setName] = useState(saved?.name ?? first?.full_name ?? meta.full_name ?? meta.name ?? '');
-  const [age, setAge] = useState(saved?.age ?? (first?.age != null ? String(first.age) : ''));
-  const [city, setCity] = useState(saved?.city ?? first?.city ?? '');
-  const [phone, setPhone] = useState(saved?.phone ?? first?.phone ?? '');
-  const [email, setEmail] = useState(saved?.email ?? first?.email ?? p.user.email ?? '');
-  const [emergency, setEmergency] = useState(saved?.emergency_contact ?? first?.emergency_contact ?? '');
+  const [c, setC] = useState<ContactValues>({
+    full_name: saved?.name ?? first?.full_name ?? meta.full_name ?? meta.name ?? '',
+    age: saved?.age ?? (first?.age != null ? String(first.age) : ''),
+    city: saved?.city ?? first?.city ?? '',
+    phone: saved?.phone ?? first?.phone ?? '',
+    email: saved?.email ?? first?.email ?? p.user.email ?? '',
+    emergency_contact: saved?.emergency_contact ?? first?.emergency_contact ?? '',
+  });
+  const [attempted, setAttempted] = useState(false);
+  const formRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const upcoming = p.bookings.filter(isActiveUpcoming);
   const [choosing, setChoosing] = useState(false);
@@ -328,18 +325,26 @@ function ProfileTab(p: ViewProps) {
   const [noBooking, setNoBooking] = useState(false);
   const notify: NotifyPrefs = { ...DEFAULT_NOTIFY, ...(p.profile.data.notify ?? {}) };
 
+  /** Same checks, same messages and same order as the "Pack your bags" form. Returns false (and points at the first problem) if anything is wrong. */
+  function checkDetails(): boolean {
+    setAttempted(true);
+    const errors = validateContact(c);
+    if (Object.keys(errors).length === 0) return true;
+    focusFirstContactError(formRef.current, errors);
+    toast.error('Please fix the highlighted details.');
+    return false;
+  }
+  const contactToSave = () => ({ name: c.full_name.trim(), age: c.age.trim(), city: c.city.trim(), phone: c.phone.trim(), email: c.email.trim(), emergency_contact: c.emergency_contact.trim() });
+
   async function saveContact() {
-    if (name.trim().length < 2) return toast.error('Please enter your full name.');
-    if (age && !(Number(age) >= 1 && Number(age) <= 110)) return toast.error('Enter a valid age.');
-    if (phone && phone.replace(/\D/g, '').length < 10) return toast.error('Enter a 10-digit phone number.');
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) return toast.error('That email does not look right.');
+    if (!checkDetails()) return;
     setBusy(true);
-    const ok = await p.updateProfile({ contact: { name: name.trim(), age: age.trim(), city: city.trim(), phone: phone.trim(), email: email.trim(), emergency_contact: emergency.trim() } });
+    const ok = await p.updateProfile({ contact: contactToSave() });
     setBusy(false);
     if (ok) toast.success('Contact details saved'); else toast.error("Couldn't save. Please try again.");
   }
   /** What the form holds now, field by field, against what a booking holds. Only fields that differ are sent. */
-  const typed: Record<Exclude<ChangeField, 'other'>, string> = { name: name.trim(), age: age.trim(), city: city.trim(), phone: phone.trim(), email: email.trim(), emergency_contact: emergency.trim() };
+  const typed: Record<Exclude<ChangeField, 'other'>, string> = { name: c.full_name.trim(), age: c.age.trim(), city: c.city.trim(), phone: c.phone.trim(), email: c.email.trim(), emergency_contact: c.emergency_contact.trim() };
   const onBooking = (b: MyBooking, f: keyof typeof typed): string => {
     const v = f === 'name' ? b.full_name : f === 'age' ? b.age : f === 'city' ? b.city : f === 'phone' ? b.phone : f === 'email' ? b.email : b.emergency_contact;
     return v == null ? '' : String(v).trim();
@@ -352,15 +357,29 @@ function ProfileTab(p: ViewProps) {
   function requestChange() {
     setSent(null);
     setNoBooking(false);
-    if (upcoming.length === 0) return setNoBooking(true);
-    if (name.trim().length < 2) return toast.error('Please enter your full name.');
-    if (age && !(Number(age) >= 1 && Number(age) <= 110)) return toast.error('Enter a valid age.');
-    if (phone && phone.replace(/\D/g, '').length < 10) return toast.error('Enter a 10-digit phone number.');
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) return toast.error('That email does not look right.');
+    if (!checkDetails()) return;
+    // No upcoming booking (a new account, or only past trips): the request goes to our team on its own, tied to the account.
+    if (upcoming.length === 0) { void sendProfile(); return; }
     if (changesFor(upcoming).length === 0) return toast.info('Change a detail above first, then tap Request change.');
     if (upcoming.length === 1) { void send(upcoming); return; }
     setPicked(new Set(upcoming.filter((b) => changesFor([b]).length > 0).map((b) => b.id)));
     setChoosing(true);
+  }
+  /** For someone with no booking yet: keeps the details on the account and sends them to our team in one go. */
+  async function sendProfile() {
+    if (sending) return;
+    const changes = (Object.keys(typed) as (keyof typeof typed)[]).filter((f) => typed[f]).map((f) => ({ field: f, value: typed[f] }));
+    if (changes.length === 0) return;
+    setSending(true);
+    try {
+      await p.updateProfile({ contact: contactToSave() });
+      await requestProfileChanges(changes);
+      setSent(`Sent to our team: ${changes.map((x) => FIELD_LABEL[x.field]).join(', ')}. We'll confirm once it's done.`);
+    } catch (err) {
+      console.error('Profile change request failed', err);
+      setNoBooking(true);
+      toast.error("Couldn't send the request. Please try again, or message us on WhatsApp.");
+    } finally { setSending(false); }
   }
   async function send(list: MyBooking[]) {
     const changes = changesFor(list);
@@ -369,8 +388,9 @@ function ProfileTab(p: ViewProps) {
     try {
       await requestBookingChanges(list.map((b) => b.id), changes);
       setChoosing(false);
-      setSent(`Sent to our team for ${[...new Set(list.map((b) => b.trip_title ?? 'your trip'))].join(', ')}: ${changes.map((c) => FIELD_LABEL[c.field]).join(', ')}. We'll confirm once it's done.`);
-    } catch {
+      setSent(`Sent to our team for ${[...new Set(list.map((b) => b.trip_title ?? 'your trip'))].join(', ')}: ${changes.map((x) => FIELD_LABEL[x.field]).join(', ')}. We'll confirm once it's done.`);
+    } catch (err) {
+      console.error('Booking change request failed', err);
       toast.error("Couldn't send the request. Please try again, or message us on WhatsApp.");
     } finally { setSending(false); }
   }
@@ -383,21 +403,15 @@ function ProfileTab(p: ViewProps) {
       <Card>
         <H>My contact details</H>
         <p className="mb-3 text-xs text-dark-muted">Saved on your account and used to fill future booking forms. Signed in as {p.user.email}. To change details on an existing booking, send a request below.</p>
-        <div className="space-y-3">
-          <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">Full name</span><input className={inputClass} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></label>
-          <div className="grid grid-cols-[6rem_1fr] gap-3">
-            <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">Age</span><input className={inputClass} inputMode="numeric" value={age} onChange={(e) => setAge(e.target.value.replace(/\D/g, '').slice(0, 3))} maxLength={3} /></label>
-            <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">City</span><input className={inputClass} autoComplete="address-level2" value={city} onChange={(e) => setCity(e.target.value)} maxLength={80} /></label>
-          </div>
-          <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">Phone</span><input className={inputClass} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} /></label>
-          <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">Email for updates</span><input className={inputClass} type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={120} /></label>
-          <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">Emergency contact (name and phone)</span><input className={inputClass} value={emergency} onChange={(e) => setEmergency(e.target.value)} maxLength={120} /></label>
+        {p.bookings.length === 0 && <div className="mb-3"><MotivationCard k="details" browse={false} flat /></div>}
+        <div ref={formRef}>
+          <ContactFields values={c} onChange={(patch) => setC((x) => ({ ...x, ...patch }))} showAllErrors={attempted} inputClass={inputClass} />
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button variant="primary" size="md" fullWidth onClick={() => { void saveContact(); }} disabled={busy}>{busy ? 'Saving…' : 'Save details'}</Button>
           <Button variant="outline" size="md" fullWidth onClick={requestChange} disabled={sending}>{sending ? 'Sending…' : 'Request change'}</Button>
         </div>
-        <p className="mt-2 text-2xs text-dark-muted">“Save details” keeps these on your account. “Request change” asks our team to update them on your upcoming booking.</p>
+        <p className="mt-2 text-2xs text-dark-muted">“Save details” keeps these on your account. “Request change” sends them to our team{upcoming.length > 0 ? ' to update on your upcoming booking' : ''}.</p>
 
         {sent && <p role="status" className="mt-3 rounded-lg border border-success-border bg-success-bg px-3 py-2 text-sm text-success-fg">{sent}</p>}
         {noBooking && <div className="mt-3"><ChangeDetailsNote /></div>}
@@ -422,7 +436,7 @@ function ProfileTab(p: ViewProps) {
                 );
               })}
             </div>
-            <p className="text-xs text-dark-muted">Changing: {changesFor(upcoming).map((c) => FIELD_LABEL[c.field]).join(', ')}</p>
+            <p className="text-xs text-dark-muted">Changing: {changesFor(upcoming).map((x) => FIELD_LABEL[x.field]).join(', ')}</p>
             <div className="grid grid-cols-2 gap-2">
               <Button variant="ghost" size="md" fullWidth onClick={() => setChoosing(false)}>Cancel</Button>
               <Button variant="primary" size="md" fullWidth disabled={picked.size === 0 || sending} onClick={() => { void send(upcoming.filter((b) => picked.has(b.id))); }}>{sending ? 'Sending…' : 'Send to team'}</Button>
@@ -462,7 +476,7 @@ export function ExtraTabBody(p: ViewProps) {
   switch (p.tab) {
     case 'payments': return <PaymentsTab bookings={p.bookings} />;
     case 'photos': return <PhotosTab bookings={p.bookings} />;
-    case 'travellers': return <TravellersTab people={p.people} profile={p.profile} updateProfile={p.updateProfile} />;
+    case 'travellers': return <TravellersTab people={p.people} profile={p.profile} updateProfile={p.updateProfile} joinedNone={p.bookings.length === 0} />;
     case 'rewards': return <RewardsTab profile={p.profile} />;
     case 'details': return <ProfileTab {...p} />;
     default: return null;

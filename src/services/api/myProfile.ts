@@ -82,6 +82,12 @@ export async function requestBookingChanges(enquiryIds: string[], changes: { fie
   if (error) throw error;
 }
 
+/** For a customer with no booking yet: sends the details they typed to our team. Nothing is edited anywhere; our team reviews it under Change requests. */
+export async function requestProfileChanges(changes: { field: Exclude<ChangeField, 'other'>; value: string }[]): Promise<void> {
+  const { error } = await getCustomerSupabase().rpc('request_profile_changes', { p_changes: changes, p_note: null });
+  if (error) throw error;
+}
+
 /** A change request our team has handled and the customer has not seen yet. */
 export interface ChangeUpdate {
   id: string;

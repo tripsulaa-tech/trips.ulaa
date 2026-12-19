@@ -57,7 +57,7 @@ function BookingCard({ b, onOpen }: { b: MyBooking; onOpen: () => void }) {
   const balance = balanceOf(b);
   const total = Number(b.total_amount) || 0;
   return (
-    <article className="overflow-hidden rounded-xl bg-white shadow-card">
+    <article className="overflow-hidden rounded-lg bg-white shadow-card">
       <div className="flex items-center gap-8 border-b border-background-warm bg-background-warm/50 px-6 py-3">
         <Meta label="Trip date" value={b.start_date ? formatDate(b.start_date, { month: 'short' }) : 'To be confirmed'} />
         <Meta label="Trip total" value={total > 0 ? money(total) : '—'} />
@@ -108,7 +108,7 @@ function WaitlistCard({ w, onOpen }: { w: MyWaitlistSpot; onOpen: () => void }) 
   const live = w.status === 'notified' && (!w.offer_expiry || isInFuture(w.offer_expiry));
   const passed = w.status === 'notified' && !live;
   return (
-    <article className="flex items-center gap-6 rounded-xl bg-white p-6 shadow-card">
+    <article className="flex items-center gap-6 rounded-lg bg-white p-6 shadow-card">
       <Thumb src={w.cover_image} crop={w.cover_image_crop} alt="" className="h-28 w-44" />
       <div className="min-w-0 flex-1">
         {live ? <Pill tone="success">Seat available for you</Pill> : passed ? <Pill tone="warning">Offer time passed</Pill> : <Pill tone="info">On the waitlist</Pill>}
@@ -136,7 +136,7 @@ export default function DesktopView(p: ViewProps) {
     <section className="bg-background px-8 pb-20 pt-32 xl:px-12">
       <div className="mx-auto grid max-w-[1320px] grid-cols-[272px_minmax(0,1fr)] gap-8">
         <aside className="sticky top-28 space-y-4 self-start">
-          <div className="rounded-xl bg-white p-5 shadow-card">
+          <div className="rounded-lg bg-white p-5 shadow-card">
             <div className="flex items-center gap-3">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary font-display text-lg font-bold text-white" aria-hidden="true">{initialsOf(name)}</span>
               <div className="min-w-0">
@@ -145,7 +145,7 @@ export default function DesktopView(p: ViewProps) {
               </div>
             </div>
           </div>
-          <nav className="rounded-xl bg-white p-2 shadow-card" aria-label="My trips">
+          <nav className="rounded-lg bg-white p-2 shadow-card" aria-label="My trips">
             {TAB_ORDER.map((t) => (
               <button
                 key={t}
@@ -162,7 +162,7 @@ export default function DesktopView(p: ViewProps) {
               </button>
             ))}
           </nav>
-          <div className="space-y-2 rounded-xl bg-white p-4 shadow-card">
+          <div className="space-y-2 rounded-lg bg-white p-4 shadow-card">
             <a href={getWhatsAppLink(WHATSAPP_NUMBER)} target="_blank" rel="noopener noreferrer" className="block"><Button variant="outline" size="sm" fullWidth>Need help? WhatsApp us</Button></a>
             <Button variant="ghost" size="sm" fullWidth onClick={p.signOut}><SignOut size={16} aria-hidden="true" /> Sign out</Button>
           </div>
@@ -174,11 +174,11 @@ export default function DesktopView(p: ViewProps) {
           {tab === 'upcoming' && data && <DueAlert dueCount={p.dueSoon.length} overdueCount={p.overdueCount} />}
           {failed && <LoadErrorState what="your trips" onRetry={p.onRetry} />}
           {!data && !failed && <LoadingRows />}
-          {p.nothingAtAll && isListTab(tab) && <NothingAtAll />}
+          {p.nothingAtAll && isListTab(tab) && <NothingAtAll tab={tab} />}
 
           {data && !isListTab(tab) && <ExtraTabBody {...p} />}
 
-          {data && !p.nothingAtAll && isListTab(tab) && p.counts[tab] === 0 && <EmptyTab text={EMPTY_COPY[tab]} browse={tab === 'upcoming'} />}
+          {data && !p.nothingAtAll && isListTab(tab) && p.counts[tab] === 0 && <EmptyTab text={EMPTY_COPY[tab]} browse={tab === 'upcoming'} motivate={p.bookings.length === 0 ? tab : undefined} />}
           {(tab === 'upcoming' || tab === 'past' || tab === 'cancelled') && p.lists[tab].map((b) => <BookingCard key={b.id} b={b} onOpen={() => p.onOpen({ kind: 'booking', b })} />)}
           {tab === 'waitlist' && p.waitlist.map((w) => <WaitlistCard key={w.id} w={w} onOpen={() => p.onOpen({ kind: 'waitlist', w })} />)}
         </main>

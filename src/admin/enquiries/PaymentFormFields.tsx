@@ -468,7 +468,7 @@ export default function PaymentFormFields({
       {enquiry.cancelled_at && (
         <div className="bg-danger-bg rounded-md p-3 space-y-2">
           <p className="text-danger-fg text-xs font-medium">Booking cancelled. Track any refund here.</p>
-          <label className="flex items-start gap-2 text-xs text-dark cursor-pointer bg-white/60 rounded px-2 py-1.5">
+          <label className="flex items-start gap-2 text-xs text-dark cursor-pointer bg-white/60 rounded-md px-2 py-1.5">
             <input
               type="checkbox"
               checked={enquiry.is_no_show}

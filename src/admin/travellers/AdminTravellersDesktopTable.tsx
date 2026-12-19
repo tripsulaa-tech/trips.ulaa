@@ -114,12 +114,12 @@ export default function AdminTravellersDesktopTable({
                             {contact.fullName}
                           </button>
                           {contact.joinedTripCount > 1 && (
-                            <span className="inline-flex items-center gap-1 text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-primary/10 text-primary shrink-0">
+                            <span className="inline-flex items-center gap-1 text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-primary/10 text-primary shrink-0">
                               <Repeat size={9} aria-hidden="true" /> {contact.joinedTripCount} trips
                             </span>
                           )}
                           {contact.waitlistOnly && (
-                            <span className="inline-flex items-center gap-1 text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-warning-bg text-warning-fg shrink-0">
+                            <span className="inline-flex items-center gap-1 text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-warning-bg text-warning-fg shrink-0">
                               <Hourglass size={9} aria-hidden="true" /> Waitlist
                             </span>
                           )}
@@ -128,7 +128,7 @@ export default function AdminTravellersDesktopTable({
                               type="button"
                               onClick={() => onMerge(contact)}
                               title="Another traveller uses this phone number - click to review and merge"
-                              className="inline-flex items-center gap-1 text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-warning-bg text-warning-fg shrink-0 hover:bg-amber-200 transition-colors"
+                              className="inline-flex items-center gap-1 text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-warning-bg text-warning-fg shrink-0 hover:bg-amber-200 transition-colors"
                             >
                               <Warning size={9} aria-hidden="true" /> Shared number
                             </button>
@@ -206,11 +206,11 @@ export default function AdminTravellersDesktopTable({
                             <li key={trip.key} className="bg-background-warm/50 rounded-md px-2 py-1.5">
                               <p className="text-xs font-button font-semibold text-dark break-words">{trip.tripTitle}</p>
                               <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                                <span className={`text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded ${tripBadge.color}`}>
+                                <span className={`text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md ${tripBadge.color}`}>
                                   {tripBadge.label}
                                 </span>
                                 {trip.seatCount > 1 && (
-                                  <span className="text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-slate-200 text-dark-muted">
+                                  <span className="text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-slate-200 text-dark-muted">
                                     Group of {trip.seatCount}
                                   </span>
                                 )}
@@ -240,7 +240,7 @@ export default function AdminTravellersDesktopTable({
                         type="button"
                         onClick={() => onEdit(contact)}
                         aria-label={`Edit ${contact.fullName}`}
-                        className="p-2 rounded hover:bg-background text-dark-muted hover:text-primary transition-colors"
+                        className="p-2 rounded-md hover:bg-background text-dark-muted hover:text-primary transition-colors"
                       >
                         <Edit2 size={16} aria-hidden="true" />
                       </button>
@@ -249,7 +249,7 @@ export default function AdminTravellersDesktopTable({
                         onClick={() => onMerge(contact)}
                         title="Merge with another contact"
                         aria-label={`Merge ${contact.fullName} with another contact`}
-                        className="p-2 rounded hover:bg-background text-dark-muted hover:text-primary transition-colors"
+                        className="p-2 rounded-md hover:bg-background text-dark-muted hover:text-primary transition-colors"
                       >
                         <ArrowsMerge size={16} aria-hidden="true" />
                       </button>
@@ -258,7 +258,7 @@ export default function AdminTravellersDesktopTable({
                         onClick={() => onDelete(contact)}
                         disabled={deletingKey === contact.key}
                         aria-label={`Delete ${contact.fullName}`}
-                        className="p-2 rounded hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors disabled:opacity-50"
+                        className="p-2 rounded-md hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors disabled:opacity-50"
                       >
                         <Trash2 size={16} aria-hidden="true" />
                       </button>

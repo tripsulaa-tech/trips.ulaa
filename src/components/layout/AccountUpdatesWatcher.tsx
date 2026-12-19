@@ -37,7 +37,7 @@ export default function AccountUpdatesWatcher() {
       if (g.rows.every((r) => toasted.has(r.id))) continue;
       g.rows.forEach((r) => toasted.add(r.id));
       const first = g.rows[0];
-      const trip = first.trip_title ?? 'your booking';
+      const trip = first.trip_title ?? (first.enquiry_id ? 'your booking' : 'your account');
       const what = [...new Set(g.rows.map((r) => FIELD[r.field] ?? 'details'))].join(', ');
       const action = pathname === '/me' ? undefined : { label: 'View', onClick: () => navigate('/me') };
       if (first.status === 'rejected') toast.warning(`We couldn't change your ${what} on ${trip}. Message us on WhatsApp if you need help.`, { title: 'Change not applied', action });

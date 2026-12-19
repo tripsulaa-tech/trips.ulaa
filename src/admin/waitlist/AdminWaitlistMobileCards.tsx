@@ -165,7 +165,7 @@ export default function AdminWaitlistMobileCards({
               {canConvert(e) && can('cancelBookings') && (
                 <button
                   onClick={() => onConvert(e)}
-                  className={`w-full inline-flex items-center justify-center gap-1.5 text-sm font-button font-semibold py-2 rounded border transition-colors ${
+                  className={`w-full inline-flex items-center justify-center gap-1.5 text-sm font-button font-semibold py-2 rounded-md border transition-colors ${
                     hasSeatOpen(e, seatsAvailable)
                       ? 'bg-green-600 text-white border-green-600 hover:bg-green-700'
                       : 'border-primary/40 text-primary hover:bg-primary/10'
@@ -202,7 +202,7 @@ export default function AdminWaitlistMobileCards({
                   onClick={() => onDelete(e)}
                   disabled={updating === e.id}
                   aria-label={`Remove ${e.full_name} from waitlist`}
-                  className="shrink-0 w-9 h-9 inline-flex items-center justify-center rounded border border-primary/30 text-primary hover:bg-primary/5 transition-colors"
+                  className="shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-md border border-primary/30 text-primary hover:bg-primary/5 transition-colors"
                 >
                   <Trash2 size={14} aria-hidden="true" />
                 </button>

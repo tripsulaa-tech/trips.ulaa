@@ -87,7 +87,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
           () => toast.error('Could not copy.'),
         );
       }}
-      className="p-1.5 -m-1 rounded text-dark-muted/60 hover:text-primary hover:bg-background transition-colors shrink-0"
+      className="p-1.5 -m-1 rounded-md text-dark-muted/60 hover:text-primary hover:bg-background transition-colors shrink-0"
     >
       <Copy size={14} aria-hidden="true" />
     </button>
@@ -175,7 +175,7 @@ function TripItem({ trip }: { trip: ProfileTrip }) {
         <div className="mt-2.5 flex justify-end">
           <Link
             to={`/admin/enquiries/${trip.enquiryId}`}
-            className="inline-flex items-center gap-1 text-xs font-button font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded"
+            className="inline-flex items-center gap-1 text-xs font-button font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-md"
           >
             Open enquiry <ArrowUpRight size={12} aria-hidden="true" />
           </Link>

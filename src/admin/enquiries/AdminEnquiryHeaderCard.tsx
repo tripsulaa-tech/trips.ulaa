@@ -249,7 +249,7 @@ export default function AdminEnquiryHeaderCard({
                 onClick={onCopyBookingId}
                 aria-label="Copy Booking ID"
                 title="Copy Booking ID"
-                className="shrink-0 p-1 rounded text-dark-muted hover:text-primary hover:bg-background-warm transition-colors"
+                className="shrink-0 p-1 rounded-md text-dark-muted hover:text-primary hover:bg-background-warm transition-colors"
               >
                 <Copy size={13} aria-hidden="true" />
               </button>

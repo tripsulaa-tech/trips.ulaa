@@ -743,7 +743,7 @@ export default function ReferralCustomers({
             {tags.map((t) => (
               <span key={t.key} className="inline-flex items-center gap-1 rounded-md bg-primary/10 text-primary text-xs font-button font-semibold pl-2 pr-1 py-1">
                 {t.text}
-                <button type="button" onClick={t.clear} aria-label={`Remove ${t.text}`} className="rounded p-0.5 hover:bg-primary/15">
+                <button type="button" onClick={t.clear} aria-label={`Remove ${t.text}`} className="rounded-md p-0.5 hover:bg-primary/15">
                   <X size={12} aria-hidden="true" />
                 </button>
               </span>

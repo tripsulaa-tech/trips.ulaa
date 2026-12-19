@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FileArrowDown, IdentificationCard, WarningCircle } from '@phosphor-icons/react';
+import { Compass, FileArrowDown, IdentificationCard, WarningCircle } from '@phosphor-icons/react';
 import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
 import BottomSheet from '../../components/ui/BottomSheet';
@@ -18,6 +18,7 @@ import {
 import { actionClass } from './actionStyles';
 import TravelCardView from './TravelCardView';
 import { CopyButton, Countdown, DocsChecklist, MapsLink } from './extras';
+import { MOTIVATION, type MotivationKey } from './motivation';
 import { setRebookPrefill } from '../../utils/rebookPrefill';
 import type { MyProfile, ProfileData } from '../../services/api/myProfile';
 
@@ -132,7 +133,7 @@ export function PayBalanceButton({ b }: { b: MyBooking }) {
 
 export function PersonCard({ p }: { p: Person }) {
   return (
-    <section className="min-w-0 rounded-xl bg-white p-4 shadow-card sm:p-5">
+    <section className="min-w-0 rounded-lg bg-white p-4 shadow-card sm:p-5">
       <div className="flex items-center gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 font-display text-base font-bold text-primary" aria-hidden="true">{initialsOf(p.full_name)}</span>
         <div className="min-w-0">
@@ -153,7 +154,7 @@ export function PersonCard({ p }: { p: Person }) {
 
 export function ChangeDetailsNote() {
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-background-warm bg-white/60 p-4 text-sm text-dark sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-lg border border-background-warm bg-white/60 p-4 text-sm text-dark sm:flex-row sm:items-center sm:justify-between">
       <p>Something wrong or changed? For your safety, details are updated by our team. Send us the correction.</p>
       <a href={getWhatsAppLink(WHATSAPP_NUMBER, 'Hi! I need to update my details on my booking.')} target="_blank" rel="noopener noreferrer" className="shrink-0">
         <Button variant="outline" size="sm">Update on WhatsApp</Button>
@@ -327,7 +328,7 @@ export function LoadingRows() {
   return (
     <div className="space-y-3" role="status" aria-label="Loading your trips">
       {[0, 1, 2].map((i) => (
-        <div key={i} className="flex animate-pulse gap-3 rounded-xl bg-white p-3 shadow-card sm:gap-4 sm:p-4">
+        <div key={i} className="flex animate-pulse gap-3 rounded-lg bg-white p-3 shadow-card sm:gap-4 sm:p-4">
           <div className="h-20 w-24 shrink-0 rounded-lg bg-background-warm sm:h-28 sm:w-40" />
           <div className="flex-1 space-y-2 py-1">
             <div className="h-4 w-24 rounded-full bg-background-warm" />
@@ -340,23 +341,46 @@ export function LoadingRows() {
   );
 }
 
-export function NothingAtAll() {
-  return (
-    <div className="rounded-xl bg-white p-6 text-center shadow-card sm:p-10">
-      <p className="mx-auto max-w-md text-sm text-dark">
-        We couldn't find any bookings under this email. If you booked with a different email, sign in with that one, or message us on WhatsApp and we'll help.
-      </p>
-      <div className="mt-4 flex flex-wrap justify-center gap-3">
-        <Link to="/trips"><Button variant="primary" size="md">See upcoming trips</Button></Link>
-        <a href={getWhatsAppLink(WHATSAPP_NUMBER)} target="_blank" rel="noopener noreferrer"><Button variant="outline" size="md">WhatsApp us</Button></a>
+/** Encouraging words for someone who has not joined a trip yet, with a way to start. */
+export function MotivationCard({ k, browse = true, flat = false }: { k: MotivationKey; browse?: boolean; flat?: boolean }) {
+  const m = MOTIVATION[k];
+  if (flat) {
+    return (
+      <div className="flex items-start gap-3 rounded-lg bg-primary/5 p-3">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary" aria-hidden="true"><Compass size={20} weight="duotone" /></span>
+        <div className="min-w-0">
+          <p className="text-sm font-bold text-dark">{m.title}</p>
+          <p className="text-xs text-dark-muted">{m.text}</p>
+        </div>
       </div>
+    );
+  }
+  return (
+    <div className="rounded-lg bg-white p-6 text-center shadow-card sm:p-10">
+      <span className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary" aria-hidden="true"><Compass size={24} weight="duotone" /></span>
+      <p className="font-display text-lg font-bold text-dark">{m.title}</p>
+      <p className="mx-auto mt-1.5 max-w-md text-sm text-dark-muted">{m.text}</p>
+      {browse && <Link to="/trips" className="mt-4 inline-block"><Button variant="primary" size="md">Find your first trip</Button></Link>}
     </div>
   );
 }
 
-export function EmptyTab({ text, browse }: { text: string; browse?: boolean }) {
+export function NothingAtAll({ tab = 'upcoming' }: { tab?: MotivationKey }) {
   return (
-    <div className="rounded-xl bg-white p-6 text-center shadow-card sm:p-10">
+    <div className="space-y-3">
+      <MotivationCard k={tab} />
+      <p className="mx-auto max-w-md px-2 text-center text-xs text-dark-muted">
+        Booked before? We couldn't find any bookings under this email. Sign in with the email you booked with, or{' '}
+        <a href={getWhatsAppLink(WHATSAPP_NUMBER)} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">message us on WhatsApp</a> and we'll help.
+      </p>
+    </div>
+  );
+}
+
+export function EmptyTab({ text, browse, motivate }: { text: string; browse?: boolean; motivate?: MotivationKey }) {
+  if (motivate) return <MotivationCard k={motivate} />;
+  return (
+    <div className="rounded-lg bg-white p-6 text-center shadow-card sm:p-10">
       <p className="text-sm text-dark-muted">{text}</p>
       {browse && <Link to="/trips" className="mt-3 inline-block"><Button variant="primary" size="sm">Browse trips</Button></Link>}
     </div>
@@ -366,7 +390,7 @@ export function EmptyTab({ text, browse }: { text: string; browse?: boolean }) {
 export function DueAlert({ dueCount, overdueCount }: { dueCount: number; overdueCount: number }) {
   if (dueCount === 0) return null;
   return (
-    <div className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm ${overdueCount > 0 ? 'border-danger-border bg-danger-bg text-danger-fg' : 'border-warning-border bg-warning-bg text-warning-fg'}`} role="status">
+    <div className={`flex items-start gap-2.5 rounded-lg border px-3.5 py-3 text-sm ${overdueCount > 0 ? 'border-danger-border bg-danger-bg text-danger-fg' : 'border-warning-border bg-warning-bg text-warning-fg'}`} role="status">
       <WarningCircle size={20} weight="fill" className="mt-0.5 shrink-0" aria-hidden="true" />
       <p>
         {overdueCount > 0

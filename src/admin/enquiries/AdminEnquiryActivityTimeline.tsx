@@ -170,14 +170,14 @@ export default function AdminEnquiryActivityTimeline({ activityLog, loading }: A
                         {' · by '}
                         <span className="font-medium text-dark" title={entry.actor_email}>{displayActor(entry.actor_email)}</span>
                         {entry.actor_role && (
-                          <span className={`ml-1.5 inline-block rounded px-1.5 py-px text-[10px] font-semibold leading-tight align-middle ${entry.actor_role === 'sales' ? 'bg-secondary/15 text-secondary' : 'bg-primary/10 text-primary'}`}>
+                          <span className={`ml-1.5 inline-block rounded-md px-1.5 py-px text-[10px] font-semibold leading-tight align-middle ${entry.actor_role === 'sales' ? 'bg-secondary/15 text-secondary' : 'bg-primary/10 text-primary'}`}>
                             {entry.actor_role === 'sales' ? 'Sales' : 'Admin'}
                           </span>
                         )}
                       </>
                     ) : (
                       // No signed-in user behind the row: the traveller's own website form (or a row from before actors were recorded).
-                      /website|submitted/i.test(entry.action) && <> · by <span className="font-medium text-dark">Customer</span> <span className="ml-1.5 inline-block rounded px-1.5 py-px text-[10px] font-semibold leading-tight align-middle bg-slate-100 text-dark-muted">Website</span></>
+                      /website|submitted/i.test(entry.action) && <> · by <span className="font-medium text-dark">Customer</span> <span className="ml-1.5 inline-block rounded-md px-1.5 py-px text-[10px] font-semibold leading-tight align-middle bg-slate-100 text-dark-muted">Website</span></>
                     )}
                   </p>
                 </div>

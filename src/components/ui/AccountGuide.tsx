@@ -30,7 +30,7 @@ const FEATURES: { icon: ReactNode; title: string; text: string }[] = [
 /** A small picture of the phone's bottom bar with the Account / Sign in tab lit, so people know where to tap. */
 function NavMock({ signedIn }: { signedIn: boolean }) {
   return (
-    <div className="rounded-xl border border-background-warm bg-white p-2 shadow-card" aria-hidden="true">
+    <div className="rounded-lg border border-background-warm bg-white p-2 shadow-card" aria-hidden="true">
       <div className="flex">
         {BOTTOM_NAV_ITEMS.map(({ id, label, Icon }) => {
           const isAccount = id === ACCOUNT_NAV_ID;
@@ -93,7 +93,7 @@ export default function AccountGuide({ open, onClose, signedIn = false }: Props)
           <h3 className="mb-3 text-center font-display text-xl font-bold text-dark">What you can do</h3>
           <ul className="grid gap-2.5 sm:grid-cols-2">
             {FEATURES.map((f) => (
-              <li key={f.title} className="flex items-start gap-3 rounded-xl bg-background p-3">
+              <li key={f.title} className="flex items-start gap-3 rounded-lg bg-background p-3">
                 <span className="mt-0.5 text-primary">{f.icon}</span>
                 <span className="min-w-0"><span className="block text-sm font-semibold text-dark">{f.title}</span><span className="block text-xs text-dark-muted">{f.text}</span></span>
               </li>
@@ -122,11 +122,11 @@ export default function AccountGuide({ open, onClose, signedIn = false }: Props)
           <h3 className="text-center font-display text-xl font-bold text-dark">Getting in is one tap</h3>
           <NavMock signedIn={false} />
           <p className="text-center text-xs text-dark-muted">On your phone, tap <b>Sign in</b> in the bottom bar. On a computer, use <b>Sign in</b> at the top right. Or just continue with Google below.</p>
-          <div className="rounded-xl bg-background p-3">
+          <div className="rounded-lg bg-background p-3">
             <p className="text-sm font-semibold text-dark">New to Ulaa?</p>
             <p className="text-xs text-dark-muted">Continue with Google. Your account is created the first time you sign in.</p>
           </div>
-          <div className="rounded-xl bg-background p-3">
+          <div className="rounded-lg bg-background p-3">
             <p className="text-sm font-semibold text-dark">Already travelled or booked with us?</p>
             <p className="text-xs text-dark-muted">Use the Google account with the same email you booked with. Your trips and payments appear automatically.</p>
           </div>
