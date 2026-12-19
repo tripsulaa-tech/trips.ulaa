@@ -481,7 +481,7 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
           title={collapsed ? label : undefined}
           aria-label={collapsed || count > 0 ? badgeLabel(label, count) : undefined}
           className={({ isActive }) => `
-            relative flex-1 flex items-center ${roomy ? 'gap-3 py-3 px-3 text-base' : 'gap-2.5 py-1.5 px-2.5 text-sm'} rounded-md font-medium transition-colors min-w-0
+            relative flex-1 flex items-center ${roomy ? 'gap-3 py-2 px-3 text-[15px]' : 'gap-2.5 py-1.5 px-2.5 text-sm'} rounded-md font-medium transition-colors min-w-0
             ${collapsed ? '!justify-center !px-0 !gap-0' : ''}
             ${isActive ? 'bg-primary text-white' : 'text-dark hover:bg-background-warm hover:text-primary'}
           `}
@@ -500,12 +500,12 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
       {/* Announces keyboard-driven reorders, which otherwise only show up
           as a visual position change. */}
       <div aria-live="polite" className="sr-only">{moveAnnouncement}</div>
-      <div className={`relative flex items-center ${collapsed ? 'flex-col justify-center gap-2 px-2 py-3' : `${roomy ? 'h-20 border-b border-background-warm' : 'h-16'} justify-start pl-6 pr-16`}`}>
+      <div className={`relative flex items-center ${collapsed ? 'flex-col justify-center gap-2 px-2 py-3' : `${roomy ? 'h-16 border-b border-background-warm' : 'h-16'} justify-start pl-5 pr-16`}`}>
         <Link to="/" className="inline-block shrink-0" onClick={guardNavigate}>
           {collapsed ? (
             <img src={brand.admin_icon} onError={brandingImgFallback('admin_icon')} alt="Ulaa" className="h-8 w-8 object-contain" />
           ) : (
-            <img src={brand.admin_logo} onError={brandingImgFallback('admin_logo')} alt="Ulaa" className={`${roomy ? 'h-14' : 'h-11'} max-w-full object-contain`} />
+            <img src={brand.admin_logo} onError={brandingImgFallback('admin_logo')} alt="Ulaa" className="h-11 max-w-full object-contain" />
           )}
         </Link>
         {/* Collapse/expand toggle — desktop only; the mobile drawer always
@@ -537,13 +537,13 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
             { to: '/admin/referrals', label: 'My Earnings', Icon: Coins, count: badges.referrals ?? 0, what: 'ready to be paid', tone: 'good' as const },
           ];
           return (
-            <div role="group" aria-label="Sales" className={collapsed ? 'pt-1.5 mt-1.5 border-t border-background-warm space-y-0.5' : roomy ? 'pt-5' : 'pt-2.5'}>
-              {!collapsed && <p className={`${roomy ? 'px-3 pb-2 text-xs' : 'px-2.5 pb-1 text-[10px]'} font-semibold uppercase tracking-[0.14em] text-dark-muted`}>Sales</p>}
+            <div role="group" aria-label="Sales" className={collapsed ? 'pt-1.5 mt-1.5 border-t border-background-warm space-y-0.5' : roomy ? 'pt-3' : 'pt-2.5'}>
+              {!collapsed && <p className={`${roomy ? 'px-3 pb-1 text-xs' : 'px-2.5 pb-1 text-[10px]'} font-semibold uppercase tracking-[0.14em] text-dark-muted`}>Sales</p>}
               <div className="space-y-0.5">
                 {links.map(({ to, label, Icon, count, what, tone }) => (
                   <NavLink key={to} to={to} title={label} aria-label={badgeLabel(label, count, what)}
                     onClick={e => { guardNavigate?.(e, onNavigate); if (!e.defaultPrevented) onNavigate(); }}
-                    className={({ isActive }) => `relative flex items-center rounded-md font-medium gap-3 ${roomy ? 'py-3' : 'py-2'} ${collapsed ? 'justify-center' : 'px-3 ml-5'} ${isActive ? 'bg-primary text-white' : 'text-dark hover:bg-background-warm'}`}>
+                    className={({ isActive }) => `relative flex items-center rounded-md font-medium gap-3 ${roomy ? 'py-2 text-[15px]' : 'py-2'} ${collapsed ? 'justify-center' : 'px-3 ml-5'} ${isActive ? 'bg-primary text-white' : 'text-dark hover:bg-background-warm'}`}>
                     <Icon size={20} />{!collapsed && label}
                     <NavBadge count={count} tone={tone} className={`ring-2 ring-white ${collapsed ? 'absolute right-1 top-0.5' : 'ml-auto shrink-0'}`} />
                   </NavLink>
@@ -574,10 +574,10 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
           const expanded = !foldable || openSections.includes(group.id) || draggedLabel !== null;
           // Folded sections hide their rows, so the heading carries the sum of their badges.
           const groupCount = items.reduce((n, l) => n + badgeFor(l), 0);
-          const headingClass = `${roomy ? 'px-3 pb-2 text-xs' : 'px-2.5 pb-1 text-[10px]'} font-semibold uppercase tracking-[0.14em] text-dark-muted`;
+          const headingClass = `${roomy ? 'px-3 pb-1 text-xs' : 'px-2.5 pb-1 text-[10px]'} font-semibold uppercase tracking-[0.14em] text-dark-muted`;
 
           return (
-            <div key={group.id} role="group" aria-labelledby={`admin-nav-group-${group.id}`} className={foldable ? (roomy ? 'pt-2' : 'pt-1') : roomy ? 'pt-5' : 'pt-2.5'}>
+            <div key={group.id} role="group" aria-labelledby={`admin-nav-group-${group.id}`} className={foldable ? (roomy ? 'pt-1' : 'pt-1') : roomy ? 'pt-3' : 'pt-2.5'}>
               {foldable ? (
                 <button
                   type="button"
@@ -585,7 +585,7 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
                   aria-expanded={expanded}
                   aria-controls={`admin-nav-items-${group.id}`}
                   onClick={() => toggleSection(group.id)}
-                  className={`w-full flex items-center justify-between gap-2 rounded-md ${roomy ? 'px-3 py-2.5 text-xs' : 'px-2.5 py-1.5 text-[11px]'} font-semibold uppercase tracking-[0.14em] transition-colors hover:bg-background-warm hover:text-primary ${expanded ? 'text-dark' : 'text-dark-muted'}`}
+                  className={`w-full flex items-center justify-between gap-2 rounded-md ${roomy ? 'px-3 py-2 text-xs' : 'px-2.5 py-1.5 text-[11px]'} font-semibold uppercase tracking-[0.14em] transition-colors hover:bg-background-warm hover:text-primary ${expanded ? 'text-dark' : 'text-dark-muted'}`}
                 >
                   <span>{group.label}</span>
                   <span className="flex items-center gap-1.5">
@@ -614,27 +614,26 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
             </div>
           );
         })}
+        {roomy && (
+          <div className="flex items-center justify-between gap-3 px-1 pt-2 pb-3">
+            <p className="text-xs text-dark-muted" aria-live="polite">{reorder ? 'Drag the handles to reorder.' : ''}</p>
+            <button
+              type="button"
+              onClick={() => setReorder(r => !r)}
+              aria-pressed={reorder}
+              className="min-h-[40px] rounded-md px-3 text-sm font-semibold text-primary hover:bg-background-warm transition-colors"
+            >
+              {reorder ? 'Done' : 'Reorder menu'}
+            </button>
+          </div>
+        )}
       </nav>
 
-      {roomy && (
-        <div className="flex items-center justify-between gap-3 border-t border-background-warm px-4 py-1.5">
-          <p className="text-xs text-dark-muted" aria-live="polite">{reorder ? 'Drag the handles to reorder.' : ''}</p>
-          <button
-            type="button"
-            onClick={() => setReorder(r => !r)}
-            aria-pressed={reorder}
-            className="min-h-[44px] rounded-md px-3 text-sm font-semibold text-primary hover:bg-background-warm transition-colors"
-          >
-            {reorder ? 'Done' : 'Reorder menu'}
-          </button>
-        </div>
-      )}
-
-      <div className={`border-t border-background-warm ${collapsed ? 'p-2 flex flex-col items-center gap-2' : roomy ? 'px-4 py-4' : 'px-4 py-2.5'}`}>
+      <div className={`border-t border-background-warm ${collapsed ? 'p-2 flex flex-col items-center gap-2' : 'px-4 py-2.5'}`}>
         <div className={`flex items-center ${collapsed ? 'flex-col gap-2' : 'gap-2.5'}`}>
           <div
             title={collapsed ? salesName ?? userEmail : undefined}
-            className={`${roomy ? 'w-10 h-10 text-base' : 'w-7 h-7 text-xs'} rounded-full bg-primary text-white flex items-center justify-center font-display font-semibold shrink-0`}
+            className={`${roomy ? 'w-9 h-9 text-sm' : 'w-7 h-7 text-xs'} rounded-full bg-primary text-white flex items-center justify-center font-display font-semibold shrink-0`}
           >
             {initial}
           </div>
@@ -888,7 +887,7 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
                   ref={mobileCloseBtnRef}
                   onClick={() => setSidebarOpen(false)}
                   aria-label="Close navigation menu"
-                  className="absolute top-[18px] right-3 z-10 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-dark hover:bg-background"
+                  className="absolute top-[10px] right-3 z-10 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-dark hover:bg-background"
                 >
                   <X size={24} aria-hidden="true" />
                 </button>

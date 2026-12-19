@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence, useDragControls, useReducedMotion } from 'framer-motion';
 import {
   Bell,
+  X,
   EnvelopeSimpleOpen as MailCheck,
   Trash,
   Tray as Inbox,
@@ -25,6 +28,20 @@ function timeAgo(dateStr: string): string {
   return formatDate(dateStr, { month: 'short', year: undefined });
 }
 
+// Same breakpoint as the admin side menu: below it the panel is a bottom sheet, from it up a dropdown.
+const DESKTOP_QUERY = '(min-width: 1024px)';
+function useIsDesktop(): boolean {
+  return useSyncExternalStore(
+    cb => {
+      const m = window.matchMedia(DESKTOP_QUERY);
+      m.addEventListener('change', cb);
+      return () => m.removeEventListener('change', cb);
+    },
+    () => window.matchMedia(DESKTOP_QUERY).matches,
+    () => true,
+  );
+}
+
 export default function NotificationsPanel() {
   const navigate = useNavigate();
   const toast = useToast();
@@ -33,6 +50,23 @@ export default function NotificationsPanel() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const panelRef = useRef<HTMLDivElement>(null);
+  const isDesktop = useIsDesktop();
+  const reduceMotion = useReducedMotion();
+  const dragControls = useDragControls();
+
+  // Phone sheet: the page behind it does not scroll, and Escape closes it. (Pages that already lock the
+  // body, like the fixed-height editors, are left as they are.)
+  useEffect(() => {
+    if (!open || isDesktop) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', onKey);
+    const alreadyLocked = document.body.style.overflow === 'hidden';
+    if (!alreadyLocked) document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      if (!alreadyLocked) document.body.style.overflow = '';
+    };
+  }, [open, isDesktop]);
 
   const loadCount = () => {
     getUnreadNotificationCount().then(setUnreadCount).catch(console.error);
@@ -150,12 +184,59 @@ export default function NotificationsPanel() {
     }
   };
 
+  // Shared by the desktop dropdown and the phone sheet.
+  const actions = (
+    <>
+      {unreadCount > 0 && (
+        <button
+          onClick={handleMarkAllRead}
+          className="flex items-center gap-1 text-xs font-medium text-primary hover:underline max-lg:min-h-[44px]"
+        >
+          <MailCheck size={13} /> Mark all read
+        </button>
+      )}
+      {items.length > 0 && (
+        <button
+          onClick={handleClearAll}
+          className="flex items-center gap-1 text-xs font-medium text-dark-muted hover:text-primary hover:underline max-lg:min-h-[44px]"
+        >
+          <Trash size={13} /> Clear
+        </button>
+      )}
+    </>
+  );
+
+  const list = loading ? (
+    <p className="text-center text-sm text-dark-muted py-10">Loading...</p>
+  ) : items.length === 0 ? (
+    <div className="flex flex-col items-center gap-2 py-10 text-dark-muted">
+      <Inbox size={22} />
+      <p className="text-sm">You're all caught up.</p>
+    </div>
+  ) : (
+    items.map(n => (
+      <button
+        key={n.id}
+        onClick={() => handleItemClick(n)}
+        className={`w-full text-left px-4 py-3 max-lg:py-3.5 border-b border-background-warm last:border-0 hover:bg-background/60 transition-colors flex gap-2.5 ${n.is_read ? '' : 'bg-primary/5'}`}
+      >
+        <span className={`mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 ${n.is_read ? 'bg-transparent' : 'bg-primary'}`} />
+        <div className="min-w-0 flex-1">
+          <p className={`text-sm max-lg:text-[15px] truncate ${n.is_read ? 'text-dark-muted' : 'font-semibold text-dark'}`}>{n.title}</p>
+          {n.body && <p className="text-xs max-lg:text-sm text-dark-muted truncate max-lg:whitespace-normal max-lg:line-clamp-2 mt-0.5">{n.body}</p>}
+          <p className="text-2xs max-lg:text-xs text-dark-muted/75 mt-1">{timeAgo(n.created_at)}</p>
+        </div>
+      </button>
+    ))
+  );
+
   return (
     <div className="relative">
       <button
         onClick={handleToggle}
-        className="relative p-2.5 rounded-full bg-background-warm text-dark hover:bg-background transition-colors"
+        className="relative p-2.5 rounded-full bg-background-warm text-dark hover:bg-background transition-colors max-lg:min-h-[44px] max-lg:min-w-[44px] max-lg:flex max-lg:items-center max-lg:justify-center"
         aria-label="Notifications"
+        aria-expanded={open}
       >
         <Bell size={18} />
         {unreadCount > 0 && (
@@ -165,59 +246,78 @@ export default function NotificationsPanel() {
         )}
       </button>
 
-      {open && (
+      {/* Desktop: dropdown under the bell. */}
+      {open && isDesktop && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
           <div ref={panelRef} className="absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-md shadow-card-hover border border-background-warm z-20 overflow-hidden">
             <div className="flex items-center justify-between px-4 py-3 border-b border-background-warm">
               <p className="font-display font-semibold text-dark">Notifications</p>
-              <div className="flex items-center gap-3">
-                {unreadCount > 0 && (
-                  <button
-                    onClick={handleMarkAllRead}
-                    className="flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-                  >
-                    <MailCheck size={13} /> Mark all read
-                  </button>
-                )}
-                {items.length > 0 && (
-                  <button
-                    onClick={handleClearAll}
-                    className="flex items-center gap-1 text-xs font-medium text-dark-muted hover:text-primary hover:underline"
-                  >
-                    <Trash size={13} /> Clear
-                  </button>
-                )}
-              </div>
+              <div className="flex items-center gap-3">{actions}</div>
             </div>
-
-            <div className="max-h-96 overflow-y-auto app-scroll">
-              {loading ? (
-                <p className="text-center text-sm text-dark-muted py-10">Loading...</p>
-              ) : items.length === 0 ? (
-                <div className="flex flex-col items-center gap-2 py-10 text-dark-muted">
-                  <Inbox size={22} />
-                  <p className="text-sm">You're all caught up.</p>
-                </div>
-              ) : (
-                items.map(n => (
-                  <button
-                    key={n.id}
-                    onClick={() => handleItemClick(n)}
-                    className={`w-full text-left px-4 py-3 border-b border-background-warm last:border-0 hover:bg-background/60 transition-colors flex gap-2.5 ${n.is_read ? '' : 'bg-primary/5'}`}
-                  >
-                    <span className={`mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 ${n.is_read ? 'bg-transparent' : 'bg-primary'}`} />
-                    <div className="min-w-0 flex-1">
-                      <p className={`text-sm truncate ${n.is_read ? 'text-dark-muted' : 'font-semibold text-dark'}`}>{n.title}</p>
-                      {n.body && <p className="text-xs text-dark-muted truncate mt-0.5">{n.body}</p>}
-                      <p className="text-2xs text-dark-muted/75 mt-1">{timeAgo(n.created_at)}</p>
-                    </div>
-                  </button>
-                ))
-              )}
-            </div>
+            <div className="max-h-96 overflow-y-auto app-scroll">{list}</div>
           </div>
         </>
+      )}
+
+      {/* Phones and tablets (sales and admin): a sheet that rises from the bottom over a fading backdrop.
+          Portalled to <body> so it sits above the header and the bottom bar. Swipe down on its top part,
+          tap outside, press Escape or tap the X to close. */}
+      {!isDesktop && createPortal(
+        <AnimatePresence>
+          {open && (
+            <div className="fixed inset-0 z-[70]">
+              <motion.div
+                className="absolute inset-0 bg-black/45"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: reduceMotion ? 0 : 0.3, ease: 'easeOut' }}
+                onClick={() => setOpen(false)}
+              />
+              <motion.div
+                ref={panelRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Notifications"
+                className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[82dvh] max-w-lg flex-col overflow-hidden rounded-t-2xl bg-white shadow-warm-lg"
+                initial={{ y: '100%' }}
+                animate={{ y: 0 }}
+                exit={{ y: '100%' }}
+                transition={reduceMotion ? { duration: 0 } : { duration: 0.4, ease: [0.32, 0.72, 0, 1] }}
+                drag="y"
+                dragListener={false}
+                dragControls={dragControls}
+                dragConstraints={{ top: 0, bottom: 0 }}
+                dragElastic={{ top: 0, bottom: 0.6 }}
+                onDragEnd={(_, info) => { if (info.offset.y > 80 || info.velocity.y > 500) setOpen(false); }}
+              >
+                {/* Grab area: the handle and title row start the swipe; the list below keeps its own scrolling. */}
+                <div onPointerDown={e => dragControls.start(e)} className="shrink-0 touch-none border-b border-background-warm">
+                  <div aria-hidden="true" className="mx-auto mt-2 h-1 w-10 rounded-full bg-background-warm" />
+                  <div className="flex items-center justify-between gap-2 pl-4 pr-1">
+                    <p className="font-display font-semibold text-dark py-2.5">Notifications</p>
+                    <div className="flex items-center gap-3">
+                      {actions}
+                      <button
+                        type="button"
+                        onClick={() => setOpen(false)}
+                        aria-label="Close notifications"
+                        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-dark hover:bg-background"
+                      >
+                        <X size={22} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex-1 overflow-y-auto overscroll-contain app-scroll pb-[max(env(safe-area-inset-bottom),0.5rem)]">
+                  {list}
+                </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>,
+        document.body,
       )}
     </div>
   );
