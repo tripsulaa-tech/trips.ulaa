@@ -64,6 +64,8 @@ begin
                                    when ct.id is not null then 'completed'
                                    else 'unknown' end,
           'destination',      coalesce(ut.destination, ct.destination),
+          'cover_image',      coalesce(ut.cover_image, ct.cover_image),
+          'cover_image_crop', ut.cover_image_crop,
           'start_date',       coalesce(ut.start_date, ct.trip_date, e.departure_date),
           'end_date',         ut.end_date,
           'meeting_point',    ut.meeting_point,
@@ -119,6 +121,8 @@ begin
           'trip_title',   coalesce(ut.title, wl.trip_title),
           'trip_slug',    ut.slug,
           'start_date',   ut.start_date,
+          'cover_image',  ut.cover_image,
+          'cover_image_crop', ut.cover_image_crop,
           'status',       wl.status,
           'offer_expiry', wl.offer_expiry,
           'joined_on',    wl.created_at,

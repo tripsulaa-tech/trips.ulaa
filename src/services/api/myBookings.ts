@@ -1,4 +1,5 @@
 import { getCustomerSupabase } from '../customerSupabase';
+import type { CoverImageCrop } from '../../types/types-index';
 
 /** One payment or refund on a booking, as the customer sees it. */
 export interface MyPayment {
@@ -20,6 +21,8 @@ export interface MyBooking {
   trip_slug: string | null;
   trip_kind: 'upcoming' | 'completed' | 'unknown';
   destination: string | null;
+  cover_image: string | null;
+  cover_image_crop: CoverImageCrop | null;
   start_date: string | null;
   end_date: string | null;
   meeting_point: string | null;
@@ -47,6 +50,8 @@ export interface MyWaitlistSpot {
   trip_title: string | null;
   trip_slug: string | null;
   start_date: string | null;
+  cover_image: string | null;
+  cover_image_crop: CoverImageCrop | null;
   status: 'waiting' | 'notified';
   offer_expiry: string | null;
   joined_on: string;
