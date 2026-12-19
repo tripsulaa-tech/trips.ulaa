@@ -3,11 +3,13 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ACCOUNT_NAV_ID, BOTTOM_NAV_ITEMS } from '../../constants/bottomNav';
 import { useCustomerAuth } from '../../context/useCustomerAuth';
+import { useAccountUpdates } from '../../hooks/useAccountUpdates';
 
 export default function BottomNav() {
   const location = useLocation();
   const reduceMotion = useReducedMotion();
   const { user: customer } = useCustomerAuth();
+  const { count: updates } = useAccountUpdates();
 
   // The Account tab reads "Sign in" while signed out and "Account" once signed in.
   const navItems = BOTTOM_NAV_ITEMS.map(item =>
@@ -87,6 +89,9 @@ export default function BottomNav() {
                   strokeWidth={isActive ? 2.25 : 1.75}
                   className={`relative z-10 transition-colors duration-200 ${isActive ? 'text-white' : 'text-dark-muted'}`}
                 />
+                {id === ACCOUNT_NAV_ID && customer && updates > 0 && (
+                  <span role="status" aria-label={`${updates} new update${updates === 1 ? '' : 's'}`} className="absolute right-0 top-0 z-20 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white">{updates > 9 ? '9+' : updates}</span>
+                )}
               </div>
               <span
                 className={`relative z-10 text-xs leading-none transition-colors duration-200 ${

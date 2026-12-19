@@ -81,3 +81,28 @@ export async function requestBookingChanges(enquiryIds: string[], changes: { fie
   });
   if (error) throw error;
 }
+
+/** A change request our team has handled and the customer has not seen yet. */
+export interface ChangeUpdate {
+  id: string;
+  enquiry_id: string | null;
+  field: ChangeField;
+  status: 'done' | 'rejected';
+  /** True when the team wrote the new value onto the booking (not just closed the request). */
+  applied: boolean;
+  trip_title: string | null;
+  resolved_at: string | null;
+}
+
+/** Outcomes of the customer's change requests that they haven't seen yet (drives the account badge and toast). */
+export async function fetchMyChangeUpdates(): Promise<ChangeUpdate[]> {
+  const { data, error } = await getCustomerSupabase().rpc('my_change_updates');
+  if (error) throw error;
+  return (data ?? []) as ChangeUpdate[];
+}
+
+export async function markChangeUpdatesSeen(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  const { error } = await getCustomerSupabase().rpc('mark_my_change_updates_seen', { p_ids: ids });
+  if (error) throw error;
+}

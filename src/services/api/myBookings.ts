@@ -11,6 +11,10 @@ export interface MyPayment {
   status: 'paid' | 'pending';
   paid_at: string;
   invoice_number: string | null;
+  /** Bank / UPI reference, as printed on our invoice. */
+  utr_number?: string | null;
+  /** Only set for add-on payments: the add-on's name. */
+  notes?: string | null;
 }
 
 export interface MyBooking {
@@ -46,6 +50,9 @@ export interface MyBooking {
   amount_paid: number;
   refund_amount: number;
   balance_due_date: string | null;
+  discount_amount?: number | null;
+  discount_reason?: string | null;
+  package_name?: string | null;
   cancelled_at: string | null;
   booked_on: string;
   payments: MyPayment[];

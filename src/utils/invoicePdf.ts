@@ -1,7 +1,6 @@
 import { jsPDF } from 'jspdf';
 import type { Enquiry, Payment } from '../types/types-index';
 import { RUPEE_SANS_REGULAR_BASE64, RUPEE_SANS_BOLD_BASE64 } from './rupeeFont';
-import { supabase } from '../services/supabase';
 import { slugify } from './utils-index';
 import { PAGE_W, PAGE_H, loadLogo, loadFooterBanner, invoiceFileName } from './pdf/invoice/shared';
 import { createInvoiceContext } from './pdf/invoice/context';
@@ -66,6 +65,7 @@ async function resolveTripUrl(enquiry: Enquiry): Promise<string | null> {
   let slug: string | null = null;
   if (enquiry.trip_id) {
     try {
+      const { supabase } = await import('../services/supabase'); // loaded on demand: customers pass their own tripUrl and never need it
       const { data } = await supabase.from('upcoming_trips').select('slug').eq('id', enquiry.trip_id).maybeSingle();
       slug = data?.slug ?? null;
     } catch {
@@ -76,7 +76,7 @@ async function resolveTripUrl(enquiry: Enquiry): Promise<string | null> {
   return slug ? `${SITE_ORIGIN}/trips/${slug}` : null;
 }
 
-async function buildInvoicePdfDoc(enquiry: Enquiry, payments: Payment[]): Promise<jsPDF> {
+async function buildInvoicePdfDoc(enquiry: Enquiry, payments: Payment[], tripUrlOverride?: string | null): Promise<jsPDF> {
   const logo = await loadLogo();
   const footerBanner = await loadFooterBanner();
 
@@ -92,7 +92,7 @@ async function buildInvoicePdfDoc(enquiry: Enquiry, payments: Payment[]): Promis
     /* falls back to "Rs." — see paymentTable.ts */
   }
 
-  const tripUrl = await resolveTripUrl(enquiry);
+  const tripUrl = tripUrlOverride !== undefined ? tripUrlOverride : await resolveTripUrl(enquiry);
   const ctx = createInvoiceContext(doc, enquiry, tripUrl);
   ctx.cursor.y = ctx.drawPageTop(false);
 
@@ -114,8 +114,8 @@ async function buildInvoicePdfDoc(enquiry: Enquiry, payments: Payment[]): Promis
  * Generates the invoice PDF and triggers an immediate, direct browser
  * download — no print dialog, no manual "Save as PDF" step required.
  */
-export async function downloadInvoicePdf(enquiry: Enquiry, payments: Payment[]): Promise<void> {
-  const doc = await buildInvoicePdfDoc(enquiry, payments);
+export async function downloadInvoicePdf(enquiry: Enquiry, payments: Payment[], tripUrl?: string | null): Promise<void> {
+  const doc = await buildInvoicePdfDoc(enquiry, payments, tripUrl);
   doc.save(invoiceFileName(enquiry));
 }
 

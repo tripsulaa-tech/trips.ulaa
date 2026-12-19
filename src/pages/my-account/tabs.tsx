@@ -39,10 +39,10 @@ function PaymentsTab({ bookings }: Pick<ViewProps, 'bookings'>) {
     setBusy(p.id);
     try {
       const { downloadReceiptPdf } = await import('../../utils/customerReceiptPdf');
-      await downloadReceiptPdf(b, p);
+      await downloadReceiptPdf(b);
     } catch (err) {
       console.error('Receipt failed', err);
-      toast.error("Couldn't create the receipt. Please try again.");
+      toast.error("Couldn't create the invoice. Please try again.");
     } finally { setBusy(null); }
   }
 
@@ -103,7 +103,7 @@ function PaymentsTab({ bookings }: Pick<ViewProps, 'bookings'>) {
                           disabled={busy === p.id}
                           className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary/10 px-3 text-xs font-button font-semibold text-primary-dark hover:bg-primary/20 disabled:opacity-60"
                         >
-                          <FileArrowDown size={16} aria-hidden="true" /> {busy === p.id ? 'Preparing…' : 'Download receipt'}
+                          <FileArrowDown size={16} aria-hidden="true" /> {busy === p.id ? 'Preparing…' : 'Download invoice'}
                         </button>
                       )}
                     </div>

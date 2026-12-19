@@ -8,6 +8,7 @@ import { pageTitle } from '../constants/site';
 import { fetchMyBookings, type MyBookingsData } from '../services/api/myBookings';
 import { EMPTY_PROFILE, fetchMyProfile, saveMyProfile, type MyProfile, type ProfileData } from '../services/api/myProfile';
 import AccountGuide from '../components/ui/AccountGuide';
+import { markAccountUpdatesSeen, useAccountUpdates } from '../hooks/useAccountUpdates';
 import DesktopView from './my-account/DesktopView';
 import MobileView from './my-account/MobileView';
 import { DetailView } from './my-account/parts';
@@ -32,6 +33,13 @@ export default function MyAccountPage() {
   const [profile, setProfile] = useState<MyProfile>(EMPTY_PROFILE);
   const [guideOpen, setGuideOpen] = useState(false);
   const userId = user?.id;
+  const { items: updates } = useAccountUpdates();
+
+  // Opening the account is how a customer "sees" the outcome of a change request (the toast already told them),
+  // so clear the badge. Their bookings reload on this page anyway, so any applied change shows up.
+  useEffect(() => {
+    if (userId && updates.length > 0) void markAccountUpdatesSeen(updates.map((u) => u.id));
+  }, [userId, updates]);
 
   // Load the saved profile (contacts, travellers, checklist, preferences, referral code). If the
   // database function isn't installed yet the page simply works with empty defaults.

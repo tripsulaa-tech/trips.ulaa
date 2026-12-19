@@ -9,6 +9,10 @@
 --     which the admin page uses to show them as a single card.
 --   * admin_list_change_requests / admin_resolve_change_request understand 'age'.
 --   * admin_list_customer_accounts also returns the name on their latest booking and their trips.
+--   * customer_change_requests also records when a request was handled (resolved_at), whether the admin
+--     applied it (applied) and whether the customer has seen the outcome (seen_at). my_change_updates()
+--     lists the unseen outcomes for the signed-in customer (account badge + toast);
+--     mark_my_change_updates_seen(...) clears them.
 -- SAFETY: same as before. A request is only a note for staff; a booking changes only when an admin applies it.
 -- Run after add_customer_profile.sql and add_admin_accounts_and_change_requests.sql. Safe to re-run.
 -- =============================================================================
@@ -17,6 +21,19 @@ alter table public.customer_change_requests drop constraint if exists customer_c
 alter table public.customer_change_requests
   add constraint customer_change_requests_field_check
   check (field in ('name','phone','email','emergency_contact','city','age','other'));
+
+-- Outcome tracking. Requests already handled before this migration are marked seen so nobody gets old news.
+do $$
+begin
+  if not exists (select 1 from information_schema.columns
+                  where table_schema = 'public' and table_name = 'customer_change_requests' and column_name = 'seen_at') then
+    alter table public.customer_change_requests
+      add column resolved_at timestamptz,
+      add column applied     boolean not null default false,
+      add column seen_at     timestamptz;
+    update public.customer_change_requests set seen_at = now(), resolved_at = coalesce(resolved_at, now()) where status <> 'open';
+  end if;
+end $$;
 
 create or replace function public.request_booking_changes(
   p_enquiry_ids uuid[],
@@ -239,10 +256,60 @@ begin
     end if;
   end if;
 
-  update public.customer_change_requests set status = p_status where id = p_id;
+  update public.customer_change_requests
+     set status = p_status, resolved_at = now(), applied = (p_apply and p_status = 'done')
+   where id = p_id;
   return true;
 end;
 $function$;
+
+create or replace function public.my_change_updates()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public', 'auth'
+as $function$
+declare
+  v_uid uuid := auth.uid();
+begin
+  if v_uid is null then return '[]'::jsonb; end if;
+  return coalesce((
+    select jsonb_agg(jsonb_build_object(
+             'id', r.id,
+             'enquiry_id', r.enquiry_id,
+             'field', r.field,
+             'status', r.status,
+             'applied', r.applied,
+             'trip_title', e.trip_title,
+             'resolved_at', r.resolved_at
+           ) order by r.resolved_at desc)
+      from public.customer_change_requests r
+      left join public.enquiries e on e.id = r.enquiry_id
+     where r.user_id = v_uid and r.status <> 'open' and r.seen_at is null
+  ), '[]'::jsonb);
+end;
+$function$;
+
+create or replace function public.mark_my_change_updates_seen(p_ids uuid[])
+returns void
+language plpgsql
+volatile
+security definer
+set search_path to 'public', 'auth'
+as $function$
+begin
+  if auth.uid() is null then return; end if;
+  update public.customer_change_requests
+     set seen_at = now()
+   where user_id = auth.uid() and id = any (p_ids) and status <> 'open' and seen_at is null;
+end;
+$function$;
+
+revoke all on function public.my_change_updates() from public, anon;
+revoke all on function public.mark_my_change_updates_seen(uuid[]) from public, anon;
+grant execute on function public.my_change_updates() to authenticated;
+grant execute on function public.mark_my_change_updates_seen(uuid[]) to authenticated;
 
 revoke all on function public.admin_list_customer_accounts() from public, anon;
 revoke all on function public.admin_list_change_requests(text) from public, anon;

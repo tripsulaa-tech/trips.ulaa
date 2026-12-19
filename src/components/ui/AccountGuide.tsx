@@ -20,7 +20,7 @@ interface Props {
 
 const FEATURES: { icon: ReactNode; title: string; text: string }[] = [
   { icon: <Timer size={22} aria-hidden="true" />, title: 'Trip countdown', text: 'Days to go, meeting point and an Open in Maps link.' },
-  { icon: <CreditCard size={22} aria-hidden="true" />, title: 'Payments', text: 'Every payment, balance due and a downloadable receipt.' },
+  { icon: <CreditCard size={22} aria-hidden="true" />, title: 'Payments', text: 'Every payment, balance due and a downloadable invoice.' },
   { icon: <IdentificationCard size={22} aria-hidden="true" />, title: 'Itinerary and Travel Card', text: 'Download them any time, even offline.' },
   { icon: <UsersThree size={22} aria-hidden="true" />, title: 'Saved travellers', text: 'Rebook in seconds with details filled in.' },
   { icon: <Camera size={22} aria-hidden="true" />, title: 'Trip photos', text: 'Your past trip albums in one place.' },
