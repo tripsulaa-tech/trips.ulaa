@@ -30,6 +30,10 @@ const LIGHT_LOGO = '/ULAA-logo-Header-Biege.png';
 const HEADER_PROBE_Y = 40;
 
 
+// The header drops in once, when the app first opens. Every page has its own Layout (and so its own
+// Navbar), so without this it would drop in again on every tab switch.
+let headerIntroPlayed = false;
+
 function useHeaderTheme(routeKey: string) {
   const [dark, setDark] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -98,6 +102,8 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
     if (isOpen) setIsOpen(false);
   }
 
+  useEffect(() => { headerIntroPlayed = true; }, []);
+
   const handleLogoClick = (e: MouseEvent) => {
     // Admin-only: toggle logo between the public home page and the admin dashboard.
     if (!user) return;
@@ -111,7 +117,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
 
   return (
     <motion.header
-      initial={{ y: -100, opacity: 0 }}
+      initial={headerIntroPlayed ? false : { y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
       className={`fixed top-0 left-0 right-0 z-40 px-4 sm:px-6 lg:px-8 transition-colors duration-300 ${

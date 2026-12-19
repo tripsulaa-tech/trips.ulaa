@@ -64,12 +64,20 @@ export async function saveMyProfile(data: ProfileData): Promise<void> {
   if (error) throw error;
 }
 
-export type ChangeField = 'name' | 'phone' | 'email' | 'emergency_contact' | 'city' | 'other';
+export type ChangeField = 'name' | 'age' | 'phone' | 'email' | 'emergency_contact' | 'city' | 'other';
 
 /** Sends a note to our team asking to change a detail on a booking. Never edits the booking itself. */
 export async function requestBookingChange(enquiryId: string, field: ChangeField, newValue: string, note: string): Promise<void> {
   const { error } = await getCustomerSupabase().rpc('request_booking_change', {
     p_enquiry_id: enquiryId, p_field: field, p_new_value: newValue, p_note: note || null,
+  });
+  if (error) throw error;
+}
+
+/** Sends every edited detail to our team in one go, for one or more upcoming bookings. Never edits a booking itself. */
+export async function requestBookingChanges(enquiryIds: string[], changes: { field: Exclude<ChangeField, 'other'>; value: string }[]): Promise<void> {
+  const { error } = await getCustomerSupabase().rpc('request_booking_changes', {
+    p_enquiry_ids: enquiryIds, p_changes: changes, p_note: null,
   });
   if (error) throw error;
 }

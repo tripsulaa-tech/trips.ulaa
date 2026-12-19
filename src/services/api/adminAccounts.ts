@@ -16,10 +16,14 @@ export interface CustomerAccount {
   waitlist_count: number;
   amount_paid: number;
   has_profile: boolean;
+  /** Name on their latest booking (may differ from the Google name). Null until the migration add_contact_change_requests.sql is run. */
+  booking_name?: string | null;
+  /** Trips they have booked, newest first. */
+  trips?: { trip_title: string | null; booking_id: string | null }[];
 }
 
 export type ChangeRequestStatus = 'open' | 'done' | 'rejected';
-export type ChangeRequestField = 'name' | 'phone' | 'email' | 'emergency_contact' | 'city' | 'other';
+export type ChangeRequestField = 'name' | 'phone' | 'email' | 'emergency_contact' | 'city' | 'age' | 'other';
 
 export interface ChangeRequest {
   id: string;

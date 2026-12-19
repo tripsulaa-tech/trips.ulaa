@@ -33,6 +33,21 @@ function Status({ a }: { a: CustomerAccount }) {
   return <span className="inline-flex items-center gap-1 rounded-full border border-warning-border bg-warning-bg px-2.5 py-0.5 text-xs font-semibold text-warning-fg"><WarningCircle size={13} aria-hidden="true" /> No booking found</span>;
 }
 
+/** The name they gave on their booking, else the one on their Google account. */
+const displayName = (a: CustomerAccount) => a.booking_name || a.full_name || 'No name';
+
+/** Which trips this account has booked, so staff can see who they are at a glance. */
+function Trips({ a }: { a: CustomerAccount }) {
+  const trips = a.trips ?? [];
+  if (trips.length === 0) return null;
+  return (
+    <ul className="mt-2 space-y-0.5 text-xs text-dark-muted">
+      {trips.slice(0, 3).map((t, i) => <li key={`${t.booking_id}-${i}`} className="break-words">{t.trip_title ?? 'Trip'}{t.booking_id ? ` · ${t.booking_id}` : ''}</li>)}
+      {trips.length > 3 && <li>+{trips.length - 3} more</li>}
+    </ul>
+  );
+}
+
 /** Customers who signed in on the website: who they are, when they joined, and whether their email matches any booking. */
 export default function AdminAccounts() {
   const toast = useToast();
@@ -65,7 +80,7 @@ export default function AdminAccounts() {
       if (filter === 'new' && new Date(r.created_at).getTime() < cutoff) return false;
       if (filter === 'nobooking' && r.booking_count > 0) return false;
       if (filter === 'booked' && r.booking_count === 0) return false;
-      return !needle || r.email.toLowerCase().includes(needle) || (r.full_name ?? '').toLowerCase().includes(needle);
+      return !needle || r.email.toLowerCase().includes(needle) || displayName(r).toLowerCase().includes(needle) || (r.full_name ?? '').toLowerCase().includes(needle) || (r.trips ?? []).some((t) => (t.trip_title ?? '').toLowerCase().includes(needle) || (t.booking_id ?? '').toLowerCase().includes(needle));
     });
   }, [rows, q, filter]);
 
@@ -80,7 +95,7 @@ export default function AdminAccounts() {
     <AdminLayout title="Accounts" subtitle="Customers who signed in on the website. Bookings are matched by email, so someone who signed in with a different email than they booked with shows as 'No booking found'." scrollRestorationReady={rows !== null || failed}>
       <div className="space-y-4 sm:space-y-6">
         <KpiCards cards={cards} columns={4} />
-        <KpiCarousel cards={cards} />
+        <KpiCarousel cards={cards} grid />
 
         {failed ? <LoadErrorState what="customer accounts" onRetry={load} /> : (
           <>
@@ -88,7 +103,7 @@ export default function AdminAccounts() {
               <label className="relative block flex-1">
                 <span className="sr-only">Search accounts</span>
                 <MagnifyingGlass size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted" aria-hidden="true" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or email" className="w-full rounded-lg border-2 border-background-warm bg-white py-2.5 pl-10 pr-3 text-sm text-dark outline-none focus:border-primary" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email or trip" className="w-full rounded-lg border-2 border-background-warm bg-white py-2.5 pl-10 pr-3 text-sm text-dark outline-none focus:border-primary" />
               </label>
               <div className="flex flex-wrap gap-2" role="group" aria-label="Filter accounts">
                 {FILTERS.map((f) => (
@@ -108,11 +123,12 @@ export default function AdminAccounts() {
                         <div className="flex items-start gap-3">
                           <UserCircle size={36} weight="duotone" className="shrink-0 text-primary" aria-hidden="true" />
                           <div className="min-w-0 flex-1">
-                            <p className="break-words font-semibold text-dark">{a.full_name || 'No name'}</p>
+                            <p className="break-words font-semibold text-dark">{displayName(a)}</p>
                             <p className="break-all text-xs text-dark-muted">{a.email}</p>
                           </div>
                         </div>
                         <div className="mt-3"><Status a={a} /></div>
+                        <Trips a={a} />
                         <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
                           <div><dt className="text-dark-muted">Joined</dt><dd className="font-medium text-dark">{formatDate(a.created_at, { month: 'short' })}</dd></div>
                           <div><dt className="text-dark-muted">Last sign-in</dt><dd className="font-medium text-dark">{ago(a.last_sign_in_at)}</dd></div>
@@ -132,8 +148,8 @@ export default function AdminAccounts() {
                       <tbody className="divide-y divide-background-warm">
                         {shown.map((a) => (
                           <tr key={a.user_id}>
-                            <td className="px-4 py-3"><p className="font-semibold text-dark">{a.full_name || 'No name'}</p><p className="text-xs text-dark-muted">{a.email}</p></td>
-                            <td className="px-4 py-3"><Status a={a} /></td>
+                            <td className="px-4 py-3"><p className="font-semibold text-dark">{displayName(a)}</p><p className="text-xs text-dark-muted">{a.email}</p></td>
+                            <td className="px-4 py-3"><Status a={a} /><Trips a={a} /></td>
                             <td className="whitespace-nowrap px-4 py-3 text-dark">{formatDate(a.created_at, { month: 'short' })}</td>
                             <td className="whitespace-nowrap px-4 py-3 text-dark">{ago(a.last_sign_in_at)}</td>
                             <td className="whitespace-nowrap px-4 py-3 text-dark">{providerLabel(a.provider)}</td>

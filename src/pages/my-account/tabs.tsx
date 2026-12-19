@@ -7,7 +7,7 @@ import { useToast } from '../../components/ui/useToast';
 import { WHATSAPP_NUMBER } from '../../constants/site';
 import { formatDate, getWhatsAppLink } from '../../utils/utils-index';
 import { setRebookPrefill, type RebookPerson } from '../../utils/rebookPrefill';
-import { requestBookingChange, DEFAULT_NOTIFY, type ChangeField, type NotifyPrefs, type SavedTraveller } from '../../services/api/myProfile';
+import { requestBookingChanges, DEFAULT_NOTIFY, type ChangeField, type NotifyPrefs, type SavedTraveller } from '../../services/api/myProfile';
 import type { MyBooking, MyPayment } from '../../services/api/myBookings';
 import { PAYMENT_LABEL, balanceOf, dateLine, isActiveUpcoming, isCancelled, isPast, money, statusOf, type ViewProps } from './helpers';
 import { ChangeDetailsNote, EmptyTab, PersonCard, Pill, ProgressBar, Thumb } from './parts';
@@ -304,66 +304,9 @@ function Switch({ on, onChange, label, hint }: { on: boolean; onChange: (v: bool
   );
 }
 
-const FIELD_LABEL: Record<ChangeField, string> = {
-  phone: 'Phone number', email: 'Email', emergency_contact: 'Emergency contact', name: 'Name', city: 'City', other: 'Something else',
+const FIELD_LABEL: Record<string, string> = {
+  name: 'Name', age: 'Age', city: 'City', phone: 'Phone', email: 'Email', emergency_contact: 'Emergency contact',
 };
-
-function RequestChangeSheet({ bookings, onClose }: { bookings: MyBooking[]; onClose: () => void }) {
-  const toast = useToast();
-  const options = bookings.filter(isActiveUpcoming);
-  const [enquiryId, setEnquiryId] = useState(options[0]?.id ?? '');
-  const [field, setField] = useState<ChangeField>('phone');
-  const [value, setValue] = useState('');
-  const [note, setNote] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-
-  async function submit() {
-    if (!enquiryId) return setErr('Choose a booking.');
-    if (!value.trim()) return setErr('Tell us the new value.');
-    setBusy(true);
-    setErr(null);
-    try {
-      await requestBookingChange(enquiryId, field, value, note);
-      toast.success('Request sent. Our team will confirm the change.');
-      onClose();
-    } catch {
-      setErr("Couldn't send the request. Please try again, or message us on WhatsApp.");
-    } finally { setBusy(false); }
-  }
-
-  return (
-    <ResponsiveSheet
-      open
-      onClose={onClose}
-      title="Request a change"
-      footer={options.length > 0 ? <Button variant="primary" size="md" fullWidth onClick={() => { void submit(); }} disabled={busy}>{busy ? 'Sending…' : 'Send request'}</Button> : undefined}
-    >
-      {options.length === 0 ? <ChangeDetailsNote /> : (
-        <div className="space-y-3 pb-2">
-          <p className="text-sm text-dark-muted">For your safety, our team checks and applies changes to a booking. We'll confirm once it's done.</p>
-          <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">Booking</span>
-            <AppSelect className="w-full" aria-label="Booking" value={enquiryId} onChange={(e) => setEnquiryId(e.target.value)}>
-              {options.map((b) => <option key={b.id} value={b.id}>{b.trip_title ?? 'Ulaa trip'}{b.booking_id ? ` · ${b.booking_id}` : ''} · {b.full_name}</option>)}
-            </AppSelect>
-          </label>
-          <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">What should change?</span>
-            <AppSelect className="w-full" aria-label="What should change" value={field} onChange={(e) => setField(e.target.value as ChangeField)}>
-              {(Object.keys(FIELD_LABEL) as ChangeField[]).map((f) => <option key={f} value={f}>{FIELD_LABEL[f]}</option>)}
-            </AppSelect>
-          </label>
-          <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">New value</span>
-            <input className={inputClass} value={value} onChange={(e) => setValue(e.target.value)} maxLength={300} />
-          </label>
-          <label className="block"><span className="mb-1 block text-xs font-semibold text-dark-muted">Note (optional)</span>
-            <textarea className={inputClass} rows={2} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
-          </label>
-          {err && <p role="alert" className="text-sm text-danger-fg">{err}</p>}
-        </div>
-      )}
-    </ResponsiveSheet>
-  );
-}
 
 function ProfileTab(p: ViewProps) {
   const toast = useToast();
@@ -377,7 +320,12 @@ function ProfileTab(p: ViewProps) {
   const [email, setEmail] = useState(saved?.email ?? first?.email ?? p.user.email ?? '');
   const [emergency, setEmergency] = useState(saved?.emergency_contact ?? first?.emergency_contact ?? '');
   const [busy, setBusy] = useState(false);
-  const [requesting, setRequesting] = useState(false);
+  const upcoming = p.bookings.filter(isActiveUpcoming);
+  const [choosing, setChoosing] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState<string | null>(null);
+  const [noBooking, setNoBooking] = useState(false);
   const notify: NotifyPrefs = { ...DEFAULT_NOTIFY, ...(p.profile.data.notify ?? {}) };
 
   async function saveContact() {
@@ -389,6 +337,42 @@ function ProfileTab(p: ViewProps) {
     const ok = await p.updateProfile({ contact: { name: name.trim(), age: age.trim(), city: city.trim(), phone: phone.trim(), email: email.trim(), emergency_contact: emergency.trim() } });
     setBusy(false);
     if (ok) toast.success('Contact details saved'); else toast.error("Couldn't save. Please try again.");
+  }
+  /** What the form holds now, field by field, against what a booking holds. Only fields that differ are sent. */
+  const typed: Record<Exclude<ChangeField, 'other'>, string> = { name: name.trim(), age: age.trim(), city: city.trim(), phone: phone.trim(), email: email.trim(), emergency_contact: emergency.trim() };
+  const onBooking = (b: MyBooking, f: keyof typeof typed): string => {
+    const v = f === 'name' ? b.full_name : f === 'age' ? b.age : f === 'city' ? b.city : f === 'phone' ? b.phone : f === 'email' ? b.email : b.emergency_contact;
+    return v == null ? '' : String(v).trim();
+  };
+  const same = (f: keyof typeof typed, a: string, b: string) => (f === 'phone' ? a.replace(/\D/g, '') === b.replace(/\D/g, '') : a.toLowerCase() === b.toLowerCase());
+  const changesFor = (list: MyBooking[]) => (Object.keys(typed) as (keyof typeof typed)[])
+    .filter((f) => typed[f] && list.some((b) => !same(f, typed[f], onBooking(b, f))))
+    .map((f) => ({ field: f, value: typed[f] }));
+
+  function requestChange() {
+    setSent(null);
+    setNoBooking(false);
+    if (upcoming.length === 0) return setNoBooking(true);
+    if (name.trim().length < 2) return toast.error('Please enter your full name.');
+    if (age && !(Number(age) >= 1 && Number(age) <= 110)) return toast.error('Enter a valid age.');
+    if (phone && phone.replace(/\D/g, '').length < 10) return toast.error('Enter a 10-digit phone number.');
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) return toast.error('That email does not look right.');
+    if (changesFor(upcoming).length === 0) return toast.info('Change a detail above first, then tap Request change.');
+    if (upcoming.length === 1) { void send(upcoming); return; }
+    setPicked(new Set(upcoming.filter((b) => changesFor([b]).length > 0).map((b) => b.id)));
+    setChoosing(true);
+  }
+  async function send(list: MyBooking[]) {
+    const changes = changesFor(list);
+    if (list.length === 0 || changes.length === 0 || sending) return;
+    setSending(true);
+    try {
+      await requestBookingChanges(list.map((b) => b.id), changes);
+      setChoosing(false);
+      setSent(`Sent to our team for ${[...new Set(list.map((b) => b.trip_title ?? 'your trip'))].join(', ')}: ${changes.map((c) => FIELD_LABEL[c.field]).join(', ')}. We'll confirm once it's done.`);
+    } catch {
+      toast.error("Couldn't send the request. Please try again, or message us on WhatsApp.");
+    } finally { setSending(false); }
   }
   async function setNotify(patch: Partial<NotifyPrefs>) {
     if (!(await p.updateProfile({ notify: { ...notify, ...patch } }))) toast.error("Couldn't save. Please try again.");
@@ -411,8 +395,40 @@ function ProfileTab(p: ViewProps) {
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button variant="primary" size="md" fullWidth onClick={() => { void saveContact(); }} disabled={busy}>{busy ? 'Saving…' : 'Save details'}</Button>
-          <Button variant="outline" size="md" fullWidth onClick={() => setRequesting(true)}>Request change</Button>
+          <Button variant="outline" size="md" fullWidth onClick={requestChange} disabled={sending}>{sending ? 'Sending…' : 'Request change'}</Button>
         </div>
+        <p className="mt-2 text-2xs text-dark-muted">“Save details” keeps these on your account. “Request change” asks our team to update them on your upcoming booking.</p>
+
+        {sent && <p role="status" className="mt-3 rounded-lg border border-success-border bg-success-bg px-3 py-2 text-sm text-success-fg">{sent}</p>}
+        {noBooking && <div className="mt-3"><ChangeDetailsNote /></div>}
+
+        {/* Only when there are several upcoming trips: pick which ones, right here, no pop-up */}
+        {choosing && (
+          <div className="mt-3 space-y-3 rounded-lg bg-background p-3">
+            <p className="text-sm font-semibold text-dark">Which trips should this apply to?</p>
+            <div className="flex flex-wrap gap-2">
+              {upcoming.map((b) => {
+                const on = picked.has(b.id);
+                return (
+                  <button
+                    key={b.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setPicked((cur) => { const n = new Set(cur); if (n.has(b.id)) n.delete(b.id); else n.add(b.id); return n; })}
+                    className={`max-w-full truncate rounded-full border-2 px-3 py-1.5 text-xs font-button font-semibold transition-colors ${on ? 'border-primary bg-primary text-white' : 'border-background-warm bg-white text-dark'}`}
+                  >
+                    {b.trip_title ?? 'Ulaa trip'}{b.booking_id ? ` · ${b.booking_id}` : ''}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-xs text-dark-muted">Changing: {changesFor(upcoming).map((c) => FIELD_LABEL[c.field]).join(', ')}</p>
+            <div className="grid grid-cols-2 gap-2">
+              <Button variant="ghost" size="md" fullWidth onClick={() => setChoosing(false)}>Cancel</Button>
+              <Button variant="primary" size="md" fullWidth disabled={picked.size === 0 || sending} onClick={() => { void send(upcoming.filter((b) => picked.has(b.id))); }}>{sending ? 'Sending…' : 'Send to team'}</Button>
+            </div>
+          </div>
+        )}
       </Card>
 
       <Card>
@@ -436,7 +452,6 @@ function ProfileTab(p: ViewProps) {
         </div>
       )}
       <button type="button" onClick={p.onShowGuide} className="text-sm font-semibold text-primary underline">How does My Account work?</button>
-      {requesting && <RequestChangeSheet bookings={p.bookings} onClose={() => setRequesting(false)} />}
     </div>
   );
 }

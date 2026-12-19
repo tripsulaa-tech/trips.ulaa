@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import FloatingWhatsApp from './FloatingWhatsApp';
 import ScrollToTopButton from './ScrollToTopButton';
+import { commitNavTab, navSlideDirection } from '../../utils/navDirection';
 
 interface LayoutProps {
   children: ReactNode;
@@ -15,6 +17,12 @@ interface LayoutProps {
 
 export default function Layout({ children, darkHeader = false, hideFooterOnMobile = false }: LayoutProps) {
   const reduceMotion = useReducedMotion();
+  // On a phone, moving between bottom-bar tabs slides the new page in from the side you moved towards
+  // (right tab = from the right). Read once, when this page mounts.
+  const { pathname } = useLocation();
+  const [slide] = useState(() => navSlideDirection(pathname));
+  useEffect(() => { commitNavTab(pathname); }, [pathname]);
+  const sliding = slide !== 0 && !reduceMotion;
 
   return (
     <div
@@ -67,10 +75,10 @@ export default function Layout({ children, darkHeader = false, hideFooterOnMobil
       <motion.main
         id="main-content"
         tabIndex={-1}
-        className="flex-1 outline-none"
-        initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: reduceMotion ? 0.15 : 0.4, ease: [0.16, 1, 0.3, 1] }}
+        className={`flex-1 outline-none ${sliding ? 'overflow-x-clip' : ''}`}
+        initial={sliding ? { opacity: 0, x: slide > 0 ? '22%' : '-22%' } : { opacity: 0, y: reduceMotion ? 0 : 10 }}
+        animate={{ opacity: 1, x: 0, y: 0 }}
+        transition={sliding ? { duration: 0.32, ease: [0.22, 1, 0.36, 1] } : { duration: reduceMotion ? 0.15 : 0.4, ease: [0.16, 1, 0.3, 1] }}
       >
         {children}
       </motion.main>

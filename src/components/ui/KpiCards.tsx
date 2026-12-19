@@ -80,7 +80,17 @@ export function KpiCards({ cards, columns = 5 }: { cards: readonly KpiCardData[]
 
 // Mobile-only: same KPI data as KpiCards, but laid out as a horizontally-
 // scrolling carousel of compact cards, rather than a cramped 2-col grid.
-export function KpiCarousel({ cards }: { cards: readonly KpiCardData[] }) {
+//
+// `grid` swaps the scrolling strip for a 2-column grid of compact cards (better for 3 to 6 cards you
+// want to see at once, and for cards that double as filters): every card is visible and easy to tap.
+export function KpiCarousel({ cards, grid = false }: { cards: readonly KpiCardData[]; grid?: boolean }) {
+  if (grid) {
+    return (
+      <div className="grid grid-cols-2 gap-2 sm:hidden">
+        {cards.map(card => kpiShell(card, 'bg-white rounded-lg px-3 py-2.5 shadow-card min-w-0', card.label))}
+      </div>
+    );
+  }
   return (
     <div className="sm:hidden">
       <div className="flex gap-2.5 overflow-x-auto pb-1 snap-x snap-mandatory scrollbar-hide">

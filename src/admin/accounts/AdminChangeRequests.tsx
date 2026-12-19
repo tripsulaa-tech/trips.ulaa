@@ -12,7 +12,7 @@ import {
 import { formatDate } from '../../utils/utils-index';
 
 const FIELD_LABEL: Record<ChangeRequestField, string> = {
-  name: 'Name', phone: 'Phone number', email: 'Email', emergency_contact: 'Emergency contact', city: 'City', other: 'Something else',
+  name: 'Name', age: 'Age', phone: 'Phone number', email: 'Email', emergency_contact: 'Emergency contact', city: 'City', other: 'Something else',
 };
 const TABS: { id: ChangeRequestStatus; label: string }[] = [
   { id: 'open', label: 'Open' },
@@ -21,6 +21,19 @@ const TABS: { id: ChangeRequestStatus; label: string }[] = [
 ];
 
 /** Details customers asked to change on a booking. Apply writes the new value onto that one booking; Mark done only closes the request. */
+interface Group { key: string; rows: ChangeRequest[]; head: ChangeRequest }
+
+/** Fields sent with one tap share a booking and a timestamp: show them as one card. */
+function groupRequests(rows: ChangeRequest[]): Group[] {
+  const map = new Map<string, Group>();
+  for (const r of rows) {
+    const key = `${r.enquiry_id ?? r.id}|${r.created_at}`;
+    const g = map.get(key);
+    if (g) g.rows.push(r); else map.set(key, { key, rows: [r], head: r });
+  }
+  return [...map.values()];
+}
+
 export default function AdminChangeRequests() {
   const toast = useToast();
   const confirm = useConfirm();
@@ -36,9 +49,9 @@ export default function AdminChangeRequests() {
   }, [tab, toast]);
   useEffect(() => { load(); }, [load]);
 
-  async function act(r: ChangeRequest, status: 'done' | 'rejected', apply: boolean) {
+  async function act(g: Group, status: 'done' | 'rejected', apply: boolean) {
     if (busy) return;
-    if (apply && r.field === 'email') {
+    if (apply && g.rows.some((r) => r.field === 'email')) {
       const ok = await confirm({
         title: 'Change the booking email?',
         message: "The customer sees their trips by the email they sign in with. If the new email isn't the one they sign in with, this booking will disappear from their account.",
@@ -46,14 +59,20 @@ export default function AdminChangeRequests() {
       });
       if (!ok) return;
     }
-    setBusy(r.id);
+    setBusy(g.key);
+    const done = new Set<string>();
     try {
-      await resolveChangeRequest(r.id, status, apply);
-      toast.success(status === 'rejected' ? 'Request rejected' : apply ? 'Change applied to the booking' : 'Marked as done');
-      setRows((list) => (list ?? []).filter((x) => x.id !== r.id));
+      for (const r of g.rows) {
+        await resolveChangeRequest(r.id, status, apply && r.field !== 'other');
+        done.add(r.id);
+      }
+      toast.success(status === 'rejected' ? 'Request rejected' : apply ? 'Changes applied to the booking' : 'Marked as done');
     } catch (e) {
       toast.error(`Couldn't update: ${(e as { message?: string })?.message ?? 'please try again.'}`);
-    } finally { setBusy(null); }
+    } finally {
+      setRows((list) => (list ?? []).filter((x) => !done.has(x.id)));
+      setBusy(null);
+    }
   }
 
   return (
@@ -70,35 +89,41 @@ export default function AdminChangeRequests() {
           : rows.length === 0 ? <p className="rounded-lg bg-white p-8 text-center text-sm text-dark-muted shadow-card">{tab === 'open' ? 'No open requests. All caught up.' : `No ${tab} requests.`}</p>
           : (
             <ul className="space-y-3">
-              {rows.map((r) => {
-                const canApply = r.field !== 'other' && !!r.enquiry_id;
+              {groupRequests(rows).map((g) => {
+                const r = g.head;
+                const canApply = !!r.enquiry_id && g.rows.some((x) => x.field !== 'other');
                 return (
-                  <li key={r.id} className="rounded-xl bg-white p-4 shadow-card sm:p-5">
+                  <li key={g.key} className="rounded-xl bg-white p-4 shadow-card sm:p-5">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="break-words font-semibold text-dark">{r.customer_name ?? 'Customer'}{r.booking_id ? ` · ${r.booking_id}` : ''}</p>
-                        <p className="break-words text-xs text-dark-muted">{[r.trip_title, r.customer_email].filter(Boolean).join(' · ')}</p>
+                        <p className="break-words font-semibold text-dark">{r.customer_name ?? 'Customer'}</p>
+                        <p className="break-words text-sm font-medium text-primary-dark">{r.trip_title ?? 'Trip not found'}{r.booking_id ? ` · ${r.booking_id}` : ''}</p>
+                        {r.customer_email && <p className="break-all text-xs text-dark-muted">{r.customer_email}</p>}
                       </div>
                       <p className="text-xs text-dark-muted">{formatDate(r.created_at, { month: 'short', hour: 'numeric', minute: '2-digit' })}</p>
                     </div>
 
-                    <div className="mt-3 rounded-lg bg-background p-3">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-dark-muted">{FIELD_LABEL[r.field]}</p>
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
-                        {r.current_value !== null && <><span className="break-all text-dark-muted line-through">{r.current_value || 'empty'}</span><ArrowRight size={14} className="text-dark-muted" aria-hidden="true" /></>}
-                        <span className="break-all font-semibold text-dark">{r.new_value}</span>
-                      </div>
-                      {r.note && <p className="mt-2 break-words text-sm text-dark">“{r.note}”</p>}
-                    </div>
+                    <ul className="mt-3 divide-y divide-background-warm rounded-lg bg-background px-3">
+                      {g.rows.map((x) => (
+                        <li key={x.id} className="py-2.5">
+                          <p className="text-2xs font-semibold uppercase tracking-wide text-dark-muted">{FIELD_LABEL[x.field]}</p>
+                          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-sm">
+                            {x.current_value !== null && <><span className="break-all text-dark-muted line-through">{x.current_value || 'empty'}</span><ArrowRight size={14} className="text-dark-muted" aria-hidden="true" /></>}
+                            <span className="break-all font-semibold text-dark">{x.new_value}</span>
+                          </div>
+                          {x.note && <p className="mt-1 break-words text-sm text-dark">“{x.note}”</p>}
+                        </li>
+                      ))}
+                    </ul>
 
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       {r.enquiry_id && <Link to={`/admin/enquiries/${r.enquiry_id}`} className="text-sm font-semibold text-primary underline">Open booking</Link>}
                       <div className="flex-1" />
                       {r.status === 'open' && (
                         <>
-                          <Button variant="ghost" size="sm" disabled={busy === r.id} onClick={() => { void act(r, 'rejected', false); }}>Reject</Button>
-                          <Button variant="outline" size="sm" disabled={busy === r.id} onClick={() => { void act(r, 'done', false); }}>Mark done</Button>
-                          {canApply && <Button variant="primary" size="sm" disabled={busy === r.id} onClick={() => { void act(r, 'done', true); }}>Apply to booking</Button>}
+                          <Button variant="ghost" size="sm" disabled={busy === g.key} onClick={() => { void act(g, 'rejected', false); }}>Reject</Button>
+                          <Button variant="outline" size="sm" disabled={busy === g.key} onClick={() => { void act(g, 'done', false); }}>Mark done</Button>
+                          {canApply && <Button variant="primary" size="sm" disabled={busy === g.key} onClick={() => { void act(g, 'done', true); }}>{g.rows.length > 1 ? 'Apply all' : 'Apply to booking'}</Button>}
                         </>
                       )}
                     </div>
