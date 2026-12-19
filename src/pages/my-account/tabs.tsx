@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Camera, FileArrowDown, Gift, PencilSimple, ShareNetwork, Trash, UserPlus } from '@phosphor-icons/react';
+import { Camera, CaretDown, CaretUp, FileArrowDown, Gift, PencilSimple, ShareNetwork, Trash, UserPlus } from '@phosphor-icons/react';
 import Button from '../../components/ui/Button';
 import AppSelect from '../../components/ui/AppSelect';
 import { useToast } from '../../components/ui/useToast';
@@ -9,8 +9,8 @@ import { formatDate, getWhatsAppLink } from '../../utils/utils-index';
 import { setRebookPrefill, type RebookPerson } from '../../utils/rebookPrefill';
 import { requestBookingChange, DEFAULT_NOTIFY, type ChangeField, type NotifyPrefs, type SavedTraveller } from '../../services/api/myProfile';
 import type { MyBooking, MyPayment } from '../../services/api/myBookings';
-import { PAYMENT_LABEL, isActiveUpcoming, isCancelled, isPast, money, type ViewProps } from './helpers';
-import { ChangeDetailsNote, EmptyTab, PersonCard, Pill, Thumb } from './parts';
+import { PAYMENT_LABEL, balanceOf, dateLine, isActiveUpcoming, isCancelled, isPast, money, statusOf, type ViewProps } from './helpers';
+import { ChangeDetailsNote, EmptyTab, PersonCard, Pill, ProgressBar, Thumb } from './parts';
 import { CopyButton, ResponsiveSheet, inputClass } from './extras';
 import { actionClass } from './actionStyles';
 
@@ -22,12 +22,17 @@ const H = ({ children }: { children: ReactNode }) => <h3 className="mb-2 font-di
 function PaymentsTab({ bookings }: Pick<ViewProps, 'bookings'>) {
   const toast = useToast();
   const [busy, setBusy] = useState<string | null>(null);
-  const rows = bookings
-    .flatMap((b) => b.payments.map((p) => ({ b, p })))
-    .sort((x, y) => y.p.paid_at.localeCompare(x.p.paid_at));
-  const paid = rows.filter((r) => r.p.status === 'paid' && r.p.payment_type !== 'refund').reduce((s, r) => s + (Number(r.p.amount) || 0), 0);
-  const refunded = rows.filter((r) => r.p.payment_type === 'refund').reduce((s, r) => s + (Number(r.p.amount) || 0), 0);
-  if (rows.length === 0) return <EmptyTab text="No payments yet. They will show up here after your first payment." />;
+  // Trips that need attention (upcoming, not cancelled) start open; finished and cancelled ones start folded.
+  const withPayments = bookings.filter((b) => b.payments.length > 0);
+  const rank = (b: MyBooking) => (isCancelled(b) ? 2 : isPast(b) ? 1 : 0);
+  const trips = [...withPayments].sort((x, y) => rank(x) - rank(y) || (y.start_date ?? '').localeCompare(x.start_date ?? ''));
+  const [openIds, setOpenIds] = useState<Set<string>>(() => new Set(trips.filter((b) => rank(b) === 0).map((b) => b.id)));
+  const toggle = (id: string) => setOpenIds((cur) => { const n = new Set(cur); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+
+  const all = withPayments.flatMap((b) => b.payments);
+  const paid = all.filter((p) => p.status === 'paid' && p.payment_type !== 'refund').reduce((s, p) => s + (Number(p.amount) || 0), 0);
+  const refunded = all.filter((p) => p.payment_type === 'refund').reduce((s, p) => s + (Number(p.amount) || 0), 0);
+  if (trips.length === 0) return <EmptyTab text="No payments yet. They will show up here after your first payment." />;
 
   async function receipt(b: MyBooking, p: MyPayment) {
     if (busy) return;
@@ -47,36 +52,68 @@ function PaymentsTab({ bookings }: Pick<ViewProps, 'bookings'>) {
         <Card><p className="text-xs text-dark-muted">Total paid</p><p className="font-display text-xl font-bold text-dark">{money(paid)}</p></Card>
         <Card><p className="text-xs text-dark-muted">Refunded</p><p className="font-display text-xl font-bold text-dark">{money(refunded)}</p></Card>
       </div>
-      <ul className="divide-y divide-background-warm overflow-hidden rounded-xl bg-white shadow-card">
-        {rows.map(({ b, p }) => (
-          <li key={p.id} className="flex items-center gap-3 px-4 py-3">
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-dark">
-                {PAYMENT_LABEL[p.payment_type] ?? p.payment_type} · {b.trip_title ?? 'Ulaa trip'}
-                {p.status === 'pending' && <span className="ml-2"><Pill tone="warning">Unpaid invoice</Pill></span>}
-              </p>
-              <p className="truncate text-xs text-dark-muted">
-                {formatDate(p.paid_at, { month: 'short' })}
-                {p.payment_method ? ` · ${p.payment_method.toUpperCase()}` : ''}
-                {p.invoice_number ? ` · ${p.invoice_number}` : ''}
-                {b.booking_id ? ` · ${b.booking_id}` : ''}
-              </p>
-            </div>
-            <p className={`shrink-0 text-sm font-semibold ${p.payment_type === 'refund' ? 'text-success-fg' : 'text-dark'}`}>{p.payment_type === 'refund' ? '+' : ''}{money(p.amount)}</p>
-            {p.status === 'paid' && (
-              <button
-                type="button"
-                onClick={() => { void receipt(b, p); }}
-                disabled={busy === p.id}
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-dark hover:bg-primary/20 disabled:opacity-60"
-                aria-label={`Download receipt for ${money(p.amount)} on ${formatDate(p.paid_at, { month: 'short' })}`}
-              >
-                <FileArrowDown size={18} aria-hidden="true" />
-              </button>
+
+      {trips.map((b) => {
+        const open = openIds.has(b.id);
+        const total = Number(b.total_amount) || 0;
+        const balance = balanceOf(b);
+        const cancelled = isCancelled(b);
+        const st = statusOf(b);
+        return (
+          <section key={b.id} className="overflow-hidden rounded-xl bg-white shadow-card">
+            <button type="button" onClick={() => toggle(b.id)} aria-expanded={open} className="block w-full p-4 text-left active:bg-background-warm/50">
+              <div className="flex items-start gap-3">
+                <div className="min-w-0 flex-1">
+                  <Pill tone={st.tone}>{st.label}</Pill>
+                  <h3 className="mt-1.5 break-words font-display text-base font-bold leading-snug text-dark">{b.trip_title ?? 'Ulaa trip'}</h3>
+                  <p className="text-xs text-dark-muted">{dateLine(b)}{b.booking_id ? ` · ${b.booking_id}` : ''}</p>
+                </div>
+                {open ? <CaretUp size={18} className="mt-1 shrink-0 text-dark-muted" aria-hidden="true" /> : <CaretDown size={18} className="mt-1 shrink-0 text-dark-muted" aria-hidden="true" />}
+              </div>
+              {!cancelled && total > 0 && (
+                <div className="mt-3">
+                  <div className="mb-1.5 flex flex-wrap justify-between gap-x-3 text-sm">
+                    <span className="font-semibold text-dark">{money(b.amount_paid)} paid</span>
+                    <span className={balance > 0 ? 'font-semibold text-dark' : 'text-success-fg'}>{balance > 0 ? `${money(balance)} to pay` : 'Fully paid'}</span>
+                  </div>
+                  <ProgressBar paid={Number(b.amount_paid) || 0} total={total} />
+                </div>
+              )}
+              {cancelled && <p className="mt-2 text-sm text-dark">Refunded <span className="font-semibold">{money(b.refund_amount)}</span></p>}
+            </button>
+
+            {open && (
+              <ul className="divide-y divide-background-warm border-t border-background-warm">
+                {b.payments.map((p) => (
+                  <li key={p.id} className="px-4 py-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="min-w-0 break-words text-sm font-semibold text-dark">{PAYMENT_LABEL[p.payment_type] ?? p.payment_type}</p>
+                      <p className={`shrink-0 text-sm font-bold ${p.payment_type === 'refund' ? 'text-success-fg' : 'text-dark'}`}>{p.payment_type === 'refund' ? '+' : ''}{money(p.amount)}</p>
+                    </div>
+                    <p className="mt-0.5 break-words text-xs text-dark-muted">
+                      {formatDate(p.paid_at, { month: 'short' })}{p.payment_method ? ` · ${p.payment_method.toUpperCase()}` : ''}
+                    </p>
+                    {p.invoice_number && <p className="break-all text-xs text-dark-muted">Invoice {p.invoice_number}</p>}
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      {p.status === 'pending' && <Pill tone="warning">Unpaid invoice</Pill>}
+                      {p.status === 'paid' && (
+                        <button
+                          type="button"
+                          onClick={() => { void receipt(b, p); }}
+                          disabled={busy === p.id}
+                          className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary/10 px-3 text-xs font-button font-semibold text-primary-dark hover:bg-primary/20 disabled:opacity-60"
+                        >
+                          <FileArrowDown size={16} aria-hidden="true" /> {busy === p.id ? 'Preparing…' : 'Download receipt'}
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
             )}
-          </li>
-        ))}
-      </ul>
+          </section>
+        );
+      })}
       <p className="text-xs text-dark-muted">Need an official GST invoice? <a className="font-semibold text-primary underline" href={getWhatsAppLink(WHATSAPP_NUMBER, 'Hi! I need an invoice for my booking.')} target="_blank" rel="noopener noreferrer">Message us</a> with your booking ID.</p>
     </div>
   );
