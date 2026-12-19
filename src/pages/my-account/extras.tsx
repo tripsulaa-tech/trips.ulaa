@@ -106,7 +106,7 @@ export const DOC_ITEMS: { id: string; label: string; hint: string }[] = [
   { id: 'id', label: 'Government photo ID', hint: 'Original plus one photocopy' },
   { id: 'form', label: 'Signed consent / indemnity form', hint: 'If our team sent you one' },
   { id: 'medical', label: 'Medical info or allergies shared', hint: 'Tell the team about anything we should know' },
-  { id: 'emergency', label: 'Emergency contact given', hint: 'Someone we can reach during the trip' },
+  { id: 'emergency', label: 'Emergency number given', hint: 'A number we can reach during the trip' },
   { id: 'receipt', label: 'Payment receipt saved', hint: 'Download it from the Payments tab' },
   { id: 'tickets', label: 'Tickets to the meeting point', hint: 'If you are arranging your own travel' },
 ];

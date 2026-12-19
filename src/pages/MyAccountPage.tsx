@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import Layout from '../components/layout/Layout';
 import { useCustomerAuth } from '../context/useCustomerAuth';
@@ -8,6 +8,8 @@ import { pageTitle } from '../constants/site';
 import { fetchMyBookings, type MyBookingsData } from '../services/api/myBookings';
 import { EMPTY_PROFILE, fetchMyProfile, saveMyProfile, type MyProfile, type ProfileData } from '../services/api/myProfile';
 import AccountGuide from '../components/ui/AccountGuide';
+import { setAvatar } from '../hooks/useAvatar';
+import { isAvatarUrl } from '../services/avatarStorage';
 import { markAccountUpdatesSeen, useAccountUpdates } from '../hooks/useAccountUpdates';
 import DesktopView from './my-account/DesktopView';
 import MobileView from './my-account/MobileView';
@@ -21,6 +23,18 @@ import {
  * Phones and desktops get separate designs (MobileView / DesktopView) fed from the same data.
  */
 const TOUR_SEEN_KEY = 'ulaa-account-tour-seen-v2';
+const TAB_KEY = 'ulaa:account:tab';
+const SCROLL_KEY = 'ulaa:account:scroll';
+const KNOWN_TABS: Tab[] = ['upcoming', 'past', 'cancelled', 'waitlist', 'payments', 'photos', 'travellers', 'rewards', 'details'];
+
+/** The tab and each tab's scroll position are kept for the browser session, so coming back to the account
+ *  (from another page, a refresh, or another tab) lands exactly where the customer left off. */
+function loadTab(): Tab | null {
+  try { const t = sessionStorage.getItem(TAB_KEY) as Tab | null; return t && KNOWN_TABS.includes(t) ? t : null; } catch { return null; }
+}
+function loadScrolls(): Record<string, number> {
+  try { return JSON.parse(sessionStorage.getItem(SCROLL_KEY) || '{}') as Record<string, number>; } catch { return {}; }
+}
 
 export default function MyAccountPage() {
   usePageMeta({ title: pageTitle('My account'), path: '/me' });
@@ -28,7 +42,7 @@ export default function MyAccountPage() {
   const desktop = useIsDesktop();
   const [data, setData] = useState<MyBookingsData | null>(null);
   const [failed, setFailed] = useState(false);
-  const [tab, setTab] = useState<Tab | null>(null);
+  const [tab, setTabState] = useState<Tab | null>(loadTab);
   const [selected, setSelected] = useState<Selected>(null);
   const [profile, setProfile] = useState<MyProfile>(EMPTY_PROFILE);
   const [guideOpen, setGuideOpen] = useState(false);
@@ -46,7 +60,11 @@ export default function MyAccountPage() {
   useEffect(() => {
     if (!userId) return;
     let active = true;
-    fetchMyProfile().then((p) => { if (active) setProfile(p); }).catch(() => { /* defaults */ });
+    fetchMyProfile().then((p) => {
+      if (!active) return;
+      setProfile(p);
+      setAvatar(userId, isAvatarUrl(p.data.avatar_url) ? p.data.avatar_url : null);
+    }).catch(() => { /* defaults */ });
     return () => { active = false; };
   }, [userId]);
 
@@ -87,6 +105,41 @@ export default function MyAccountPage() {
       .catch(() => { if (active) setFailed(true); });
     return () => { active = false; };
   }, [userId]);
+
+  const contentReady = !!data || failed;
+  const scrolls = useRef<Record<string, number>>(loadScrolls());
+  const restoreFor = useRef<string | null>(tab ?? '__first');
+  const trackedKey = useRef<string>('');
+
+  // The tab actually shown (the first filled one until the customer picks one) is what we key scroll by.
+  const shownKey = tab ?? '__first';
+  trackedKey.current = shownKey;
+
+  const setTab = useCallback((next: Tab) => {
+    scrolls.current[trackedKey.current] = window.scrollY;
+    try { sessionStorage.setItem(SCROLL_KEY, JSON.stringify(scrolls.current)); sessionStorage.setItem(TAB_KEY, next); } catch { /* ignore */ }
+    restoreFor.current = next;
+    setTabState(next);
+  }, []);
+
+  // Remember how far down the current tab is scrolled (only once its content is on screen, so a short
+  // loading page can't overwrite the saved position with 0).
+  useEffect(() => {
+    if (!userId || !contentReady) return;
+    const onScroll = () => {
+      scrolls.current[trackedKey.current] = window.scrollY;
+      try { sessionStorage.setItem(SCROLL_KEY, JSON.stringify(scrolls.current)); } catch { /* ignore */ }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [userId, contentReady]);
+
+  // Put the saved position back once the tab's content exists (after first load, and after every tab switch).
+  useLayoutEffect(() => {
+    if (!contentReady || restoreFor.current === null) return;
+    restoreFor.current = null;
+    window.scrollTo({ top: scrolls.current[shownKey] ?? 0, behavior: 'instant' as ScrollBehavior });
+  }, [contentReady, shownKey]);
 
   if (loading) {
     return (

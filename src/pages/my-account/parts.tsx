@@ -146,7 +146,7 @@ export function PersonCard({ p }: { p: Person }) {
         <DetailRow label="Email" value={p.email || '—'} />
         <DetailRow label="City" value={p.city || '—'} />
         <DetailRow label="Age" value={p.age ?? '—'} />
-        <DetailRow label="Emergency contact" value={p.emergency_contact || '—'} />
+        <DetailRow label="Emergency number" value={p.emergency_contact || '—'} />
       </dl>
     </section>
   );
@@ -217,7 +217,7 @@ function BookingDetail({ b, profile, updateProfile }: { b: MyBooking; profile: M
           <DetailRow label="Email" value={b.email || '—'} />
           <DetailRow label="City" value={b.city || '—'} />
           <DetailRow label="Age" value={b.age ?? '—'} />
-          <DetailRow label="Emergency contact" value={b.emergency_contact || '—'} />
+          <DetailRow label="Emergency number" value={b.emergency_contact || '—'} />
         </dl>
       </div>
 

@@ -1,3 +1,4 @@
+import { AvatarEditor } from '../../components/ui/UserAvatar';
 import { Camera, CaretRight, Clock, ClockCounterClockwise, CreditCard, Gift, IdentificationBadge, ListBullets, Prohibit, SignOut, UsersThree } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import Button from '../../components/ui/Button';
@@ -6,7 +7,7 @@ import { WHATSAPP_NUMBER } from '../../constants/site';
 import { formatDate, getWhatsAppLink } from '../../utils/utils-index';
 import type { MyBooking, MyWaitlistSpot } from '../../services/api/myBookings';
 import {
-  COUNTED_TABS, EMPTY_COPY, TAB_LABEL, TAB_ORDER, balanceOf, dateLine, initialsOf, isActiveUpcoming, isCancelled, isInFuture,
+  COUNTED_TABS, EMPTY_COPY, TAB_LABEL, TAB_ORDER, balanceOf, dateLine, isActiveUpcoming, isCancelled, isInFuture,
   isListTab, isOverdue, isPast, money, statusOf, type Tab, type ViewProps,
 } from './helpers';
 import {
@@ -138,7 +139,7 @@ export default function DesktopView(p: ViewProps) {
         <aside className="sticky top-28 space-y-4 self-start">
           <div className="rounded-lg bg-white p-5 shadow-card">
             <div className="flex items-center gap-3">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary font-display text-lg font-bold text-white" aria-hidden="true">{initialsOf(name)}</span>
+              <AvatarEditor uid={user.id} name={name} save={(url) => p.updateProfile({ avatar_url: url })} className="h-14 w-14 text-lg" />
               <div className="min-w-0">
                 <p className="truncate font-display text-lg font-bold text-dark">{name}</p>
                 <p className="truncate text-xs text-dark-muted">{user.email}</p>

@@ -24,7 +24,7 @@ const FEATURES: { icon: ReactNode; title: string; text: string }[] = [
   { icon: <IdentificationCard size={22} aria-hidden="true" />, title: 'Itinerary and Travel Card', text: 'Download them any time, even offline.' },
   { icon: <UsersThree size={22} aria-hidden="true" />, title: 'Saved travellers', text: 'Rebook in seconds with details filled in.' },
   { icon: <Camera size={22} aria-hidden="true" />, title: 'Trip photos', text: 'Your past trip albums in one place.' },
-  { icon: <UserCircle size={22} aria-hidden="true" />, title: 'Profile', text: 'Keep your name, age, city, phone and emergency contact. Booking forms fill in from it.' },
+  { icon: <UserCircle size={22} aria-hidden="true" />, title: 'Profile', text: 'Keep your name, age, city, phone and emergency number. Booking forms fill in from it.' },
 ];
 
 /** A small picture of the phone's bottom bar with the Account / Sign in tab lit, so people know where to tap. */

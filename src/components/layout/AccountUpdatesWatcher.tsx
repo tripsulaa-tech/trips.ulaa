@@ -4,7 +4,7 @@ import { useToast } from '../ui/useToast';
 import { useCustomerAuth } from '../../context/useCustomerAuth';
 import { clearAccountUpdates, groupUpdates, refreshAccountUpdates, useAccountUpdates } from '../../hooks/useAccountUpdates';
 
-const FIELD: Record<string, string> = { name: 'name', age: 'age', city: 'city', phone: 'phone number', email: 'email', emergency_contact: 'emergency contact', other: 'details' };
+const FIELD: Record<string, string> = { name: 'name', age: 'age', city: 'city', phone: 'phone number', email: 'email', emergency_contact: 'emergency number', other: 'details' };
 const POLL_MS = 60_000;
 const toasted = new Set<string>();
 

@@ -173,7 +173,7 @@ export default function ContactFields({ values, onChange, showAllErrors = false,
       </div>
 
       <div>
-        <label htmlFor={id('emergency_contact')} className={labelClass}>Emergency contact{optional}</label>
+        <label htmlFor={id('emergency_contact')} className={labelClass}>Emergency number{optional}</label>
         <input
           id={id('emergency_contact')}
           className={cls('emergency_contact')}
@@ -182,7 +182,7 @@ export default function ContactFields({ values, onChange, showAllErrors = false,
           value={values.emergency_contact}
           onChange={e => { onChange({ emergency_contact: e.target.value }); touch('emergency_contact'); }}
           onBlur={() => touch('emergency_contact')}
-          placeholder="Emergency contact no."
+          placeholder="Emergency phone number"
           autoComplete="off"
           maxLength={20}
           {...aria('emergency_contact')}

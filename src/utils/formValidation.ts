@@ -54,7 +54,7 @@ export function validatePhone(value: string): true | string {
   return true;
 }
 
-/** Same as validatePhone but for an optional field (emergency contact). */
+/** Same as validatePhone but for an optional field (emergency number). */
 export function validateOptionalPhone(value: string): true | string {
   if (!value || value.trim().length === 0) return true;
   return validatePhone(value);

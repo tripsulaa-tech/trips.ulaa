@@ -1067,13 +1067,13 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
 
         {/* Emergency Contact */}
         <div className="col-span-2 sm:col-span-3">
-          <label htmlFor={ids.emergencyContact} className="block text-sm font-medium text-dark mb-1">Emergency contact <span className="text-xs font-normal text-dark-muted/75">Optional</span></label>
+          <label htmlFor={ids.emergencyContact} className="block text-sm font-medium text-dark mb-1">Emergency number <span className="text-xs font-normal text-dark-muted/75">Optional</span></label>
           <input
             id={ids.emergencyContact}
             type="tel"
             inputMode="tel"
             {...register('emergency_contact', { validate: validateOptionalPhone })}
-            placeholder="Emergency contact no."
+            placeholder="Emergency phone number"
             autoComplete="off"
             aria-invalid={!!errors.emergency_contact}
             aria-describedby={errors.emergency_contact ? `${ids.emergencyContact}-error` : undefined}

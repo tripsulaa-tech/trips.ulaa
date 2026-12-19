@@ -12,6 +12,10 @@ const API_PREFIX = '_api/';
 const MAX_BYTES = 25 * 1024 * 1024;
 const IMMUTABLE = 'public, max-age=31536000, immutable';
 const ADMIN_TTL_MS = 60_000;
+// Signed-in customers may store ONE small profile photo each, only under avatars/<their user id>/.
+const AVATAR_PREFIX = 'avatars/';
+const AVATAR_MAX_BYTES = 150 * 1024;
+const AVATAR_TYPES = new Set(['image/webp', 'image/jpeg', 'image/png']);
 
 const ALLOWED_TYPES = new Set([
   'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif', 'image/svg+xml',
@@ -57,6 +61,7 @@ async function route(request, env, ctx) {
 
   if (key.startsWith(API_PREFIX)) {
     if (method !== 'POST') throw new HttpError(405, 'Method not allowed');
+    if (key === `${API_PREFIX}avatar-delete`) return deleteAvatar(request, env, ctx);
     await requireAdmin(request, env);
     if (key === `${API_PREFIX}delete`) return deleteObjects(request, env, ctx);
     if (key === `${API_PREFIX}move`) return moveObject(request, env, ctx);
@@ -65,6 +70,7 @@ async function route(request, env, ctx) {
 
   if (method === 'GET' || method === 'HEAD') return serve(request, env, ctx, url, key);
   if (method === 'PUT') {
+    if (key.startsWith(AVATAR_PREFIX)) return putAvatar(request, env, ctx, url, key);
     await requireAdmin(request, env);
     return putObject(request, env, ctx, url, key);
   }
@@ -137,6 +143,30 @@ async function putObject(request, env, ctx, url, key) {
   return json({ ok: true, key }, 200, request, env);
 }
 
+async function putAvatar(request, env, ctx, url, key) {
+  const uid = await requireCustomer(request, env);
+  if (!key.startsWith(`${AVATAR_PREFIX}${uid}/`) || key.split('/').length !== 3) throw new HttpError(403, 'Not your photo');
+  const contentType = (request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+  if (!AVATAR_TYPES.has(contentType)) throw new HttpError(415, 'Use a JPEG, PNG or WebP photo');
+  const buffer = await request.arrayBuffer();
+  if (buffer.byteLength === 0) throw new HttpError(400, 'Empty upload');
+  if (buffer.byteLength > AVATAR_MAX_BYTES) throw new HttpError(413, 'Photo is too large');
+  await env.BUCKET.put(key, buffer, { httpMetadata: { contentType, cacheControl: IMMUTABLE } });
+  ctx.waitUntil(caches.default.delete(new Request(`${url.origin}${url.pathname}`)));
+  return json({ ok: true, key }, 200, request, env);
+}
+
+async function deleteAvatar(request, env, ctx) {
+  const uid = await requireCustomer(request, env);
+  const body = await readJson(request);
+  const key = validKey(body.path);
+  if (!key.startsWith(`${AVATAR_PREFIX}${uid}/`)) throw new HttpError(403, 'Not your photo');
+  await env.BUCKET.delete(key);
+  const origin = new URL(request.url).origin;
+  ctx.waitUntil(caches.default.delete(new Request(`${origin}/${encodeKey(key)}`)));
+  return json({ ok: true }, 200, request, env);
+}
+
 async function deleteObjects(request, env, ctx) {
   const body = await readJson(request);
   const paths = Array.isArray(body.paths) ? body.paths : null;
@@ -191,6 +221,20 @@ async function requireAdmin(request, env) {
     for (const [t, until] of adminUntil) if (until <= now) adminUntil.delete(t);
   }
   adminUntil.set(token, now + ADMIN_TTL_MS);
+}
+
+/** Asks Supabase who the bearer token belongs to and returns that user's id. */
+async function requireCustomer(request, env) {
+  const match = /^Bearer\s+(.+)$/i.exec(request.headers.get('Authorization') || '');
+  if (!match) throw new HttpError(401, 'Sign in required');
+  const res = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
+    headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${match[1]}` },
+  });
+  if (res.status === 401 || res.status === 403) throw new HttpError(401, 'Session expired, sign in again');
+  if (!res.ok) throw new HttpError(502, 'Could not verify your sign-in');
+  const user = await res.json();
+  if (!user || typeof user.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(user.id)) throw new HttpError(401, 'Sign in required');
+  return user.id;
 }
 
 // ---------------------------------------------------------------- helpers

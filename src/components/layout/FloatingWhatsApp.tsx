@@ -24,7 +24,7 @@ export default function FloatingWhatsApp() {
   }, [pathname]);
 
   return (
-    <div className={`fixed bottom-28 lg:bottom-6 right-4 lg:right-6 z-50 flex items-center gap-3 [body.fullscreen-modal-open_&]:hidden ${pathname === '/' && heroVisible ? 'max-lg:invisible max-lg:pointer-events-none' : ''}`}>
+    <div className={`fixed bottom-28 lg:bottom-6 [body.nav-hidden_&]:max-lg:bottom-6 transition-[bottom] duration-300 right-4 lg:right-6 z-50 flex items-center gap-3 [body.fullscreen-modal-open_&]:hidden ${pathname === '/' && heroVisible ? 'max-lg:invisible max-lg:pointer-events-none' : ''}`}>
       <AnimatePresence>
         {hovered && (
           <motion.div

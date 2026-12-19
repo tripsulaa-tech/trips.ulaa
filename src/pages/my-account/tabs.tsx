@@ -298,7 +298,7 @@ function Switch({ on, onChange, label, hint }: { on: boolean; onChange: (v: bool
 }
 
 const FIELD_LABEL: Record<string, string> = {
-  name: 'Name', age: 'Age', city: 'City', phone: 'Phone', email: 'Email', emergency_contact: 'Emergency contact',
+  name: 'Name', age: 'Age', city: 'City', phone: 'Phone', email: 'Email', emergency_contact: 'Emergency number',
 };
 
 function ProfileTab(p: ViewProps) {

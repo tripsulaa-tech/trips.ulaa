@@ -4,11 +4,12 @@ import { Camera, CaretLeft, CaretRight, CreditCard, IdentificationBadge, UsersTh
 import BottomSheet from '../../components/ui/BottomSheet';
 import LoadErrorState from '../../components/ui/LoadErrorState';
 import { haptic } from '../../components/ui/haptics';
+import { AvatarEditor } from '../../components/ui/UserAvatar';
 import { WHATSAPP_NUMBER } from '../../constants/site';
 import { formatDate, getWhatsAppLink } from '../../utils/utils-index';
 import type { MyBooking, MyWaitlistSpot } from '../../services/api/myBookings';
 import {
-  EMPTY_COPY, TAB_LABEL, balanceOf, dateLine, initialsOf, isActiveUpcoming, isCancelled, isInFuture,
+  EMPTY_COPY, TAB_LABEL, balanceOf, dateLine, isActiveUpcoming, isCancelled, isInFuture,
   isListTab, isOverdue, isPast, money, statusOf, type Tab, type ViewProps,
 } from './helpers';
 import {
@@ -218,7 +219,7 @@ export default function MobileView(p: ViewProps) {
       {/* Dark brown profile header (sits under the matching dark brown navbar) */}
       <div className="bg-footer px-4 pb-5 pt-24 text-white" data-header-theme="dark">
         <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary font-display text-base font-bold text-white ring-2 ring-white/25" aria-hidden="true">{initialsOf(name)}</span>
+          <AvatarEditor uid={user.id} name={name} save={(url) => p.updateProfile({ avatar_url: url })} className="h-14 w-14 text-lg ring-2 ring-white/25" />
           <div className="min-w-0 flex-1">
             <h1 className="truncate font-display text-lg font-bold leading-tight text-white">Hi, {name.split(' ')[0]}</h1>
             <p className="truncate text-xs text-white/70">{user.email}</p>

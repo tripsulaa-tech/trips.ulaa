@@ -32,6 +32,8 @@ export interface ProfileData {
   contact?: ContactPrefs;
   travellers?: SavedTraveller[];
   notify?: NotifyPrefs;
+  /** Profile photo (small WebP on our Cloudflare image service). Shown in the bottom bar and on the account page. */
+  avatar_url?: string | null;
   /** booking row id -> ids of the checklist items they have ticked */
   docs?: Record<string, string[]>;
 }
