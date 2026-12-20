@@ -16,6 +16,7 @@ import {
 } from './parts';
 import { CopyButton, Countdown, MapsLink } from './extras';
 import { ExtraTabBody } from './tabs';
+import { TabHelpButton } from './TabHelp';
 
 const TAB_ICON: Record<Tab, ReactNode> = {
   upcoming: <Clock size={18} aria-hidden="true" />,
@@ -164,13 +165,16 @@ export default function DesktopView(p: ViewProps) {
             ))}
           </nav>
           <div className="space-y-2 rounded-lg bg-white p-4 shadow-card">
-            <a href={getWhatsAppLink(WHATSAPP_NUMBER)} target="_blank" rel="noopener noreferrer" className="block"><Button variant="outline" size="sm" fullWidth>Need help? WhatsApp us</Button></a>
+            <a href={getWhatsAppLink(WHATSAPP_NUMBER, p.whatsAppMessage)} target="_blank" rel="noopener noreferrer" className="block"><Button variant="outline" size="sm" fullWidth>Message us on WhatsApp</Button></a>
             <Button variant="ghost" size="sm" fullWidth onClick={p.signOut}><SignOut size={16} aria-hidden="true" /> Sign out</Button>
           </div>
         </aside>
 
         <main className="min-w-0 space-y-4">
-          <h1 className="font-display text-3xl font-bold text-dark">{HEADING[tab]}</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="font-display text-3xl font-bold text-dark">{HEADING[tab]}</h1>
+            <TabHelpButton tab={tab} onFullTour={p.onShowGuide} />
+          </div>
 
           {tab === 'upcoming' && data && <DueAlert dueCount={p.dueSoon.length} overdueCount={p.overdueCount} />}
           {failed && <LoadErrorState what="your trips" onRetry={p.onRetry} />}

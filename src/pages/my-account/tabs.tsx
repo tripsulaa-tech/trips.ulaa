@@ -9,11 +9,13 @@ import { formatDate, getWhatsAppLink } from '../../utils/utils-index';
 import { setRebookPrefill, type RebookPerson } from '../../utils/rebookPrefill';
 import { requestBookingChanges, requestProfileChanges, DEFAULT_NOTIFY, type ChangeField, type NotifyPrefs, type SavedTraveller } from '../../services/api/myProfile';
 import type { MyBooking, MyPayment } from '../../services/api/myBookings';
-import { PAYMENT_LABEL, balanceOf, dateLine, isActiveUpcoming, isCancelled, isPast, money, statusOf, type ViewProps } from './helpers';
+import { PAYMENT_LABEL, balanceOf, dateLine, greetingName, isActiveUpcoming, isCancelled, isPast, money, statusOf, type ViewProps } from './helpers';
 import { ChangeDetailsNote, EmptyTab, MotivationCard, PersonCard, Pill, ProgressBar, Thumb } from './parts';
 import { CopyButton, ResponsiveSheet, inputClass } from './extras';
 import { actionClass } from './actionStyles';
 import ContactFields from '../../components/ui/ContactFields';
+import { AvatarEditor } from '../../components/ui/UserAvatar';
+import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { focusFirstContactError, validateContact, type ContactValues } from '../../utils/contactValidation';
 
 const Card = ({ children }: { children: ReactNode }) => <section className="rounded-lg bg-white p-4 shadow-card sm:p-5">{children}</section>;
@@ -303,6 +305,7 @@ const FIELD_LABEL: Record<string, string> = {
 
 function ProfileTab(p: ViewProps) {
   const toast = useToast();
+  const desktop = useIsDesktop();
   const first = p.people[0];
   const saved = p.profile.data.contact;
   const meta = (p.user.user_metadata ?? {}) as { full_name?: string; name?: string };
@@ -400,6 +403,18 @@ function ProfileTab(p: ViewProps) {
 
   return (
     <div className="space-y-4">
+      {/* On phones the photo and name live here (desktop shows them in the side panel) */}
+      {!desktop && (
+        <Card>
+          <div className="flex items-center gap-3">
+            <AvatarEditor uid={p.user.id} name={greetingName(p.people, p.profile, p.user)} save={(url) => p.updateProfile({ avatar_url: url })} className="h-14 w-14 text-lg" />
+            <div className="min-w-0">
+              <p className="truncate font-display text-lg font-bold text-dark">{greetingName(p.people, p.profile, p.user)}</p>
+              <p className="truncate text-xs text-dark-muted">{p.user.email}</p>
+            </div>
+          </div>
+        </Card>
+      )}
       <Card>
         <H>My contact details</H>
         <p className="mb-3 text-xs text-dark-muted">Saved on your account and used to fill future booking forms. Signed in as {p.user.email}. To change details on an existing booking, send a request below.</p>

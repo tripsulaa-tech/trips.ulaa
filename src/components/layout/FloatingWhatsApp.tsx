@@ -4,11 +4,14 @@ import { useLocation } from 'react-router-dom';
 import { getWhatsAppLink } from '../../utils/utils-index';
 import { WhatsAppIcon } from '../icons/WhatsAppIcon';
 import { WHATSAPP_NUMBER } from '../../constants/site';
+import { useAccountWhatsAppMessage } from '../../utils/accountWhatsApp';
 
 export default function FloatingWhatsApp() {
   const [hovered, setHovered] = useState(false);
   const { pathname } = useLocation();
   const [heroVisible, setHeroVisible] = useState(true);
+  // Inside My Account the message depends on the open tab (null everywhere else = the usual message).
+  const accountMessage = useAccountWhatsAppMessage();
 
   useEffect(() => {
     if (pathname !== '/') return;
@@ -38,7 +41,7 @@ export default function FloatingWhatsApp() {
         )}
       </AnimatePresence>
       <motion.a
-        href={getWhatsAppLink(WHATSAPP_NUMBER)}
+        href={getWhatsAppLink(WHATSAPP_NUMBER, accountMessage ?? undefined)}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"

@@ -17,8 +17,9 @@ import DesktopView from './my-account/DesktopView';
 import MobileView from './my-account/MobileView';
 import { DetailView } from './my-account/parts';
 import {
-  balanceOf, isActiveUpcoming, isCancelled, isOverdue, isPast, peopleFrom, type Selected, type Tab, type ViewProps,
+  balanceOf, greetingName, isActiveUpcoming, isCancelled, isOverdue, isPast, peopleFrom, whatsAppDraftFor, type Selected, type Tab, type ViewProps,
 } from './my-account/helpers';
+import { setAccountWhatsAppMessage } from '../utils/accountWhatsApp';
 
 /**
  * The signed-in customer's trips, laid out like a shopping app's "My orders".
@@ -151,6 +152,32 @@ export default function MyAccountPage() {
     window.scrollTo({ top: scrolls.current[shownKey] ?? 0, behavior: 'instant' as ScrollBehavior });
   }, [contentReady, shownKey]);
 
+  // The WhatsApp message follows the open tab: every "Message us on WhatsApp" button on the account (and the floating one)
+  // opens a chat that already says what this page is about. Cleared on leaving so other pages keep their own message.
+  const whatsAppMessage = (() => {
+    if (!user) return '';
+    const liveBookings = (data?.bookings ?? []).filter((b) => !isCancelled(b));
+    const ppl = peopleFrom(data?.bookings ?? []);
+    const shownTab: Tab = tab ?? (['upcoming', 'past', 'cancelled', 'waitlist'] as Tab[]).find((t) => {
+      if (t === 'waitlist') return (data?.waitlist ?? []).length > 0;
+      if (t === 'cancelled') return (data?.bookings ?? []).some(isCancelled);
+      if (t === 'past') return liveBookings.some(isPast);
+      return liveBookings.some((b) => !isPast(b));
+    }) ?? 'upcoming';
+    return whatsAppDraftFor(shownTab, {
+      name: greetingName(ppl, profile, user),
+      upcoming: liveBookings.filter((b) => !isPast(b)),
+      past: liveBookings.filter(isPast),
+      cancelled: (data?.bookings ?? []).filter(isCancelled),
+      waitlist: data?.waitlist ?? [],
+      referralCode: profile.referral_code,
+    });
+  })();
+  useEffect(() => {
+    setAccountWhatsAppMessage(whatsAppMessage || null);
+  }, [whatsAppMessage]);
+  useEffect(() => () => setAccountWhatsAppMessage(null), []);
+
   if (loading) {
     return (
       <Layout darkHeader>
@@ -196,6 +223,7 @@ export default function MyAccountPage() {
     dueSoon, overdueCount: dueSoon.filter(isOverdue).length,
     onOpen: setSelected,
     signOut: () => { void signOut(); },
+    whatsAppMessage,
   };
 
   return (

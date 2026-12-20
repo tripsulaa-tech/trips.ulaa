@@ -30,6 +30,9 @@ import Button from './Button';
 import Modal from './Modal';
 import TermsBlocks from './TermsBlocks';
 import BookingPackagePicker from './BookingPackagePicker';
+import GroupFriendsPicker from './GroupFriendsPicker';
+import { useSavedFriends } from '../../hooks/useSavedFriends';
+import { groupFriendsNote } from '../../utils/groupFriends';
 import { hasPackages, packageOptionIds, seatPackageAssignments, noPackageBase, type PackageBase } from '../../utils/tripOptions';
 import KeyboardNavSuggestionDropdown from './KeyboardNavSuggestionDropdown';
 import { handleSuggestionKeyDown } from './suggestionKeyNav';
@@ -176,6 +179,10 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
   // back to a number on every keystroke. Reconciled into groupSize on blur.
   const [groupSizeInput, setGroupSizeInput] = useState(String(initialDraft?.groupSize ?? MIN_GROUP_SIZE));
   const [groupSizeError, setGroupSizeError] = useState('');
+  // Family/friends saved in My Account (signed-in customers only). In Group mode each can be ticked to come
+  // along: the form shows only their names, and their details travel to our team in the message.
+  const savedFriends = useSavedFriends();
+  const [friendIds, setFriendIds] = useState<string[]>([]);
   const [successCount, setSuccessCount] = useState(1);
   // Which path the most recent successful submission actually took —
   // drives the wording on the success screen (enquiry vs waitlist).
@@ -410,6 +417,18 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
     setSubmittedAsWaitlist(true);
   };
 
+  // Ticking a friend makes sure the group has room for them and the person booking (it never shrinks the group).
+  const toggleFriend = (id: string) => {
+    const next = friendIds.includes(id) ? friendIds.filter(x => x !== id) : [...friendIds, id];
+    setFriendIds(next);
+    const needed = Math.min(Math.max(next.length + 1, MIN_GROUP_SIZE), MAX_GROUP_SIZE);
+    if (groupSize < needed) {
+      setGroupSize(needed);
+      setGroupSizeInput(String(needed));
+      setGroupSizeError('');
+    }
+  };
+
   const onSubmit = async (data: BookingFormData) => {
     // Best-effort bot mitigation: a filled honeypot or a suspiciously
     // instant submit is a strong signal this isn't a real person filling
@@ -436,6 +455,11 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
       emergency_contact: (data.emergency_contact ?? '').trim(),
       message: data.message?.trim(),
     };
+    if (bookingMode === 'group' && friendIds.length > 0) {
+      // The form only shows the names; our team gets each friend's full details in the message.
+      const note = groupFriendsNote(savedFriends.filter(f => friendIds.includes(f.id)), d.message ?? '');
+      if (note) d.message = d.message ? `${d.message}\n${note}` : note;
+    }
     if (bookingMode === 'group') {
       if (!Number.isInteger(groupSize) || groupSize < MIN_GROUP_SIZE || groupSize > MAX_GROUP_SIZE) {
         setGroupSizeError(`Enter a number of people between ${MIN_GROUP_SIZE} and ${MAX_GROUP_SIZE}.`);
@@ -565,6 +589,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
       setFoodPreference(null);
       setPackageId(tripOptions?.packages[0]?.id ?? null);
       setGroupPackageCounts({});
+      setFriendIds([]);
       onDraftChange?.(null);
       onSuccess?.();
     } catch (err) {
@@ -1082,6 +1107,11 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
           {errors.emergency_contact && <p id={`${ids.emergencyContact}-error`} role="alert" className={errorClass}>{errors.emergency_contact.message}</p>}
         </div>
       </div>
+
+      {/* Group + saved travellers: names only, tap the arrow for their details */}
+      {bookingMode === 'group' && (
+        <GroupFriendsPicker friends={savedFriends} selectedIds={friendIds} onToggle={toggleFriend} />
+      )}
 
       {/* Package picker: only when there is a real choice. With a single
           package left (e.g. Early Bird sold out) it is preselected and the

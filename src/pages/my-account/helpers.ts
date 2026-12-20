@@ -46,6 +46,8 @@ export interface ViewProps {
   overdueCount: number;
   onOpen: (s: Exclude<Selected, null>) => void;
   signOut: () => void;
+  /** WhatsApp message drafted for the tab that is open (see whatsAppDraftFor). */
+  whatsAppMessage: string;
 }
 
 export const TAB_LABEL: Record<Tab, string> = {
@@ -153,4 +155,40 @@ export function peopleFrom(bookings: MyBooking[]): Person[] {
     });
   }
   return [...map.values()];
+}
+
+/** The WhatsApp message drafted for each tab, so one tap opens a chat that already says what the customer needs.
+ *  It names the person and, where it helps, the trip, booking ID or amount, so our team doesn't have to ask. */
+export function whatsAppDraftFor(tab: Tab, ctx: { name: string; upcoming: MyBooking[]; past: MyBooking[]; cancelled: MyBooking[]; waitlist: MyWaitlistSpot[]; referralCode?: string | null }): string {
+  const who = ctx.name.trim() ? `Hi Ulaa team! This is ${ctx.name.trim()}.` : 'Hi Ulaa team!';
+  const trip = (b: MyBooking) => `${b.trip_title ?? 'my trip'}${b.booking_id ? ` (booking ${b.booking_id})` : ''}`;
+  const one = (list: MyBooking[]) => (list.length === 1 ? trip(list[0]) : null);
+  switch (tab) {
+    case 'upcoming': {
+      const t = one(ctx.upcoming);
+      return t ? `${who} I have a question about my upcoming trip: ${t}.` : `${who} I have a question about my upcoming trips.`;
+    }
+    case 'past': {
+      const t = one(ctx.past);
+      return t ? `${who} I have a question about my past trip: ${t}.` : `${who} I have a question about one of my past trips.`;
+    }
+    case 'cancelled': {
+      const t = one(ctx.cancelled);
+      return t ? `${who} I'd like to know about the refund and status of my cancelled booking: ${t}.` : `${who} I'd like to know about the refund and status of my cancelled booking.`;
+    }
+    case 'waitlist': {
+      const w = ctx.waitlist.length === 1 ? ctx.waitlist[0] : null;
+      return w ? `${who} I'm on the waitlist for ${w.trip_title ?? 'a trip'}. Could you tell me if a seat is likely to open up?` : `${who} I'm on the waitlist for a trip. Could you tell me if a seat is likely to open up?`;
+    }
+    case 'payments': {
+      const due = ctx.upcoming.filter((b) => balanceOf(b) > 0);
+      if (due.length === 1) return `${who} I need help with a payment for ${trip(due[0])}. The balance shown is ${money(balanceOf(due[0]))}.`;
+      return `${who} I need help with a payment or an invoice for my booking.`;
+    }
+    case 'photos': return `${who} I'd like to ask about the photos from my trip.`;
+    case 'travellers': return `${who} I need help with the travellers saved on my account (family or friends I book with).`;
+    case 'rewards': return `${who} I have a question about Refer & earn${ctx.referralCode ? `. My code is ${ctx.referralCode}` : ''}.`;
+    case 'details': return `${who} I'd like to change a detail on my profile or booking. Could you help?`;
+    default: return `${who} I need help with my account.`;
+  }
 }
