@@ -404,31 +404,41 @@ button, .btn {
   animation: offer-gradient-shift 3s ease-in-out infinite;
 }
 
-/* Special-offer name badge on TripCard ("VINAYAGAR CHATURTHI" etc.) — same
-   left-right sweep as offer-gradient-shift, but yellow-green so it reads
-   as a distinct "named occasion sale" badge next to the red/orange
-   scarcity ones (Only X left!, Offer ends in...). */
+/* Special-offer name badge on TripCard ("VINAYAGAR CHATURTHI" etc.) and the special-offer card border (popup card +
+   TripCard outer stroke): deep crimson with silver sparkles. A band of silver light glides across while tiny white
+   sparkles drift over it, so it reads as a festive "named occasion sale" that is clearly different from the plain
+   red-orange scarcity badges (Only X left!, Offer ends in...). Layers, top to bottom: sparkles, silver sheen, crimson. */
 @keyframes offer-badge-gradient-shift {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
+  0%, 100% { background-position: 0 0, 0 0, 120px 0, 0% 50%; }
+  50% { background-position: 40px 12px, 0 0, -60px 0, 100% 50%; }
 }
 .offer-badge-gradient-shift {
-  background-image: linear-gradient(90deg, #A16207 0%, #15803D 50%, #A16207 100%);
-  background-size: 200% 100%;
-  animation: offer-badge-gradient-shift 3s ease-in-out infinite;
+  background-image:
+    radial-gradient(circle at 20% 30%, #fff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 70% 65%, #E5E7EB 0 1px, transparent 1.6px),
+    linear-gradient(105deg, transparent 35%, rgba(229, 231, 235, 0.55) 50%, transparent 65%),
+    linear-gradient(90deg, #7F1D1D 0%, #B91C1C 50%, #7F1D1D 100%);
+  background-size: 34px 26px, 47px 31px, 60% 100%, 200% 100%;
+  background-repeat: repeat, repeat, no-repeat, repeat;
+  animation: offer-badge-gradient-shift 3.2s ease-in-out infinite;
 }
 
-/* Special-offer card border (popup card + TripCard outer stroke) — same
-   left-right sweep, but green-yellow, kept separate from
-   offer-badge-gradient-shift so the badge pill keeps its own colour. */
 @keyframes offer-border-gradient-shift {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
+  0%, 100% { background-position: 0 0, 18px 7px, 0% 50%; }
+  50% { background-position: 22px 9px, -10px 3px, 100% 50%; }
 }
 .offer-border-gradient-shift {
-  background-image: linear-gradient(90deg, #CA8A04 0%, #16A34A 50%, #CA8A04 100%);
-  background-size: 200% 100%;
-  animation: offer-border-gradient-shift 3s ease-in-out infinite;
+  background-image:
+    radial-gradient(circle at 25% 40%, #fff 0 1.2px, transparent 2px),
+    radial-gradient(circle at 75% 70%, #fff 0 1px, transparent 1.8px),
+    linear-gradient(90deg, #B91C1C 0%, #E5E7EB 25%, #C0C4CC 38%, #DC2626 62%, #E5E7EB 80%, #B91C1C 100%);
+  background-size: 38px 30px, 53px 37px, 220% 100%;
+  animation: offer-border-gradient-shift 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offer-badge-gradient-shift,
+  .offer-border-gradient-shift { animation: none; }
 }
 
 /* Early Bird badge on TripCard — same left-right sweep as the other

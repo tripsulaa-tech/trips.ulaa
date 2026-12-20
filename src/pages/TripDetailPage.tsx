@@ -42,6 +42,7 @@ import { useIsDesktop } from './trip-detail/tripDetailUtils';
 import { pageTitle } from '../constants/site';
 import { readRebookPrefill } from '../utils/rebookPrefill';
 import { useAccountPrefill } from '../hooks/useAccountPrefill';
+import SnowFall from '../components/ui/SnowFall';
 export default function TripDetailPage() {
   const { slug, id: previewId } = useParams<{ slug: string; id: string }>();
   // Admin "Preview page" route (/admin/trips/:id/preview): renders the real
@@ -458,6 +459,7 @@ export default function TripDetailPage() {
 
   return (
     <Layout>
+      <SnowFall />
       {previewBanner}
       <TripHero
         trip={trip}
