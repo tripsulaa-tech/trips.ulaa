@@ -3,13 +3,14 @@ import { motion } from 'framer-motion';
 import { Camera, CaretLeft, CaretRight, CreditCard, IdentificationBadge, UsersThree } from '@phosphor-icons/react';
 import BottomSheet from '../../components/ui/BottomSheet';
 import LoadErrorState from '../../components/ui/LoadErrorState';
+import { AvatarEditor } from '../../components/ui/UserAvatar';
 import { haptic } from '../../components/ui/haptics';
 import { WHATSAPP_NUMBER } from '../../constants/site';
 import { formatDate, getWhatsAppLink } from '../../utils/utils-index';
 import type { MyBooking, MyWaitlistSpot } from '../../services/api/myBookings';
 import {
   EMPTY_COPY, TAB_LABEL, balanceOf, dateLine, isActiveUpcoming, isCancelled, isInFuture,
-  isListTab, isOverdue, isPast, money, statusOf, type Tab, type ViewProps,
+  greetingName, isListTab, isOverdue, isPast, money, statusOf, type Tab, type ViewProps,
 } from './helpers';
 import {
   DownloadButtons, DueAlert, EmptyTab, LoadingRows, NothingAtAll, PayBalanceButton,
@@ -194,16 +195,46 @@ function QuickActions({ b, onClose, onOpen }: { b: MyBooking | null; onClose: ()
 
 /* ---------- page ---------- */
 
+function Stat({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div className="min-w-0 flex-1 px-2 text-center">
+      <p className="truncate font-display text-lg font-bold leading-tight text-white">{value}</p>
+      <p className="truncate text-2xs font-medium uppercase tracking-wide text-white/65">{label}</p>
+    </div>
+  );
+}
+
 export default function MobileView(p: ViewProps) {
-  const { data, failed, tab } = p;
+  const { user, data, failed, tab } = p;
+  const name = greetingName(p.people, p.profile, user);
   const swipe = useSwipeTabs(tab, p.setTab);
   const [quick, setQuick] = useState<MyBooking | null>(null);
 
   const isList = isListTab(tab);
+  const live = (data?.bookings ?? []).filter((b) => !isCancelled(b));
+  const totalPaid = live.reduce((sum, b) => sum + (Number(b.amount_paid) || 0), 0);
   const hasUpcoming = p.lists.upcoming.length > 0;
 
   return (
-    <section className="bg-background pb-12 pt-20">
+    <section className="bg-background pb-12">
+      {/* Dark brown profile header: photo, name, email and totals. The Ulaa header is hidden on this page on phones. */}
+      <div className="bg-footer px-4 pb-5 pt-[max(env(safe-area-inset-top),2rem)] text-white" data-header-theme="dark">
+        <div className="flex items-center gap-3">
+          <AvatarEditor uid={user.id} name={name} save={(url) => p.updateProfile({ avatar_url: url })} className="h-14 w-14 text-lg ring-2 ring-white/25" />
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate font-display text-lg font-bold leading-tight text-white">Hi, {name.split(' ')[0]}</h1>
+            <p className="truncate text-xs text-white/70">{user.email}</p>
+          </div>
+        </div>
+        {data && !p.nothingAtAll && (
+          <div className="mt-4 flex divide-x divide-white/15 rounded-lg bg-white/10 py-2.5">
+            <Stat label="Upcoming" value={p.counts.upcoming} />
+            <Stat label="Travelled" value={p.counts.past} />
+            <Stat label="Paid so far" value={money(totalPaid)} />
+          </div>
+        )}
+      </div>
+
       {/* Quick links: big tap targets for everything that is not a trip list */}
       {isList && !failed && (
         <div className="grid grid-cols-4 gap-2 px-4 pt-4">
@@ -223,7 +254,7 @@ export default function MobileView(p: ViewProps) {
 
       {/* Trip filter: four equal tiles, no sideways scrolling */}
       {isList && !failed && (
-        <div className="sticky top-20 z-10 bg-background/95 px-4 pb-3 pt-2 backdrop-blur" role="group" aria-label="Filter your trips">
+        <div className="sticky top-0 z-10 bg-background/95 px-4 pb-3 pt-2 backdrop-blur" role="group" aria-label="Filter your trips">
           <div className="mb-1 flex items-center justify-between">
             <h2 className="font-display text-lg font-bold text-dark">{tab === 'upcoming' ? 'Upcoming trips' : tab === 'past' ? 'Past trips' : tab === 'cancelled' ? 'Cancelled bookings' : 'Waitlist'}</h2>
             <TabHelpButton tab={tab} onFullTour={p.onShowGuide} className="-mr-1.5" />
@@ -247,7 +278,7 @@ export default function MobileView(p: ViewProps) {
 
       {/* Back bar for Payments, Photos, Travellers and Profile */}
       {!isList && (
-        <div className="sticky top-20 z-10 flex items-center gap-2 bg-background/95 px-4 py-3 backdrop-blur">
+        <div className="sticky top-0 z-10 flex items-center gap-2 bg-background/95 px-4 py-3 backdrop-blur">
           <button type="button" onClick={() => p.setTab('upcoming')} className="flex h-10 items-center gap-1 rounded-lg bg-white px-3 text-sm font-button font-semibold text-dark shadow-card">
             <CaretLeft size={16} aria-hidden="true" /> My trips
           </button>

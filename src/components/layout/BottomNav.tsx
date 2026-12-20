@@ -40,6 +40,11 @@ export function useHideOnScroll(resetKey: string): boolean {
   return hidden;
 }
 
+// Only the selected tab's icon is filled with an amber-to-copper gradient (the bar and the other icons stay plain). The gradient is defined once in a
+// zero-size SVG inside the nav and every icon points its fill at it.
+const GRADIENT_ID = 'ulaa-nav-icon-gradient';
+const ICON_GRADIENT = { fill: `url(#${GRADIENT_ID})` };
+
 export default function BottomNav() {
   const location = useLocation();
   const { user: customer } = useCustomerAuth();
@@ -71,8 +76,8 @@ export default function BottomNav() {
   if (activeIndex >= 0 && activeIndex !== indicatorIndex) setIndicatorIndex(activeIndex);
 
   return (
-    // Floating Instagram-style pill in a rich amber-to-gold gradient with a soft light edge on top: inset from the
-    // screen edges and lifted off the bottom, icons only, the selected tab sits in a white pill. The outer <nav> is transparent and click-through so the
+    // Floating Instagram-style pill: inset from the screen edges and lifted off the bottom, icons only (drawn in an
+    // amber-to-copper gradient), the selected tab sits in a soft amber-tinted pill. The outer <nav> is transparent and click-through so the
     // page stays tappable around the pill; it slides fully off-screen on scroll-down.
     <nav
       aria-label="Primary mobile navigation"
@@ -80,7 +85,16 @@ export default function BottomNav() {
       aria-hidden={hidden || undefined}
       className={`pointer-events-none fixed bottom-0 inset-x-0 z-40 lg:hidden px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] transition-transform duration-300 ease-out [backface-visibility:hidden] ${hidden ? '[transform:translateY(calc(100%+1rem))]' : '[transform:translateY(0)]'}`}
     >
-      <div className={`relative mx-auto flex h-16 w-full max-w-md items-center rounded-full border border-gold-300/70 bg-[linear-gradient(135deg,#F0CE7A_0%,#EBB265_32%,#D98A3A_68%,#B87531_100%)] p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-1px_0_rgba(107,55,24,0.25),0_10px_30px_rgba(107,55,24,0.35)] ${hidden ? 'pointer-events-none' : 'pointer-events-auto'}`}>
+      <svg width="0" height="0" aria-hidden="true" focusable="false" className="absolute">
+        <defs>
+          <linearGradient id={GRADIENT_ID} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="256" y2="256">
+            <stop offset="0%" stopColor="#EBB265" />
+            <stop offset="45%" stopColor="#C8801F" />
+            <stop offset="100%" stopColor="#8B4820" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <div className={`relative mx-auto flex h-16 w-full max-w-md items-center rounded-full border border-background-warm bg-white p-1.5 shadow-[0_8px_30px_rgba(61,32,16,0.18)] ${hidden ? 'pointer-events-none' : 'pointer-events-auto'}`}>
         {/* One highlight for the whole bar. It only ever slides along X (one tab width per step), so moving
             to a tab on the right glides right and to the left glides left, with a soft spring and no overshoot
             sideways jitter. Drawn first so the icons paint on top. */}
@@ -96,7 +110,7 @@ export default function BottomNav() {
           style={{ width: `${100 / navItems.length}%` }}
           className="h-full will-change-transform"
         >
-          <span className="block h-full w-full rounded-full bg-white/90 shadow-[0_2px_8px_rgba(107,55,24,0.25)]" />
+          <span className="block h-full w-full rounded-full bg-amber-100/70" />
         </motion.div>
         </div>
 
@@ -117,18 +131,20 @@ export default function BottomNav() {
             >
               <div className="relative flex h-9 w-9 items-center justify-center">
                 {showPhoto ? (
-                  <span className={`flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-white/40 ring-1 ring-white/60`}>
+                  <span className={`flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-primary-light/30 ring-1 ring-black/10`}>
                     {avatar ? (
                       <img src={avatar} alt="" width={32} height={32} className="h-full w-full object-cover" draggable={false} />
                     ) : (
-                      <Icon size={26} weight={isActive ? 'fill' : 'regular'} className="text-primary-dark" />
+                      <Icon size={26} weight={isActive ? 'fill' : 'regular'} style={isActive ? ICON_GRADIENT : undefined} className={isActive ? undefined : 'text-dark-muted'} />
                     )}
                   </span>
                 ) : (
-                  <Icon size={26} weight={isActive ? 'fill' : 'regular'} className={`transition-colors duration-150 ${isActive ? 'text-primary-dark' : 'text-amber-900/80'}`} />
+                  isActive
+                    ? <Icon size={26} weight="fill" style={ICON_GRADIENT} />
+                    : <Icon size={26} weight="regular" className="text-dark-muted transition-colors duration-150" />
                 )}
                 {showPhoto && updates > 0 && (
-                  <span role="status" aria-label={`${updates} new update${updates === 1 ? '' : 's'}`} className="absolute -right-0.5 -top-0.5 z-20 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-amber-200">{updates > 9 ? '9+' : updates}</span>
+                  <span role="status" aria-label={`${updates} new update${updates === 1 ? '' : 's'}`} className="absolute -right-0.5 -top-0.5 z-20 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white">{updates > 9 ? '9+' : updates}</span>
                 )}
               </div>
             </NavLink>

@@ -35,6 +35,11 @@ const ADMIN_ITEMS: Item[] = [
 // instead of appearing already in place.
 let lastIndicatorIndex: number | null = null;
 
+// Same as the public bar: only the selected tab's icon is filled with an amber-to-copper gradient (defined once in a
+// zero-size SVG inside the nav); the other icons stay plain.
+const GRADIENT_ID = 'ulaa-staff-nav-icon-gradient';
+const ICON_GRADIENT = { fill: `url(#${GRADIENT_ID})` };
+
 export default function SalesBottomNav({ guardNavigate, role = 'sales', onMenu }: {
   guardNavigate?: (e: MouseEvent) => void;
   role?: 'admin' | 'sales';
@@ -62,6 +67,15 @@ export default function SalesBottomNav({ guardNavigate, role = 'sales', onMenu }
       aria-hidden={hidden || undefined}
       className={`pointer-events-none fixed bottom-0 inset-x-0 z-40 lg:hidden px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] transition-transform duration-300 ease-out [backface-visibility:hidden] ${hidden ? '[transform:translateY(calc(100%+1rem))]' : '[transform:translateY(0)]'}`}
     >
+      <svg width="0" height="0" aria-hidden="true" focusable="false" className="absolute">
+        <defs>
+          <linearGradient id={GRADIENT_ID} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="256" y2="256">
+            <stop offset="0%" stopColor="#EBB265" />
+            <stop offset="45%" stopColor="#C8801F" />
+            <stop offset="100%" stopColor="#8B4820" />
+          </linearGradient>
+        </defs>
+      </svg>
       <div className={`relative mx-auto flex h-16 w-full max-w-md items-center rounded-full border border-background-warm bg-white p-1.5 shadow-[0_8px_30px_rgba(61,32,16,0.18)] ${hidden ? 'pointer-events-none' : 'pointer-events-auto'}`}>
         {/* One highlight for the whole bar; it only slides along X, so tab changes glide strictly left/right. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-1.5">
@@ -76,7 +90,7 @@ export default function SalesBottomNav({ guardNavigate, role = 'sales', onMenu }
             style={{ width: `${100 / ITEMS.length}%` }}
             className="h-full will-change-transform"
           >
-            <span className="block h-full w-full rounded-full bg-primary/10" />
+            <span className="block h-full w-full rounded-full bg-amber-100/70" />
           </motion.div>
         </div>
         {ITEMS.map(({ id, label, to, Icon, badge, what, tone }, index) => {
@@ -85,7 +99,9 @@ export default function SalesBottomNav({ guardNavigate, role = 'sales', onMenu }
           const cls = 'relative z-10 flex h-full flex-1 items-center justify-center rounded-full outline-none transition-transform duration-200 focus-visible:ring-2 focus-visible:ring-primary active:scale-90';
           const inner = (
             <div className="relative flex h-9 w-9 items-center justify-center">
-              <Icon size={26} weight={active ? 'fill' : 'regular'} className={`transition-colors duration-150 ${active ? 'text-primary' : 'text-dark-muted'}`} />
+              {active
+                ? <Icon size={26} weight="fill" style={ICON_GRADIENT} />
+                : <Icon size={26} weight="regular" className="text-dark-muted transition-colors duration-150" />}
               {/* Count badge pinned to the icon's top-right corner; never changes the tab's size. Earnings is money
                   waiting to be paid to you (good news), the others are work waiting (urgent). */}
               <NavBadge count={count} tone={tone ?? 'urgent'} className="absolute -right-1.5 -top-0.5 z-20 ring-2 ring-white" />
