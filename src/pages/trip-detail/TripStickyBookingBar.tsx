@@ -72,15 +72,15 @@ export default function TripStickyBookingBar({
       className="pointer-events-auto mx-auto max-w-md rounded-2xl bg-white border border-background-warm shadow-[0_8px_30px_rgba(61,32,16,0.18)] px-3 py-2"
     >
       <div className="flex items-center justify-between gap-2">
-        {/* Left: price on the first line; total, saving and the offer name together on one slim second line */}
+        {/* Left: the price on the first line; the offer name gets the second line in full, with the saving beside it */}
         <div className="min-w-0 flex-1">
           {activePrice != null ? (
             <>
-              <div className="flex items-baseline gap-1.5 whitespace-nowrap">
+              <div className="flex items-baseline gap-1.5 whitespace-nowrap overflow-hidden">
                 {trip.advance_amount != null ? (
                   <>
-                    <span className="font-display text-lg font-bold leading-none text-primary">{formatPrice(trip.advance_amount)}</span>
-                    <span className="text-dark-muted text-2xs">to reserve</span>
+                    <span className="font-display text-lg font-bold leading-none text-primary shrink-0">{formatPrice(trip.advance_amount)}</span>
+                    <span className="text-dark-muted text-2xs shrink-0">to reserve</span>
                   </>
                 ) : (
                   <>
@@ -89,24 +89,21 @@ export default function TripStickyBookingBar({
                   </>
                 )}
               </div>
-              <div className="mt-1 flex min-w-0 items-center gap-1.5 overflow-hidden">
-                {trip.advance_amount != null && (
-                  <span className="text-dark text-2xs font-semibold shrink-0 whitespace-nowrap">{formatPrice(activePrice)} total</span>
-                )}
-                {saveAmount != null && saveAmount > 0 && (
-                  <span className="bg-success-bg border border-success-border text-success-fg text-2xs font-button font-medium px-1.5 py-px rounded-md shrink-0 whitespace-nowrap">
-                    Save {formatPrice(saveAmount)}
-                  </span>
-                )}
+              <div className="mt-1 flex min-w-0 items-center gap-1.5">
                 {isSpecialOffer ? (
                   <span className="offer-badge-gradient-shift inline-flex min-w-0 items-center gap-1 text-white text-2xs font-button font-bold px-1.5 py-px rounded-md">
                     <Sparkle size={9} weight="fill" className="shrink-0" />
-                    <span className="truncate">{trip.special_offer_name || 'Special Offer'}</span>
+                    <span className="whitespace-nowrap">{trip.special_offer_name || 'Special Offer'}</span>
                   </span>
                 ) : isEarlyBird && (
                   <span className="offer-gradient-shift inline-flex items-center gap-1 text-white text-2xs font-button font-bold px-1.5 py-px rounded-md shrink-0 whitespace-nowrap">
                     <Fire size={10} weight="fill" className="text-yellow-300" />
                     Early Bird
+                  </span>
+                )}
+                {saveAmount != null && saveAmount > 0 && (
+                  <span className="text-success-fg text-2xs font-button font-semibold shrink-0 whitespace-nowrap">
+                    Save {formatPrice(saveAmount)}
                   </span>
                 )}
               </div>
@@ -121,7 +118,7 @@ export default function TripStickyBookingBar({
           variant="primary"
           size="sm"
           onClick={onBook}
-          className="relative overflow-hidden !rounded-lg !px-4 !py-1.5 shrink-0 flex flex-col items-center !gap-0 leading-tight"
+          className="relative overflow-hidden !rounded-lg !px-3 !py-1.5 shrink-0 flex flex-col items-center !gap-0 leading-tight"
         >
           {animateButton && (
             <>
