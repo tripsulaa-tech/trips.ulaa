@@ -1,7 +1,7 @@
 import { useEffect, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useDragControls } from 'framer-motion';
 import {
   List as Menu,
   X,
@@ -104,6 +104,8 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
     setPrevLocationKey(location.key);
     if (isOpen) setIsOpen(false);
   }
+
+  const sheetDrag = useDragControls();
 
   useEffect(() => { headerIntroPlayed = true; }, []);
 
@@ -240,9 +242,9 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
         </div>
       </nav>
 
-      {/* Phone menu: a side panel that glides in from the right (slow, soft ease) over a fading backdrop.
+      {/* Phone menu: a bottom sheet that slides up over a fading backdrop.
           Portalled to <body> because the header is animated with a transform, which would trap a fixed panel inside it.
-          Swipe it to the right, tap outside, press Escape or tap the X to close. */}
+          Swipe its top down, tap outside, press Escape or tap the X to close. */}
       {createPortal(
         <AnimatePresence>
           {isOpen && (
@@ -256,17 +258,22 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
                 onClick={() => setIsOpen(false)}
               />
               <motion.div
-                className="absolute inset-y-0 right-0 flex w-[68%] max-w-[18rem] flex-col bg-white shadow-warm-lg"
-                initial={{ x: '100%' }}
-                animate={{ x: 0 }}
-                exit={{ x: '100%' }}
-                transition={{ duration: 0.55, ease: [0.32, 0.72, 0, 1] }}
-                drag="x"
-                dragConstraints={{ left: 0, right: 0 }}
-                dragElastic={{ left: 0, right: 0.5 }}
-                onDragEnd={(_, info) => { if (info.offset.x > 90 || info.velocity.x > 500) setIsOpen(false); }}
+                className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[85dvh] max-w-md flex-col rounded-t-3xl bg-white shadow-warm-lg"
+                initial={{ y: '100%' }}
+                animate={{ y: 0 }}
+                exit={{ y: '100%' }}
+                transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
+                drag="y"
+                dragControls={sheetDrag}
+                dragListener={false}
+                dragConstraints={{ top: 0, bottom: 0 }}
+                dragElastic={{ top: 0, bottom: 0.5 }}
+                onDragEnd={(_, info) => { if (info.offset.y > 90 || info.velocity.y > 500) setIsOpen(false); }}
               >
-                <div className="flex h-20 shrink-0 items-center justify-between border-b border-background-warm px-5">
+                <div aria-hidden="true" className="shrink-0 touch-none pt-2" onPointerDown={e => sheetDrag.start(e)}>
+                  <div className="mx-auto h-1.5 w-10 rounded-full bg-dark-muted/25" />
+                </div>
+                <div className="flex shrink-0 touch-none items-center justify-between border-b border-background-warm px-5 py-2" onPointerDown={e => sheetDrag.start(e)}>
                   <span className="font-display text-lg font-bold text-dark">Menu</span>
                   <button type="button" onClick={() => setIsOpen(false)} aria-label="Close menu" className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-dark hover:bg-background">
                     <X size={24} />

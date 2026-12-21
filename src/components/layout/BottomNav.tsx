@@ -124,6 +124,12 @@ export default function BottomNav() {
               key={id}
               to={to}
               end={to === '/'}
+              onClick={e => {
+                // Like a native tab bar: tapping the tab you're on scrolls back to the top.
+                if (location.pathname !== to) return;
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+              }}
               aria-label={label}
               aria-current={isActive ? 'page' : undefined}
               tabIndex={hidden ? -1 : undefined}

@@ -625,3 +625,28 @@ button, .btn {
 @media (prefers-reduced-motion: reduce) {
   .premium-gold-text { animation: none; }
 }
+
+/* Phone and tablet: behave like an app, not a web page. */
+@media (pointer: coarse) {
+  /* Controls can't be text-selected or long-pressed into a browser menu.
+     Ordinary text (trip details, phone numbers) stays selectable. */
+  button, a, [role="button"], [role="tab"], nav, header {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Instant press feedback, since there is no hover. */
+  button:not(:disabled):active, a[href]:active, [role="button"]:active {
+    opacity: 0.7;
+  }
+
+  /* No web scrollbars. */
+  *, .app-scroll { scrollbar-width: none; }
+  ::-webkit-scrollbar, .app-scroll::-webkit-scrollbar { display: none; }
+}
+
+/* Installed to the home screen: no rubber-band or browser reload gesture. */
+@media (display-mode: standalone) {
+  html, body { overscroll-behavior-y: none; }
+}
