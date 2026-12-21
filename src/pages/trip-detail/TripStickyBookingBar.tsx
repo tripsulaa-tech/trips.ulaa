@@ -64,7 +64,7 @@ export default function TripStickyBookingBar({
     // the nav slides away on scroll-down (body.nav-hidden) it settles at the bottom, with the same timing.
     // The wrapper ignores touches so only the card itself is tappable. It is kept slim (two short lines) and always
     // stays on screen: it rides above the nav and settles at the bottom when the nav slides away on scroll-down.
-    <div className="pointer-events-none lg:hidden fixed inset-x-0 z-50 px-4 bottom-[calc(max(env(safe-area-inset-bottom),0.75rem)+3.75rem)] [body.nav-hidden_&]:bottom-[max(env(safe-area-inset-bottom),0.75rem)] transition-[bottom] duration-300 ease-out">
+    <div className="pointer-events-none lg:hidden fixed inset-x-0 z-50 px-4 bottom-[calc(max(env(safe-area-inset-bottom),0.75rem)+4.25rem)] [body.nav-hidden_&]:bottom-[max(env(safe-area-inset-bottom),0.75rem)] transition-[bottom] duration-300 ease-out">
     <div
       ref={barRef}
       data-sticky-booking-bar

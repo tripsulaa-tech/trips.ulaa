@@ -76,7 +76,7 @@ export default function BottomNav() {
   if (activeIndex >= 0 && activeIndex !== indicatorIndex) setIndicatorIndex(activeIndex);
 
   return (
-    // Floating Instagram-style pill: inset from the screen edges and lifted off the bottom, icons only (drawn in an
+    // Floating Instagram-style pill: inset from the screen edges and lifted off the bottom, each with its label (drawn in an
     // amber-to-copper gradient), the selected tab sits in a soft amber-tinted pill. The outer <nav> is transparent and click-through so the
     // page stays tappable around the pill; it slides fully off-screen on scroll-down.
     <nav
@@ -94,7 +94,7 @@ export default function BottomNav() {
           </linearGradient>
         </defs>
       </svg>
-      <div className={`relative mx-auto flex h-[52px] w-full max-w-md items-center rounded-full border border-background-warm bg-white p-1.5 shadow-[0_8px_30px_rgba(61,32,16,0.18)] ${hidden ? 'pointer-events-none' : 'pointer-events-auto'}`}>
+      <div className={`relative mx-auto flex h-[60px] w-full max-w-md items-center rounded-full border border-background-warm bg-white p-1.5 shadow-[0_8px_30px_rgba(61,32,16,0.18)] ${hidden ? 'pointer-events-none' : 'pointer-events-auto'}`}>
         {/* One highlight for the whole bar. It only ever slides along X (one tab width per step), so moving
             to a tab on the right glides right and to the left glides left, with a soft spring and no overshoot
             sideways jitter. Drawn first so the icons paint on top. */}
@@ -133,26 +133,27 @@ export default function BottomNav() {
               aria-label={label}
               aria-current={isActive ? 'page' : undefined}
               tabIndex={hidden ? -1 : undefined}
-              className="relative z-10 flex h-full flex-1 items-center justify-center rounded-full outline-none transition-transform duration-200 focus-visible:ring-2 focus-visible:ring-primary active:scale-90"
+              className="relative z-10 flex h-full min-w-0 flex-1 flex-col items-center justify-center rounded-full outline-none transition-transform duration-200 focus-visible:ring-2 focus-visible:ring-primary active:scale-90"
             >
-              <div className="relative flex h-9 w-9 items-center justify-center">
+              <div className="relative flex h-7 w-9 items-center justify-center">
                 {showPhoto ? (
-                  <span className={`flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-primary-light/30 ring-1 ring-black/10`}>
+                  <span className={`flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-primary-light/30 ring-1 ring-black/10`}>
                     {avatar ? (
                       <img src={avatar} alt="" width={32} height={32} className="h-full w-full object-cover" draggable={false} />
                     ) : (
-                      <Icon size={26} weight={isActive ? 'fill' : 'regular'} style={isActive ? ICON_GRADIENT : undefined} className={isActive ? undefined : 'text-dark-muted'} />
+                      <Icon size={24} weight={isActive ? 'fill' : 'regular'} style={isActive ? ICON_GRADIENT : undefined} className={isActive ? undefined : 'text-dark-muted'} />
                     )}
                   </span>
                 ) : (
                   isActive
-                    ? <Icon size={26} weight="fill" style={ICON_GRADIENT} />
-                    : <Icon size={26} weight="regular" className="text-dark-muted transition-colors duration-150" />
+                    ? <Icon size={24} weight="fill" style={ICON_GRADIENT} />
+                    : <Icon size={24} weight="regular" className="text-dark-muted transition-colors duration-150" />
                 )}
                 {showPhoto && updates > 0 && (
                   <span role="status" aria-label={`${updates} new update${updates === 1 ? '' : 's'}`} className="absolute -right-0.5 -top-0.5 z-20 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white">{updates > 9 ? '9+' : updates}</span>
                 )}
               </div>
+              <span aria-hidden="true" className={`max-w-full truncate text-[11px] leading-tight ${isActive ? 'font-semibold text-primary' : 'font-medium text-dark-muted'}`}>{label}</span>
             </NavLink>
           );
         })}
