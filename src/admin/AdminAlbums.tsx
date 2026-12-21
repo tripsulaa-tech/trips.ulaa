@@ -1,3 +1,4 @@
+import ListSkeleton from '../components/ui/ListSkeleton';
 import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import { pillBtn, pillGroup } from '../components/ui/pillTabs';
 import { useState, useEffect, useRef, useMemo } from 'react';
@@ -347,7 +348,7 @@ export default function AdminAlbums() {
         )}
 
         {loading ? (
-          <div role="status" className="text-center py-16 text-dark-muted">Loading...</div>
+          <ListSkeleton rows={4} />
         ) : loadError && albums.length === 0 ? (
           <LoadErrorState what="the completed trips" onRetry={retryLoad} />
         ) : visibleAlbums.length === 0 && isFiltered ? (

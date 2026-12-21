@@ -10,7 +10,7 @@ const MAX_MS = 600;     // ...quickly enough to be a flick, not a slow drag
 const EDGE_GUARD = 24;  // ignore swipes that start at the very screen edge (the phone's own back gesture)
 
 /** True when something under the finger already uses sideways movement (a carousel, a scrolling row, a field, a dialog). */
-function busyHorizontally(el: HTMLElement | null): boolean {
+export function busyHorizontally(el: HTMLElement | null): boolean {
   if (document.body.classList.contains('fullscreen-modal-open')) return true;
   for (let n: HTMLElement | null = el; n && n !== document.body; n = n.parentElement) {
     if (n.hasAttribute('data-no-swipe') || n.getAttribute('role') === 'dialog') return true;

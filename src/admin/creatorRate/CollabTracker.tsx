@@ -9,6 +9,7 @@
 // derived by ./collabTrackerCalc so the numbers always agree with each other.
 // Deals can be Paid (cash), Barter (product / stay / experience) or Hybrid (both). Barter value is
 // shown beside the cash figures but never added to them, so it can't look like unpaid income.
+import ListSkeleton from '../../components/ui/ListSkeleton';
 import { pillBtn, pillGroupInset } from '../../components/ui/pillTabs';
 import { useEffect, useMemo, useState } from 'react';
 import { PencilSimple as EditIcon, Trash as Trash2, Plus } from '@phosphor-icons/react';
@@ -633,7 +634,7 @@ export default function CollabTracker() {
               </div>
 
               {loading ? (
-                <div className="text-center text-dark-muted text-sm py-6">Loading…</div>
+                <ListSkeleton rows={2} />
               ) : loadFailed ? (
                 <div className="text-center text-sm py-6 text-red-600">
                   Couldn't load the tracker. Check that add_creator_collaboration_tracker.sql has been run in Supabase, then reload the page.

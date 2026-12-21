@@ -1,5 +1,7 @@
+import ListSkeleton from '../../components/ui/ListSkeleton';
 import { useEffect, useState } from 'react';
 import { useToast } from '../../components/ui/useToast';
+import { useConfirm } from '../../components/ui/useConfirm';
 import { getYaaruAvanOnlineOpen, setYaaruAvanOnlineOpen } from '../../services/api/yaaruAvanOnlineSwitch';
 import { smallBtn, primaryBtn } from './GameCard';
 
@@ -11,6 +13,7 @@ const MIGRATION = 'add_yaaru_avan_online_switch.sql';
 
 export default function YaaruAvanOnlineSwitch() {
   const toast = useToast();
+  const confirm = useConfirm();
   const [open, setOpen] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -27,7 +30,7 @@ export default function YaaruAvanOnlineSwitch() {
   const flip = async () => {
     if (busy || open === null) return;
     const next = !open;
-    if (!next && !window.confirm('Close online play? Every room that is open right now will end.')) return;
+    if (!next && !(await confirm({ message: 'Close online play? Every room that is open right now will end.', confirmLabel: 'Close online play' }))) return;
     setBusy(true);
     try {
       await setYaaruAvanOnlineOpen(next);
@@ -45,7 +48,7 @@ export default function YaaruAvanOnlineSwitch() {
     <div className="mt-3 rounded-xl border border-background-warm bg-background-warm/30 p-3 text-xs text-dark-muted">
       <p className="font-button font-semibold text-dark text-sm">Online play for players</p>
       {open === null ? (
-        <p className="mt-1">Loading…</p>
+        <ListSkeleton rows={2} />
       ) : (
         <>
           <p className="mt-1" role="status">

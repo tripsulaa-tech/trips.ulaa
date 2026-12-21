@@ -2,6 +2,7 @@
 // AdminEnquiryDetail.tsx. Every meaningful action taken on this enquiry,
 // chronological, oldest first, nothing editable or removable (see
 // activity_log's RLS: no UPDATE/DELETE policy exists at all).
+import ListSkeleton from '../../components/ui/ListSkeleton';
 import type { ReactNode } from 'react';
 import {
   ClockCounterClockwise as History, XCircle, UserMinus, Clock,
@@ -139,7 +140,7 @@ export default function AdminEnquiryActivityTimeline({ activityLog, loading }: A
         <p className="text-dark-muted text-xs mt-1">A complete, timestamped record of everything that's happened on this enquiry.</p>
       </div>
       {loading ? (
-        <p className="text-dark-muted text-xs">Loading…</p>
+        <ListSkeleton rows={2} />
       ) : activityLog.length === 0 ? (
         <p className="text-dark-muted text-sm bg-background-warm border-2 border-background-warm rounded-md px-3 py-2">No activity logged yet.</p>
       ) : (

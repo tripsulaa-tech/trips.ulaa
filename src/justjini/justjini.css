@@ -126,11 +126,9 @@ body {
 }
 .jini-tab { color: var(--color-neutral-700); transition: background-color 0.15s, color 0.15s, box-shadow 0.15s; }
 .jini-tab:hover { background: var(--color-primary-50); color: var(--color-primary-700); }
-.jini-tab[aria-selected='true'] {
-  background: var(--jini-grad);
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(38, 55, 70, 0.3);
-}
+.jini-tab[aria-selected='true'] { background: transparent; color: #fff; }
+/* The selected tab's fill: one highlight that slides between tabs. */
+.jini-tab-pill { background: var(--jini-grad); box-shadow: 0 4px 12px rgba(38, 55, 70, 0.3); }
 .jini-tab:focus-visible { outline: 2px solid var(--color-primary-600); outline-offset: 2px; }
 
 /* Text selection and form accents in steel blue. */
@@ -141,3 +139,14 @@ input, select, textarea { accent-color: var(--color-primary-600); }
    corner as everything else instead of a full pill shape. !important beats the utility, which
    is a huge fixed radius. */
 .rounded-full { border-radius: var(--radius-lg) !important; }
+
+/* The tab bar keeps the rounded pill shape of the other bottom bars. */
+.jini-nav, .jini-nav .jini-tab, .jini-nav .jini-tab-pill { border-radius: 9999px !important; }
+
+/* Phones: the new tab's page slides in from the side you moved towards. */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  main[data-slide='next'] > [role='tabpanel']:not([hidden]) { animation: jini-from-right 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+  main[data-slide='prev'] > [role='tabpanel']:not([hidden]) { animation: jini-from-left 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+}
+@keyframes jini-from-right { from { opacity: 0; transform: translateX(22%); } }
+@keyframes jini-from-left { from { opacity: 0; transform: translateX(-22%); } }

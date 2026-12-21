@@ -1,3 +1,4 @@
+import ListSkeleton from '../../components/ui/ListSkeleton';
 import { INVOICE_TYPE_LABEL } from './AdminEnquiryCommon';
 import type { Payment } from '../../types/types-index';
 import { formatDate, formatPrice } from '../../utils/utils-index';
@@ -44,7 +45,7 @@ export default function PaymentHistoryList({
     <div>
       <label id={labelId} className="block text-sm font-medium text-dark mb-1">Payment History</label>
       {loading ? (
-        <p className="text-xs text-dark-muted">Loading…</p>
+        <ListSkeleton rows={2} />
       ) : payments.length === 0 && !hasDiscount ? (
         <p className="text-sm text-dark-muted bg-background-warm border-2 border-background-warm rounded-md px-3 py-2">No payments recorded yet.</p>
       ) : (

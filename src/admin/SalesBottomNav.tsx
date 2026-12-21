@@ -1,16 +1,18 @@
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useState, type MouseEvent } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Briefcase, CalendarCheck, ChatCircle, Coins, House, List, type Icon } from '@phosphor-icons/react';
 import { useNavBadges, badgeLabel, type NavBadges } from './useNavBadges';
 import NavBadge from './NavBadge';
 import { useHideOnScroll } from '../components/layout/BottomNav';
+import { busyHorizontally } from '../hooks/useSwipeBetweenTabs';
+import { haptic } from '../components/ui/haptics';
 
 // Phone / tablet floating bottom bar for staff logins, same look as the public site's bar: an
-// icon-only pill with a sliding highlight, hiding on scroll-down. Sales get Desk, Enquiries,
+// labelled pill with a sliding highlight, hiding on scroll-down. Sales get Desk, Enquiries,
 // Dashboard, Trips and Earnings (Waitlist stays in the menu). Admins get Dashboard, Trips,
 // Enquiries (centre), Trip Finance and a Menu button that opens the full sidebar drawer.
-interface Item { id: string; label: string; to?: string; Icon: Icon; badge?: keyof NavBadges | 'menu'; what: string; tone?: 'good' | 'urgent' }
+interface Item { id: string; label: string; short?: string; to?: string; Icon: Icon; badge?: keyof NavBadges | 'menu'; what: string; tone?: 'good' | 'urgent' }
 
 const SALES_ITEMS: Item[] = [
   { id: 'desk', label: 'Desk', to: '/admin/sales-desk', Icon: CalendarCheck, badge: 'desk', what: 'pending' },
@@ -24,7 +26,7 @@ const ADMIN_ITEMS: Item[] = [
   { id: 'dashboard', label: 'Dashboard', to: '/admin/dashboard', Icon: House, what: '' },
   { id: 'trips', label: 'Trips', to: '/admin/trips', Icon: Briefcase, what: '' },
   { id: 'enquiries', label: 'Enquiries', to: '/admin/enquiries', Icon: ChatCircle, badge: 'enquiries', what: 'pending' },
-  { id: 'finance', label: 'Trip Finance', to: '/admin/trip-finance', Icon: Coins, what: '' },
+  { id: 'finance', label: 'Trip Finance', short: 'Finance', to: '/admin/trip-finance', Icon: Coins, what: '' },
   // Opens the sidebar drawer. Carries what is waiting inside it that is not on the bar: seats to offer on the
   // waitlist, referral claims waiting for a decision, customer change requests and new accounts.
   { id: 'menu', label: 'Menu', Icon: List, badge: 'menu', what: 'waiting' },
@@ -60,8 +62,52 @@ export default function SalesBottomNav({ guardNavigate, role = 'sales', onMenu }
   const [startIndex] = useState(() => lastIndicatorIndex ?? indicatorIndex);
   useEffect(() => { lastIndicatorIndex = indicatorIndex; }, [indicatorIndex]);
 
+  // The new page slides in from the side of the tab you moved towards.
+  useLayoutEffect(() => {
+    if (reduceMotion || activeIndex < 0 || startIndex === activeIndex) return;
+    document.querySelector('main')?.animate(
+      [{ opacity: 0, transform: `translateX(${activeIndex > startIndex ? '' : '-'}16%)` }, { opacity: 1, transform: 'none' }],
+      { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+    );
+    // Once per page load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Phones: flick left or right to move to the neighbouring tab. It clicks that tab, so unsaved-change checks still run.
+  useEffect(() => {
+    let start: { x: number; y: number; t: number } | null = null;
+    const onStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      const el = e.target as HTMLElement;
+      // Screen edges are left to the phone's back gesture; the open menu drawer locks body scrolling.
+      if (e.touches.length !== 1 || !window.matchMedia('(max-width: 1023px)').matches || t.clientX < 24 || t.clientX > window.innerWidth - 24
+        || document.body.style.overflow === 'hidden' || el.closest('table, aside') || busyHorizontally(el)) { start = null; return; }
+      start = { x: t.clientX, y: t.clientY, t: Date.now() };
+    };
+    const onEnd = (e: TouchEvent) => {
+      const s = start;
+      start = null;
+      if (!s || activeIndex < 0 || location.pathname !== ITEMS[activeIndex].to) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - s.x;
+      const dy = t.clientY - s.y;
+      if (Math.abs(dx) < 90 || Math.abs(dx) < Math.abs(dy) * 2 || Date.now() - s.t > 600) return;
+      const to = ITEMS[activeIndex + (dx < 0 ? 1 : -1)]?.to;
+      if (!to) return;
+      haptic('select');
+      document.querySelector<HTMLAnchorElement>(`nav[data-staff-nav] a[href="${to}"]`)?.click();
+    };
+    document.addEventListener('touchstart', onStart, { passive: true });
+    document.addEventListener('touchend', onEnd, { passive: true });
+    return () => {
+      document.removeEventListener('touchstart', onStart);
+      document.removeEventListener('touchend', onEnd);
+    };
+  }, [ITEMS, activeIndex, location.pathname]);
+
   return (
     <nav
+      data-staff-nav
       aria-label={role === 'admin' ? 'Admin mobile navigation' : 'Sales mobile navigation'}
       data-toast-avoid
       aria-hidden={hidden || undefined}
@@ -76,7 +122,7 @@ export default function SalesBottomNav({ guardNavigate, role = 'sales', onMenu }
           </linearGradient>
         </defs>
       </svg>
-      <div className={`relative mx-auto flex h-[52px] w-full max-w-md items-center rounded-full border border-background-warm bg-white p-1.5 shadow-[0_8px_30px_rgba(61,32,16,0.18)] ${hidden ? 'pointer-events-none' : 'pointer-events-auto'}`}>
+      <div className={`relative mx-auto flex h-[60px] w-full max-w-md items-center rounded-full border border-background-warm bg-white p-1.5 shadow-[0_8px_30px_rgba(61,32,16,0.18)] ${hidden ? 'pointer-events-none' : 'pointer-events-auto'}`}>
         {/* One highlight for the whole bar; it only slides along X, so tab changes glide strictly left/right. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-1.5">
           <motion.div
@@ -93,22 +139,29 @@ export default function SalesBottomNav({ guardNavigate, role = 'sales', onMenu }
             <span className="block h-full w-full rounded-full bg-amber-100/70" />
           </motion.div>
         </div>
-        {ITEMS.map(({ id, label, to, Icon, badge, what, tone }, index) => {
+        {ITEMS.map(({ id, label, short, to, Icon, badge, what, tone }, index) => {
           const active = index === activeIndex;
           const count = (badge === 'menu' ? (badges.waitlist ?? 0) + (badges.referrals ?? 0) + (badges.changes ?? 0) + (badges.accounts ?? 0) : badge ? badges[badge] : 0) ?? 0;
-          const cls = 'relative z-10 flex h-full flex-1 items-center justify-center rounded-full outline-none transition-transform duration-200 focus-visible:ring-2 focus-visible:ring-primary active:scale-90';
+          const cls = 'relative z-10 flex h-full min-w-0 flex-1 flex-col items-center justify-center rounded-full outline-none transition-transform duration-200 focus-visible:ring-2 focus-visible:ring-primary active:scale-90';
           const inner = (
-            <div className="relative flex h-9 w-9 items-center justify-center">
+            <>
+            <div className="relative flex h-7 w-9 items-center justify-center">
               {active
-                ? <Icon size={26} weight="fill" style={ICON_GRADIENT} />
-                : <Icon size={26} weight="regular" className="text-dark-muted transition-colors duration-150" />}
+                ? <Icon size={24} weight="fill" style={ICON_GRADIENT} />
+                : <Icon size={24} weight="regular" className="text-dark-muted transition-colors duration-150" />}
               {/* Count badge pinned to the icon's top-right corner; never changes the tab's size. Earnings is money
                   waiting to be paid to you (good news), the others are work waiting (urgent). */}
               <NavBadge count={count} tone={tone ?? 'urgent'} className="absolute -right-1.5 -top-0.5 z-20 ring-2 ring-white" />
             </div>
+            <span aria-hidden="true" className={`max-w-full truncate text-[10.5px] min-[360px]:text-[11px] leading-tight ${active ? 'font-semibold text-primary' : 'font-medium text-dark-muted'}`}>{short ?? label}</span>
+            </>
           );
           return to ? (
-            <NavLink key={id} to={to} aria-label={badgeLabel(label, count, what)} aria-current={active ? 'page' : undefined} onClick={guardNavigate} tabIndex={hidden ? -1 : undefined} className={cls}>
+            <NavLink key={id} to={to} aria-label={badgeLabel(label, count, what)} aria-current={active ? 'page' : undefined} onClick={e => {
+              // Tapping the tab you're on scrolls back to the top.
+              if (location.pathname === to) { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); return; }
+              guardNavigate?.(e);
+            }} tabIndex={hidden ? -1 : undefined} className={cls}>
               {inner}
             </NavLink>
           ) : (

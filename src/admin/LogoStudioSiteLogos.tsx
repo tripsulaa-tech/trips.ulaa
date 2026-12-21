@@ -1,3 +1,4 @@
+import ListSkeleton from '../components/ui/ListSkeleton';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Upload, ArrowCounterClockwise, Warning, Sparkle } from '@phosphor-icons/react';
 import AdminEditorFooter from './AdminEditorFooter';
@@ -355,9 +356,7 @@ export default function LogoStudioSiteLogos({
 
   if (loading) {
     return (
-      <div role="status" className="text-center py-16 text-dark-muted">
-        Loading…
-      </div>
+      <ListSkeleton rows={4} />
     );
   }
 

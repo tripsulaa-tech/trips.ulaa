@@ -1,3 +1,4 @@
+import ListSkeleton from '../components/ui/ListSkeleton';
 import { pillBtn, pillGroup } from '../components/ui/pillTabs';
 import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -484,7 +485,7 @@ export default function AdminTripFinance() {
         </div>
 
         {loading ? (
-          <div role="status" className="text-center py-16 text-dark-muted">Loading...</div>
+          <ListSkeleton rows={4} />
         ) : visible.length === 0 ? (
           <div className="text-center py-16 text-dark-muted bg-white rounded-lg shadow-card">No trips to show.</div>
         ) : (

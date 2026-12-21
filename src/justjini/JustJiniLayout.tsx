@@ -1,9 +1,13 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import { SignOut as LogOut, Sparkle, Heart, type Icon } from '@phosphor-icons/react';
 import { useAuth } from '../context/useAuth';
 import { useConfirm } from '../components/ui/useConfirm';
 import ScrollToTopButton from '../components/layout/ScrollToTopButton';
+import { useHideOnScroll } from '../components/layout/BottomNav';
+import { busyHorizontally } from '../hooks/useSwipeBetweenTabs';
+import { haptic } from '../components/ui/haptics';
 import { useScrollRestoration } from '../hooks/useScrollRestoration';
 import { sweepAbandonedDraftUploads, discardAllDrafts, hasAnyDraft } from '../hooks/useSessionDraft';
 
@@ -70,6 +74,46 @@ export default function JustJiniLayout({ children, tabs, active, onSelect }: Jus
     await signOut();
   };
 
+  // Same app behaviour as the Ulaa bottom bar: hide on scroll-down, show on scroll-up.
+  const reduceMotion = useReducedMotion();
+  const hidden = useHideOnScroll(active);
+
+  // Which side the new tab's page slides in from (none on first load).
+  const activeIndex = tabs.findIndex(t => t.id === active);
+  const [move, setMove] = useState<{ index: number; dir?: 'next' | 'prev' }>({ index: activeIndex });
+  if (move.index !== activeIndex) setMove({ index: activeIndex, dir: activeIndex > move.index ? 'next' : 'prev' });
+
+  // Phones: flick left or right to move to the neighbouring tab.
+  useEffect(() => {
+    let start: { x: number; y: number; t: number } | null = null;
+    const onStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      // The screen edges are left to the phone's own back gesture.
+      if (e.touches.length !== 1 || !window.matchMedia('(max-width: 767px)').matches || t.clientX < 24 || t.clientX > window.innerWidth - 24 || busyHorizontally(e.target as HTMLElement)) { start = null; return; }
+      start = { x: t.clientX, y: t.clientY, t: Date.now() };
+    };
+    const onEnd = (e: TouchEvent) => {
+      const s = start;
+      start = null;
+      if (!s) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - s.x;
+      const dy = t.clientY - s.y;
+      if (Math.abs(dx) < 90 || Math.abs(dx) < Math.abs(dy) * 2 || Date.now() - s.t > 600) return;
+      if (window.getSelection()?.toString()) return;
+      const next = tabs[activeIndex + (dx < 0 ? 1 : -1)];
+      if (!next) return;
+      haptic('select');
+      onSelect(next.id);
+    };
+    document.addEventListener('touchstart', onStart, { passive: true });
+    document.addEventListener('touchend', onEnd, { passive: true });
+    return () => {
+      document.removeEventListener('touchstart', onStart);
+      document.removeEventListener('touchend', onEnd);
+    };
+  }, [tabs, activeIndex, onSelect]);
+
   const onTabsKeyDown = (e: React.KeyboardEvent) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault();
@@ -108,7 +152,7 @@ export default function JustJiniLayout({ children, tabs, active, onSelect }: Jus
       </header>
 
       {/* Bottom padding keeps content clear of the floating tab bar on phones. */}
-      <main className="flex-1 min-w-0 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-32 md:pb-12">
+      <main data-slide={move.dir} className="overflow-x-clip flex-1 min-w-0 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-32 md:pb-12">
         <section className="jini-hero rounded-3xl px-6 py-6 sm:px-8 sm:py-7 mb-5">
           <p className="relative flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-white/85">
             <Sparkle size={14} weight="fill" aria-hidden="true" />
@@ -119,11 +163,13 @@ export default function JustJiniLayout({ children, tabs, active, onSelect }: Jus
           <p className="relative mt-1 max-w-xl text-sm sm:text-base text-white/90">{current.blurb}</p>
         </section>
 
-        <div
+        <motion.div
+          layoutRoot
+          data-toast-avoid
           role="tablist"
           aria-label="justjini_ sections"
           onKeyDown={onTabsKeyDown}
-          className="jini-nav fixed left-1/2 -translate-x-1/2 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 flex w-[calc(100%-2rem)] max-w-sm gap-1 rounded-full p-1.5 md:static md:translate-x-0 md:w-fit md:max-w-none md:mb-5"
+          className={`jini-nav fixed left-1/2 -translate-x-1/2 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 flex w-[calc(100%-2rem)] max-w-sm gap-1 rounded-full p-1.5 md:static md:translate-x-0 md:w-fit md:max-w-none md:mb-5 transition-[translate] duration-300 ease-out ${hidden ? 'max-md:translate-y-[calc(100%+2rem)]' : ''}`}
         >
           {tabs.map(({ id, label, icon: TabIcon }) => {
             const selected = id === active;
@@ -136,20 +182,33 @@ export default function JustJiniLayout({ children, tabs, active, onSelect }: Jus
                 aria-selected={selected}
                 aria-controls={`jini-panel-${id}`}
                 tabIndex={selected ? 0 : -1}
-                onClick={() => onSelect(id)}
-                className="jini-tab flex-1 md:flex-none inline-flex items-center justify-center gap-2 min-h-[44px] rounded-full px-4 md:px-6 text-sm font-semibold"
+                onClick={() => {
+                  // Like a native tab bar: tapping the tab you're on scrolls back to the top.
+                  if (selected) window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+                  else onSelect(id);
+                }}
+                className="jini-tab relative isolate active:scale-95 flex-1 md:flex-none inline-flex items-center justify-center gap-2 min-h-[44px] rounded-full px-4 md:px-6 text-sm font-semibold"
               >
+                {selected && (
+                  <motion.span
+                    aria-hidden="true"
+                    layoutId="jini-tab-pill"
+                    transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 260, damping: 30, mass: 0.9 }}
+                    className="jini-tab-pill absolute inset-0 -z-10 rounded-full"
+                  />
+                )}
                 <TabIcon size={18} weight={selected ? 'fill' : 'regular'} aria-hidden="true" />
                 {label}
               </button>
             );
           })}
-        </div>
+        </motion.div>
 
         {children}
       </main>
 
-      <ScrollToTopButton leftClass="left-4" />
+      {/* Phones use a second tap on the current tab instead. */}
+      <div className="hidden md:contents"><ScrollToTopButton leftClass="left-4" /></div>
     </div>
   );
 }

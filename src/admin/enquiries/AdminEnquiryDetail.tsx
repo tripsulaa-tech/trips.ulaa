@@ -6,6 +6,7 @@
 // Completed, Delete). Deliberately still does NOT
 // invent a Documents/Communication-History section — there's no backing
 // data model for either yet, and this file only shows what's real.
+import ListSkeleton from '../../components/ui/ListSkeleton';
 import { useLiveRefresh } from '../../hooks/useLiveRefresh';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -934,7 +935,7 @@ export default function AdminEnquiryDetail() {
   if (loading) {
     return (
       <AdminLayout title="Enquiry Details" scrollRestorationReady={false}>
-        <div className="p-6 text-dark-muted text-sm">Loading…</div>
+        <ListSkeleton rows={4} />
       </AdminLayout>
     );
   }

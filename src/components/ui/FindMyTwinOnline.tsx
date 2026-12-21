@@ -763,7 +763,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                 try { await twin.skipPending(room.code); }
                 catch (e) {
                   if (!(e instanceof TwinError && e.code === 'nobody_away')) throw e;
-                  if (window.confirm('Nobody looks offline. Skip every pair that is still looking for each other?')) await twin.skipPending(room.code, true);
+                  if (await confirm({ message: 'Nobody looks offline. Skip every pair that is still looking for each other?', confirmLabel: 'Skip pairs', variant: 'default' })) await twin.skipPending(room.code, true);
                 }
               })}
               className="mt-4 w-full text-xs font-semibold text-cream/50 hover:text-cream transition-colors"

@@ -656,12 +656,12 @@ button, .btn {
   section.scroll-mt-44 { scroll-margin-top: calc(5rem + env(safe-area-inset-top, 0px)); }
 }
 
-/* One corner radius for the whole customer site (admin is unaffected): the same
+/* One corner radius for the customer, admin and sales pages: the same
    as the home hero's "Explore Trips" button (see home-hero.css).
    Scoped from <body> so portalled menus, sheets and the tab bar match too.
    True circles (avatars, icon buttons, dots) keep their shape.
-   .ui-scope covers full-screen games opened without the site layout. */
-body:has(.view-only-images, .ui-scope) {
+   .ui-scope is set on <body> by main.tsx (Just Jini has its own entry and is unaffected). */
+body.ui-scope {
   --radius-ui: 0.375rem;
   --radius-sm: var(--radius-ui);
   --radius-md: var(--radius-ui);
@@ -671,13 +671,22 @@ body:has(.view-only-images, .ui-scope) {
   --radius-3xl: var(--radius-ui);
 }
 /* Classes that hard-code their size and so ignore the variables above. */
-body:has(.view-only-images, .ui-scope) :is(.rounded, [class~="rounded-[20px]"], [class~="rounded-[22px]"], [class~="rounded-[26px]"], [class~="rounded-[28px]"], [class~="rounded-[30px]"], [class~="rounded-[2.5rem]"]):not(input) {
+body.ui-scope :is(.rounded, [class~="rounded-[20px]"], [class~="rounded-[22px]"], [class~="rounded-[26px]"], [class~="rounded-[28px]"], [class~="rounded-[30px]"], [class~="rounded-[2.5rem]"]):not(input) {
   border-radius: var(--radius-ui);
 }
 /* Text pills (chips, tags, filters) take the same corners. Count badges stay round. */
-body:has(.view-only-images, .ui-scope) [class~="rounded-full"]:is([class*="px-"], [class*="pl-"]):not([class~="px-0"], [class~="min-w-4"], [class~="min-w-5"], [class~="min-w-[16px]"], [class~="min-w-[20px]"], [class~="min-w-[22px]"]) {
+body.ui-scope [class~="rounded-full"]:is([class*="px-"], [class*="pl-"]):not([class~="px-0"], [class~="min-w-4"], [class~="min-w-5"], [class~="min-w-[16px]"], [class~="min-w-[18px]"], [class~="min-w-[20px]"], [class~="min-w-[22px]"]) {
   border-radius: var(--radius-ui);
 }
 @media (min-width: 640px) {
-  body:has(.view-only-images, .ui-scope) { --radius-ui: 0.5rem; }
+  body.ui-scope { --radius-ui: 0.5rem; }
 }
+
+/* Browser-drawn control parts, matched to the app. */
+input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color: var(--color-primary); }
+/* No up/down arrows on number fields, and no second clear cross where a search field has its own button. */
+input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="search"]:has(~ [aria-label="Clear search"])::-webkit-search-cancel-button { -webkit-appearance: none; }
+summary::marker { color: var(--color-primary); }

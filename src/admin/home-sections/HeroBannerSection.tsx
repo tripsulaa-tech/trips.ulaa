@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Pause, Play } from '@phosphor-icons/react';
 import type { HomeHeroClip, HomeHeroContent } from '../../types/types-index';
 import { FORM_INPUT_CLASS as inputClass } from '../../constants/formStyles';
 import Select from '../../components/ui/Select';
@@ -13,6 +14,7 @@ export default function HeroBannerSection({ content, setContent, sectionRef }: {
   const [mobilePreview, setMobilePreview] = useState(false);
   const [previewError, setPreviewError] = useState(false);
   const [previewIndex, setPreviewIndex] = useState(0);
+  const [playingFilm, setPlayingFilm] = useState('');
   const clips = resolveHeroClips(content);
   const media = clips[Math.min(previewIndex, clips.length - 1)];
   const film = mobilePreview ? media.mobileFilm : media.desktopFilm;
@@ -190,7 +192,8 @@ export default function HeroBannerSection({ content, setContent, sectionRef }: {
         )}
         <div className={`relative overflow-hidden rounded-lg bg-dark mx-auto ${mobilePreview ? 'max-w-sm aspect-[9/16]' : 'w-full aspect-video'}`}>
           {content.video_enabled ? (
-            <video key={film} src={film} poster={poster} controls muted playsInline loop={content.loop && clips.length === 1} preload="none"
+            <video key={film} src={film} poster={poster} muted playsInline loop={content.loop && clips.length === 1} preload="none"
+              onPlay={() => setPlayingFilm(film)} onPause={() => setPlayingFilm('')} onEnded={() => setPlayingFilm('')} onEmptied={() => setPlayingFilm('')}
               onError={() => setPreviewError(true)} aria-label={`${mobilePreview ? 'Mobile' : 'Desktop'} hero video preview`}
               className="absolute inset-0 w-full h-full object-cover" />
           ) : <img src={poster} alt="Hero still-image preview" onError={() => setPreviewError(true)} className="absolute inset-0 w-full h-full object-cover" />}
@@ -201,6 +204,18 @@ export default function HeroBannerSection({ content, setContent, sectionRef }: {
             {content.subheading && <p className="text-xs mt-3 max-w-md">{content.subheading}</p>}
             <div className="flex flex-wrap gap-3 mt-4 font-button font-semibold text-xs"><span className="inline-block bg-primary text-white rounded-md px-4 py-2">{content.cta_label} →</span>{content.gallery_enabled && <span className="inline-block border border-white/40 rounded-md px-4 py-2">▷ {content.gallery_label}</span>}</div>
           </div>
+          {content.video_enabled && (
+            <button type="button" aria-label={playingFilm === film ? 'Pause preview video' : 'Play preview video'}
+              onClick={e => {
+                const video = e.currentTarget.parentElement?.querySelector('video');
+                if (!video) return;
+                if (video.paused) void video.play().catch(() => setPreviewError(true));
+                else video.pause();
+              }}
+              className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full border border-white/60 bg-black/50 text-white hover:bg-black/70">
+              {playingFilm === film ? <Pause size={18} weight="fill" /> : <Play size={18} weight="fill" />}
+            </button>
+          )}
         </div>
         {previewError && <p role="alert" className="text-sm text-danger-fg">This media could not load. Check that its URL opens a public video or image file.</p>}
         <p className="text-xs text-dark-muted">Press Play to check the footage. This scaled preview shows your unsaved text; the homepage adapts spacing to the visitor’s screen.</p>

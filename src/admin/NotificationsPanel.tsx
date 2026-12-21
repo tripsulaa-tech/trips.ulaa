@@ -1,3 +1,4 @@
+import ListSkeleton from '../components/ui/ListSkeleton';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
@@ -207,7 +208,7 @@ export default function NotificationsPanel() {
   );
 
   const list = loading ? (
-    <p className="text-center text-sm text-dark-muted py-10">Loading...</p>
+    <ListSkeleton rows={4} />
   ) : items.length === 0 ? (
     <div className="flex flex-col items-center gap-2 py-10 text-dark-muted">
       <Inbox size={22} />

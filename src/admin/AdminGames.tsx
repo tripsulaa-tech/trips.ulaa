@@ -1,3 +1,4 @@
+import ListSkeleton from '../components/ui/ListSkeleton';
 import { pillBtn } from '../components/ui/pillTabs';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Dispatch, ReactNode, SetStateAction } from 'react';
@@ -1302,7 +1303,7 @@ export default function AdminGames() {
       scrollRestorationReady={!loading}
     >
       {loading ? (
-        <div role="status" className="text-center py-16 text-dark-muted">Loading…</div>
+        <ListSkeleton rows={4} />
       ) : loadError ? (
         <div className="bg-white rounded-lg shadow-card p-8 text-center space-y-3">
           <p className="text-dark">Couldn't load the saved game content.</p>

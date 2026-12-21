@@ -12,6 +12,7 @@
 // whole booking's invoice PDF (there's no per-line-item PDF to download),
 // so they live once as icon buttons in AdminEnquiryHeaderCard next to Set
 // Follow-up, instead of being duplicated on every row of this ledger.
+import ListSkeleton from '../../components/ui/ListSkeleton';
 import {
   FileText, Plus, SealCheck as BadgeCheck,
 } from '@phosphor-icons/react';
@@ -77,7 +78,7 @@ export default function AdminEnquiryInvoicesCard({
         )}
       </div>
       {paymentsLoading ? (
-        <p className="text-dark-muted text-xs px-4 sm:px-5 py-4">Loading…</p>
+        <ListSkeleton rows={2} />
       ) : payments.length === 0 ? (
         <p className="text-dark-muted text-xs px-4 sm:px-5 py-4">No invoices generated yet.</p>
       ) : (

@@ -1,3 +1,4 @@
+import ListSkeleton from '../components/ui/ListSkeleton';
 import { pillBtn, pillGroupInset } from '../components/ui/pillTabs';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowCounterClockwise, UploadSimple } from '@phosphor-icons/react';
@@ -278,7 +279,7 @@ export default function LogoStudioMailEditor({ onDirtyChange, fit = false }: { o
   };
 
   if (loading) {
-    return <div role="status" className="text-center py-16 text-dark-muted">Loading…</div>;
+    return <ListSkeleton rows={4} />;
   }
 
   const group = GROUPS.find(g => g.title === section);

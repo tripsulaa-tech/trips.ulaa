@@ -12,6 +12,7 @@
 // is closed. Both the raw inputs and every derived output are stored
 // together, so a saved row stays an accurate record of what was actually
 // quoted even if the niche benchmarks or multiplier tiers are tuned later.
+import ListSkeleton from '../components/ui/ListSkeleton';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -1123,7 +1124,7 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
               >
                 <div className="pt-3">
                   {historyLoading ? (
-                    <div className="text-center text-dark-muted text-sm py-6">Loading…</div>
+                    <ListSkeleton rows={2} />
                   ) : history.length === 0 ? (
                     <div className="text-center text-dark-muted text-sm py-6">
                       No saved calculations yet - save one above to build a history you can look back on.

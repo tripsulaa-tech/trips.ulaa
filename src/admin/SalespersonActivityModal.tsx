@@ -1,3 +1,4 @@
+import ListSkeleton from '../components/ui/ListSkeleton';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Modal from '../components/ui/Modal';
@@ -79,7 +80,7 @@ export default function SalespersonActivityModal({ person, onClose }: Props) {
           </li>
         ))}
       </ul>
-      {loading && <p className="text-sm text-dark-muted mt-3">Loading…</p>}
+      {loading && <ListSkeleton rows={2} />}
       {failed && <p role="alert" className="text-sm text-danger-fg mt-3">Couldn't load the activity. Close and try again.</p>}
       {!loading && entries.length < total && (
         <div className="mt-4 text-center">

@@ -3,6 +3,13 @@ import { createRoot } from 'react-dom/client'
 import { Analytics } from '@vercel/analytics/react'
 import './styles/globals.css'
 import App from './App.tsx'
+import { installValidationPopups } from './utils/formValidationPopup'
+import { installAppTooltips } from './utils/appTooltips'
+
+// Shared corner radius for every page and popup (see globals.css).
+document.body.classList.add('ui-scope');
+installValidationPopups();
+installAppTooltips();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

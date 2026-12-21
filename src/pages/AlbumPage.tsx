@@ -225,13 +225,13 @@ export default function AlbumPage() {
   ];
 
   return (
-    <Layout>
+    <Layout hideHeaderOnMobile>
       {/* ---------------------------------------------------------------
           Hero — the cover photo carries the page, so the overlay is kept
           to a bottom-weighted scrim (title legibility) plus a light top
           scrim so the sticky navbar doesn't float over a bright sky.
          --------------------------------------------------------------- */}
-      <section className="relative mt-20 h-[60vh] min-h-[440px] md:h-[70vh] md:min-h-[560px] lg:h-[calc(100svh-5.4rem)] lg:min-h-[640px] overflow-hidden">
+      <section className="relative lg:mt-20 h-[60vh] min-h-[440px] md:h-[70vh] md:min-h-[560px] lg:h-[calc(100svh-5.4rem)] lg:min-h-[640px] overflow-hidden">
         <img
           src={album.cover_image || PLACEHOLDER_IMAGE}
           alt={album.title}
@@ -246,7 +246,7 @@ export default function AlbumPage() {
             app's solid cards) pinned to the top so they stay off the faces.
             pt-24 = the fixed navbar (h-20) + 16px: the hero starts at the very
             top of the page, underneath the navbar, so anything higher is hidden. */}
-        <div className="absolute inset-x-0 top-0 z-10 px-4 sm:px-6 lg:px-8">
+        <div className="absolute inset-x-0 top-0 z-10 px-4 sm:px-6 lg:px-8 max-lg:pt-[env(safe-area-inset-top)]">
           <div className="max-w-[1344px] mx-auto pt-4 sm:pt-6 flex items-center justify-between gap-3">
             <Link
               to="/completed-trips"

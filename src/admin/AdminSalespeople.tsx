@@ -1,3 +1,4 @@
+import ListSkeleton from '../components/ui/ListSkeleton';
 import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import { pillBtn, pillGroupInset } from '../components/ui/pillTabs';
 import { useEffect, useState } from 'react';
@@ -186,7 +187,7 @@ export default function AdminSalespeople() {
   return (
     <AdminLayout title="Salespeople" subtitle="Only the people listed here can sign in as sales.">
       {loading ? (
-        <p className="text-dark-muted text-sm">Loading…</p>
+        <ListSkeleton rows={2} />
       ) : loadError ? (
         <LoadErrorState what="the salespeople" onRetry={() => { setLoading(true); void load(); }} />
       ) : (

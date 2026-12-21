@@ -1,3 +1,4 @@
+import ListSkeleton from '../../components/ui/ListSkeleton';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from '@phosphor-icons/react';
@@ -85,7 +86,7 @@ export default function AdminChangeRequests() {
         </div>
 
         {failed ? <LoadErrorState what="change requests" onRetry={load} />
-          : rows === null ? <p className="py-10 text-center text-sm text-dark-muted" role="status">Loading…</p>
+          : rows === null ? <ListSkeleton rows={4} />
           : rows.length === 0 ? <p className="rounded-lg bg-white p-8 text-center text-sm text-dark-muted shadow-card">{tab === 'open' ? 'No open requests. All caught up.' : `No ${tab} requests.`}</p>
           : (
             <ul className="space-y-3">

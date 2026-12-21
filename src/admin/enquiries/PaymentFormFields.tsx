@@ -8,6 +8,7 @@
 import { useState } from 'react';
 import { Baby, LockSimple, LockSimpleOpen } from '@phosphor-icons/react';
 import Select from '../../components/ui/Select';
+import DatePicker from '../../components/ui/DatePicker';
 import type { Enquiry, Payment } from '../../types/types-index';
 import { formatPrice } from '../../utils/utils-index';
 import { PAYMENT_NEAR_BALANCE_RUPEES } from '../../constants/limits';
@@ -517,12 +518,11 @@ export default function PaymentFormFields({
               />
               <div className="col-span-2">
                 <label htmlFor={`${idPrefix}-refund-date`} className="block text-sm font-medium text-dark mb-1">Refund Date</label>
-                <input
+                <DatePicker
                   id={`${idPrefix}-refund-date`}
-                  type="date"
                   value={paymentForm.refund_date}
-                  onChange={e => setPaymentForm(f => ({ ...f, refund_date: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-md border-2 border-background-warm bg-white text-sm focus:border-primary outline-none"
+                  onChange={val => setPaymentForm(f => ({ ...f, refund_date: val }))}
+                  size="sm"
                 />
               </div>
             </div>

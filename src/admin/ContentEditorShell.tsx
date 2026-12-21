@@ -1,3 +1,4 @@
+import ListSkeleton from '../components/ui/ListSkeleton';
 import { pillBtn, pillGroupInset } from '../components/ui/pillTabs';
 import type { ReactNode, RefObject } from 'react';
 import { MagnifyingGlass as Search, X, CaretLeft, CaretRight } from '@phosphor-icons/react';
@@ -73,7 +74,7 @@ export default function ContentEditorShell({
   if (loading) {
     return (
       <AdminLayout title={title}>
-        <div role="status" className="text-center py-16 text-dark-muted">Loading…</div>
+        <ListSkeleton rows={4} />
       </AdminLayout>
     );
   }

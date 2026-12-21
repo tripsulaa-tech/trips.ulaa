@@ -1,3 +1,4 @@
+import ListSkeleton from '../../components/ui/ListSkeleton';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SignIn as LogIn, FilePdf, CircleNotch, EnvelopeSimple } from '@phosphor-icons/react';
@@ -171,7 +172,7 @@ export default function AdminTripCheckInModal({ trip, onClose }: AdminTripCheckI
           </div>
 
           {loading ? (
-            <p className="text-center py-10 text-dark-muted text-sm">Loading...</p>
+            <ListSkeleton rows={4} />
           ) : error ? (
             <p role="alert" className="text-center py-10 text-danger-fg text-sm">Couldn't load bookings. Close this and try again.</p>
           ) : booked.length === 0 ? (

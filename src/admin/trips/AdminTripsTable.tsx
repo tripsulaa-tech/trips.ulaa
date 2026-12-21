@@ -1,3 +1,4 @@
+import ListSkeleton from '../../components/ui/ListSkeleton';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -241,7 +242,7 @@ export default function AdminTripsTable({
       </div>
 
       {loading ? (
-        <div className="text-center py-16 text-dark-muted">Loading...</div>
+        <ListSkeleton rows={4} />
       ) : loadError && trips.length === 0 ? (
         <LoadErrorState what="the trips" onRetry={onRetryLoad} />
       ) : trips.length === 0 ? (

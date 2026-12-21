@@ -1,3 +1,4 @@
+import ListSkeleton from '../components/ui/ListSkeleton';
 import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -275,7 +276,7 @@ export default function AdminTripLeaders() {
         <AddFab onClick={openCreate} label="Add trip leader" />
 
         {loading ? (
-          <div className="text-center py-16 text-dark-muted">Loading...</div>
+          <ListSkeleton rows={4} />
         ) : loadError && items.length === 0 ? (
           <LoadErrorState what="the trip leaders" onRetry={retryLoad} />
         ) : items.length === 0 ? (

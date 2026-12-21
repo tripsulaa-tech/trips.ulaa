@@ -5,15 +5,17 @@ import Navbar from './Navbar';
 import Footer from './Footer';
 import FloatingWhatsApp from './FloatingWhatsApp';
 import ScrollToTopButton from './ScrollToTopButton';
+import { ArrowDown, CircleNotch } from '@phosphor-icons/react';
+import { usePullToRefresh } from '../../hooks/usePullToRefresh';
 import { commitNavTab, navSlideDirection } from '../../utils/navDirection';
 import { useSwipeBetweenTabs } from '../../hooks/useSwipeBetweenTabs';
 
 interface LayoutProps {
   children: ReactNode;
+  /** Hides the footer on phones (the account page is app-like). Desktop keeps it. */
+  hideFooterOnMobile?: boolean;
   /** Keeps the header deep brown with the light logo at every scroll position (e.g. the account page). */
   darkHeader?: boolean;
-  /** Hides the big footer on phones (the account page is app-like and the bottom bar already has the links). Desktop keeps it. */
-  hideFooterOnMobile?: boolean;
   /** Hides the Ulaa header (logo bar) on phones; desktop keeps it. Used by the account page, which has its own app-style top. */
   hideHeaderOnMobile?: boolean;
 }
@@ -27,6 +29,11 @@ export default function Layout({ children, darkHeader = false, hideFooterOnMobil
   useEffect(() => { commitNavTab(pathname); }, [pathname]);
   const sliding = slide !== 0 && !reduceMotion;
   useSwipeBetweenTabs();
+  // Installed app: pull down on a main tab to reload it. (The reload replaces the page, so the promise never settles.)
+  const { pull, refreshing } = usePullToRefresh(
+    () => { window.location.reload(); return new Promise<void>(() => {}); },
+    ['/', '/trips', '/completed-trips'].includes(pathname),
+  );
 
   return (
     <div
@@ -87,12 +94,16 @@ export default function Layout({ children, darkHeader = false, hideFooterOnMobil
         {children}
       </motion.main>
       <div className={hideFooterOnMobile ? 'hidden lg:block' : undefined}><Footer /></div>
-      {/* Reserves space at the very end of the page on mobile so the fixed,
-          edge-to-edge BottomNav (its height varies slightly with the
-          device's safe-area inset) never overlaps the last line of the
-          footer. Colored to match the footer background so this spacer
-          reads as part of the footer instead of a visible gap between it
-          and the bottom nav bar. */}
+      {(pull > 0 || refreshing) && (
+        <div className="pointer-events-none fixed inset-x-0 top-20 z-30 flex justify-center" style={{ transform: `translateY(${pull * 0.6}px)` }} role="status" aria-label={refreshing ? 'Refreshing' : 'Pull to refresh'}>
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-primary shadow-warm-lg">
+            {refreshing
+              ? <CircleNotch size={20} weight="bold" className="animate-spin" aria-hidden="true" />
+              : <ArrowDown size={18} weight="bold" className={pull >= 70 ? 'rotate-180' : ''} aria-hidden="true" />}
+          </span>
+        </div>
+      )}
+      {/* Keeps the last content clear of the fixed bottom bar on phones. */}
       <div className={`h-[calc(7rem+var(--sticky-bar-lift,0px))] lg:hidden ${hideFooterOnMobile ? 'bg-background' : 'bg-footer'}`} aria-hidden="true" />
       <FloatingWhatsApp />
       {/* Phones use a second tap on the current bottom tab instead. */}
