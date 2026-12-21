@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { motion } from 'framer-motion';
 import {
-  Envelope,
   EnvelopeSimple,
   InstagramLogo as Instagram,
   MapPin,
@@ -34,7 +33,8 @@ import { validateEmail, validateFullName, validateOptionalPhone } from '../utils
 import { fadeUp } from '../utils/animation';
 import contactImg from '../assets/hero.webp';
 
-import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY, INSTAGRAM_HANDLE, INSTAGRAM_URL, RESPONSE_TIME, WHATSAPP_NUMBER, pageTitle } from '../constants/site';
+import { Phone as CallIcon, EnvelopeSimple as MailIcon, InstagramLogo as InstaIcon } from '@phosphor-icons/react';
+import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY, CONTACT_PHONE_E164, INSTAGRAM_HANDLE, INSTAGRAM_URL, RESPONSE_TIME, WHATSAPP_NUMBER, pageTitle } from '../constants/site';
 import { CONTACT_MESSAGE_MAX_LENGTH } from '../constants/limits';
 
 interface ContactForm {
@@ -150,7 +150,7 @@ export default function ContactPage() {
           "explore more together" seal, torn sticky note).
          --------------------------------------------------------------- */}
       <div className="pt-20">
-<section className="relative overflow-hidden bg-gradient-to-br from-background-warm via-background to-cream px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+<section className="relative overflow-hidden bg-gradient-to-br from-background-warm via-background to-cream px-4 sm:px-6 lg:px-8 py-8 sm:py-16 lg:py-8">
         <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-primary/10 blur-3xl" aria-hidden="true" />
         <div className="max-w-[1344px] mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-8 items-center">
@@ -171,7 +171,22 @@ export default function ContactPage() {
                 We're all ears - drop us a message and we'll get back to you soon.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
+              {/* Phones: reach us in one tap, without scrolling to the form. */}
+              <div className="mt-5 grid grid-cols-4 gap-2 sm:hidden">
+                {[
+                  { label: 'Call', href: `tel:${CONTACT_PHONE_E164}`, Icon: CallIcon },
+                  { label: 'WhatsApp', href: getWhatsAppLink(WHATSAPP_NUMBER), Icon: WhatsAppIcon },
+                  { label: 'Email', href: `mailto:${EMAIL}`, Icon: MailIcon },
+                  { label: 'Instagram', href: INSTAGRAM_URL, Icon: InstaIcon },
+                ].map(({ label, href, Icon }) => (
+                  <a key={label} href={href} className="flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-background-warm bg-white text-xs font-semibold text-dark shadow-card">
+                    <Icon className="h-6 w-6 text-primary" />
+                    {label}
+                  </a>
+                ))}
+              </div>
+
+              <div className="mt-8 hidden sm:flex flex-wrap items-center gap-x-7 gap-y-3">
                 {HERO_CHIPS.map(({ Icon, label }) => (
                   <div key={label} className="flex items-center gap-2 text-dark-muted text-sm">
                     <Icon size={20} className="text-dark/70 shrink-0" />
@@ -186,7 +201,7 @@ export default function ContactPage() {
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              className="relative h-[300px] sm:h-[380px] lg:h-[420px]"
+              className="relative hidden sm:block sm:h-[380px] lg:h-[340px]"
               aria-hidden="true"
             >
               {/* The organic mask is declared once here and referenced by the
@@ -246,11 +261,11 @@ export default function ContactPage() {
       {/* ---------------------------------------------------------------
           Channels + message form
          --------------------------------------------------------------- */}
-      <section className="relative isolate bg-white px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+      <section className="relative isolate bg-white px-4 sm:px-6 lg:px-8 py-6 sm:py-16 lg:py-10">
         <div className="max-w-[1344px] mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12">
-            {/* Channels */}
-            <motion.div {...fadeUp()}>
+            {/* Channels: phones already have these as the buttons at the top. */}
+            <motion.div {...fadeUp()} className="hidden sm:block">
               <SectionTitle
                 variant="plain"
                 align="left"
@@ -271,14 +286,14 @@ export default function ContactPage() {
                   href={getWhatsAppLink(WHATSAPP_NUMBER)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex flex-col rounded-md border border-background-warm bg-white p-5 shadow-card hover:shadow-card-hover transition-shadow"
+                  className="group flex flex-col rounded-md border border-background-warm bg-white p-5 lg:p-4 shadow-card hover:shadow-card-hover transition-shadow"
                 >
-                  <span className="w-11 h-11 rounded-md bg-gradient-to-br from-[#25D366] to-[#128C4A] flex items-center justify-center">
-                    <WhatsAppIcon className="w-5 h-5 text-white" />
+                  <span className="flex h-7 items-center text-primary">
+                    <WhatsAppIcon className="h-7 w-7" />
                   </span>
-                  <p className="font-display font-bold text-dark mt-4">WhatsApp (Fastest)</p>
+                  <p className="font-display font-bold text-dark mt-4 lg:mt-3">WhatsApp (Fastest)</p>
                   <p className="text-dark-muted text-sm mt-1">Chat with us directly</p>
-                  <span className="mt-4 flex items-end justify-between gap-2">
+                  <span className="mt-4 lg:mt-2 flex items-end justify-between gap-2">
                     <span className="font-semibold text-dark text-sm break-all">{CONTACT_PHONE_DISPLAY}</span>
                     <ArrowRight size={18} className="shrink-0 text-dark-muted group-hover:text-primary group-hover:translate-x-1 transition-all" />
                   </span>
@@ -287,14 +302,14 @@ export default function ContactPage() {
                 {/* Email */}
                 <a
                   href={`mailto:${EMAIL}`}
-                  className="group flex flex-col rounded-md border border-background-warm bg-white p-5 shadow-card hover:shadow-card-hover transition-shadow"
+                  className="group flex flex-col rounded-md border border-background-warm bg-white p-5 lg:p-4 shadow-card hover:shadow-card-hover transition-shadow"
                 >
-                  <span className="w-11 h-11 rounded-md bg-orange-50 text-primary flex items-center justify-center">
-                    <Envelope size={22} />
+                  <span className="flex h-7 items-center text-primary">
+                    <EnvelopeSimple size={28} />
                   </span>
-                  <p className="font-display font-bold text-dark mt-4">Email Us</p>
+                  <p className="font-display font-bold text-dark mt-4 lg:mt-3">Email Us</p>
                   <p className="text-dark-muted text-sm mt-1">Write to us anytime</p>
-                  <span className="mt-4 flex items-end justify-between gap-2">
+                  <span className="mt-4 lg:mt-2 flex items-end justify-between gap-2">
                     <span className="font-semibold text-dark text-sm break-all group-hover:text-primary transition-colors">{EMAIL}</span>
                     <ArrowRight size={18} className="shrink-0 text-dark-muted group-hover:text-primary group-hover:translate-x-1 transition-all" />
                   </span>
@@ -305,29 +320,28 @@ export default function ContactPage() {
                   href={INSTAGRAM_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex flex-col rounded-md border border-background-warm bg-white p-5 shadow-card hover:shadow-card-hover transition-shadow"
+                  className="group flex flex-col rounded-md border border-background-warm bg-white p-5 lg:p-4 shadow-card hover:shadow-card-hover transition-shadow"
                 >
-                  <span className="w-11 h-11 rounded-md bg-gradient-to-br from-[#F9CE34] via-[#EE2A7B] to-[#6228D7] flex items-center justify-center">
-                    <Instagram size={22} className="text-white" />
+                  <span className="flex h-7 items-center text-primary">
+                    <Instagram size={28} />
                   </span>
-                  <p className="font-display font-bold text-dark mt-4">Follow on Instagram</p>
+                  <p className="font-display font-bold text-dark mt-4 lg:mt-3">Follow on Instagram</p>
                   <p className="text-dark-muted text-sm mt-1">Travel updates & stories</p>
-                  <span className="mt-4 flex items-end justify-between gap-2">
+                  <span className="mt-4 lg:mt-2 flex items-end justify-between gap-2">
                     <span className="font-semibold text-dark text-sm group-hover:text-primary transition-colors">@{INSTAGRAM_HANDLE}</span>
                     <ArrowRight size={18} className="shrink-0 text-dark-muted group-hover:text-primary group-hover:translate-x-1 transition-all" />
                   </span>
                 </a>
 
                 {/* Based in India — informational, so it's a div, not a link */}
-                <div className="flex flex-col rounded-md border border-background-warm bg-white p-5 shadow-card">
-                  <span className="w-11 h-11 rounded-md bg-orange-50 text-primary flex items-center justify-center">
-                    <MapPin size={22} />
+                <div className="flex flex-col rounded-md border border-background-warm bg-white p-5 lg:p-4 shadow-card">
+                  <span className="flex h-7 items-center text-primary">
+                    <MapPin size={28} />
                   </span>
-                  <p className="font-display font-bold text-dark mt-4">Based in India</p>
-                  <p className="text-dark-muted text-sm mt-1">Exploring everywhere 🇮🇳</p>
-                  <span className="mt-4 flex items-end justify-between gap-2">
+                  <p className="font-display font-bold text-dark mt-4 lg:mt-3">Based in India</p>
+                  <p className="text-dark-muted text-sm mt-1">Exploring everywhere</p>
+                  <span className="mt-4 lg:mt-2 flex items-end justify-between gap-2">
                     <span className="font-semibold text-dark text-sm">India</span>
-                    <ArrowRight size={18} className="shrink-0 text-dark-muted/40" />
                   </span>
                 </div>
               </div>
@@ -554,7 +568,7 @@ export default function ContactPage() {
       {/* ---------------------------------------------------------------
           Why travel with Ulaa
          --------------------------------------------------------------- */}
-      <section className="bg-cream px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+      <section className="bg-cream px-4 sm:px-6 lg:px-8 py-8 sm:py-16">
         <div className="max-w-[1344px] mx-auto">
           <motion.div {...fadeUp()}>
             <SectionTitle
@@ -567,13 +581,13 @@ export default function ContactPage() {
             />
           </motion.div>
 
-          <div className="mt-10 sm:mt-12 grid grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-6">
+          <div className="mt-5 sm:mt-12 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {WHY_ULAA.map(({ icon, title, description }, index) => (
-              <motion.div key={title} {...fadeUp(index * 0.08)} className="text-center px-2">
+              <motion.div key={title} {...fadeUp(index * 0.08)} className="text-center px-2 max-sm:rounded-2xl max-sm:bg-white max-sm:py-4">
                 <div className="mx-auto w-fit">
                   <TripHighlightIconDisplay icon={icon} index={index} size="md" filled />
                 </div>
-                <h3 className="font-display font-bold text-dark mt-4">{title}</h3>
+                <h3 className="font-display font-bold text-dark mt-4 lg:mt-3">{title}</h3>
                 <p className="text-dark-muted text-sm mt-2 leading-relaxed">{description}</p>
               </motion.div>
             ))}

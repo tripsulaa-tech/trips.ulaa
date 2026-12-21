@@ -6,6 +6,9 @@ import { WhatsAppIcon } from '../icons/WhatsAppIcon';
 import { WHATSAPP_NUMBER } from '../../constants/site';
 import { useAccountWhatsAppMessage } from '../../utils/accountWhatsApp';
 
+// Pages where a phone user has no need for chat and the button would only get in the way.
+const NO_CHAT_ON_PHONE = /^\/(contact|sign-in|games|play|privacy|terms)(\/|$)/;
+
 export default function FloatingWhatsApp() {
   const [hovered, setHovered] = useState(false);
   const { pathname } = useLocation();
@@ -27,7 +30,7 @@ export default function FloatingWhatsApp() {
   }, [pathname]);
 
   return (
-    <div className={`fixed bottom-28 lg:bottom-6 [body.nav-hidden_&]:max-lg:bottom-6 max-lg:mb-[var(--sticky-bar-lift,0px)] transition-[bottom,margin] duration-300 right-4 lg:right-6 z-50 flex items-center gap-3 [body.fullscreen-modal-open_&]:hidden ${pathname === '/' && heroVisible ? 'max-lg:invisible max-lg:pointer-events-none' : ''}`}>
+    <div className={`fixed bottom-28 lg:bottom-6 [body.nav-hidden_&]:max-lg:bottom-6 max-lg:mb-[var(--sticky-bar-lift,0px)] transition-[bottom,margin] duration-300 right-4 lg:right-6 z-50 flex items-center gap-3 [body.fullscreen-modal-open_&]:hidden max-lg:[body:has(:is(input,textarea,select):focus)_&]:hidden max-lg:[body:has([aria-modal=true])_&]:hidden ${NO_CHAT_ON_PHONE.test(pathname) ? 'max-lg:hidden' : ''} ${pathname === '/' && heroVisible ? 'max-lg:invisible max-lg:pointer-events-none' : ''}`}>
       <AnimatePresence>
         {hovered && (
           <motion.div

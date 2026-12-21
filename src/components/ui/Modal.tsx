@@ -101,6 +101,9 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md', f
     if (isOpen) panelRef.current?.focus();
   }, [isOpen]);
 
+  // Phones get a sheet that slides up from the bottom; larger screens keep the centred dialog.
+  const sheet = !fullScreen && window.matchMedia('(max-width: 639px)').matches;
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -109,7 +112,7 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md', f
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className={`fixed inset-0 z-50 flex items-center justify-center bg-dark/60 backdrop-blur-sm ${fullScreen ? 'p-0 bg-footer' : mobileFullScreen ? 'p-0 sm:p-4' : 'p-4'}`}
+          className={`fixed inset-0 z-50 flex items-center justify-center bg-dark/60 backdrop-blur-sm ${fullScreen ? 'p-0 bg-footer' : mobileFullScreen ? 'p-0 sm:p-4' : 'p-0 sm:p-4 max-sm:items-end'}`}
           onMouseDown={(e) => { mouseDownOnOverlay.current = e.target === overlayRef.current; }}
           onClick={(e) => {
             if (e.target === overlayRef.current && mouseDownOnOverlay.current) onClose();
@@ -122,16 +125,16 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md', f
             aria-labelledby={title ? titleId : undefined}
             aria-label={!title ? ariaLabel : undefined}
             tabIndex={-1}
-            initial={{ scale: 0.92, opacity: 0, y: 20 }}
+            initial={sheet ? { y: '100%' } : { scale: 0.92, opacity: 0, y: 20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.92, opacity: 0, y: 20 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className={`relative w-full ${fullScreen ? 'max-w-none' : sizes[size]} bg-white shadow-warm-lg overflow-hidden flex flex-col outline-none ${
+            exit={sheet ? { y: '100%' } : { scale: 0.92, opacity: 0, y: 20 }}
+            transition={sheet ? { duration: 0.32, ease: [0.32, 0.72, 0, 1] } : { type: 'spring', damping: 25, stiffness: 300 }}
+            className={`relative w-full ${fullScreen ? 'max-w-none' : sizes[size]} bg-white shadow-warm-lg overflow-hidden flex flex-col outline-none ${fullScreen ? '' : 'max-sm:pb-[env(safe-area-inset-bottom)]'} ${
               fullScreen
                 ? 'h-full max-h-none rounded-none'
                 : mobileFullScreen
                 ? 'h-full sm:h-auto max-h-none sm:max-h-[90vh] rounded-none sm:rounded-md'
-                : 'max-h-[90vh] rounded-md'
+                : 'max-h-[92dvh] sm:max-h-[90vh] rounded-t-3xl sm:rounded-md'
             }`}
           >
             {!title && (

@@ -1163,17 +1163,20 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
         </div>
       )}
 
-      <Button
-        type="submit"
-        variant="primary"
-        size="lg"
-        fullWidth
-        loading={status === 'loading'}
-        className="mt-2"
-      >
-        {willWaitlist ? 'Join waitlist' : 'Submit enquiry'}
-        <ArrowRight size={18} weight="bold" aria-hidden="true" />
-      </Button>
+      {/* Phones: the main action stays pinned to the bottom of the sheet. */}
+      <div className="max-sm:sticky max-sm:bottom-0 max-sm:z-20 max-sm:-mx-5 max-sm:border-t max-sm:border-background-warm max-sm:bg-cream max-sm:px-5 max-sm:py-3">
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          fullWidth
+          loading={status === 'loading'}
+          className="sm:mt-2"
+        >
+          {willWaitlist ? 'Join waitlist' : 'Submit enquiry'}
+          <ArrowRight size={18} weight="bold" aria-hidden="true" />
+        </Button>
+      </div>
 
       <p className="text-xs text-dark-muted text-center">
         {willWaitlist

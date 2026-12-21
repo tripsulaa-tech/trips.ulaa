@@ -1,4 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
+import { CaretDown } from '@phosphor-icons/react';
 import ItineraryDayPhotos from '../../components/ui/ItineraryDayPhotos';
 import { getTripHighlightIcon, getTripHighlightPalette } from '../../constants/tripHighlightIcons';
 import type { UpcomingTrip } from '../../types/types-index';
@@ -26,11 +27,6 @@ export default function TripItinerarySection({
         className="px-2"
         titleClassName="mb-6 sm:mb-10"
       />
-      {itinerary.some(d => (d.bullets?.length ?? 0) > 0) && (
-        <p className="text-center text-dark-muted text-sm -mt-4 mb-6">
-          Tap a day's icon to see the highlights
-        </p>
-      )}
       <div className={`grid gap-x-6 gap-y-9 sm:gap-y-12 pt-6 ${getItineraryGridClass(itinerary.length)}`}>
         {itinerary.map((day, i) => {
           const meta = getTripHighlightIcon(day.icon);
@@ -50,10 +46,10 @@ export default function TripItinerarySection({
               {/* Circular badge — half in, half out of the card's top edge */}
               <button
                 type="button"
-                onClick={() => hasDetails && toggleItineraryDay(i)}
+                onClick={() => toggleItineraryDay(i)}
                 aria-expanded={isDayOpen}
                 aria-label={hasDetails ? `${day.title} - tap for highlights` : day.title}
-                className={`absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full flex items-center justify-center shadow-md ring-4 ring-white font-button font-bold text-sm text-white focus:outline-none focus-visible:ring-dark ${hasDetails ? 'cursor-pointer' : 'cursor-default'} ${hasDetails && !isDayOpen ? 'itinerary-icon-glow' : ''}`}
+                className={`absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full flex items-center justify-center shadow-md ring-4 ring-white font-button font-bold text-sm text-white focus:outline-none focus-visible:ring-dark cursor-pointer`}
                 style={{ backgroundColor: palette.fg }}
               >
                 {meta ? <meta.Icon size={20} color="#fff" strokeWidth={2.25} /> : day.day}
@@ -61,7 +57,7 @@ export default function TripItinerarySection({
               <div className="w-full bg-white border border-background-warm rounded-lg pt-8 pb-4 px-4 shadow-card hover:shadow-card-hover transition-shadow flex flex-col gap-2 text-center">
                 <h3 className="font-display font-bold text-dark text-base">{day.title}</h3>
                 {day.description && (
-                  <p className="text-dark-muted text-sm leading-relaxed text-left">{day.description}</p>
+                  <p className={`text-dark-muted text-sm leading-relaxed text-left ${isDayOpen ? '' : 'max-sm:line-clamp-4'}`}>{day.description}</p>
                 )}
                 <AnimatePresence initial={false}>
                   {isDayOpen && hasDetails && (
@@ -84,6 +80,18 @@ export default function TripItinerarySection({
                     </motion.div>
                   )}
                 </AnimatePresence>
+                {/* One clear control for everything hidden: the rest of the text and the highlights. */}
+                {(hasDetails || (day.description?.length ?? 0) > 180) && (
+                  <button
+                    type="button"
+                    onClick={() => toggleItineraryDay(i)}
+                    aria-expanded={isDayOpen}
+                    className={`flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-background-warm text-sm font-semibold text-primary ${hasDetails ? '' : 'sm:hidden'}`}
+                  >
+                    {isDayOpen ? 'Show less' : 'See full day'}
+                    <CaretDown size={16} weight="bold" aria-hidden="true" className={`transition-transform ${isDayOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                )}
                 {(day.images?.length ?? 0) > 0 && (
                   <ItineraryDayPhotos images={day.images || []} className="aspect-[4/3] sm:aspect-[16/10] sm:max-h-80 mt-1" />
                 )}

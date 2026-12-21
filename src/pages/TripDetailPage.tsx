@@ -347,19 +347,18 @@ export default function TripDetailPage() {
       .filter((el): el is HTMLElement => el !== null);
     if (sections.length === 0) return;
 
-    const observer = new IntersectionObserver(
-      entries => {
-        const visible = entries.filter(e => e.isIntersecting);
-        if (visible.length === 0) return;
-        // Prefer the section closest to the top of the viewport among those visible.
-        const top = visible.reduce((a, b) => (a.boundingClientRect.top < b.boundingClientRect.top ? a : b));
-        setActiveSection(top.target.id);
-      },
-      { rootMargin: '-150px 0px -60% 0px', threshold: 0 }
-    );
-
-    sections.forEach(el => observer.observe(el));
-    return () => observer.disconnect();
+    // Read positions on every scroll. An observer only reports what changed, which left the
+    // wrong tab lit after scrolling back up into a long section.
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const current = sections.filter(el => el.getBoundingClientRect().top <= 160).pop() ?? sections[0];
+      setActiveSection(current.id);
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); if (frame) cancelAnimationFrame(frame); };
   }, [trip]);
 
   // Keep the active tab scrolled into view within the horizontally-scrolling
@@ -458,7 +457,7 @@ export default function TripDetailPage() {
     || !!(trip.trip_leader?.name || trip.trip_leader?.photo);
 
   return (
-    <Layout>
+    <Layout hideHeaderOnMobile>
       <SnowFall />
       {previewBanner}
       <TripHero

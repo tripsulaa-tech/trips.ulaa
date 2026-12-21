@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import Navbar from './Navbar';
 import Footer from './Footer';
@@ -86,21 +86,14 @@ export default function Layout({ children, darkHeader = false, hideFooterOnMobil
       >
         {children}
       </motion.main>
-      {/* The full website footer is desktop only. Phones get just the legal links. */}
-      <div className="hidden lg:block"><Footer /></div>
-      {!hideFooterOnMobile && (
-        <div className="flex justify-center gap-6 pt-6 text-xs text-dark-muted lg:hidden">
-          <Link to="/privacy" className="flex min-h-[44px] items-center">Privacy Policy</Link>
-          <Link to="/terms" className="flex min-h-[44px] items-center">Terms of Service</Link>
-        </div>
-      )}
+      <div className={hideFooterOnMobile ? 'hidden lg:block' : undefined}><Footer /></div>
       {/* Reserves space at the very end of the page on mobile so the fixed,
           edge-to-edge BottomNav (its height varies slightly with the
           device's safe-area inset) never overlaps the last line of the
           footer. Colored to match the footer background so this spacer
           reads as part of the footer instead of a visible gap between it
           and the bottom nav bar. */}
-      <div className={`h-[calc(7rem+var(--sticky-bar-lift,0px))] lg:hidden`} aria-hidden="true" />
+      <div className={`h-[calc(7rem+var(--sticky-bar-lift,0px))] lg:hidden ${hideFooterOnMobile ? 'bg-background' : 'bg-footer'}`} aria-hidden="true" />
       <FloatingWhatsApp />
       {/* Phones use a second tap on the current bottom tab instead. */}
       <div className="hidden lg:contents"><ScrollToTopButton /></div>

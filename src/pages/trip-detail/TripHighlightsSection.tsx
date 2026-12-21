@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import TripHighlightIconDisplay from '../../components/ui/TripHighlightIconDisplay';
 import type { TripHighlightCard } from '../../types/types-index';
@@ -20,6 +21,16 @@ export default function TripHighlightsSection({
   heartLoved,
   onHeartLove,
 }: TripHighlightsSectionProps) {
+  // Phones: which swipe card is in view, for the dots and counter.
+  const [slide, setSlide] = useState(0);
+  const onSwipe = (el: HTMLUListElement) => {
+    const step = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0;
+    if (!step) return;
+    // The last card can't reach the left edge, so the end of the track counts as the last card.
+    const atEnd = el.scrollLeft >= el.scrollWidth - el.clientWidth - 4;
+    setSlide(atEnd ? highlightCards.length - 1 : Math.round(el.scrollLeft / (step + 12)));
+  };
+
   return (
     <section id="highlights" className="scroll-mt-44">
       <p className="font-script font-normal text-3xl md:text-4xl text-primary text-center mb-2 whitespace-pre-line">
@@ -32,7 +43,7 @@ export default function TripHighlightsSection({
           onClick={() => onHeartLove(highlightCards.length)}
           aria-pressed={heartLoved}
           aria-label={heartLoved ? "Tap to collapse all reasons" : "Tap to fall in love with this trip"}
-          className="relative inline-flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="relative hidden sm:inline-flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           {/* Minimal cue that the heart is tappable, before it's been loved */}
           {!heartLoved && (
@@ -55,10 +66,33 @@ export default function TripHighlightsSection({
       <p className="text-center text-dark-muted text-sm sm:text-base mb-3 sm:mb-8">
         Six reasons this trip will stay with you long after it's over.
       </p>
-      <p className="sm:hidden text-center text-dark-muted text-xs -mt-1 mb-2">
-        Tap the heart to reveal all reasons
-      </p>
-      <div className="flex flex-wrap justify-center sm:divide-x divide-background-warm">
+      {/* data-no-swipe / overscroll-x-contain: swiping cards must not switch tabs or go back. */}
+      <div className="sm:hidden" data-no-swipe>
+        <ul
+          onScroll={e => onSwipe(e.currentTarget)}
+          aria-label="Reasons to love this trip"
+          className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain scroll-px-4 px-4 pb-3"
+        >
+          {highlightCards.map((card, i) => (
+            <li key={i} className="flex w-[82%] shrink-0 snap-start flex-col items-center gap-3 rounded-2xl border border-background-warm bg-white px-5 py-6 text-center shadow-card">
+              <TripHighlightIconDisplay icon={card.icon} index={i} filled />
+              <h3 className="font-display text-base font-bold leading-snug text-dark">{card.heading}</h3>
+              <p className="text-sm leading-relaxed text-dark-muted">{card.description}</p>
+            </li>
+          ))}
+        </ul>
+        {highlightCards.length > 1 && (
+          <div className="flex items-center justify-center gap-3">
+            <div className="flex gap-1.5" aria-hidden="true">
+              {highlightCards.map((_, i) => (
+                <span key={i} className={`h-2 rounded-full transition-all ${i === slide ? 'w-5 bg-primary' : 'w-2 bg-primary/25'}`} />
+              ))}
+            </div>
+            <span className="text-xs font-semibold tabular-nums text-dark-muted">{slide + 1} of {highlightCards.length}</span>
+          </div>
+        )}
+      </div>
+      <div className="hidden sm:flex flex-wrap justify-center sm:divide-x divide-background-warm">
         {highlightCards.map((card, i) => {
           const isOpen = expandedHighlights.has(i);
           return (

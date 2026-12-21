@@ -10,7 +10,7 @@ import {
 import { getWhatsAppLink } from '../../utils/utils-index';
 import { WhatsAppIcon } from '../icons/WhatsAppIcon';
 import { FOOTER_NAV_ITEMS } from '../../constants/bottomNav';
-import { FOOTER_LOGO_SRC, SITE_HOST, SITE_ORIGIN, SITE_SHORT_NAME, BRAND_MOTTO, CONTACT_EMAIL, CONTACT_PHONE_E164, CONTACT_PHONE_DISPLAY, INSTAGRAM_URL, WHATSAPP_NUMBER, FOOTER_TAGLINE, FOOTER_TAGLINE_SUB, FOOTER_BLURB, FOOTER_REGION, FOOTER_REGION_LONG, FOOTER_SIGNOFF } from '../../constants/site';
+import { FOOTER_LOGO_SRC, SITE_HOST, SITE_ORIGIN, SITE_SHORT_NAME, BRAND_MOTTO, CONTACT_EMAIL, CONTACT_PHONE_E164, CONTACT_PHONE_DISPLAY, INSTAGRAM_URL, WHATSAPP_NUMBER, FOOTER_BLURB, FOOTER_REGION, FOOTER_REGION_LONG, FOOTER_SIGNOFF } from '../../constants/site';
 
 const socialItems = [
   {
@@ -63,103 +63,47 @@ export default function Footer() {
     <footer data-header-theme="dark" className="bg-dark text-cream/95 overflow-hidden">
       {/* ===================== MOBILE / TABLET ===================== */}
       <div className="lg:hidden">
-        <div className="max-w-md mx-auto px-6 sm:px-8 pt-6 pb-10 text-center">
-          {/* Logo */}
-          <Link to="/" className="inline-block">
-            <img
-              src={FOOTER_LOGO_SRC}
-              alt={`${SITE_SHORT_NAME} - ${BRAND_MOTTO}`}
-              className="w-full max-w-[260px] mx-auto h-auto -mb-3"
-            />
-          </Link>
-
-          {/* Tagline */}
-          <p className="mt-4 text-cream/60 text-base leading-relaxed">
-            {FOOTER_TAGLINE}
-            <br />
-            {FOOTER_TAGLINE_SUB}
-          </p>
-
-        {/* Social icons */}
-        <div className="mt-6 flex items-center justify-center gap-8 sm:gap-10">
-          {socialItems.map(({ label, href, external, icon }) => (
-            <a
-              key={label}
-              href={href}
-              {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              aria-label={label}
-              className="flex flex-col items-center gap-2 group"
-            >
-              <span className="w-16 h-16 rounded-full border border-primary/40 flex items-center justify-center text-secondary transition-colors group-hover:bg-primary/10">
-                {icon}
-              </span>
-            </a>
-          ))}
-        </div>
-
-        {/* Ornamental divider */}
-        <div className="mt-6 flex items-center gap-3">
-          <span className="h-px flex-1 bg-primary/40" />
-          <svg viewBox="0 0 24 24" className="w-4 h-4 text-secondary" fill="currentColor">
-            <path d="M12 2c1 3 3 5 6 6-3 1-5 3-6 6-1-3-3-5-6-6 3-1 5-3 6-6z" />
-          </svg>
-          <span className="h-px flex-1 bg-primary/40" />
-        </div>
-
-        {/* Nav row */}
-        <div className="mt-8 grid" style={{ gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))` }}>
-          {navItems.map(({ label, to, icon: Icon }, i) => (
-            <Link
-              key={to}
-              to={to}
-              className={`flex flex-col items-center gap-2 px-1 ${i !== 0 ? 'border-l border-white/10' : ''}`}
-            >
-              <Icon className="w-5 h-5 text-cream" strokeWidth={1.75} />
-              <span className="text-xs sm:text-sm leading-tight text-cream">
-                {label.split(' ').map((word, idx) => (
-                  <span key={idx} className="block">{word}</span>
-                ))}
-              </span>
+        <div className="max-w-md mx-auto px-5 pt-5 pb-4 text-center">
+          <div className="flex items-center justify-between gap-3">
+            <Link to="/" className="min-w-0">
+              <img src={FOOTER_LOGO_SRC} alt={`${SITE_SHORT_NAME} - ${BRAND_MOTTO}`} className="w-full max-w-[120px] h-auto" />
             </Link>
-          ))}
-        </div>
-
-        {/* Contact box */}
-        <div className="mt-8 rounded-lg border border-white/10 bg-white/[0.03] py-3.5 px-3 flex items-center justify-between gap-1 overflow-x-auto no-scrollbar">
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="flex items-center gap-1 text-2xs sm:text-2xs text-cream/95 hover:text-secondary transition-colors whitespace-nowrap shrink-0"
-          >
-            <Mail className="w-3.5 h-3.5 text-secondary shrink-0" strokeWidth={1.75} />
-            {CONTACT_EMAIL}
-          </a>
-          <span className="h-6 w-px bg-white/10 shrink-0" />
-          <a
-            href={`tel:${CONTACT_PHONE_E164}`}
-            className="flex items-center gap-1 text-2xs sm:text-2xs text-cream/95 hover:text-secondary transition-colors whitespace-nowrap shrink-0"
-          >
-            <Phone className="w-3.5 h-3.5 text-secondary shrink-0" strokeWidth={1.75} />
-            {CONTACT_PHONE_DISPLAY}
-          </a>
-          <span className="h-6 w-px bg-white/10 shrink-0" />
-          <div className="flex items-center gap-1 text-2xs sm:text-2xs text-cream/95 whitespace-nowrap shrink-0">
-            <MapPin className="w-3.5 h-3.5 text-secondary shrink-0" strokeWidth={1.75} />
-            {FOOTER_REGION}
+            <div className="flex shrink-0 gap-2">
+              {socialItems.map(({ label, href, external, icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  aria-label={label}
+                  className="w-11 h-11 rounded-full border border-primary/40 flex items-center justify-center text-secondary"
+                >
+                  {icon}
+                </a>
+              ))}
+            </div>
           </div>
-        </div>
 
-          {/* Bottom */}
-          <p className="mt-8 text-sm text-cream/60 flex items-center justify-center gap-1.5">
-            Made with <Heart className="w-3.5 h-3.5 text-secondary fill-secondary" /> {FOOTER_SIGNOFF}
-          </p>
-          <p className="mt-2 text-xs text-cream/50">
-            © {year} {SITE_SHORT_NAME} · <a href={SITE_ORIGIN} className="hover:text-secondary transition-colors">{SITE_HOST}</a> · All rights reserved.
-          </p>
-          <p className="mt-2 text-xs text-cream/50">
-            <Link to="/privacy" className="hover:text-secondary transition-colors">Privacy Policy</Link>
+          <nav aria-label="Footer" className="mt-3 flex flex-wrap justify-center gap-x-5 border-t border-white/10 pt-1">
+            {navItems.map(({ label, to }) => (
+              <Link key={to} to={to} className="flex min-h-[40px] items-center text-sm text-cream">{label}</Link>
+            ))}
+          </nav>
+
+          <div className="flex flex-wrap items-center justify-center gap-x-4 text-xs">
+            <a href={`tel:${CONTACT_PHONE_E164}`} className="flex min-h-[36px] items-center gap-1.5">
+              <Phone className="w-3.5 h-3.5 text-secondary" />{CONTACT_PHONE_DISPLAY}
+            </a>
+            <span className="flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-secondary" />{FOOTER_REGION}
+            </span>
+          </div>
+
+          <p className="mt-2 text-xs text-cream/60">
+            <Link to="/privacy" className="inline-block py-1.5">Privacy Policy</Link>
             {' · '}
-            <Link to="/terms" className="hover:text-secondary transition-colors">Terms of Service</Link>
+            <Link to="/terms" className="inline-block py-1.5">Terms of Service</Link>
           </p>
+          <p className="text-xs text-cream/50">© {year} {SITE_SHORT_NAME}. All rights reserved.</p>
         </div>
       </div>
 

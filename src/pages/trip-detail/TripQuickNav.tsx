@@ -55,7 +55,7 @@ export default function TripQuickNav({
   hasPackages = false,
 }: TripQuickNavProps) {
   return (
-    <div className={`sticky ${STICKY_FILTER_TOP_CLASS} z-30 bg-white/95 backdrop-blur-md border-b border-background-warm px-3 sm:px-6 lg:px-8`}>
+    <div className={`sticky ${STICKY_FILTER_TOP_CLASS} max-lg:!top-0 max-lg:pt-[env(safe-area-inset-top)] z-30 bg-white/95 backdrop-blur-md border-b border-background-warm px-3 sm:px-6 lg:px-8`}>
       <div className="max-w-[1344px] mx-auto flex items-center gap-1 sm:gap-2">
         <nav ref={navBarRef} aria-label="Jump to section" className="flex-1 min-w-0 flex gap-1 overflow-x-auto no-scrollbar py-2.5 sm:py-3">
           {(trip.highlight_cards?.length ?? 0) > 0 && (
@@ -93,7 +93,7 @@ export default function TripQuickNav({
             onClick={() => navigator.share?.({ title: trip.title, url: window.location.href })}
             aria-label="Share this trip"
             title="Share this trip"
-            className="h-8 w-8 sm:h-9 sm:w-9 flex items-center justify-center rounded-full text-dark-muted hover:text-primary hover:bg-background-warm transition-colors"
+            className="h-11 w-11 sm:h-9 sm:w-9 flex items-center justify-center rounded-full text-dark-muted hover:text-primary hover:bg-background-warm transition-colors"
           >
             <Share2 size={15} className="sm:hidden" />
             <Share2 size={16} className="hidden sm:block" />

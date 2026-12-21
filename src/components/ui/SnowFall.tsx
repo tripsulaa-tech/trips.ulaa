@@ -18,7 +18,7 @@ export default function SnowFall() {
     if (!SNOW_ON) return;
     const canvas = ref.current;
     if (!canvas) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 1023px)').matches) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 

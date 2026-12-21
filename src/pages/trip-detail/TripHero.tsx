@@ -171,7 +171,7 @@ export default function TripHero({
           cover_image is used instead, sized to aspect-[9/8] (the ratio the
           Cover Image Editor's crop is framed at) and anchored to the top,
           with bg-dark filling the rest. */}
-      <div className="sm:hidden relative mt-20 mb-3 min-h-[max(440px,calc(100svh-10.6rem))] flex flex-col overflow-hidden bg-dark">
+      <div className="sm:hidden relative mb-3 min-h-[max(440px,calc(100svh-10.6rem))] flex flex-col overflow-hidden bg-dark">
         <img
           src={trip.hero_mobile_image || trip.cover_image || PLACEHOLDER_IMAGE}
           alt={trip.title}
@@ -183,12 +183,20 @@ export default function TripHero({
           style={trip.hero_mobile_image ? undefined : getCoverImageStyle(trip.cover_image_crop)}
         />
         <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_0%,transparent_55%,var(--color-dark)_78%)]" />
+        {/* App-style back button floating over the photo (the header is hidden on phones). */}
+        <Link
+          to="/trips"
+          aria-label="Back to all trips"
+          onClick={() => sessionStorage.setItem('ulaa:restoreScroll:/trips', '1')}
+          className="absolute left-3 top-[calc(env(safe-area-inset-top)+0.75rem)] z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/45 text-white"
+        >
+          <ArrowLeft size={22} />
+        </Link>
         <div className="relative w-full flex-1 flex flex-col justify-end px-4 pt-32 pb-8">
           <motion.div className="flex flex-col" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
-            {backLink}
             {heading}
             {destination}
-            <div className="mb-5">{ctas}</div>
+            <div className="mb-5 [body:has([data-sticky-booking-bar])_&]:hidden">{ctas}</div>
             <div className="mb-4">{facts(false)}</div>
           </motion.div>
         </div>
@@ -199,7 +207,7 @@ export default function TripHero({
           the cover photo fills the card and the title, description, buttons and
           trip facts all sit INSIDE it, over a dark fade from the bottom. The card
           grows only if the content (e.g. an expanded description) needs more room. */}
-      <div className="hidden sm:flex relative mt-20 mb-5 overflow-hidden bg-dark min-h-[max(520px,calc(100svh-5.4rem))]">
+      <div className="hidden sm:flex relative lg:mt-20 mb-5 overflow-hidden bg-dark min-h-[max(520px,calc(100svh-5.4rem))]">
         <img
           src={trip.cover_image || PLACEHOLDER_IMAGE}
           alt={trip.title}

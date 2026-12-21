@@ -154,7 +154,7 @@ export default function PdfDownloadMenu({ trip, variant, className = '' }: PdfDo
           title="Get itinerary PDF"
           aria-haspopup={canShare ? 'menu' : undefined}
           aria-expanded={canShare ? open : undefined}
-          className={`h-8 w-8 sm:h-9 sm:w-9 flex items-center justify-center rounded-full text-dark-muted hover:text-primary hover:bg-background-warm transition-colors disabled:opacity-50 ${className}`}
+          className={`h-11 w-11 sm:h-9 sm:w-9 flex items-center justify-center rounded-full text-dark-muted hover:text-primary hover:bg-background-warm transition-colors disabled:opacity-50 ${className}`}
         >
           {loading ? <Loader2 size={16} className="animate-spin" /> : <><FileDown size={15} className="sm:hidden" /><FileDown size={16} className="hidden sm:block" /></>}
         </button>
