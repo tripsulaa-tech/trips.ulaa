@@ -869,7 +869,7 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
                 role="dialog"
                 aria-modal="true"
                 aria-label="Admin navigation menu"
-                className="absolute inset-y-0 right-0 flex w-[88%] max-w-sm flex-col bg-white shadow-warm-lg"
+                className="absolute inset-y-0 right-0 flex w-[72%] min-w-[16rem] max-w-[17rem] flex-col bg-white shadow-warm-lg"
                 style={{ touchAction: 'pan-y' }}
                 initial={{ x: '100%' }}
                 animate={{ x: 0 }}

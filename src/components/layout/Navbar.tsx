@@ -256,7 +256,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
                 onClick={() => setIsOpen(false)}
               />
               <motion.div
-                className="absolute inset-y-0 right-0 flex w-[84%] max-w-sm flex-col bg-white shadow-warm-lg"
+                className="absolute inset-y-0 right-0 flex w-[68%] max-w-[18rem] flex-col bg-white shadow-warm-lg"
                 initial={{ x: '100%' }}
                 animate={{ x: 0 }}
                 exit={{ x: '100%' }}
