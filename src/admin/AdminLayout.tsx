@@ -276,7 +276,7 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
   // Live "waiting for action" numbers (shared with the sales bottom bar and the menu button).
   const badges = useNavBadges();
   const badgeFor = (label: string): number =>
-    (label === 'Enquiries' ? badges.enquiries : label === 'Waitlist' ? badges.waitlist : label === 'Referral Payouts' ? badges.referrals : label === 'Change Requests' ? badges.changes : 0) ?? 0;
+    (label === 'Enquiries' ? badges.enquiries : label === 'Waitlist' ? badges.waitlist : label === 'Referral Payouts' ? badges.referrals : label === 'Change Requests' ? badges.changes : label === 'Accounts' ? badges.accounts : 0) ?? 0;
   // The mobile drawer (no collapse toggle) gets larger, touch-friendly sizing;
   // the desktop sidebar stays compact so every tab fits.
   const roomy = !onToggleCollapse;
@@ -829,7 +829,7 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
   const navBadges = useNavBadges();
   const menuNeedsAttention = role === 'sales'
     ? (navBadges.waitlist ?? 0) > 0
-    : (navBadges.enquiries ?? 0) + (navBadges.waitlist ?? 0) + (navBadges.referrals ?? 0) + (navBadges.changes ?? 0) > 0;
+    : (navBadges.enquiries ?? 0) + (navBadges.waitlist ?? 0) + (navBadges.referrals ?? 0) + (navBadges.changes ?? 0) + (navBadges.accounts ?? 0) > 0;
   const initial = salesName?.charAt(0).toUpperCase() ?? (role === 'sales' ? 'S' : 'A');
 
   return (

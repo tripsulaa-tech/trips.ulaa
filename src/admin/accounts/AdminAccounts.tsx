@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckCircle, MagnifyingGlass, PaperPlaneTilt, UserCircle, UserPlus, UsersThree, WarningCircle } from '@phosphor-icons/react';
 import AdminLayout from '../AdminLayout';
+import { markAccountsSeen } from '../useNavBadges';
 import SendTripsModal from './SendTripsModal';
 import { KpiCards, KpiCarousel } from '../../components/ui/KpiCards';
 import LoadErrorState from '../../components/ui/LoadErrorState';
@@ -64,6 +65,7 @@ export default function AdminAccounts() {
     fetchCustomerAccounts().then(setRows).catch(() => { setFailed(true); toast.error("Couldn't load customer accounts."); });
   }, [toast]);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => { if (rows) markAccountsSeen(rows); }, [rows]);
 
   const stats = useMemo(() => {
     const all = rows ?? [];

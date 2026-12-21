@@ -26,7 +26,7 @@ const ADMIN_ITEMS: Item[] = [
   { id: 'enquiries', label: 'Enquiries', to: '/admin/enquiries', Icon: ChatCircle, badge: 'enquiries', what: 'pending' },
   { id: 'finance', label: 'Trip Finance', to: '/admin/trip-finance', Icon: Coins, what: '' },
   // Opens the sidebar drawer. Carries what is waiting inside it that is not on the bar: seats to offer on the
-  // waitlist, referral claims waiting for a decision and customer change requests.
+  // waitlist, referral claims waiting for a decision, customer change requests and new accounts.
   { id: 'menu', label: 'Menu', Icon: List, badge: 'menu', what: 'waiting' },
 ];
 
@@ -76,7 +76,7 @@ export default function SalesBottomNav({ guardNavigate, role = 'sales', onMenu }
           </linearGradient>
         </defs>
       </svg>
-      <div className={`relative mx-auto flex h-16 w-full max-w-md items-center rounded-full border border-background-warm bg-white p-1.5 shadow-[0_8px_30px_rgba(61,32,16,0.18)] ${hidden ? 'pointer-events-none' : 'pointer-events-auto'}`}>
+      <div className={`relative mx-auto flex h-[52px] w-full max-w-md items-center rounded-full border border-background-warm bg-white p-1.5 shadow-[0_8px_30px_rgba(61,32,16,0.18)] ${hidden ? 'pointer-events-none' : 'pointer-events-auto'}`}>
         {/* One highlight for the whole bar; it only slides along X, so tab changes glide strictly left/right. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-1.5">
           <motion.div
@@ -95,7 +95,7 @@ export default function SalesBottomNav({ guardNavigate, role = 'sales', onMenu }
         </div>
         {ITEMS.map(({ id, label, to, Icon, badge, what, tone }, index) => {
           const active = index === activeIndex;
-          const count = (badge === 'menu' ? (badges.waitlist ?? 0) + (badges.referrals ?? 0) + (badges.changes ?? 0) : badge ? badges[badge] : 0) ?? 0;
+          const count = (badge === 'menu' ? (badges.waitlist ?? 0) + (badges.referrals ?? 0) + (badges.changes ?? 0) + (badges.accounts ?? 0) : badge ? badges[badge] : 0) ?? 0;
           const cls = 'relative z-10 flex h-full flex-1 items-center justify-center rounded-full outline-none transition-transform duration-200 focus-visible:ring-2 focus-visible:ring-primary active:scale-90';
           const inner = (
             <div className="relative flex h-9 w-9 items-center justify-center">

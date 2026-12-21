@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getAllUpcomingTripsAdmin, getWaitlistEntries } from '../services/api';
-import { fetchChangeRequests } from '../services/api/adminAccounts';
+import { fetchChangeRequests, fetchCustomerAccounts, type CustomerAccount } from '../services/api/adminAccounts';
 import { supabase } from '../services/supabase';
 import { getSessionRole } from '../context/permissions';
 import { useLiveRefresh } from '../hooks/useLiveRefresh';
@@ -16,10 +16,11 @@ import { loadSalesEnquiries, salesQueues, waitlistTasks, localDay } from './sale
  *   waitlist   both         Seats ready to offer, or offers expiring within 24 hours
 
  *   changes    admin        Customer change requests (name, phone ...) still open, one per booking
+ *   accounts   admin        New customer sign-ins not yet seen on the Accounts page
  *   referrals  admin        Referral claims waiting for a decision
  *              sales        Credits ready to be paid to this salesperson
  */
-export type NavBadges = Partial<Record<'desk' | 'enquiries' | 'waitlist' | 'referrals' | 'changes', number>>;
+export type NavBadges = Partial<Record<'desk' | 'enquiries' | 'waitlist' | 'referrals' | 'changes' | 'accounts', number>>;
 
 // Every admin page renders its own sidebar and bottom bar, so they are rebuilt on each page change.
 // The numbers therefore live here, outside React, and each new copy starts from the last known
@@ -30,16 +31,45 @@ let cachedAt = 0;
 let inflight: Promise<void> | null = null;
 const listeners = new Set<(b: NavBadges) => void>();
 
+// When the Accounts page was last looked at on this device: the newest account it showed.
+const ACCOUNTS_SEEN_KEY = 'admin-accounts-seen-at';
+// Nothing saved yet (first visit on this device): count the last 7 days as new.
+const FIRST_VISIT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+function accountsSeenAt(): number {
+  try {
+    const n = Number(window.localStorage.getItem(ACCOUNTS_SEEN_KEY));
+    if (n > 0) return n;
+  } catch {
+    // Storage unavailable: fall back to the first-visit window.
+  }
+  return Date.now() - FIRST_VISIT_WINDOW_MS;
+}
+
+/** Called by the Accounts page once its list is on screen: clears the badge. */
+export function markAccountsSeen(rows: CustomerAccount[]) {
+  if (rows.length === 0) return;
+  const newest = Math.max(...rows.map(r => Date.parse(r.created_at)));
+  try {
+    window.localStorage.setItem(ACCOUNTS_SEEN_KEY, String(newest));
+  } catch {
+    return; // Cannot remember it, so leave the badge as it is.
+  }
+  cache = { ...cache, accounts: 0 };
+  listeners.forEach(l => l(cache));
+}
+
 const live = (e: Enquiry) =>
   !e.deleted_at && !e.cancelled_at && !e.is_no_show && e.journey_stage !== 'not_interested' && e.journey_stage !== 'completed';
 
 async function compute(role: 'admin' | 'sales'): Promise<NavBadges> {
-  const [enq, trips, wait, hub, changes] = await Promise.allSettled([
+  const [enq, trips, wait, hub, changes, accounts] = await Promise.allSettled([
     loadSalesEnquiries(),
     getAllUpcomingTripsAdmin(),
     getWaitlistEntries(),
     supabase.rpc('sales_hub'),
     role === 'admin' ? fetchChangeRequests('open') : Promise.resolve([]),
+    role === 'admin' ? fetchCustomerAccounts() : Promise.resolve([]),
   ]);
   const next: NavBadges = {};
   const enquiries = enq.status === 'fulfilled' ? enq.value : null;
@@ -77,6 +107,10 @@ async function compute(role: 'admin' | 'sales'): Promise<NavBadges> {
   if (role === 'admin' && changes.status === 'fulfilled') {
     // One task per booking (or per customer, for requests with no booking), not one per edited field.
     next.changes = new Set(changes.value.map(r => r.enquiry_id ?? r.customer_email ?? r.id)).size;
+  }
+  if (role === 'admin' && accounts.status === 'fulfilled') {
+    const seenAt = accountsSeenAt();
+    next.accounts = accounts.value.filter(a => Date.parse(a.created_at) > seenAt).length;
   }
   return next;
 }
