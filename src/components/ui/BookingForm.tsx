@@ -38,6 +38,8 @@ import { useSavedFriends } from '../../hooks/useSavedFriends';
 import { groupFriendsNote } from '../../utils/groupFriends';
 import { hasPackages, packageOptionIds, seatPackageAssignments, noPackageBase, type PackageBase } from '../../utils/tripOptions';
 import KeyboardNavSuggestionDropdown from './KeyboardNavSuggestionDropdown';
+import ReferralInput from './ReferralInput';
+import { getReferral } from '../../utils/referral';
 import { handleSuggestionKeyDown } from './suggestionKeyNav';
 import { CONTACT_PHONE_DISPLAY } from '../../constants/site';
 import { formatDate } from '../../utils/utils-index';
@@ -168,7 +170,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
     message: `${uid}-message`,
   };
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-  const [referral, setReferral] = useState(() => new URLSearchParams(window.location.search).get('ref')?.trim().toUpperCase() ?? '');
+  const [referral, setReferral] = useState(getReferral);
   const [errorMsg, setErrorMsg] = useState('');
   const [termsOpen, setTermsOpen] = useState(false);
   // Best-effort bot mitigation (honeypot field + minimum fill time) — see
@@ -730,9 +732,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
         <label htmlFor="booking-referral" className={extraLabelClass}>
           Referral code <span className="text-xs font-normal normal-case tracking-normal text-dark-muted/75">Optional</span>
         </label>
-        <input id="booking-referral" className={inputClass} value={referral}
-          maxLength={24} autoComplete="off" placeholder="Referral code, if any"
-          onChange={e => setReferral(e.target.value.toUpperCase())} />
+        <ReferralInput id="booking-referral" className={inputClass} value={referral} onChange={setReferral} />
       </div>
       <div>
         <label htmlFor={ids.message} className={extraLabelClass}>Message <span className="text-xs font-normal normal-case tracking-normal text-dark-muted/75">Optional</span></label>

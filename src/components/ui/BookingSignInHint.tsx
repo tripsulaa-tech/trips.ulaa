@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import GoogleMark from './GoogleMark';
 import { useCustomerAuth } from '../../context/useCustomerAuth';
+import { currentPlace } from '../../context/signInNext';
 import { CUSTOMER_GOOGLE_LOGIN_ENABLED, CUSTOMER_LOGIN_ENABLED } from '../../constants/features';
 import { keepTypedDetails } from '../../utils/signInDraft';
 import type { RebookPerson } from '../../utils/rebookPrefill';
@@ -17,8 +18,10 @@ export default function BookingSignInHint({ getTyped }: { getTyped: () => Rebook
     setBusy(true);
     setError('');
     keepTypedDetails(getTyped());
-    // Come back to this trip with the booking form open.
-    const result = await signInWithGoogle(`${window.location.pathname}?book=1`);
+    // Come back to this trip with the booking form open, keeping the rest of the address.
+    const back = new URL(window.location.href);
+    back.searchParams.set('book', '1');
+    const result = await signInWithGoogle(currentPlace(back));
     if (!result.ok) { setBusy(false); setError(result.message); }
   };
 

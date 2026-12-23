@@ -8,6 +8,7 @@ import BottomSheet from './BottomSheet';
 import Button from './Button';
 import { useIsPhone } from '../../hooks/useIsPhone';
 import { useCustomerAuth } from '../../context/useCustomerAuth';
+import { currentPlace, signInPath } from '../../context/signInNext';
 import { CUSTOMER_GOOGLE_LOGIN_ENABLED } from '../../constants/features';
 import { ACCOUNT_NAV_ID, BOTTOM_NAV_ITEMS } from '../../constants/bottomNav';
 
@@ -68,10 +69,10 @@ export default function AccountGuide({ open, onClose, signedIn = false }: Props)
 
   async function google() {
     if (busy) return;
-    if (!CUSTOMER_GOOGLE_LOGIN_ENABLED) { close(); navigate('/sign-in?next=/me'); return; }
+    if (!CUSTOMER_GOOGLE_LOGIN_ENABLED) { close(); navigate(signInPath(window.location)); return; }
     setBusy(true);
     setErr(null);
-    const r = await signInWithGoogle('/me');
+    const r = await signInWithGoogle(currentPlace());
     if (!r.ok) { setBusy(false); setErr(r.message); }
   }
 

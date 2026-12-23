@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { UserCircle, X } from '@phosphor-icons/react';
 import Button from './Button';
 import { useCustomerAuth } from '../../context/useCustomerAuth';
+import { currentPlace, signInPath } from '../../context/signInNext';
 import { CUSTOMER_GOOGLE_LOGIN_ENABLED } from '../../constants/features';
 
 function GoogleMark() {
@@ -39,10 +40,10 @@ export default function SignInPrompt({ open, onClose }: { open: boolean; onClose
 
   async function signIn() {
     if (busy) return;
-    if (!CUSTOMER_GOOGLE_LOGIN_ENABLED) { onClose(); navigate('/sign-in?next=/me'); return; }
+    if (!CUSTOMER_GOOGLE_LOGIN_ENABLED) { onClose(); navigate(signInPath(window.location)); return; }
     setBusy(true);
     setErr(null);
-    const r = await signInWithGoogle('/me');
+    const r = await signInWithGoogle(currentPlace());
     if (!r.ok) { setBusy(false); setErr(r.message); }
   }
 

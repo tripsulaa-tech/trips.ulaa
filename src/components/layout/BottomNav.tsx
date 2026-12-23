@@ -4,6 +4,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import NavSnow from '../ui/NavSnow';
 import { ACCOUNT_NAV_ID, BOTTOM_NAV_ITEMS } from '../../constants/bottomNav';
 import { useCustomerAuth } from '../../context/useCustomerAuth';
+import { signInPath } from '../../context/signInNext';
 import { useAccountUpdates } from '../../hooks/useAccountUpdates';
 import { googlePhoto, loadAvatar, useAvatarUrl } from '../../hooks/useAvatar';
 
@@ -59,7 +60,7 @@ export default function BottomNav() {
   // The Account tab points at the sign-in page while signed out and at the account once signed in.
   const navItems = BOTTOM_NAV_ITEMS.map(item =>
     item.id === ACCOUNT_NAV_ID
-      ? { ...item, label: customer ? 'Account' : 'Sign in', to: customer ? '/me' : '/sign-in' }
+      ? { ...item, label: customer ? 'Account' : 'Sign in', to: customer ? '/me' : signInPath(location) }
       : item,
   );
 

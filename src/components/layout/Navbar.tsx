@@ -1,6 +1,7 @@
 import { useEffect, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { signInPath } from '../../context/signInNext';
 import { motion, AnimatePresence, useDragControls } from 'framer-motion';
 import {
   List as Menu,
@@ -218,7 +219,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
 
           <div className="hidden lg:flex items-center gap-4">
             {CUSTOMER_LOGIN_ENABLED && (
-              <Link to={customer ? '/me' : '/sign-in'} className={`text-sm font-button font-semibold transition-colors ${dark ? 'text-white/90 hover:text-white' : 'text-dark hover:text-primary'}`}>
+              <Link to={customer ? '/me' : signInPath(location)} className={`text-sm font-button font-semibold transition-colors ${dark ? 'text-white/90 hover:text-white' : 'text-dark hover:text-primary'}`}>
                 {customer ? 'My account' : 'Sign in'}
                 {customer && updates > 0 && <span aria-label={`${updates} new update${updates === 1 ? '' : 's'}`} className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-none text-white">{updates > 9 ? '9+' : updates}</span>}
               </Link>
@@ -296,7 +297,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
                   ))}
                   {CUSTOMER_LOGIN_ENABLED && (
                     <NavLink
-                      to={customer ? '/me' : '/sign-in'}
+                      to={customer ? '/me' : signInPath(location)}
                       className={({ isActive }) => `
                         block px-4 py-3.5 min-h-[44px] flex items-center rounded-lg font-body font-medium text-base transition-colors
                         ${isActive ? 'text-primary bg-background-warm' : 'text-dark hover:bg-background-warm hover:text-primary'}
