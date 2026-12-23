@@ -28,6 +28,11 @@ function loadScript(): Promise<void> {
   return loading;
 }
 
+/** Downloads the CAPTCHA script ahead of time, so submitting doesn't wait for it. */
+export function preloadCaptcha(): void {
+  if (SITE_KEY) loadScript().catch(() => { /* tried again on submit */ });
+}
+
 /** A fresh single-use token, or `undefined` when CAPTCHA is off or could not run. */
 export async function getCaptchaToken(): Promise<string | undefined> {
   if (!SITE_KEY) return undefined;

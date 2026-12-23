@@ -43,6 +43,7 @@ import { getReferral } from '../../utils/referral';
 import { handleSuggestionKeyDown } from './suggestionKeyNav';
 import { CONTACT_PHONE_DISPLAY } from '../../constants/site';
 import { formatDate } from '../../utils/utils-index';
+import { preloadCaptcha } from '../../utils/captcha';
 
 // How many rows to show at once in the City / Email-domain suggestion
 // dropdowns — enough to be useful without the list itself needing to
@@ -399,6 +400,8 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
   // backstop behind the earlier live re-check), fall back to a waitlist
   // signup instead of failing outright. When it doesn't fit live to begin
   // with, skip straight to the waitlist.
+  useEffect(() => { preloadCaptcha(); }, []);
+
   const submitWithWaitlistFallback = async (
     fitsLive: boolean,
     primarySubmit: () => Promise<void>,
