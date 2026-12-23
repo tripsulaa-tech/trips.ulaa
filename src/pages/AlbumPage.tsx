@@ -231,7 +231,7 @@ export default function AlbumPage() {
           to a bottom-weighted scrim (title legibility) plus a light top
           scrim so the sticky navbar doesn't float over a bright sky.
          --------------------------------------------------------------- */}
-      <section className="relative lg:mt-20 h-[60vh] min-h-[440px] md:h-[70vh] md:min-h-[560px] lg:h-[calc(100svh-5.4rem)] lg:min-h-[640px] overflow-hidden">
+      <section className="relative lg:mt-16 h-[60vh] min-h-[440px] md:h-[70vh] md:min-h-[560px] lg:h-[calc(100svh-4.4rem)] lg:min-h-[640px] overflow-hidden">
         <img
           src={album.cover_image || PLACEHOLDER_IMAGE}
           alt={album.title}

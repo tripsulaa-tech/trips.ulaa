@@ -197,7 +197,7 @@ export default function AboutPage() {
       {/* ══════════════════════════════════════════════════════════════
           1. HERO BANNER — identical layout to home HeroSection
       ══════════════════════════════════════════════════════════════ */}
-<div className="pt-20">
+<div className="pt-16">
       <section
         ref={heroContainerRef}
         className="relative isolate transform-gpu overflow-hidden min-h-[60vh] sm:min-h-[82vh] lg:min-h-[85vh]"

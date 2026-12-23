@@ -95,7 +95,7 @@ export default function Layout({ children, darkHeader = false, hideFooterOnMobil
       </motion.main>
       <div className={hideFooterOnMobile ? 'hidden lg:block' : undefined}><Footer /></div>
       {(pull > 0 || refreshing) && (
-        <div className="pointer-events-none fixed inset-x-0 top-20 z-30 flex justify-center" style={{ transform: `translateY(${pull * 0.6}px)` }} role="status" aria-label={refreshing ? 'Refreshing' : 'Pull to refresh'}>
+        <div className="pointer-events-none fixed inset-x-0 top-16 z-30 flex justify-center" style={{ transform: `translateY(${pull * 0.6}px)` }} role="status" aria-label={refreshing ? 'Refreshing' : 'Pull to refresh'}>
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-primary shadow-warm-lg">
             {refreshing
               ? <CircleNotch size={20} weight="bold" className="animate-spin" aria-hidden="true" />

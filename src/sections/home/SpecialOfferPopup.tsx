@@ -38,7 +38,7 @@ export default function SpecialOfferPopup() {
     // Let visitors finish exploring the landscape before an offer appears.
     const observer = new IntersectionObserver(([entry]) => {
       setPastHero(entry.boundingClientRect.bottom <= 80);
-    }, { rootMargin: '-80px 0px 0px 0px' });
+    }, { rootMargin: '-64px 0px 0px 0px' });
     observer.observe(hero);
     return () => observer.disconnect();
   }, []);

@@ -72,7 +72,7 @@ export default function HeroSection() {
     document.addEventListener('visibilitychange', updateVisibility);
     const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(
       entries => setInView(entries[0].isIntersecting),
-      { rootMargin: '-80px 0px 0px 0px' },
+      { rootMargin: '-64px 0px 0px 0px' },
     );
     if (sectionRef.current) observer?.observe(sectionRef.current);
     return () => {

@@ -229,7 +229,7 @@ export default function MyAccountPage() {
   return (
     <Layout darkHeader hideFooterOnMobile hideHeaderOnMobile>
       {(pull > 0 || refreshing) && (
-        <div className="pointer-events-none fixed inset-x-0 top-20 z-30 flex justify-center" style={{ transform: `translateY(${pull * 0.6}px)` }} role="status" aria-label={refreshing ? 'Refreshing' : 'Pull to refresh'}>
+        <div className="pointer-events-none fixed inset-x-0 top-16 z-30 flex justify-center" style={{ transform: `translateY(${pull * 0.6}px)` }} role="status" aria-label={refreshing ? 'Refreshing' : 'Pull to refresh'}>
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-primary shadow-warm-lg">
             {refreshing
               ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />

@@ -27,7 +27,7 @@ const GLIDE = { duration: 0.45, ease: [0.4, 0, 0.2, 1] as const };
 // Three lines of the description (text-sm with relaxed line height).
 const CLOSED_TEXT_HEIGHT = '4.265625rem';
 // Space left above the day label for the sticky header and section tabs.
-const LABEL_OFFSET = 144;
+const LABEL_OFFSET = 128;
 
 export default function TripItinerarySection({
   itinerary,

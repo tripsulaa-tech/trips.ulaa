@@ -24,7 +24,7 @@ export default function FloatingWhatsApp() {
     // the usable viewport beneath the fixed 80px header.
     const observer = new IntersectionObserver(([entry]) => {
       setHeroVisible(entry.isIntersecting);
-    }, { rootMargin: '-80px 0px 0px 0px' });
+    }, { rootMargin: '-64px 0px 0px 0px' });
     observer.observe(hero);
     return () => observer.disconnect();
   }, [pathname]);

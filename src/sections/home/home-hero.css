@@ -1,4 +1,4 @@
-.ulaa-hero-frame { padding-top: 5rem; }
+.ulaa-hero-frame { padding-top: 4rem; }
 .ulaa-home-hero {
   touch-action: pan-y; /* vertical scroll stays native; horizontal swipe changes video */
   position: relative;

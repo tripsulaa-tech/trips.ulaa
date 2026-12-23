@@ -163,7 +163,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
         />
       </div>
       <nav className="relative max-w-[1344px] mx-auto">
-        <div className="flex items-center justify-between h-20 py-2">
+        <div className="flex items-center justify-between h-16 py-2">
           <Link to="/" onClick={handleLogoClick} className="flex items-center gap-3 group">
             {/* Both logos sit in the same grid cell with identical sizing, so
                 they overlap pixel-for-pixel and only the colours crossfade
@@ -173,7 +173,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
               <img
                 src={HEADER_LOGO_SRC}
                 alt="Ulaa Logo"
-                className={`col-start-1 row-start-1 block h-14 sm:h-16 w-auto transition-opacity duration-300 ${
+                className={`col-start-1 row-start-1 block h-12 w-auto transition-opacity duration-300 ${
                   dark ? 'opacity-0' : 'opacity-100'
                 }`}
               />
@@ -181,7 +181,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
                 src={LIGHT_LOGO}
                 alt=""
                 aria-hidden="true"
-                className={`col-start-1 row-start-1 block h-14 sm:h-16 w-auto transition-opacity duration-300 ${
+                className={`col-start-1 row-start-1 block h-12 w-auto transition-opacity duration-300 ${
                   dark ? 'opacity-100' : 'opacity-0'
                 }`}
               />
