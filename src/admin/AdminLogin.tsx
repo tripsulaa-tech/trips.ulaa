@@ -1,9 +1,11 @@
 import { getCaptchaToken } from '../utils/captcha';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/useAuth';
 import { supabase } from '../services/supabase';
 import { passwordResetRedirectUrl } from '../context/passwordReset';
+import { clearGoogleError, peekGoogleError, signInWithGoogle } from '../context/staffGoogle';
+import GoogleMark from '../components/ui/GoogleMark';
 import { greeting, rememberedName } from '../utils/rememberedNames';
 import { useBranding, brandingImgFallback } from '../hooks/useBranding';
 import Button from '../components/ui/Button';
@@ -39,7 +41,17 @@ export default function AdminLogin({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  // Starts with the reason if a Google sign-in just failed.
+  const [error, setError] = useState(peekGoogleError);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  useEffect(() => {
+    clearGoogleError();
+    // Coming back from Google with the Back button can restore the page as it
+    // was, with the button still spinning.
+    const reset = () => setGoogleLoading(false);
+    window.addEventListener('pageshow', reset);
+    return () => window.removeEventListener('pageshow', reset);
+  }, []);
   // "Forgot password?" turns the same card into an email-only form.
   const [mode, setMode] = useState<'signin' | 'forgot'>('signin');
   const [resetSent, setResetSent] = useState(false);
@@ -102,6 +114,18 @@ export default function AdminLogin({
       }
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleGoogle = async () => {
+    try {
+      setGoogleLoading(true);
+      setError('');
+      await signInWithGoogle();
+    } catch (err) {
+      console.error(err);
+      setError("Couldn't start Google sign-in. Please try again.");
+      setGoogleLoading(false);
     }
   };
 
@@ -219,6 +243,22 @@ export default function AdminLogin({
               </button>
             </p>
           </form>
+
+          {mode === 'signin' && (
+            <>
+              <div className="flex items-center gap-3 my-5" aria-hidden="true">
+                <span className="h-px flex-1 bg-background-warm" />
+                <span className="text-xs text-dark-muted">or</span>
+                <span className="h-px flex-1 bg-background-warm" />
+              </div>
+              <Button type="button" variant="outline" size="lg" fullWidth loading={googleLoading} onClick={() => void handleGoogle()}>
+                <span className="inline-flex items-center justify-center gap-2">
+                  <GoogleMark />
+                  Continue with Google
+                </span>
+              </Button>
+            </>
+          )}
         </div>
         )}
       </motion.div>

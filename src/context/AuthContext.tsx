@@ -8,12 +8,13 @@ import { dropLeftoverPushSubscription, removePushSubscriptionOnSignOut } from '.
 import { rememberName } from '../utils/rememberedNames';
 import { setSessionRole } from './permissions';
 import './passwordReset';
+import { endGoogleSignIn, isGoogleSignInPending, rejectGoogleSignIn } from './staffGoogle';
 import type { AdminRole } from './permissions';
 
 // `user` means "a signed-in ADMIN (or sales login) who has completed two-factor
 // (AAL2)", not just "someone with a Supabase session". Getting there takes three
 // server confirmed steps:
-//   1. the password is valid                               (Supabase Auth)
+//   1. the password or Google account is valid             (Supabase Auth)
 //   2. the account is on the admin allowlist, with a role  (admin_role)
 //   3. a TOTP code was verified for this session (AAL2)    (Supabase MFA)
 //      (admins only: a sales login stops after step 2.)
@@ -51,6 +52,18 @@ async function fetchSalesStatus(): Promise<'active' | 'pending' | 'disabled' | n
   const { data, error } = await supabase.rpc('my_sales_status');
   if (!error) return data === 'active' || data === 'pending' ? data : 'disabled';
   return error.code === 'PGRST202' ? 'active' : null;
+}
+
+// Signed in, but not (or no longer) a staff login: drop the session. After a
+// Google attempt, say why, and end only this browser's session (the same Google
+// account may be a customer who is signed in elsewhere).
+function dropNonStaffSession() {
+  if (isGoogleSignInPending()) {
+    rejectGoogleSignIn();
+    void supabase.auth.signOut({ scope: 'local' });
+  } else {
+    void supabase.auth.signOut();
+  }
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -93,7 +106,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // Definitely not an admin: drop the session.
         allowlistedId.current = null;
         knownRole.current = null;
-        void supabase.auth.signOut();
+        dropNonStaffSession();
         finish(null, null);
         return;
       }
@@ -105,7 +118,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       knownRole.current = found;
     }
 
-    // Sales logins sign in with email + password only: no authenticator step.
+    // Sales logins need no authenticator step, with either sign-in method.
     // (The database applies the same rule, see add_sales_role.sql.)
     if (knownRole.current === 'sales') {
       const status = await fetchSalesStatus();
@@ -113,7 +126,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (status === 'disabled') {
         allowlistedId.current = null;
         knownRole.current = null;
-        void supabase.auth.signOut();
+        dropNonStaffSession();
         finish(null, null);
       } else if (status === 'pending') {
         finish(null, { kind: 'onboard' });
@@ -160,7 +173,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [resolve]);
 
+  // A Google sign-in that reached a staff login is finished: remember the name
+  // for the greeting, as the password form does.
+  useEffect(() => {
+    if (!(user || mfa) || !isGoogleSignInPending()) return;
+    endGoogleSignIn();
+    void supabase.auth.getUser().then(({ data }) => {
+      if (data.user?.email) rememberName(data.user.email, data.user.user_metadata?.display_name);
+    });
+  }, [user, mfa]);
+
   const signIn = async (email: string, password: string) => {
+    endGoogleSignIn();
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
