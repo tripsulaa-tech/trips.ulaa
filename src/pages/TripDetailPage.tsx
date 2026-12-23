@@ -651,6 +651,7 @@ export default function TripDetailPage() {
             strikeThroughPrice={strikeThroughPrice}
             isAlmostFull={isAlmostFull}
             remaining={remaining}
+            booking={bookingOpen || (!isPreview && searchParams.get('book') === '1')}
             onBook={openBooking}
           />
 

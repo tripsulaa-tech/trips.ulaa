@@ -11,6 +11,14 @@ import SpecialOfferPopupCard from '../../sections/home/SpecialOfferPopupCard';
 // this is just a flat delay rather than a parallel fetch+timer.
 const REVEAL_DELAY_MS = 1800;
 
+const handledKey = (tripId: string) => `ulaa:trip-offer-handled:v1:${tripId}`;
+function wasHandled(tripId: string) {
+  try { return sessionStorage.getItem(handledKey(tripId)) === '1'; } catch { return false; }
+}
+function rememberHandled(tripId: string) {
+  try { sessionStorage.setItem(handledKey(tripId), '1'); } catch { /* Storage may be disabled. */ }
+}
+
 interface TripSpecialOfferPopupProps {
   trip: UpcomingTrip;
   isSpecialOffer: boolean;
@@ -18,6 +26,8 @@ interface TripSpecialOfferPopupProps {
   strikeThroughPrice: number | null | undefined;
   isAlmostFull: boolean;
   remaining: number;
+  /** True while the booking form is open, or about to open from a "?book=1" address. */
+  booking: boolean;
   /** Opens the booking modal already on this page — never navigates. */
   onBook: () => void;
 }
@@ -29,10 +39,10 @@ interface TripSpecialOfferPopupProps {
  * the offer is for, the CTA jumps straight to booking instead of
  * re-navigating to the page they're already on.
  *
- * Dismissing it (X, "Maybe later", or the backdrop) only closes it for this
- * trip during this visit — the reveal/dismissal state resets if the
- * visitor navigates to a *different* trip's detail page, since TripDetailPage
- * doesn't remount on a slug change alone.
+ * It stays away for this trip for the rest of the tab's session once it has been
+ * dismissed (X, "Maybe later", backdrop) or the booking form has been opened by
+ * any button. That is kept in sessionStorage because Google sign-in reloads the
+ * page and would otherwise bring the popup back over the booking form.
  */
 export default function TripSpecialOfferPopup({
   trip,
@@ -41,11 +51,12 @@ export default function TripSpecialOfferPopup({
   strikeThroughPrice,
   isAlmostFull,
   remaining,
+  booking,
   onBook,
 }: TripSpecialOfferPopupProps) {
   const [popupTripId, setPopupTripId] = useState(trip.id);
   const [delayElapsed, setDelayElapsed] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
+  const [dismissed, setDismissed] = useState(() => wasHandled(trip.id));
 
   // Reset the reveal/dismissal state when the visitor lands on a different
   // trip's detail page — TripDetailPage doesn't remount on a slug change
@@ -56,8 +67,14 @@ export default function TripSpecialOfferPopup({
   if (trip.id !== popupTripId) {
     setPopupTripId(trip.id);
     setDelayElapsed(false);
-    setDismissed(false);
+    setDismissed(wasHandled(trip.id));
   }
+
+  // Someone who has reached the booking form no longer needs the offer pushed at them.
+  if (booking && !dismissed) setDismissed(true);
+  useEffect(() => {
+    if (booking) rememberHandled(trip.id);
+  }, [booking, trip.id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -80,6 +97,7 @@ export default function TripSpecialOfferPopup({
     : 0;
 
   const dismiss = () => {
+    rememberHandled(trip.id);
     setDismissed(true);
   };
 

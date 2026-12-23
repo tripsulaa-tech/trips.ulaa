@@ -90,6 +90,17 @@ export default function NotificationsPanel() {
   // Initial unread count + realtime subscription (new rows and read-state changes)
   useEffect(() => {
     loadCount();
+    // Realtime sends one event per changed row, so a bulk change arrives as a burst.
+    // Collect the burst and read once.
+    let pending: number | undefined;
+    const reloadSoon = () => {
+      window.clearTimeout(pending);
+      pending = window.setTimeout(() => {
+        loadCount();
+        // Keep an already-open panel in sync too
+        if (panelRef.current) loadList();
+      }, 800);
+    };
     window.addEventListener('focus', loadCount);
     const timer = window.setInterval(loadCount, 60000);
     // Who is signed in, so an alert addressed to one person is only popped up for that person.
@@ -123,14 +134,13 @@ export default function NotificationsPanel() {
             });
           }
         }
-        loadCount();
-        // Keep an already-open panel in sync too
-        if (panelRef.current) loadList();
+        reloadSoon();
       })
       .subscribe();
 
     return () => {
       window.clearInterval(timer);
+      window.clearTimeout(pending);
       window.removeEventListener('focus', loadCount);
       supabase.removeChannel(channel);
     };
