@@ -50,9 +50,13 @@ type PersistedEnquiryFilters = {
 // passenger rows (see handleExportCsv below). Mirrors downloadCsv's
 // escaping/BOM behaviour exactly (see utils/utils-index.ts) so both
 // exports round-trip into Excel/Sheets identically.
+// Text starting with = + - @ would run as a formula when the file is opened in Excel or Sheets,
+// and names and messages come from public forms. A leading apostrophe keeps it as text.
+// Plain numbers and phone numbers (+91 ...) are left alone.
 function csvCell(v: string | number | null | undefined): string {
-  const str = v == null ? '' : String(v);
-  return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+  const raw = v == null ? '' : String(v);
+  const str = /^[=+\-@\t\r]/.test(raw) && !/^[+-]?[\d\s().-]+$/.test(raw) ? `'${raw}` : raw;
+  return /[",\n\r]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
 }
 function csvRow(fields: (string | number | null | undefined)[]): string {
   return fields.map(csvCell).join(',');

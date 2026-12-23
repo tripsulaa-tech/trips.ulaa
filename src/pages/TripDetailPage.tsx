@@ -41,6 +41,7 @@ import { useIsDesktop } from './trip-detail/tripDetailUtils';
 
 import { pageTitle } from '../constants/site';
 import { readRebookPrefill } from '../utils/rebookPrefill';
+import { useCustomerAuth } from '../context/useCustomerAuth';
 import { useAccountPrefill } from '../hooks/useAccountPrefill';
 import SnowFall from '../components/ui/SnowFall';
 export default function TripDetailPage() {
@@ -68,6 +69,7 @@ export default function TripDetailPage() {
   // customer's own saved details fill the form. Either way they only seed it: everything stays editable.
   const [rebookPrefill] = useState<BookingFormDraft | null>(() => readRebookPrefill());
   const accountPrefill = useAccountPrefill();
+  const { user: customer, loading: customerLoading } = useCustomerAuth();
   const [bookingDraft, setBookingDraft] = useState<BookingFormDraft | null>(rebookPrefill);
   useEffect(() => {
     if (accountPrefill) setBookingDraft((d) => d ?? accountPrefill);
@@ -335,8 +337,10 @@ export default function TripDetailPage() {
   // the trip has loaded, instead of requiring the visitor to find the CTA.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- opening the booking modal in response to a "?book=1" deep link, not syncing an external system
+    // A signed-in customer's form is opened only once their saved details have arrived, so it opens filled in.
+    if (customerLoading || (customer && !accountPrefill)) return;
     if (trip && !isPreview && !bookingClosed && searchParams.get('book') === '1') setBookingOpen(true);
-  }, [trip, searchParams, isPreview, bookingClosed]);
+  }, [trip, searchParams, isPreview, bookingClosed, customer, customerLoading, accountPrefill]);
 
   // Highlight the quick-jump tab for whichever section is currently in view.
   useEffect(() => {

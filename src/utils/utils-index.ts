@@ -430,10 +430,12 @@ export function downloadCsv(
   rows: (string | number | null | undefined)[][]
 ): void {
   const escapeCell = (cell: string | number | null | undefined): string => {
-    const str = cell == null ? '' : String(cell);
+    const raw = cell == null ? '' : String(cell);
+    // Stops form text starting with = + - @ running as a spreadsheet formula (phone numbers are left alone).
+    const str = /^[=+\-@\t\r]/.test(raw) && !/^[+-]?[\d\s().-]+$/.test(raw) ? `'${raw}` : raw;
     // Quote (and double up any embedded quotes) whenever the cell contains
     // a comma, quote, or newline — anything else round-trips as plain text.
-    return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+    return /[",\n\r]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
   };
   const lines = [headers, ...rows].map(row => row.map(escapeCell).join(','));
   // Leading UTF-8 BOM so Excel (the realistic destination for a vendor

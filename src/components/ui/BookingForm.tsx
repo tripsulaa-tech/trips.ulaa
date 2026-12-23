@@ -31,6 +31,9 @@ import Modal from './Modal';
 import TermsBlocks from './TermsBlocks';
 import BookingPackagePicker from './BookingPackagePicker';
 import GroupFriendsPicker from './GroupFriendsPicker';
+import BookingSignInHint from './BookingSignInHint';
+import { useCustomerAuth } from '../../context/useCustomerAuth';
+import { fetchMyProfile, saveMyProfile } from '../../services/api/myProfile';
 import { useSavedFriends } from '../../hooks/useSavedFriends';
 import { groupFriendsNote } from '../../utils/groupFriends';
 import { hasPackages, packageOptionIds, seatPackageAssignments, noPackageBase, type PackageBase } from '../../utils/tripOptions';
@@ -182,6 +185,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
   // Family/friends saved in My Account (signed-in customers only). In Group mode each can be ticked to come
   // along: the form shows only their names, and their details travel to our team in the message.
   const savedFriends = useSavedFriends();
+  const { user: customer } = useCustomerAuth();
   const [friendIds, setFriendIds] = useState<string[]>([]);
   const [successCount, setSuccessCount] = useState(1);
   // Which path the most recent successful submission actually took —
@@ -569,6 +573,14 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
         setSuccessCount(1);
       }
       setStatus('success');
+      // Signed in with nothing saved yet: keep these details for next time. Saved details are never
+      // overwritten here (this booking may be for someone else). A failure doesn't affect the booking.
+      if (customer) {
+        void fetchMyProfile().then(({ data: profile }) => profile.contact ? undefined : saveMyProfile({
+          ...profile,
+          contact: { name: d.full_name, age: String(d.age ?? ''), city: d.city, phone: d.phone, email: d.email, emergency_contact: d.emergency_contact },
+        })).catch(() => { /* they can still save them in My Account */ });
+      }
       // Reset to genuinely blank values (not the initialDraft this form
       // may have mounted with) now that the entry's been submitted — an
       // old draft should never come back after a successful submission.
@@ -718,8 +730,8 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
         <label htmlFor="booking-referral" className={extraLabelClass}>
           Referral code <span className="text-xs font-normal normal-case tracking-normal text-dark-muted/75">Optional</span>
         </label>
-        <input id="booking-referral" className="w-full rounded-md border border-stone-200 bg-white/70 px-3 py-2 text-sm" value={referral}
-          maxLength={24} autoComplete="off" placeholder="Enter a code if someone referred you"
+        <input id="booking-referral" className={inputClass} value={referral}
+          maxLength={24} autoComplete="off" placeholder="Referral code, if any"
           onChange={e => setReferral(e.target.value.toUpperCase())} />
       </div>
       <div>
@@ -774,7 +786,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
 
         {/* Booking type + food preference: side by side on phones in Solo
             mode (compact), stacked in the narrow desktop stub. */}
-        <div className={bookingMode === 'solo' ? 'grid grid-cols-2 md:grid-cols-1 gap-3 md:gap-5 items-stretch' : 'contents'}>
+        <div className={bookingMode === 'solo' ? 'grid grid-cols-2 md:grid-cols-1 gap-2 md:gap-5 items-stretch' : 'contents'}>
         {/* Solo vs Group */}
         <div className="flex flex-col">
           <label id={ids.bookingType} className="block text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-muted/80 mb-1.5">Booking type</label>
@@ -871,7 +883,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
             <>
               <label id={ids.foodPreference} className="block text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-muted/80 mb-1.5">Food preference *</label>
               <div
-                className={`flex gap-2 rounded-lg transition-shadow ${foodPreferenceError ? 'ring-2 ring-danger-fg/60 ring-offset-2 ring-offset-cream' : ''}`}
+                className={`flex gap-1.5 md:gap-2 rounded-lg transition-shadow ${foodPreferenceError ? 'ring-2 ring-danger-fg/60 ring-offset-2 ring-offset-cream' : ''}`}
                 role="group"
                 tabIndex={-1}
                 data-error-anchor={foodPreferenceError ? 'true' : undefined}
@@ -882,14 +894,14 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
                   type="button"
                   onClick={() => { setFoodPreference('veg'); setFoodPreferenceError(''); }}
                   aria-pressed={foodPreference === 'veg'}
-                  className={`relative flex-1 flex flex-col md:flex-row items-center justify-center gap-1 md:gap-1.5 px-1 py-2 rounded-md border-2 text-xs md:text-sm whitespace-nowrap transition-colors ${
+                  className={`relative flex-1 min-w-0 h-10 md:h-auto flex items-center justify-center gap-1 md:gap-1.5 px-0.5 md:px-1 md:py-2 rounded-md border-2 text-[11px] min-[380px]:text-xs md:text-sm whitespace-nowrap transition-colors ${
                     foodPreference === 'veg'
                       ? 'border-green-600 bg-[#EBD7A8] text-dark font-bold'
                       : 'border-[#D2B986] text-dark font-medium hover:border-[#B89B5E]'
                   }`}
                 >
                   <span
-                    className={`w-6 h-6 shrink-0 rounded-full flex items-center justify-center transition-colors ${
+                    className={`w-4 h-4 md:w-6 md:h-6 shrink-0 rounded-full flex items-center justify-center transition-colors max-md:[&>svg]:w-3 max-md:[&>svg]:h-3 ${
                       foodPreference === 'veg' ? 'bg-green-600 text-white' : 'text-dark-muted'
                     }`}
                     aria-hidden="true"
@@ -905,14 +917,14 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
                   type="button"
                   onClick={() => { setFoodPreference('non_veg'); setFoodPreferenceError(''); }}
                   aria-pressed={foodPreference === 'non_veg'}
-                  className={`relative flex-1 flex flex-col md:flex-row items-center justify-center gap-1 md:gap-1.5 px-1 py-2 rounded-md border-2 text-xs md:text-sm whitespace-nowrap transition-colors ${
+                  className={`relative flex-1 min-w-0 h-10 md:h-auto flex items-center justify-center gap-1 md:gap-1.5 px-0.5 md:px-1 md:py-2 rounded-md border-2 text-[11px] min-[380px]:text-xs md:text-sm whitespace-nowrap transition-colors ${
                     foodPreference === 'non_veg'
                       ? 'border-red-600 bg-[#EBD7A8] text-dark font-bold'
                       : 'border-[#D2B986] text-dark font-medium hover:border-[#B89B5E]'
                   }`}
                 >
                   <span
-                    className={`w-6 h-6 shrink-0 rounded-full flex items-center justify-center transition-colors ${
+                    className={`w-4 h-4 md:w-6 md:h-6 shrink-0 rounded-full flex items-center justify-center transition-colors max-md:[&>svg]:w-3 max-md:[&>svg]:h-3 ${
                       foodPreference === 'non_veg' ? 'bg-red-600 text-white' : 'text-dark-muted'
                     }`}
                     aria-hidden="true"
@@ -993,6 +1005,11 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
       {/* ── Main ticket body ── */}
       <div className="p-5 md:p-6 space-y-4 min-w-0">
         <h2 className="font-display text-2xl font-bold text-dark pr-10">Pack your bags</h2>
+
+        <BookingSignInHint getTyped={() => {
+          const v = getValues();
+          return { full_name: v.full_name, age: v.age == null ? '' : String(v.age), phone: v.phone, email: v.email, city: v.city, emergency_contact: v.emergency_contact };
+        }} />
 
       {/* Phones: 2-col grid so short fields (Age, City) pair up; desktop: 6-col
           so Name+Age, City+Phone, Email+Emergency each fill a row. DOM order

@@ -3,6 +3,7 @@ import { useCustomerAuth } from '../context/useCustomerAuth';
 import { fetchMyBookings } from '../services/api/myBookings';
 import { fetchMyProfile } from '../services/api/myProfile';
 import { draftFromPerson } from '../utils/rebookPrefill';
+import { takeTypedDetails } from '../utils/signInDraft';
 import type { BookingFormDraft } from '../types/types-index';
 
 /**
@@ -25,13 +26,15 @@ export function useAccountPrefill(): BookingFormDraft | null {
       const newest = bk.status === 'fulfilled'
         ? [...bk.value.bookings].sort((a, b) => (b.booked_on ?? '').localeCompare(a.booked_on ?? ''))[0]
         : undefined;
+      // Anything typed just before signing in wins over what is saved.
+      const typed = takeTypedDetails();
       setDraft(draftFromPerson({
-        full_name: contact?.name || newest?.full_name || meta.full_name || meta.name || '',
-        age: contact?.age || newest?.age || null,
-        phone: contact?.phone || newest?.phone || '',
-        email: contact?.email || user?.email || newest?.email || '',
-        city: contact?.city || newest?.city || '',
-        emergency_contact: contact?.emergency_contact || newest?.emergency_contact || '',
+        full_name: typed.full_name || contact?.name || newest?.full_name || meta.full_name || meta.name || '',
+        age: typed.age || contact?.age || newest?.age || null,
+        phone: typed.phone || contact?.phone || newest?.phone || '',
+        email: typed.email || contact?.email || user?.email || newest?.email || '',
+        city: typed.city || contact?.city || newest?.city || '',
+        emergency_contact: typed.emergency_contact || contact?.emergency_contact || newest?.emergency_contact || '',
       }));
     });
     return () => { active = false; };
