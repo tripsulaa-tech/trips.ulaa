@@ -11,7 +11,7 @@ import { ToastContext, type ToastApi, type ToastOptions, type ToastVariant } fro
 const VARIANT_CONFIG: Record<ToastVariant, { tile: string; shadow: string; edge: [string, string] }> = {
   success: { tile: 'bg-green-500', shadow: 'shadow-[0_10px_28px_-8px_rgba(34,197,94,0.40),0_2px_8px_rgba(45,33,24,0.06)]', edge: ['#22c55e', '#2dd4bf'] },
   error: { tile: 'bg-red-500', shadow: 'shadow-[0_10px_28px_-8px_rgba(239,68,68,0.38),0_2px_8px_rgba(45,33,24,0.06)]', edge: ['#ef4444', '#fb923c'] },
-  info: { tile: 'bg-primary', shadow: 'shadow-[0_10px_28px_-8px_rgba(168,90,42,0.42),0_2px_8px_rgba(45,33,24,0.06)]', edge: ['#A85A2A', '#E8A04A'] },
+  info: { tile: 'bg-primary', shadow: 'shadow-[0_10px_28px_-8px_rgba(var(--x-glow,168,90,42),0.42),0_2px_8px_rgba(45,33,24,0.06)]', edge: ['var(--color-primary-600)', 'var(--color-amber-300)'] },
   warning: { tile: 'bg-gold-700', shadow: 'shadow-[0_10px_28px_-8px_rgba(200,150,42,0.45),0_2px_8px_rgba(45,33,24,0.06)]', edge: ['#C8962A', '#F0643C'] },
 };
 

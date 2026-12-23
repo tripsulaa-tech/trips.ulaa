@@ -113,7 +113,7 @@ function FlatPlaneSvg({ size }: { size: number }) {
         <rect x="19.5" y="10" width="5.2" height="2.2" rx="1.1" fill="#B8741E" opacity="0.55" transform="rotate(-8 22 11)" />
         <rect x="19.5" y="35.8" width="5.2" height="2.2" rx="1.1" fill="#B8741E" opacity="0.55" transform="rotate(8 22 37)" />
         {/* Cockpit glass and a light centre-line highlight */}
-        <path d="M42 22.9 C43.6 23.2 44.4 23.6 45 24 C44.4 24.4 43.6 24.8 42 25.1 Z" fill="#6B3A12" opacity="0.55" />
+        <path d="M42 22.9 C43.6 23.2 44.4 23.6 45 24 C44.4 24.4 43.6 24.8 42 25.1 Z" style={{ fill: 'var(--x-icon, #6B3A12)' }} opacity="0.55" />
         <path d="M8 24 L38 24" stroke="#FFFFFF" strokeOpacity="0.55" strokeWidth="0.8" strokeLinecap="round" />
       </svg>
     </>
@@ -141,7 +141,7 @@ function TrainSvg({ size }: { size: number }) {
     <g key={x}>
       <rect x={x} y="3" width="26" height="21" rx="3" fill={fill} />
       {[3, 10.5, 18].map((dx) => (
-        <rect key={dx} x={x + dx} y="8" width="5" height="6" rx="1" fill="#6B3A12" opacity="0.55" />
+        <rect key={dx} x={x + dx} y="8" width="5" height="6" rx="1" style={{ fill: 'var(--x-icon, #6B3A12)' }} opacity="0.55" />
       ))}
       <rect x={x} y="18" width="26" height="2" fill="#B8741E" opacity="0.55" />
     </g>
@@ -161,13 +161,13 @@ function TrainSvg({ size }: { size: number }) {
       <rect x="54" y="17" width="2" height="2" fill="#B8741E" />
       {/* engine */}
       <path d="M56 6 Q56 3 59 3 H78 Q86 3 91 15 V22 Q91 24 89 24 H58 Q56 24 56 22 Z" fill={fill} />
-      <rect x="59" y="8" width="10" height="6" rx="1" fill="#6B3A12" opacity="0.55" />
-      <path d="M72 8 H77 Q81 9 83 14 H72 Z" fill="#6B3A12" opacity="0.55" />
+      <rect x="59" y="8" width="10" height="6" rx="1" style={{ fill: 'var(--x-icon, #6B3A12)' }} opacity="0.55" />
+      <path d="M72 8 H77 Q81 9 83 14 H72 Z" style={{ fill: 'var(--x-icon, #6B3A12)' }} opacity="0.55" />
       <rect x="56" y="18" width="35" height="2" fill="#B8741E" opacity="0.55" />
       <circle cx="89.5" cy="19" r="1.3" fill="#FFFFFF" />
       {/* wheels */}
       {[8, 19, 36, 47, 64, 82].map((cx) => (
-        <circle key={cx} cx={cx} cy="27" r="2.6" fill="#6B3A12" />
+        <circle key={cx} cx={cx} cy="27" r="2.6" style={{ fill: 'var(--x-icon, #6B3A12)' }} />
       ))}
     </svg>
   );
@@ -187,14 +187,14 @@ function BusSvg({ size }: { size: number }) {
         </linearGradient>
       </defs>
       <path d="M2 8 Q2 5 5 5 H20 Q24 5 27 11 L31 15 Q33 16.5 33 19 V22 Q33 24 31 24 H4 Q2 24 2 22 Z" fill={fill} />
-      <rect x="5" y="8" width="6" height="6" rx="1" fill="#6B3A12" opacity="0.55" />
-      <rect x="12.5" y="8" width="5" height="6" rx="1" fill="#6B3A12" opacity="0.55" />
-      <path d="M20 8 H21 Q23 8 25 12 L26 14 H20 Z" fill="#6B3A12" opacity="0.55" />
+      <rect x="5" y="8" width="6" height="6" rx="1" style={{ fill: 'var(--x-icon, #6B3A12)' }} opacity="0.55" />
+      <rect x="12.5" y="8" width="5" height="6" rx="1" style={{ fill: 'var(--x-icon, #6B3A12)' }} opacity="0.55" />
+      <path d="M20 8 H21 Q23 8 25 12 L26 14 H20 Z" style={{ fill: 'var(--x-icon, #6B3A12)' }} opacity="0.55" />
       <rect x="2" y="18" width="31" height="1.6" fill="#B8741E" opacity="0.55" />
       <circle cx="31.5" cy="20.5" r="1.1" fill="#FFFFFF" />
-      <circle cx="9" cy="24.5" r="3.2" fill="#6B3A12" />
+      <circle cx="9" cy="24.5" r="3.2" style={{ fill: 'var(--x-icon, #6B3A12)' }} />
       <circle cx="9" cy="24.5" r="1.2" fill="#FBEFD3" />
-      <circle cx="25" cy="24.5" r="3.2" fill="#6B3A12" />
+      <circle cx="25" cy="24.5" r="3.2" style={{ fill: 'var(--x-icon, #6B3A12)' }} />
       <circle cx="25" cy="24.5" r="1.2" fill="#FBEFD3" />
     </svg>
   );
@@ -707,7 +707,7 @@ export default function TripCountdownCard({
         className={`relative flex-1 min-w-0 overflow-hidden px-6 py-6 sm:px-9 sm:py-7 text-white ${
           urgent
             ? 'bg-gradient-to-br from-[#2A0C08] via-[#4A160D] to-[#7A2412]'
-            : 'bg-gradient-to-br from-[#2D2118] via-[#47291A] to-[#7A3E1E]'
+            : 'bg-gradient-to-br from-[var(--x-deep1,#2D2118)] via-[var(--x-deep2,#47291A)] to-[var(--x-deep3,#7A3E1E)]'
         }`}
       >
         {/* Low sun on the horizon, the one piece of atmosphere */}
@@ -742,7 +742,7 @@ export default function TripCountdownCard({
             >
               {bigNumber}
             </motion.span>
-            <span className="font-script text-3xl sm:text-4xl lg:text-5xl text-[#F3E2BC]">{bigWord}</span>
+            <span className="font-script text-3xl sm:text-4xl lg:text-5xl text-[var(--x-tan,#F3E2BC)]">{bigWord}</span>
           </h2>
 
           {/* Screen-reader summary, coarse so it doesn't re-announce every tick */}
@@ -771,7 +771,7 @@ export default function TripCountdownCard({
                 onClick={game.onClick}
                 tabIndex={game.introDone ? 0 : -1}
                 aria-hidden={!game.introDone}
-                className="relative ml-auto mb-1.5 cursor-pointer touch-manipulation rounded-2xl bg-[#F3E2BC] px-4 py-2 text-sm sm:text-base font-semibold text-[#3A2316] shadow-[0_10px_24px_-10px_rgba(0,0,0,0.7)]"
+                className="relative ml-auto mb-1.5 cursor-pointer touch-manipulation rounded-2xl bg-[var(--x-tan,#F3E2BC)] px-4 py-2 text-sm sm:text-base font-semibold text-[var(--x-deep4,#3A2316)] shadow-[0_10px_24px_-10px_rgba(0,0,0,0.7)]"
                 initial={{ opacity: 0, scale: 0.85 }}
                 animate={
                   game.introDone
@@ -784,7 +784,7 @@ export default function TripCountdownCard({
                 }}
               >
                 {copy.bubble}
-                <span aria-hidden="true" className="absolute -bottom-1 right-6 h-3 w-3 rotate-45 bg-[#F3E2BC]" />
+                <span aria-hidden="true" className="absolute -bottom-1 right-6 h-3 w-3 rotate-45 bg-[var(--x-tan,#F3E2BC)]" />
               </motion.button>
             )}
             {stops.length >= 2 && game.phase !== 'idle' && !departed && (
@@ -801,7 +801,7 @@ export default function TripCountdownCard({
                     ))}
                   </span>
                 )}
-                <p aria-live="polite" className="text-sm sm:text-base font-semibold text-[#F3E2BC]">
+                <p aria-live="polite" className="text-sm sm:text-base font-semibold text-[var(--x-tan,#F3E2BC)]">
                   {game.hint}
                 </p>
               </div>
@@ -859,7 +859,7 @@ export default function TripCountdownCard({
               {stops.length > 2 && (
                 <span
                   aria-hidden="true"
-                  className="md:hidden absolute left-1/2 top-[5px] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-white/15 bg-[#3A2316] px-2.5 py-0.5 text-xs text-white/75"
+                  className="md:hidden absolute left-1/2 top-[5px] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-white/15 bg-[var(--x-deep4,#3A2316)] px-2.5 py-0.5 text-xs text-white/75"
                 >
                   {stops.length - 2} stops between
                 </span>
@@ -874,7 +874,7 @@ export default function TripCountdownCard({
                   >
                     <span
                       className={`h-3 w-3 rounded-full border-2 ${
-                        edge ? 'border-gold-soft bg-gold-soft' : 'border-white/60 bg-[#47291A]'
+                        edge ? 'border-gold-soft bg-gold-soft' : 'border-white/60 bg-[var(--x-deep2,#47291A)]'
                       }`}
                     />
                     <span className={`text-sm whitespace-nowrap ${edge ? 'text-white font-semibold' : 'text-white/70'}`}>

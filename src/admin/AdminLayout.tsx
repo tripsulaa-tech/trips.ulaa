@@ -77,6 +77,7 @@ const NAV_ITEM_DEFS: Record<string, AdminNavItemDef> = {
   'Referral Payouts': { to: '/admin/referrals', icon: Coins },
   'Logo Studio': { to: '/admin/logo-studio', icon: Swatches },
   Games: { to: '/admin/games', icon: GameController },
+  'Christmas Theme': { to: '/admin/christmas', icon: Swatches },
 };
 
 // Sidebar layout, grouped by default: "Dashboard" stays a standalone link at
@@ -99,7 +100,7 @@ const NAV_GROUPS: NavGroupDef[] = [
   { id: 'trips', label: 'Trips', items: ['Upcoming Trips', 'Completed Trips', 'Trip Leaders', 'Travel Cards'] },
   { id: 'customers', label: 'Customers', items: ['Enquiries', 'Waitlist', 'Travellers', 'Accounts', 'Change Requests'] },
   { id: 'business', label: 'Business', items: ['Trip Finance', 'Reports', 'Salespeople', 'Referral Payouts'] },
-  { id: 'website', label: 'Website', items: ['Home Page', 'About Page', 'Games', 'Logo Studio'] },
+  { id: 'website', label: 'Website', items: ['Home Page', 'About Page', 'Games', 'Logo Studio', 'Christmas Theme'] },
 ];
 
 interface NavOrder {

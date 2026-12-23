@@ -11,6 +11,7 @@ import AccountWelcomeGate from '../components/layout/AccountWelcomeGate';
 import AccountUpdatesWatcher from '../components/layout/AccountUpdatesWatcher';
 import BottomNav from '../components/layout/BottomNav';
 import SnowFall from '../components/ui/SnowFall';
+import { useChristmas } from '../hooks/useChristmas';
 import { scrollToInstant } from '../utils/scroll';
 import BrandingFavicon from '../components/layout/BrandingFavicon';
 
@@ -119,8 +120,11 @@ function PersistentBottomNav() {
 // Snow on every public page; the admin side stays clear.
 function PersistentSnow() {
   const { pathname } = useLocation();
-  if (pathname.startsWith('/admin')) return null;
-  return <SnowFall />;
+  const admin = pathname.startsWith('/admin');
+  const christmas = useChristmas();
+  // Swaps the whole public site to the Christmas colours (see html.xmas in globals.css).
+  useEffect(() => { document.documentElement.classList.toggle('xmas', christmas && !admin); }, [christmas, admin]);
+  return admin ? null : <SnowFall />;
 }
 
 
@@ -164,6 +168,7 @@ const AdminHomePage = lazy(() => import('../admin/AdminHomePage'));
 const AdminTripLeaders = lazy(() => import('../admin/AdminTripLeaders'));
 const AdminTravelCards = lazy(() => import('../admin/AdminTravelCards'));
 const AdminLogoStudio = lazy(() => import('../admin/AdminLogoStudio'));
+const AdminChristmas = lazy(() => import('../admin/AdminChristmas'));
 const AdminGames = lazy(() => import('../admin/AdminGames'));
 const AdminSalespeople = lazy(() => import('../admin/AdminSalespeople'));
 
@@ -324,6 +329,10 @@ export default function AppRouter() {
             <Route path="/admin/branding" element={<Navigate to="/admin/logo-studio" replace />} />
             <Route path="/admin/logo-studio" element={
               <ProtectedRoute><AdminLogoStudio /></ProtectedRoute>
+            } />
+
+            <Route path="/admin/christmas" element={
+              <ProtectedRoute><AdminChristmas /></ProtectedRoute>
             } />
 
             {/* 404 — see pages/NotFoundPage.tsx */}

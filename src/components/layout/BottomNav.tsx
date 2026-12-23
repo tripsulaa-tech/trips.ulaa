@@ -89,9 +89,9 @@ export default function BottomNav() {
       <svg width="0" height="0" aria-hidden="true" focusable="false" className="absolute">
         <defs>
           <linearGradient id={GRADIENT_ID} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="256" y2="256">
-            <stop offset="0%" stopColor="#EBB265" />
-            <stop offset="45%" stopColor="#C8801F" />
-            <stop offset="100%" stopColor="#8B4820" />
+            <stop offset="0%" style={{ stopColor: 'var(--x-nav1, #EBB265)' }} />
+            <stop offset="45%" style={{ stopColor: 'var(--x-nav2, #C8801F)' }} />
+            <stop offset="100%" style={{ stopColor: 'var(--x-nav3, #8B4820)' }} />
           </linearGradient>
         </defs>
       </svg>

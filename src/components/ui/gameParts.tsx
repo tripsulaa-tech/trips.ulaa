@@ -136,7 +136,7 @@ export function GameTile({ onClick, compact, thumb, row, Icon, iconSrc, title, s
   const hoverAnim = reduce ? undefined : { y: -2 };
   const medallion = accent === 'gold'
     ? 'from-gold-300 to-gold text-dark shadow-[0_6px_18px_rgba(200,150,42,0.45)]'
-    : 'from-secondary to-primary text-white shadow-[0_6px_18px_rgba(168,90,42,0.5)]';
+    : 'from-secondary to-primary text-white shadow-[0_6px_18px_rgba(var(--x-glow,168,90,42),0.5)]';
   const shell = 'group relative w-full rounded-2xl overflow-hidden text-left text-cream bg-gradient-to-br from-dark to-footer border border-gold/30 shadow-[0_8px_24px_rgba(39,30,24,0.35)] hover:shadow-[0_12px_32px_rgba(39,30,24,0.5)] transition-shadow';
   const glows = (
     <>
@@ -222,7 +222,7 @@ export function GameTile({ onClick, compact, thumb, row, Icon, iconSrc, title, s
         <span className="block font-display text-lg font-extrabold leading-tight text-white">{title}</span>
         <span className="block text-xs text-cream/60 truncate">{subtitle}</span>
       </span>
-      <span className="relative w-10 h-10 shrink-0 rounded-full bg-gradient-to-b from-primary-light to-primary text-white flex items-center justify-center shadow-[0_6px_16px_rgba(168,90,42,0.5)] group-hover:scale-105 transition-transform" aria-hidden="true">
+      <span className="relative w-10 h-10 shrink-0 rounded-full bg-gradient-to-b from-primary-light to-primary text-white flex items-center justify-center shadow-[0_6px_16px_rgba(var(--x-glow,168,90,42),0.5)] group-hover:scale-105 transition-transform" aria-hidden="true">
         <Play size={18} weight="fill" />
       </span>
     </motion.button>

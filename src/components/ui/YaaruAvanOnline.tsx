@@ -141,7 +141,7 @@ export default function YaaruAvanOnline({ tripTitle, initialCode, onExit }: Yaar
 
   return (
     <div className="relative text-center pt-3">
-      <div className="w-16 h-16 mx-auto mb-3 rounded-[22px] bg-gradient-to-br from-secondary to-primary text-white flex items-center justify-center shadow-[0_14px_36px_rgba(168,90,42,0.5)]" aria-hidden="true">
+      <div className="w-16 h-16 mx-auto mb-3 rounded-[22px] bg-gradient-to-br from-secondary to-primary text-white flex items-center justify-center shadow-[0_14px_36px_rgba(var(--x-glow,168,90,42),0.5)]" aria-hidden="true">
         <DeviceMobile size={36} weight="duotone" />
       </div>
       <h2 className="font-display text-3xl font-extrabold text-white leading-tight">Play online</h2>
@@ -1000,7 +1000,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
               <div className="grid grid-cols-2 gap-2 mb-4">
                 {alivePlayers.filter(p => p.id !== me.id && (!room.bounce || room.bounce.includes(p.id))).map(p => (
                   <button key={p.id} type="button" aria-pressed={pickId === p.id} onClick={() => { setPick({ key: voteKey, id: p.id }); play('flip'); }}
-                    className={`rounded-lg border px-3 py-3 text-left transition ${pickId === p.id ? 'bg-gradient-to-br from-primary-light to-primary border-transparent text-white shadow-[0_8px_20px_rgba(168,90,42,0.5)]' : 'bg-white/[0.06] border-white/10 text-cream hover:bg-white/10'}`}>
+                    className={`rounded-lg border px-3 py-3 text-left transition ${pickId === p.id ? 'bg-gradient-to-br from-primary-light to-primary border-transparent text-white shadow-[0_8px_20px_rgba(var(--x-glow,168,90,42),0.5)]' : 'bg-white/[0.06] border-white/10 text-cream hover:bg-white/10'}`}>
                     <span className="block font-display text-base font-extrabold leading-tight truncate">{p.name}</span>
                     <span className="block text-[10px] uppercase tracking-wider opacity-60">Seat {p.seat}</span>
                   </button>

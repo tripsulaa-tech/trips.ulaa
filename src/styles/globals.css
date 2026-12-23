@@ -185,8 +185,8 @@
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
 
-  --shadow-warm: 0 4px 24px rgba(168, 90, 42, 0.12);
-  --shadow-warm-lg: 0 8px 40px rgba(168, 90, 42, 0.18);
+  --shadow-warm: 0 4px 24px rgba(var(--x-glow,168,90,42),0.12);
+  --shadow-warm-lg: 0 8px 40px rgba(var(--x-glow,168,90,42),0.18);
   --shadow-card: 0 2px 16px rgba(45, 33, 24, 0.08);
   --shadow-card-hover: 0 12px 40px rgba(45, 33, 24, 0.15);
 }
@@ -366,11 +366,11 @@ button, .btn {
 
 @keyframes itinerary-icon-glow {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(168, 90, 42, 0.55), 0 0 10px 2px rgba(168, 90, 42, 0.5);
+    box-shadow: 0 0 0 0 rgba(var(--x-glow,168,90,42),0.55), 0 0 10px 2px rgba(var(--x-glow,168,90,42),0.5);
     transform: scale(1);
   }
   50% {
-    box-shadow: 0 0 0 10px rgba(168, 90, 42, 0), 0 0 18px 6px rgba(168, 90, 42, 0.15);
+    box-shadow: 0 0 0 10px rgba(var(--x-glow,168,90,42),0), 0 0 18px 6px rgba(var(--x-glow,168,90,42),0.15);
     transform: scale(1.08);
   }
 }
@@ -695,4 +695,55 @@ summary::marker { color: var(--color-primary); }
 .xmas-border {
   background-image: linear-gradient(135deg, #b3161b 0%, #e8ebf0 25%, #b3161b 50%, #c3c9d3 75%, #b3161b 100%);
   box-shadow: 0 10px 30px rgba(122, 15, 28, 0.16);
+}
+
+/* Christmas theme: every brown becomes holly red, every beige becomes snow, and dark brown becomes pine.
+   Only the palette is swapped, so anything using theme colours follows. */
+html.xmas {
+  --color-primary-50: #fdf0f1;
+  --color-primary-100: #fadadd;
+  --color-primary-200: #f2b3ba;
+  --color-primary-300: #e5848f;
+  --color-primary-400: #d25262;
+  --color-primary-500: #bd2a3a;
+  --color-primary-600: #a3172a;
+  --color-primary-650: #991528;
+  --color-primary-700: #7a0f1c;
+  --color-primary-800: #5c0b15;
+  --color-primary-900: #3d070e;
+  --color-amber-50: #eef7f1;
+  --color-amber-100: #d8ecdf;
+  --color-amber-200: #b2d9c1;
+  --color-amber-300: #e3bd6a;
+  --color-amber-400: #cfa54a;
+  --color-amber-500: #2f7a55;
+  --color-amber-600: #25674a;
+  --color-amber-700: #1d5c41;
+  --color-amber-800: #154632;
+  --color-amber-900: #0e3022;
+  --color-neutral-50: #fbfdfc;
+  --color-neutral-100: #f4f8f6;
+  --color-neutral-200: #e8f0ec;
+  --color-neutral-300: #dae6e0;
+  --color-neutral-400: #b9ccc2;
+  --color-neutral-500: #5f7a6c;
+  --color-neutral-600: #43604f;
+  --color-neutral-700: #24443a;
+  --color-neutral-800: #0f2a1f;
+  --color-neutral-900: #081a13;
+  --color-secondary: #d9a93f;
+  --color-footer: #0b2218;
+  --color-peach: #e9c77b;
+  --shadow-warm: 0 4px 24px rgba(15, 42, 31, 0.10);
+  --shadow-warm-lg: 0 8px 40px rgba(15, 42, 31, 0.16);
+  --x-glow: 163,23,42;
+  --x-icon: #7a0f1c;
+  --x-deep1: #0b2218;
+  --x-deep2: #12382a;
+  --x-deep3: #7a0f1c;
+  --x-deep4: #0f2a1f;
+  --x-tan: #fff1c9;
+  --x-nav1: #e3bd6a;
+  --x-nav2: #bd2a3a;
+  --x-nav3: #7a0f1c;
 }

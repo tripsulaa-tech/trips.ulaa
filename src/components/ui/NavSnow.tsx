@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { SNOW_ON } from './SnowFall';
+import { useChristmas } from '../../hooks/useChristmas';
 
 const H = 40;        // canvas height
 const BASE = 32;     // y of the bar's top edge inside the canvas
@@ -20,6 +20,7 @@ export default function NavSnow({ tab, hidden }: { tab: number; hidden: boolean 
   const prevTab = useRef(tab);
   const isHidden = useRef(hidden);
   const reduce = useReducedMotion();
+  const on = useChristmas();
 
   useEffect(() => { isHidden.current = hidden; }, [hidden]);
 
@@ -32,7 +33,7 @@ export default function NavSnow({ tab, hidden }: { tab: number; hidden: boolean 
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext('2d');
-    if (!SNOW_ON || reduce || !canvas || !ctx) return;
+    if (!on || reduce || !canvas || !ctx) return;
 
     let w = 0;
     let depth: number[] = [];
@@ -104,17 +105,20 @@ export default function NavSnow({ tab, hidden }: { tab: number; hidden: boolean 
       depth = depth.map((d, i) => d * 0.9 + ((depth[i - 1] ?? d) + (depth[i + 1] ?? d)) * 0.05);
 
       const fill = ctx.createLinearGradient(0, BASE - MAX, 0, BASE + 4);
-      fill.addColorStop(0, '#ffffff');
-      fill.addColorStop(1, '#dfe9f5');
+      fill.addColorStop(0, '#eaf4ff');
+      fill.addColorStop(1, '#b7d3f0');
       ctx.beginPath();
       ctx.moveTo(0, edge(0));
       depth.forEach((d, i) => ctx.lineTo(Math.min(i * STEP, w), edge(Math.min(i * STEP, w)) - d));
       for (let x = w; x >= 0; x -= STEP) ctx.lineTo(x, edge(x) + Math.min(2.5, (depth[Math.round(x / STEP)] ?? 0) * 0.4));
       ctx.closePath();
       ctx.fillStyle = fill;
-      ctx.shadowColor = 'rgba(90,115,150,0.35)';
-      ctx.shadowBlur = 4;
+      ctx.shadowColor = 'rgba(45,85,135,0.55)';
+      ctx.shadowBlur = 6;
       ctx.fill();
+      ctx.strokeStyle = 'rgba(100,145,200,0.7)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
       ctx.shadowBlur = 0;
 
       bits = bits.filter(b => {
@@ -129,7 +133,7 @@ export default function NavSnow({ tab, hidden }: { tab: number; hidden: boolean 
         if (b.life <= 0 || b.y > H) return false;
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-        ctx.fillStyle = '#fff';
+        ctx.fillStyle = '#cfe4fb';
         ctx.shadowColor = 'rgba(90,115,150,0.6)';
         ctx.shadowBlur = 2;
         ctx.fill();
@@ -155,8 +159,8 @@ export default function NavSnow({ tab, hidden }: { tab: number; hidden: boolean 
       canvas.removeEventListener('pointermove', onPointer);
       touches.forEach(n => canvas.removeEventListener(n, stop));
     };
-  }, [reduce]);
+  }, [reduce, on]);
 
-  if (!SNOW_ON || reduce) return null;
+  if (!on || reduce) return null;
   return <canvas ref={ref} aria-hidden="true" className="absolute inset-x-0 z-20 w-full touch-none" style={{ top: -BASE, height: H, pointerEvents: 'none' }} />;
 }

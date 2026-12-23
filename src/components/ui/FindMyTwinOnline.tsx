@@ -340,7 +340,7 @@ function Quiz({ onSubmit, busy, play }: { onSubmit: (answers: string) => void; b
                     type="button"
                     aria-pressed={on}
                     onClick={() => choose(i as 0 | 1)}
-                    className={`touch-manipulation rounded-3xl border px-4 py-5 flex items-center gap-4 text-left transition active:scale-[0.97] ${on ? 'bg-gradient-to-br from-primary-light to-primary border-transparent text-white shadow-[0_10px_26px_rgba(168,90,42,0.5)]' : 'bg-white/[0.06] border-white/10 text-cream hover:bg-white/10'}`}
+                    className={`touch-manipulation rounded-3xl border px-4 py-5 flex items-center gap-4 text-left transition active:scale-[0.97] ${on ? 'bg-gradient-to-br from-primary-light to-primary border-transparent text-white shadow-[0_10px_26px_rgba(var(--x-glow,168,90,42),0.5)]' : 'bg-white/[0.06] border-white/10 text-cream hover:bg-white/10'}`}
                   >
                     <span className={`w-14 h-14 shrink-0 rounded-2xl flex items-center justify-center border ${on ? 'bg-white/20 border-white/30 text-white' : 'bg-gradient-to-br from-gold-300 to-gold border-white/25 text-dark shadow-[0_6px_16px_rgba(200,150,42,0.4)]'}`} aria-hidden="true"><o.Icon size={30} weight="duotone" /></span>
                     <span className="font-display text-2xl font-extrabold leading-tight">{o.label}</span>

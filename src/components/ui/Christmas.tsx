@@ -1,9 +1,7 @@
+import { useChristmas } from '../../hooks/useChristmas';
 import { HEADER_LOGO_SRC } from '../../constants/site';
 
-/** Christmas decorations show from 1 December to 6 January and then remove themselves. */
-const today = new Date();
-export const FESTIVE = today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6);
-
+/* Decorations follow the admin's Christmas setting (see hooks/useChristmas). */
 const CSS = `
 @keyframes xmas-ride { from { left: -290px } to { left: 100% } }
 @keyframes xmas-flag { 0%,100% { transform: skewY(-2deg) } 50% { transform: skewY(2deg) } }
@@ -87,7 +85,8 @@ function Reindeer({ x, coat, far, size, lag, gear }: (typeof HERD)[number] & { x
 
 /** Santa and his reindeer walking through the snow. It fills its parent, so the parent sets the width. */
 export function SantaSleigh() {
-  if (!FESTIVE) return null;
+  const festive = useChristmas();
+  if (!festive) return null;
   return (
     <div aria-hidden="true" className="pointer-events-none relative h-[60px] overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_3%,#000_97%,transparent)]">
       <style>{CSS}</style>
@@ -145,7 +144,8 @@ export function SantaSleigh() {
 
 /** A string of twinkling lights across the full width. */
 export function FestiveLights() {
-  if (!FESTIVE) return null;
+  const festive = useChristmas();
+  if (!festive) return null;
   const colours = ['#d62828', '#e9a800', '#2f855a', '#2b6cb0'];
   return (
     <div aria-hidden="true" className="pointer-events-none flex justify-between overflow-hidden border-t-2 border-green-900/60 px-2">
@@ -160,7 +160,8 @@ export function FestiveLights() {
 
 /** The sleigh laid out on the same columns as the trip cards, so it is never wider than them. */
 export function SleighRow({ cards, className = '' }: { cards: number; className?: string }) {
-  if (!FESTIVE || cards < 1) return null;
+  const festive = useChristmas();
+  if (!festive || cards < 1) return null;
   // Cards are centred on the page, so the sleigh is centred and as wide as the row of cards.
   const width = cards >= 3 ? 'w-full'
     : cards === 2 ? 'w-full lg:w-[calc((200%-2rem)/3)]'

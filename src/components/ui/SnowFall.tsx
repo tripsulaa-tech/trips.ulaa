@@ -1,7 +1,5 @@
 import { useEffect, useRef } from 'react';
-
-/** Switch the snow off for the whole site by setting this to false. */
-export const SNOW_ON = true;
+import { useChristmas } from '../../hooks/useChristmas';
 
 interface Flake { x: number; y: number; r: number; vy: number; drift: number; phase: number; a: number }
 
@@ -13,9 +11,10 @@ interface Flake { x: number; y: number; r: number; vy: number; drift: number; ph
  */
 export default function SnowFall() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const on = useChristmas();
 
   useEffect(() => {
-    if (!SNOW_ON) return;
+    if (!on) return;
     const canvas = ref.current;
     if (!canvas) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -86,8 +85,8 @@ export default function SnowFall() {
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, []);
+  }, [on]);
 
-  if (!SNOW_ON) return null;
+  if (!on) return null;
   return <canvas ref={ref} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[35] h-full w-full" />;
 }
