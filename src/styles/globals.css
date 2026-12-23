@@ -747,3 +747,12 @@ html.xmas {
   --x-nav2: #bd2a3a;
   --x-nav3: #7a0f1c;
 }
+
+/* Christmas theme: red is hard to see on pine, so on dark sections the red lines, borders, icons and text turn gold.
+   Filled buttons stay red (white text needs it), and light cards inside a dark section keep red too. */
+html.xmas :is(.bg-dark, .bg-footer, .from-dark)
+  :is([class*='border-primary'], [class*='text-primary'], [class*='via-primary'], [class*='ring-primary']):not([class*='bg-primary'], .bg-white, .bg-white *) {
+  --color-primary: #e3bd6a;
+  --color-primary-light: #f0d695;
+  --color-primary-dark: #cfa54a;
+}
