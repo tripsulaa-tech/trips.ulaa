@@ -13,6 +13,7 @@ import { getTestimonials, getSiteContent } from '../../services/api';
 import type { Testimonial, TestimonialsSectionContent } from '../../types/types-index';
 import { DEFAULT_TESTIMONIALS_SECTION } from '../../constants/testimonials-section';
 import { DEMO_TESTIMONIALS } from '../../dev/demoData';
+import SlidePager from '../../components/ui/SlidePager';
 
 export default function Testimonials() {
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
@@ -114,15 +115,7 @@ export default function Testimonials() {
             >
               <ChevronLeft size={20} />
             </button>
-            <div className="flex gap-2">
-              {testimonials.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => { setDirection(i > current ? 1 : -1); setCurrent(i); }}
-                  className={`w-2 h-2 rounded-full transition-all ${i === current ? 'bg-secondary w-5' : 'bg-white/30'}`}
-                />
-              ))}
-            </div>
+            <SlidePager count={testimonials.length} index={current} onSelect={i => { setDirection(i > current ? 1 : -1); setCurrent(i); }} activeClass="bg-secondary" idleClass="bg-white/30" textClass="text-white/70" />
             <button
               onClick={next}
               disabled={current === testimonials.length - 1}

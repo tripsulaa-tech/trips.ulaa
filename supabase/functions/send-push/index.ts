@@ -39,11 +39,17 @@ Deno.serve(async (req) => {
     return new Response('Missing "title" field', { status: 400 });
   }
 
-  const { data: subs, error } = await supabaseAdmin.from('push_subscriptions').select('*');
-  if (error) {
-    return new Response(`DB error: ${error.message}`, { status: 500 });
+  // Only devices belonging to people currently on the staff list get notifications:
+  // they contain traveller names and contact details.
+  const { data: allSubs, error } = await supabaseAdmin.from('push_subscriptions').select('*');
+  const { data: staff, error: staffError } = await supabaseAdmin.from('admins').select('user_id');
+  const dbError = error ?? staffError;
+  if (dbError) {
+    return new Response(`DB error: ${dbError.message}`, { status: 500 });
   }
-  if (!subs || subs.length === 0) {
+  const staffIds = new Set((staff ?? []).map((a) => a.user_id));
+  const subs = (allSubs ?? []).filter((s) => staffIds.has(s.admin_id));
+  if (subs.length === 0) {
     return new Response(JSON.stringify({ sent: 0, note: 'No subscriptions yet' }), { status: 200 });
   }
 

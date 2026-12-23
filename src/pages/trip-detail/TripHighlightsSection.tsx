@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import TripHighlightIconDisplay from '../../components/ui/TripHighlightIconDisplay';
 import type { TripHighlightCard } from '../../types/types-index';
 import { Heart } from '@phosphor-icons/react';
+import SlidePager from '../../components/ui/SlidePager';
 
 interface TripHighlightsSectionProps {
   highlightCards: TripHighlightCard[];
@@ -81,16 +82,7 @@ export default function TripHighlightsSection({
             </li>
           ))}
         </ul>
-        {highlightCards.length > 1 && (
-          <div className="flex items-center justify-center gap-3">
-            <div className="flex gap-1.5" aria-hidden="true">
-              {highlightCards.map((_, i) => (
-                <span key={i} className={`h-2 rounded-full transition-all ${i === slide ? 'w-5 bg-primary' : 'w-2 bg-primary/25'}`} />
-              ))}
-            </div>
-            <span className="text-xs font-semibold tabular-nums text-dark-muted">{slide + 1} of {highlightCards.length}</span>
-          </div>
-        )}
+        <SlidePager count={highlightCards.length} index={slide} />
       </div>
       <div className="hidden sm:flex flex-wrap justify-center sm:divide-x divide-background-warm">
         {highlightCards.map((card, i) => {

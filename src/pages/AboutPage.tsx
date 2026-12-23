@@ -38,6 +38,7 @@ import type {
 
 import { BRAND_MOTTO, SITE_SHORT_NAME, pageTitle } from '../constants/site';
 import { localSiteImage, siteThumbImgProps } from '../utils/imageUrls';
+import SlidePager from '../components/ui/SlidePager';
 const MeetTheFounder = lazy(() => import('../sections/home/MeetTheFounder'));
 
 // "journey" steps likewise store an icon-library key (AboutJourneyStep.icon).
@@ -592,15 +593,7 @@ export default function AboutPage() {
                 >
                   <ChevronLeft size={20} />
                 </button>
-                <div className="flex gap-2">
-                  {testimonials.map((_, i) => (
-                    <button
-                      key={i}
-                      onClick={() => { setTestimonialDirection(i > testimonialIndex ? 1 : -1); setTestimonialIndex(i); }}
-                      className={`w-2 h-2 rounded-full transition-all ${i === testimonialIndex ? 'bg-primary w-5' : 'bg-dark/20'}`}
-                    />
-                  ))}
-                </div>
+                <SlidePager count={testimonials.length} index={testimonialIndex} onSelect={i => { setTestimonialDirection(i > testimonialIndex ? 1 : -1); setTestimonialIndex(i); }} idleClass="bg-dark/20" />
                 <button
                   onClick={nextTestimonial}
                   disabled={testimonialIndex === testimonials.length - 1}

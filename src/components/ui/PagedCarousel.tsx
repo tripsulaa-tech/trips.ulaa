@@ -4,6 +4,7 @@ import {
   CaretLeft as ChevronLeft,
   CaretRight as ChevronRight,
 } from '@phosphor-icons/react';
+import SlidePager from './SlidePager';
 
 export interface PagedCarouselHandle {
   next: () => void;
@@ -225,17 +226,7 @@ function PagedCarouselInner<T>(
           >
             <ChevronLeft size={20} />
           </button>
-          <div className="flex gap-2">
-            {Array.from({ length: pageCount }).map((_, i) => (
-              <button
-                type="button"
-                key={i}
-                onClick={() => setIndex(i)}
-                aria-label={`Go to page ${i + 1}`}
-                className={`h-2 rounded-full transition-all ${i === index ? 'bg-primary w-5' : 'bg-background-warm w-2'}`}
-              />
-            ))}
-          </div>
+          <SlidePager count={pageCount} index={index} onSelect={setIndex} />
           <button
             type="button"
             onClick={next}

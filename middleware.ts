@@ -34,19 +34,13 @@ export const config = {
 const CRAWLER_UA =
   /facebookexternalhit|Facebot|WhatsApp|Instagram|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot|redditbot|Pinterest|SkypeUriPreview|vkShare|Viber|Applebot|W3C_Validator/i;
 
-// Prefer environment variables (set SUPABASE_URL / SUPABASE_ANON_KEY in the
-// Vercel project) so the project reference isn't pinned in source. The
-// literals below are only a fallback so link previews keep working until
-// those are set — the publishable (anon) key is public by design, but it is
-// still better kept in configuration than in the repository.
+// The Supabase URL and publishable (anon) key come from the Vercel project's environment variables
+// (the same VITE_SUPABASE_* values the site is built with). If they are missing, link previews
+// simply show the default ULAA tags.
 const runtimeEnv =
   (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
-const SUPABASE_URL =
-  runtimeEnv.SUPABASE_URL ?? runtimeEnv.VITE_SUPABASE_URL ?? 'https://wyxijpnrrozidcpwefdd.supabase.co';
-const SUPABASE_ANON_KEY =
-  runtimeEnv.SUPABASE_ANON_KEY ??
-  runtimeEnv.VITE_SUPABASE_ANON_KEY ??
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind5eGlqcG5ycm96aWRjcHdlZmRkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMDA1NDYsImV4cCI6MjExMjg3NjU0Nn0.S1cJnw3hfHijIduGN10Mh-6CsPMosf0M3l4PQ_fIu7o';
+const SUPABASE_URL = runtimeEnv.SUPABASE_URL ?? runtimeEnv.VITE_SUPABASE_URL ?? '';
+const SUPABASE_ANON_KEY = runtimeEnv.SUPABASE_ANON_KEY ?? runtimeEnv.VITE_SUPABASE_ANON_KEY ?? '';
 const SITE_URL = SITE_ORIGIN;
 const DEFAULT_IMAGE = `${SITE_URL}/ULAA-share.png`;
 const DEFAULT_DESCRIPTION = SITE_DESCRIPTION;
@@ -74,6 +68,8 @@ function legacyToCdn(url: string | null): string | null {
 async function fetchTripMeta(slug: string, table: TripTable): Promise<TripMeta | null> {
   const statusFilter =
     table === 'upcoming_trips' ? '&status=in.(coming_soon,published)' : '&is_published=eq.true';
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
+
   const url =
     `${SUPABASE_URL}/rest/v1/${table}` +
     `?select=title,destination,description,cover_image&slug=eq.${encodeURIComponent(slug)}${statusFilter}&limit=1`;

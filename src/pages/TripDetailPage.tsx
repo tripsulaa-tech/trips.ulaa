@@ -536,6 +536,7 @@ export default function TripDetailPage() {
           {trip.itinerary.length > 0 && (
             <TripItinerarySection
               itinerary={trip.itinerary}
+              startDate={trip.start_date}
               expandedItineraryDays={expandedItineraryDays}
               toggleItineraryDay={toggleItineraryDay}
             />

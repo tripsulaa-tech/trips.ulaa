@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import type { Icon } from '@phosphor-icons/react';
+import SlidePager from './SlidePager';
 
 interface KpiCardData {
   label: string;
@@ -84,6 +86,7 @@ export function KpiCards({ cards, columns = 5 }: { cards: readonly KpiCardData[]
 // `grid` swaps the scrolling strip for a 2-column grid of compact cards (better for 3 to 6 cards you
 // want to see at once, and for cards that double as filters): every card is visible and easy to tap.
 export function KpiCarousel({ cards, grid = false }: { cards: readonly KpiCardData[]; grid?: boolean }) {
+  const [slide, setSlide] = useState(0);
   if (grid) {
     return (
       <div className="grid grid-cols-2 gap-2 sm:hidden">
@@ -93,9 +96,19 @@ export function KpiCarousel({ cards, grid = false }: { cards: readonly KpiCardDa
   }
   return (
     <div className="sm:hidden">
-      <div className="flex gap-2.5 overflow-x-auto pb-1 snap-x snap-mandatory scrollbar-hide">
+      <div
+        onScroll={e => {
+          const el = e.currentTarget;
+          const step = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0;
+          if (!step) return;
+          const atEnd = el.scrollLeft >= el.scrollWidth - el.clientWidth - 4;
+          setSlide(atEnd ? cards.length - 1 : Math.round(el.scrollLeft / (step + 10)));
+        }}
+        className="flex gap-2.5 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide"
+      >
         {cards.map(card => kpiShell(card, 'shrink-0 w-[132px] snap-start bg-white rounded-lg p-3 shadow-card', card.label))}
       </div>
+      <SlidePager count={cards.length} index={Math.min(slide, cards.length - 1)} />
     </div>
   );
 }

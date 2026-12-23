@@ -28,7 +28,7 @@ export default function ItineraryDayPhotos({ images, className = '' }: Itinerary
 
   if (shown.length === 2) {
     return (
-      <div className={`w-full grid grid-cols-2 gap-1 shrink-0 ${className}`}>
+      <div className={`w-full grid grid-cols-2 grid-rows-1 gap-1 shrink-0 ${className}`}>
         {shown.map((src, i) => (
           <img key={i} {...siteThumbImgProps(src)} alt="" loading="lazy" className={img} />
         ))}

@@ -4,8 +4,7 @@ import Modal from '../components/ui/Modal';
 import Button from '../components/ui/Button';
 import PasswordInput from '../components/ui/PasswordInput';
 import { useToast } from '../components/ui/useToast';
-
-const MIN_LENGTH = 10;
+import { MIN_PASSWORD_LENGTH, passwordProblem, isLeakedPassword } from '../utils/passwordRules';
 
 interface ChangePasswordModalProps {
   isOpen: boolean;
@@ -37,8 +36,8 @@ export default function ChangePasswordModal({ isOpen, onClose, intro }: ChangePa
   };
 
   const validate = (): string => {
-    if (password.length < MIN_LENGTH) return `Use at least ${MIN_LENGTH} characters.`;
-    if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) return 'Include at least one letter and one number.';
+    const problem = passwordProblem(password);
+    if (problem) return problem;
     if (password !== confirm) return "The two passwords don't match.";
     return '';
   };
@@ -51,6 +50,11 @@ export default function ChangePasswordModal({ isOpen, onClose, intro }: ChangePa
     }
     setSaving(true);
     setError('');
+    if (await isLeakedPassword(password)) {
+      setSaving(false);
+      setError('That password has appeared in a data leak. Choose a different one.');
+      return;
+    }
     const { error: updateError } = await supabase.auth.updateUser({ password });
     if (updateError) {
       setSaving(false);
@@ -105,7 +109,7 @@ export default function ChangePasswordModal({ isOpen, onClose, intro }: ChangePa
             className={inputClass}
             invalid={!!error}
           />
-          <p className="text-xs text-dark-muted mt-1">At least {MIN_LENGTH} characters, with a letter and a number.</p>
+          <p className="text-xs text-dark-muted mt-1">At least {MIN_PASSWORD_LENGTH} characters, with a letter and a number.</p>
         </div>
         <div>
           <label htmlFor="cp-confirm" className="block text-sm font-medium text-dark mb-1">Confirm new password</label>

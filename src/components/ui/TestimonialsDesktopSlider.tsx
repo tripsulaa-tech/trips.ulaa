@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { CaretLeft as ChevronLeft, CaretRight as ChevronRight } from '@phosphor-icons/react';
 import TestimonialCard from './TestimonialCard';
 import type { Testimonial } from '../../types/types-index';
+import SlidePager from './SlidePager';
 
 /** Cards that fit across: 3 on large screens, 2 on tablets. */
 function useVisibleCount(): number {
@@ -94,13 +95,7 @@ export default function TestimonialsDesktopSlider({ items, theme }: { items: Tes
           className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${btn}`}>
           <ChevronLeft size={20} />
         </button>
-        <div className="flex gap-2">
-          {items.map((t, i) => (
-            <button key={t.id} type="button" aria-label={`Show testimonial ${i + 1}`}
-              onClick={() => slideTo(i)}
-              className={`h-2 rounded-full transition-all ${i === current ? `${dotOn} w-5` : `${dotOff} w-2`}`} />
-          ))}
-        </div>
+        <SlidePager count={items.length} index={current} onSelect={slideTo} activeClass={dotOn} idleClass={dotOff} textClass="opacity-70" />
         <button type="button" onClick={() => slideTo(pos + 1)} aria-label="Next testimonial"
           className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${btn}`}>
           <ChevronRight size={20} />

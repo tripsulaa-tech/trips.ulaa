@@ -6,8 +6,7 @@ import Button from '../components/ui/Button';
 import PasswordInput from '../components/ui/PasswordInput';
 import { FORM_INPUT_CLASS as inputClass } from '../constants/formStyles';
 import { isValidAadhaar } from '../utils/aadhaar';
-
-const MIN_LENGTH = 10;
+import { MIN_PASSWORD_LENGTH, passwordProblem, isLeakedPassword } from '../utils/passwordRules';
 
 /** First sign-in of a new salesperson: password and personal details. */
 export default function SalesOnboardingStep() {
@@ -33,8 +32,8 @@ export default function SalesOnboardingStep() {
     if (!/^[6-9]\d{9}$/.test(phone)) return 'Enter a valid 10-digit mobile number.';
     if (form.address.trim().length < 10) return 'Enter your full address.';
     if (!isValidAadhaar(aadhaar)) return "That Aadhaar number isn't valid. Please check all 12 digits.";
-    if (form.password.length < MIN_LENGTH) return `Use at least ${MIN_LENGTH} characters for the password.`;
-    if (!/[A-Za-z]/.test(form.password) || !/\d/.test(form.password)) return 'The password needs at least one letter and one number.';
+    const weak = passwordProblem(form.password);
+    if (weak) return weak;
     if (form.password !== form.confirm) return "The two passwords don't match.";
     return '';
   };
@@ -45,6 +44,10 @@ export default function SalesOnboardingStep() {
     if (problem) return setError(problem);
     setSaving(true);
     setError('');
+    if (await isLeakedPassword(form.password)) {
+      setSaving(false);
+      return setError('That password has appeared in a data leak. Choose a different one.');
+    }
     const { error: passwordError } = await supabase.auth.updateUser({ password: form.password });
     // The temporary password the admin chose must not be kept.
     if (passwordError) {
@@ -96,7 +99,7 @@ export default function SalesOnboardingStep() {
           <label htmlFor="so-password" className={label}>New password</label>
           <PasswordInput id="so-password" value={form.password} onChange={set('password')}
             autoComplete="new-password" className={inputClass} />
-          <p className="text-xs text-dark-muted mt-1">At least {MIN_LENGTH} characters, with a letter and a number.</p>
+          <p className="text-xs text-dark-muted mt-1">At least {MIN_PASSWORD_LENGTH} characters, with a letter and a number.</p>
         </div>
         <div>
           <label htmlFor="so-confirm" className={label}>Confirm password</label>
