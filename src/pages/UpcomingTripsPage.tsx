@@ -159,7 +159,7 @@ export default function UpcomingTripsPage() {
           )}
           {!loading && (
             <div className="px-4 sm:px-6 lg:px-8 pt-4">
-              <SleighRow cards={filtered.length} className="-mb-2 md:-mb-4" />
+              <SleighRow trips={filtered} className="-mb-2 md:-mb-4" />
             </div>
           )}
           </>

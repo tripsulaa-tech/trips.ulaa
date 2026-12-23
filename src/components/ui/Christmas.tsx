@@ -1,23 +1,27 @@
+import { withBasicPricing } from '../../utils/tripOptions';
+import { getActivePrice } from '../../utils/utils-index';
+import type { UpcomingTrip } from '../../types/types-index';
 import { useChristmas } from '../../hooks/useChristmas';
 import { HEADER_LOGO_SRC } from '../../constants/site';
 
 /* Decorations follow the admin's Christmas setting (see hooks/useChristmas). */
 const CSS = `
-@keyframes xmas-ride { from { left: -290px } to { left: 100% } }
+@keyframes xmas-track { to { stroke-dashoffset: 48 } }
 @keyframes xmas-flag { 0%,100% { transform: skewY(-2deg) } 50% { transform: skewY(2deg) } }
 @keyframes xmas-bob { 0%,50%,100% { transform: translateY(0) } 25%,75% { transform: translateY(-1.2px) } }
 @keyframes xmas-hip { 0% { transform: rotate(-19deg) } 65% { transform: rotate(19deg) } 82% { transform: rotate(2deg) } 100% { transform: rotate(-19deg) } }
 @keyframes xmas-knee { 0%,62%,100% { transform: rotate(0deg) } 80% { transform: rotate(52deg) } }
 @keyframes xmas-wave { 0%,100% { transform: rotate(-12deg) } 50% { transform: rotate(18deg) } }
 @keyframes xmas-twinkle { 0%,100% { opacity: 1 } 50% { opacity: .3 } }
-.xmas-ride { position: absolute; bottom: 0; left: 0; animation: xmas-ride 32s linear infinite }
+.xmas-ride { position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: center }
+.xmas-track { animation: xmas-track 1.6s linear infinite }
 .xmas-bob { animation: xmas-bob 1.6s ease-in-out infinite }
 .xmas-hip { animation: xmas-hip 1.6s linear infinite }
 .xmas-knee { animation: xmas-knee 1.6s ease-in-out infinite }
 .xmas-flag { transform-box: fill-box; transform-origin: 100% 50%; animation: xmas-flag 1.8s ease-in-out infinite }
 .xmas-wave { transform-box: fill-box; transform-origin: 90% 90%; animation: xmas-wave .8s ease-in-out infinite }
 .xmas-bulb { animation: xmas-twinkle 1.6s ease-in-out infinite }
-@media (prefers-reduced-motion: reduce) { .xmas-ride, .xmas-bob, .xmas-hip, .xmas-knee, .xmas-wave, .xmas-bulb, .xmas-flag { animation: none } }
+@media (prefers-reduced-motion: reduce) { .xmas-track, .xmas-bob, .xmas-hip, .xmas-knee, .xmas-wave, .xmas-bulb, .xmas-flag { animation: none } }
 `;
 
 // Tapered legs: a muscled upper part, a slim lower part and a split hoof. Hind legs have the backward hock.
@@ -85,16 +89,14 @@ function Reindeer({ x, coat, far, size, lag, gear }: (typeof HERD)[number] & { x
 
 /** Santa and his reindeer walking through the snow. It fills its parent, so the parent sets the width. */
 export function SantaSleigh() {
-  const festive = useChristmas();
-  if (!festive) return null;
   return (
-    <div aria-hidden="true" className="pointer-events-none relative h-[60px] overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_3%,#000_97%,transparent)]">
+    <div aria-hidden="true" className="pointer-events-none relative h-[68px] overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_3%,#000_97%,transparent)]">
       <style>{CSS}</style>
       <svg className="absolute inset-x-0 bottom-0 h-4 w-full" viewBox="0 0 400 16" preserveAspectRatio="none">
         <path d="M0 16V8Q50 1 100 7T200 6T300 8T400 5V16z" fill="#e3ecf7" />
       </svg>
       <div className="xmas-ride">
-        <svg width="285" height="56" viewBox="-112 -18 612 120">
+        <svg className="h-auto w-full max-w-[340px]" viewBox="-112 -18 612 120">
           <defs>
             <linearGradient id="xmas-fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#b9804d" /><stop offset="1" stopColor="#7a4a28" /></linearGradient>
             <linearGradient id="xmas-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ef3e36" /><stop offset="1" stopColor="#8f0f14" /></linearGradient>
@@ -131,6 +133,10 @@ export function SantaSleigh() {
           </g>
         </svg>
       </div>
+      {/* Snow marks slide backwards, so the walkers move forward while Santa stays in view. */}
+      <svg className="absolute inset-x-0 bottom-1 h-0.5 w-full">
+        <line className="xmas-track" x1="0" y1="1" x2="100%" y2="1" stroke="#b9cce6" strokeWidth="2" strokeLinecap="round" strokeDasharray="6 18" />
+      </svg>
       {/* Front drift, drawn over the walkers so hooves and runners sink into it. */}
       <svg className="absolute inset-x-0 bottom-0 h-1.5 w-full" viewBox="0 0 400 16" preserveAspectRatio="none">
         <defs>
@@ -158,10 +164,18 @@ export function FestiveLights() {
   );
 }
 
+function hasChristmasOffer(trip: UpcomingTrip) {
+  const p = withBasicPricing(trip);
+  const { isSpecialOffer } = getActivePrice(p.price, p.early_bird_price, p.early_bird_deadline, p.special_offer_price, p.special_offer_date, p.special_offer_end_date, p.early_bird_seats, p.early_bird_seats_taken);
+  return isSpecialOffer && !trip.hide_special_offer_promo && /christmas|xmas/i.test(trip.special_offer_name ?? '');
+}
+
 /** The sleigh laid out on the same columns as the trip cards, so it is never wider than them. */
-export function SleighRow({ cards, className = '' }: { cards: number; className?: string }) {
+export function SleighRow({ trips, className = '' }: { trips: UpcomingTrip[]; className?: string }) {
   const festive = useChristmas();
-  if (!festive || cards < 1) return null;
+  const cards = trips.length;
+  // Shown with the Christmas theme, and in the normal theme while a Christmas offer is running on a card.
+  if (cards < 1 || !(festive || trips.some(hasChristmasOffer))) return null;
   // Cards are centred on the page, so the sleigh is centred and as wide as the row of cards.
   const width = cards >= 3 ? 'w-full'
     : cards === 2 ? 'w-full lg:w-[calc((200%-2rem)/3)]'

@@ -66,7 +66,7 @@ export default function UpcomingTripsPreview() {
           </Link>
         </div>
 
-        {!loading && <SleighRow cards={trips.length} className="-mb-[3px] md:mb-0" />}
+        {!loading && <SleighRow trips={trips} className="-mb-[3px] md:mb-0" />}
 
         {loading ? (
           <SkeletonGrid count={3} type="trip" />
