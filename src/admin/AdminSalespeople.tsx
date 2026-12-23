@@ -43,10 +43,20 @@ async function fetchSalespeople(): Promise<Salesperson[]> {
   return data as Salesperson[];
 }
 
-async function fetchUnadded(): Promise<string[]> {
+interface UnaddedLogin {
+  email: string;
+  created_at?: string | null;
+  last_sign_in_at?: string | null;
+}
+
+const dateTime = (iso: string | null | undefined, empty: string) =>
+  (iso ? `${formatDate(iso, { month: 'short' })}, ${formatTime(iso)}` : empty);
+
+async function fetchUnadded(): Promise<UnaddedLogin[]> {
   const { data, error } = await supabase.rpc('admin_list_unadded_logins');
   if (error) throw error;
-  return (data as { email: string }[]).map(r => r.email);
+  // Newest first. The dates arrive once add_delete_customer_account.sql has been run.
+  return (data as UnaddedLogin[]).sort((a, b) => (b.created_at ? Date.parse(b.created_at) : 0) - (a.created_at ? Date.parse(a.created_at) : 0));
 }
 
 const PAGE = 20;
@@ -101,7 +111,8 @@ export default function AdminSalespeople() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
-  const [unadded, setUnadded] = useState<string[]>([]);
+  const [unadded, setUnadded] = useState<UnaddedLogin[]>([]);
+  const [loginLimit, setLoginLimit] = useState(PAGE);
   const [viewing, setViewing] = useState<Salesperson | null>(null);
   const [lastActive, setLastActive] = useState<Record<string, string>>({});
   const [workload, setWorkload] = useState<Record<string, Workload[]>>({});
@@ -303,17 +314,38 @@ export default function AdminSalespeople() {
       {!loading && !loadError && unadded.length > 0 && (
         <section className="mt-4 bg-white rounded-lg shadow-card overflow-hidden">
           <h2 className="text-sm font-medium text-dark px-4 py-2.5 bg-background-warm/50">Logins in Supabase without access</h2>
-          <ul className="divide-y divide-background-warm">
-            {unadded.map(login => (
-              <li key={login} className="px-4 py-2 flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm text-dark break-all">{login}</span>
-                <Button variant="outline" size="sm" disabled={busy}
-                  onClick={() => { setEmail(login); setName(''); setAdding(true); }}>
-                  Give sales access
-                </Button>
-              </li>
-            ))}
-          </ul>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="text-xs text-dark-muted border-b border-background-warm">
+                <tr>
+                  <th className="px-4 py-2 font-medium">Email</th>
+                  <th className="px-4 py-2 font-medium">Created</th>
+                  <th className="px-4 py-2 font-medium">Last sign-in</th>
+                  <th className="px-4 py-2"><span className="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-background-warm">
+                {unadded.slice(0, loginLimit).map(login => (
+                  <tr key={login.email}>
+                    <td className="px-4 py-2 text-dark">{login.email}</td>
+                    <td className="px-4 py-2 whitespace-nowrap text-dark-muted tabular-nums">{dateTime(login.created_at, '-')}</td>
+                    <td className="px-4 py-2 whitespace-nowrap text-dark-muted tabular-nums">{dateTime(login.last_sign_in_at, login.created_at ? 'Never' : '-')}</td>
+                    <td className="px-4 py-2 whitespace-nowrap text-right">
+                      <Button variant="outline" size="sm" disabled={busy}
+                        onClick={() => { setEmail(login.email); setName(''); setAdding(true); }}>
+                        Give sales access
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {unadded.length > loginLimit && (
+            <div className="p-3 text-center border-t border-background-warm">
+              <Button variant="outline" size="sm" onClick={() => setLoginLimit(n => n + PAGE)}>Show more</Button>
+            </div>
+          )}
         </section>
       )}
 

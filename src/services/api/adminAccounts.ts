@@ -47,6 +47,12 @@ export async function fetchCustomerAccounts(): Promise<CustomerAccount[]> {
   return (data ?? []) as CustomerAccount[];
 }
 
+/** Deletes the website login only; bookings and payments stay. */
+export async function deleteCustomerAccount(userId: string): Promise<void> {
+  const { error } = await supabase.rpc('admin_delete_customer_account', { p_user_id: userId });
+  if (error) throw new Error(error.message);
+}
+
 export async function fetchChangeRequests(status: ChangeRequestStatus | 'all'): Promise<ChangeRequest[]> {
   const { data, error } = await supabase.rpc('admin_list_change_requests', { p_status: status });
   if (error) throw error;

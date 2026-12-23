@@ -399,6 +399,27 @@ export function getTripPrice(
   return price ?? undefined;
 }
 
+/** Placeholder reason used when a saved total is under list price and nothing explains why. */
+export const BACKFILLED_DISCOUNT_REASON = 'Backfilled - matches previously recorded total';
+
+/** The special offer a booking was made under: the ₹ it took off, and the offer's name as the reason.
+ *  null unless it was created inside the offer dates (India time) and its discount is exactly the offer's. */
+export function getOfferDiscount(trips: UpcomingTrip[], enquiry: Enquiry): { amount: number; reason: string } | null {
+  const trip = trips.find(t => t.id === enquiry.trip_id);
+  const reason = trip?.special_offer_name?.trim();
+  if (!trip || !reason || !trip.price || !trip.special_offer_price || !trip.special_offer_date || !enquiry.created_at) return null;
+  const bookedOn = new Date(enquiry.created_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  if (bookedOn < trip.special_offer_date || bookedOn > (trip.special_offer_end_date || trip.special_offer_date)) return null;
+  // A package with its own price never gets the trip's offer.
+  const pkg = trip.trip_options?.packages.find(p => p.id === enquiry.package_id);
+  if (pkg?.price) return null;
+  const amount = trip.price - trip.special_offer_price;
+  const listPrice = getTripPrice(trips, enquiry.trip_id, enquiry.package_type, enquiry.package_id);
+  const discount = enquiry.discount_amount
+    || (listPrice != null && enquiry.total_amount != null ? listPrice - enquiry.total_amount : 0);
+  return amount > 0 && discount === amount ? { amount, reason } : null;
+}
+
 // This trip's configured Child Fare Amount (Add/Edit Trip → Finances &
 // Profit), used to auto-fill and lock the Add-on Amount field once the
 // Child Fare chip is picked in PaymentFormFields — see that component

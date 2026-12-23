@@ -20,7 +20,7 @@ import type { GroupUnit } from '../../utils/utils-index';
 import {
   foodPreferenceKey, SOURCE_CONFIG, JOURNEY_STAGE_CONFIG,
   closedReasonBreakdown, hasDueFollowUp, nextReminderDate, validatePaymentForm,
-  getTripPrice as getTripPriceCommon, getTripChildFareAmount as getTripChildFareAmountCommon,
+  getOfferDiscount as getOfferDiscountCommon, getTripPrice as getTripPriceCommon, getTripChildFareAmount as getTripChildFareAmountCommon,
 } from './AdminEnquiryCommon';
 import { JourneyLifecycleLegend } from './AdminEnquiryLifecycle';
 import { useMarkInvoicePaid } from './useMarkInvoicePaid';
@@ -165,7 +165,7 @@ export default function AdminEnquiries() {
     paymentHistory, paymentHistoryLoading,
     openPayment,
     handleSavePayment,
-  } = useEnquiryPayment({ setTrips, load, getTripPrice });
+  } = useEnquiryPayment({ setTrips, load, getTripPrice, getOfferDiscount: (e) => getOfferDiscountCommon(trips, e) });
   const [salesPaymentTarget, setSalesPaymentTarget] = useState<Enquiry | null>(null);
   const openPaymentForRole = (e: Enquiry) => {
     // Admins always get the full popup. A salesperson gets it on the enquiries they handle (the database checks

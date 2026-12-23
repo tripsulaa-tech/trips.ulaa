@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CheckCircle, MagnifyingGlass, PaperPlaneTilt, UserCircle, UserPlus, UsersThree, WarningCircle } from '@phosphor-icons/react';
+import { CheckCircle, MagnifyingGlass, PaperPlaneTilt, Trash, UserCircle, UserPlus, UsersThree, WarningCircle } from '@phosphor-icons/react';
 import AdminLayout from '../AdminLayout';
 import { markAccountsSeen } from '../useNavBadges';
 import SendTripsModal from './SendTripsModal';
 import { KpiCards, KpiCarousel } from '../../components/ui/KpiCards';
 import LoadErrorState from '../../components/ui/LoadErrorState';
 import { useToast } from '../../components/ui/useToast';
-import { fetchCustomerAccounts, type CustomerAccount } from '../../services/api/adminAccounts';
+import { useConfirm } from '../../components/ui/useConfirm';
+import { deleteCustomerAccount, fetchCustomerAccounts, type CustomerAccount } from '../../services/api/adminAccounts';
 import { formatDate, formatPrice } from '../../utils/utils-index';
 
 type Filter = 'all' | 'new' | 'nobooking' | 'booked';
@@ -53,6 +54,8 @@ function Trips({ a }: { a: CustomerAccount }) {
 /** Customers who signed in on the website: who they are, when they joined, and whether their email matches any booking. */
 export default function AdminAccounts() {
   const toast = useToast();
+  const confirm = useConfirm();
+  const [deleting, setDeleting] = useState<string | null>(null);
   const [rows, setRows] = useState<CustomerAccount[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [q, setQ] = useState('');
@@ -66,6 +69,25 @@ export default function AdminAccounts() {
   }, [toast]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { if (rows) markAccountsSeen(rows); }, [rows]);
+
+  const remove = async (a: CustomerAccount) => {
+    const ok = await confirm({
+      title: 'Delete account?',
+      message: `Delete the login for ${a.email}? Their profile and change requests are removed. Bookings and payments are kept.`,
+      confirmLabel: 'Delete',
+    });
+    if (!ok) return;
+    setDeleting(a.user_id);
+    try {
+      await deleteCustomerAccount(a.user_id);
+      setRows((list) => list?.filter((r) => r.user_id !== a.user_id) ?? null);
+      toast.success('Account deleted.');
+    } catch (err) {
+      toast.error((err as Error).message);
+    } finally {
+      setDeleting(null);
+    }
+  };
 
   const stats = useMemo(() => {
     const all = rows ?? [];
@@ -135,6 +157,7 @@ export default function AdminAccounts() {
                         <div className="mt-3"><Status a={a} /></div>
                         <Trips a={a} />
                         <button type="button" onClick={() => setSendTo(a)} className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border-2 border-primary text-sm font-button font-semibold text-primary hover:bg-primary/5"><PaperPlaneTilt size={16} aria-hidden="true" /> Send upcoming trips</button>
+                        <button type="button" onClick={() => void remove(a)} disabled={deleting !== null} className="mt-2 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border-2 border-background-warm text-sm font-button font-semibold text-dark-muted hover:border-primary/30 disabled:opacity-50"><Trash size={16} aria-hidden="true" /> Delete account</button>
                         <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
                           <div><dt className="text-dark-muted">Joined</dt><dd className="font-medium text-dark">{formatDate(a.created_at, { month: 'short' })}</dd></div>
                           <div><dt className="text-dark-muted">Last sign-in</dt><dd className="font-medium text-dark">{ago(a.last_sign_in_at)}</dd></div>
@@ -160,7 +183,7 @@ export default function AdminAccounts() {
                             <td className="whitespace-nowrap px-4 py-3 text-dark">{ago(a.last_sign_in_at)}</td>
                             <td className="whitespace-nowrap px-4 py-3 text-dark">{providerLabel(a.provider)}</td>
                             <td className="whitespace-nowrap px-4 py-3 text-right font-medium text-dark">{a.booking_count > 0 ? formatPrice(a.amount_paid) : '-'}</td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right"><button type="button" onClick={() => setSendTo(a)} className="inline-flex items-center gap-1.5 rounded-lg border-2 border-primary px-3 py-1.5 text-xs font-button font-semibold text-primary hover:bg-primary/5"><PaperPlaneTilt size={14} aria-hidden="true" /> Send trips</button></td>
+                            <td className="whitespace-nowrap px-4 py-3 text-right"><button type="button" onClick={() => setSendTo(a)} className="inline-flex items-center gap-1.5 rounded-lg border-2 border-primary px-3 py-1.5 text-xs font-button font-semibold text-primary hover:bg-primary/5"><PaperPlaneTilt size={14} aria-hidden="true" /> Send trips</button><button type="button" onClick={() => void remove(a)} disabled={deleting !== null} title="Delete account" aria-label={`Delete account ${a.email}`} className="ml-2 inline-flex items-center rounded-lg border-2 border-background-warm p-1.5 align-middle text-dark-muted hover:border-primary/30 hover:text-primary disabled:opacity-50"><Trash size={16} aria-hidden="true" /></button></td>
                           </tr>
                         ))}
                       </tbody>

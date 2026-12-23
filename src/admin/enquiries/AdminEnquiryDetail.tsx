@@ -45,7 +45,7 @@ import { useOwnership } from './ownership';
 import Modal from '../../components/ui/Modal';
 import { whatsAppUrl } from '../../utils/formatPhone';
 import { formatDate, formatPrice } from '../../utils/utils-index';
-import { availablePaymentTypeOptions, getTripPricingForPackage, isNotInterested, canSetFollowUp, canCancelBooking, validatePaymentForm, reconcilePaymentType, computeDiscountedTotal, getTripPrice as getTripPriceCommon, getTripChildFareAmount as getTripChildFareAmountCommon } from './AdminEnquiryCommon';
+import { availablePaymentTypeOptions, getTripPricingForPackage, isNotInterested, canSetFollowUp, canCancelBooking, validatePaymentForm, reconcilePaymentType, computeDiscountedTotal, getOfferDiscount, BACKFILLED_DISCOUNT_REASON, getTripPrice as getTripPriceCommon, getTripChildFareAmount as getTripChildFareAmountCommon } from './AdminEnquiryCommon';
 import type { PaymentForm, InvoiceAction } from './AdminEnquiryCommon';
 import ContactOutcomeModal from './AdminContactOutcomeModal';
 import type { ContactOutcomeResult } from './AdminContactOutcomeModal';
@@ -328,11 +328,14 @@ export default function AdminEnquiryDetail() {
     const impliedDiscount = enquiry.trip_id && !enquiry.discount_amount && listPriceNow != null && enquiry.total_amount != null && listPriceNow > enquiry.total_amount
       ? listPriceNow - enquiry.total_amount
       : undefined;
+    // Booked during a special offer: the offer's name is the reason.
+    const offer = getOfferDiscount(trips, enquiry);
+    const savedReason = enquiry.discount_reason === BACKFILLED_DISCOUNT_REASON ? '' : enquiry.discount_reason;
     return {
       package_type: packageType,
       total_amount: suggested ?? '',
       discount_amount: enquiry.discount_amount || impliedDiscount || '',
-      discount_reason: enquiry.discount_reason || (impliedDiscount ? 'Backfilled - matches previously recorded total' : ''),
+      discount_reason: savedReason || offer?.reason || (impliedDiscount || enquiry.discount_reason ? BACKFILLED_DISCOUNT_REASON : ''),
       // Blank, not enquiry.amount_paid — same reasoning as AdminEnquiries'
       // openPayment: this field is this-payment's-own-amount now, matching
       // Generate Invoice, not a running total to edit down to.

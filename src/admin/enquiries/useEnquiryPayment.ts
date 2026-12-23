@@ -4,7 +4,7 @@ import {
   getPaymentsForEnquiry, generatePendingInvoice, addAddonCharge, getUtrWarning,
 } from '../../services/api';
 import type { Enquiry, UpcomingTrip, Payment } from '../../types/types-index';
-import { validatePaymentForm, reconcilePaymentType } from './AdminEnquiryCommon';
+import { validatePaymentForm, reconcilePaymentType, BACKFILLED_DISCOUNT_REASON } from './AdminEnquiryCommon';
 import type { PaymentForm } from './AdminEnquiryCommon';
 import { useAlert } from '../../components/ui/useAlert';
 import { getSessionRole } from '../../context/permissions';
@@ -34,8 +34,9 @@ export function useEnquiryPayment(params: {
   setTrips: (trips: UpcomingTrip[]) => void;
   load: () => void;
   getTripPrice: (tripId: string | undefined, packageType: Enquiry['package_type'], tripPackageId?: string | null) => number | undefined;
+  getOfferDiscount: (enquiry: Enquiry) => { amount: number; reason: string } | null;
 }) {
-  const { setTrips, load, getTripPrice } = params;
+  const { setTrips, load, getTripPrice, getOfferDiscount } = params;
   const alert = useAlert();
   const confirm = useConfirm();
   const toast = useToast();
@@ -76,11 +77,13 @@ export function useEnquiryPayment(params: {
     // If no amount has been recorded yet, pull the trip's price for whichever
     // package this booking is under so the admin isn't starting from blank.
     const suggested = enquiry.total_amount ?? getTripPrice(enquiry.trip_id, packageType, enquiry.package_id);
+    const offer = getOfferDiscount(enquiry);
+    const savedReason = enquiry.discount_reason === BACKFILLED_DISCOUNT_REASON ? '' : enquiry.discount_reason;
     setPaymentForm({
       package_type: packageType,
       total_amount: suggested ?? '',
-      discount_amount: enquiry.discount_amount || '',
-      discount_reason: enquiry.discount_reason || '',
+      discount_amount: enquiry.discount_amount || offer?.amount || '',
+      discount_reason: savedReason || offer?.reason || enquiry.discount_reason || '',
       // Blank, not enquiry.amount_paid — this field is now "amount for this
       // payment," matching Generate Invoice, not a running total to edit
       // down to. Package/total/food-preference edits below can still be

@@ -98,16 +98,17 @@ begin
 end;
 $$;
 
--- Supabase logins that are neither admins nor on the salesperson list.
-create or replace function public.admin_list_unadded_logins()
-returns table (email text)
+-- Supabase logins that are neither admins nor on the salesperson list, newest first.
+drop function if exists public.admin_list_unadded_logins();
+create function public.admin_list_unadded_logins()
+returns table (email text, created_at timestamptz, last_sign_in_at timestamptz)
 language sql stable security definer set search_path = public
 as $$
-  select lower(u.email)::text from auth.users u
+  select lower(u.email)::text, u.created_at, u.last_sign_in_at from auth.users u
    where public.is_admin() and u.email is not null
      and not exists (select 1 from public.admins a where a.user_id = u.id and a.role = 'admin')
      and not exists (select 1 from public.salespeople s where s.user_id = u.id)
-   order by 1;
+   order by u.created_at desc;
 $$;
 
 revoke execute on function public.admin_add_salesperson(text, text) from public, anon;
