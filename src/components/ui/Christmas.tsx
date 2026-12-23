@@ -148,22 +148,6 @@ export function SantaSleigh() {
   );
 }
 
-/** A string of twinkling lights across the full width. */
-export function FestiveLights() {
-  const festive = useChristmas();
-  if (!festive) return null;
-  const colours = ['#d62828', '#e9a800', '#2f855a', '#2b6cb0'];
-  return (
-    <div aria-hidden="true" className="pointer-events-none flex justify-between overflow-hidden border-t-2 border-green-900/60 px-2">
-      <style>{CSS}</style>
-      {Array.from({ length: 36 }, (_, i) => (
-        <span key={i} className={`xmas-bulb h-3 w-2 shrink-0 rounded-full ${i % 2 ? 'mt-1' : ''} ${i >= 18 ? 'hidden sm:block' : ''}`}
-          style={{ background: colours[i % 4], animationDelay: `${(i % 4) * -0.4}s` }} />
-      ))}
-    </div>
-  );
-}
-
 function hasChristmasOffer(trip: UpcomingTrip) {
   const p = withBasicPricing(trip);
   const { isSpecialOffer } = getActivePrice(p.price, p.early_bird_price, p.early_bird_deadline, p.special_offer_price, p.special_offer_date, p.special_offer_end_date, p.early_bird_seats, p.early_bird_seats_taken);

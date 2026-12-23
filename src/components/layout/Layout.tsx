@@ -9,7 +9,6 @@ import { ArrowDown, CircleNotch } from '@phosphor-icons/react';
 import { usePullToRefresh } from '../../hooks/usePullToRefresh';
 import { commitNavTab, navSlideDirection } from '../../utils/navDirection';
 import { useSwipeBetweenTabs } from '../../hooks/useSwipeBetweenTabs';
-import { FestiveLights } from '../ui/Christmas';
 
 interface LayoutProps {
   children: ReactNode;
@@ -94,7 +93,7 @@ export default function Layout({ children, darkHeader = false, hideFooterOnMobil
       >
         {children}
       </motion.main>
-      <div className={hideFooterOnMobile ? 'hidden lg:block' : undefined}><FestiveLights /><Footer /></div>
+      <div className={hideFooterOnMobile ? 'hidden lg:block' : undefined}><Footer /></div>
       {(pull > 0 || refreshing) && (
         <div className="pointer-events-none fixed inset-x-0 top-16 z-30 flex justify-center" style={{ transform: `translateY(${pull * 0.6}px)` }} role="status" aria-label={refreshing ? 'Refreshing' : 'Pull to refresh'}>
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-primary shadow-warm-lg">
