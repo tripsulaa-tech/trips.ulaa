@@ -10,6 +10,7 @@ import InstallAppBanner from '../components/ui/InstallAppBanner';
 import AccountWelcomeGate from '../components/layout/AccountWelcomeGate';
 import AccountUpdatesWatcher from '../components/layout/AccountUpdatesWatcher';
 import BottomNav from '../components/layout/BottomNav';
+import SnowFall from '../components/ui/SnowFall';
 import { scrollToInstant } from '../utils/scroll';
 import BrandingFavicon from '../components/layout/BrandingFavicon';
 
@@ -113,6 +114,13 @@ function PersistentBottomNav() {
   const { pathname } = useLocation();
   if (pathname.startsWith('/admin')) return null;
   return <BottomNav />;
+}
+
+// Snow on every public page; the admin side stays clear.
+function PersistentSnow() {
+  const { pathname } = useLocation();
+  if (pathname.startsWith('/admin')) return null;
+  return <SnowFall />;
 }
 
 
@@ -220,6 +228,7 @@ export default function AppRouter() {
         <AccountWelcomeGate />
         <AccountUpdatesWatcher />
         <PersistentBottomNav />
+        <PersistentSnow />
         <Suspense fallback={<PageLoader />}>
           <Routes>
             {/* Public Routes */}

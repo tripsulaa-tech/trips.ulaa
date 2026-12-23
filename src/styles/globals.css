@@ -404,36 +404,36 @@ button, .btn {
   animation: offer-gradient-shift 3s ease-in-out infinite;
 }
 
-/* Special-offer name badge on TripCard ("VINAYAGAR CHATURTHI" etc.) and the special-offer card border (popup card +
-   TripCard outer stroke): deep crimson with silver sparkles. A band of silver light glides across while tiny white
-   sparkles drift over it, so it reads as a festive "named occasion sale" that is clearly different from the plain
-   red-orange scarcity badges (Only X left!, Offer ends in...). Layers, top to bottom: sparkles, silver sheen, crimson. */
-@keyframes offer-badge-gradient-shift {
-  0%, 100% { background-position: 0 0, 0 0, 120px 0, 0% 50%; }
-  50% { background-position: 40px 12px, 0 0, -60px 0, 100% 50%; }
+/* Special-offer badge, strip and card border: deep crimson with warm gold. */
+
+/* Badge and "offer ends in" strip: calm crimson, with one soft glint that passes in a single direction and then rests. */
+@keyframes offer-badge-glint {
+  0% { background-position: 150% 0, 0 0; }
+  55%, 100% { background-position: -50% 0, 0 0; }
 }
 .offer-badge-gradient-shift {
   background-image:
-    radial-gradient(circle at 20% 30%, #fff 0 1px, transparent 1.6px),
-    radial-gradient(circle at 70% 65%, #E5E7EB 0 1px, transparent 1.6px),
-    linear-gradient(105deg, transparent 35%, rgba(229, 231, 235, 0.55) 50%, transparent 65%),
-    linear-gradient(90deg, #7F1D1D 0%, #B91C1C 50%, #7F1D1D 100%);
-  background-size: 34px 26px, 47px 31px, 60% 100%, 200% 100%;
-  background-repeat: repeat, repeat, no-repeat, repeat;
-  animation: offer-badge-gradient-shift 3.2s ease-in-out infinite;
+    linear-gradient(110deg, transparent 40%, rgba(255, 232, 180, 0.28) 50%, transparent 60%),
+    linear-gradient(135deg, #7a0f1c 0%, #b3161b 55%, #8e1220 100%);
+  background-size: 250% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  animation: offer-badge-glint 4.5s cubic-bezier(0.45, 0, 0.25, 1) infinite;
 }
 
-@keyframes offer-border-gradient-shift {
-  0%, 100% { background-position: 0 0, 18px 7px, 0% 50%; }
-  50% { background-position: 22px 9px, -10px 3px, 100% 50%; }
+/* Card border: a gold highlight that travels steadily round a crimson rim. */
+@property --offer-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes offer-border-orbit {
+  to { --offer-angle: 360deg; }
 }
 .offer-border-gradient-shift {
-  background-image:
-    radial-gradient(circle at 25% 40%, #fff 0 1.2px, transparent 2px),
-    radial-gradient(circle at 75% 70%, #fff 0 1px, transparent 1.8px),
-    linear-gradient(90deg, #B91C1C 0%, #E5E7EB 25%, #C0C4CC 38%, #DC2626 62%, #E5E7EB 80%, #B91C1C 100%);
-  background-size: 38px 30px, 53px 37px, 220% 100%;
-  animation: offer-border-gradient-shift 3.2s ease-in-out infinite;
+  background-image: conic-gradient(from var(--offer-angle),
+    #9b1420 0deg, #9b1420 60deg, #e9b949 120deg, #fff1c9 140deg, #e9b949 160deg, #9b1420 220deg,
+    #9b1420 250deg, #d9a441 310deg, #9b1420 360deg);
+  animation: offer-border-orbit 6s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -690,3 +690,9 @@ input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 input[type="search"]:has(~ [aria-label="Clear search"])::-webkit-search-cancel-button { -webkit-appearance: none; }
 summary::marker { color: var(--color-primary); }
+
+/* Christmas card border: a still red and silver gradient. */
+.xmas-border {
+  background-image: linear-gradient(135deg, #b3161b 0%, #e8ebf0 25%, #b3161b 50%, #c3c9d3 75%, #b3161b 100%);
+  box-shadow: 0 10px 30px rgba(122, 15, 28, 0.16);
+}

@@ -14,6 +14,7 @@ import { useResponsiveItemsPerView } from '../../components/ui/useResponsiveItem
 import { getUpcomingTrips } from '../../services/api';
 import { subscribeToTable } from '../../services/realtime';
 import type { UpcomingTrip } from '../../types/types-index';
+import { SleighRow } from '../../components/ui/Christmas';
 
 export default function UpcomingTripsPreview() {
   const [trips, setTrips] = useState<UpcomingTrip[]>([]);
@@ -65,6 +66,8 @@ export default function UpcomingTripsPreview() {
           </Link>
         </div>
 
+        {!loading && <SleighRow cards={trips.length} className="-mb-[3px] md:mb-0" />}
+
         {loading ? (
           <SkeletonGrid count={3} type="trip" />
         ) : trips.length === 0 ? (
@@ -84,9 +87,11 @@ export default function UpcomingTripsPreview() {
             renderItem={(trip, i) => <TripCard trip={trip} index={i} />}
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+          <div className="flex flex-wrap justify-center gap-6 md:gap-8">
             {trips.map((trip, i) => (
-              <TripCard key={trip.id} trip={trip} index={i} />
+              <div key={trip.id} className="grid w-full md:w-[calc(50%-1rem)] lg:w-[calc((100%-4rem)/3)]">
+                <TripCard trip={trip} index={i} />
+              </div>
             ))}
           </div>
         )}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FESTIVE } from './Christmas';
 import { motion } from 'framer-motion';
 import {
   MapPin,
@@ -66,7 +67,7 @@ function ReserveShieldIcon({ className }: { className?: string }) {
 // instead of the more literal one (the venus/female symbol). Falls through
 // to the generic suggestion, then to nothing, so a tag never renders a
 // broken icon. Returns a per-icon color — the venus symbol renders in
-// rose/pink like the reference design, while everything else stays in the
+// the same brand brown as the other tags, along with the
 // brand primary color. Always outline weight: a solid-filled glyph next to
 // small 12px text reads heavy/clip-arty at this size, and outline keeps
 // the row visually quiet next to the bolder Early Bird/Reserve badges
@@ -74,14 +75,14 @@ function ReserveShieldIcon({ className }: { className?: string }) {
 function resolveFeatureTagIcon(label: string, iconKey: string): { Icon: TripHighlightIconType; colorClass: string } | undefined {
   const stored = getTripHighlightIcon(iconKey);
   if (stored) {
-    if (stored.key === 'venus') return { Icon: stored.Icon, colorClass: 'text-rose-400' };
+    if (stored.key === 'venus') return { Icon: stored.Icon, colorClass: 'text-primary' };
     return { Icon: stored.Icon, colorClass: 'text-primary' };
   }
 
   const l = label.toLowerCase();
   if (/girl|women|ladies|female/.test(l)) {
     const venus = getTripHighlightIcon('venus');
-    if (venus) return { Icon: venus.Icon, colorClass: 'text-rose-400' };
+    if (venus) return { Icon: venus.Icon, colorClass: 'text-primary' };
   }
   const explicitKey =
     /luxury|premium|5-star|five-star|deluxe/.test(l) ? 'crown' :
@@ -210,7 +211,7 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
     // the whole card (separate offer-border-gradient-shift class, kept
     // distinct from the offer-badge-gradient-shift badge/banner colour) —
     // early-bird / plain cards are untouched.
-    <div {...press} className={`[-webkit-touch-callout:none] ${showSpecialOfferPromo ? 'offer-border-gradient-shift rounded-2xl p-[3px] shadow-warm-lg' : ''}`}>
+    <div {...press} className={`[-webkit-touch-callout:none] ${showSpecialOfferPromo ? `${FESTIVE ? 'xmas-border p-[3px]' : 'offer-border-gradient-shift p-[2px]'} rounded-2xl shadow-warm-lg` : ''}`}>
       <BottomSheet open={quickOpen} onClose={() => setQuickOpen(false)} title={trip.title}>
         <div className="space-y-1 pb-1">
           {([
@@ -419,26 +420,17 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
           )}
 
           {closed ? null : showSpecialOfferPromo && trip.special_offer_date ? (
-            <div className="offer-badge-gradient-shift flex items-center gap-1.5 rounded-lg px-3 py-2 mb-5 shadow-warm-lg ring-1 ring-inset ring-white/15">
-              <Timer size={14} className="text-white shrink-0" />
-              <p className="text-white text-2xs leading-tight">
-                {trip.special_offer_name && (
-                  <span className="font-bold">{trip.special_offer_name} - </span>
-                )}
-                {specialOfferDaysRemaining <= 1 ? (
-                  <>
-                    <span className="font-bold">Offer ends today</span> - grab it before it's gone!
-                  </>
-                ) : (
-                  <>
-                    Offer ends in{' '}
-                    <span className="font-bold">
-                      {specialOfferDaysRemaining} days
-                    </span>{' '}
-                    ({formatDate(trip.special_offer_end_date || trip.special_offer_date, { day: 'numeric', month: 'short', year: 'numeric' })})
-                  </>
-                )}
+            // One slim line in the same red gradient as the offer badge, shorter than the Explore button below it.
+            <div className="flex items-center justify-between gap-2 offer-badge-gradient-shift rounded-lg ring-1 ring-inset ring-white/15 py-1.5 pl-3 pr-1.5 mb-4">
+              <p className="min-w-0 truncate text-xs leading-tight text-white">
+                <span className="font-bold">{trip.special_offer_name || 'Special offer'}</span>
+                <span className="ml-1.5 text-2xs text-white/80">
+                  Offer ends {formatDate(trip.special_offer_end_date || trip.special_offer_date, { day: 'numeric', month: 'short', year: 'numeric' })}
+                </span>
               </p>
+              <span className="shrink-0 whitespace-nowrap rounded-md bg-white px-2 py-1 text-2xs font-bold leading-none text-red-800 tabular-nums">
+                {specialOfferDaysRemaining <= 1 ? 'Ends today' : `${specialOfferDaysRemaining} days left`}
+              </span>
             </div>
           ) : isEarlyBird && !(earlySeatsLabel && earlyBirdOffer) && trip.early_bird_deadline && (
             // (The "Only N exclusive Early-bird seats" strip is intentionally not

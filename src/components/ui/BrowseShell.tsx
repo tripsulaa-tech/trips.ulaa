@@ -153,9 +153,9 @@ export default function BrowseShell<T>({
                       {filteredItems.length !== 1 ? 's' : ''}
                     </span>
                   </p>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                  <div className="flex flex-wrap justify-center gap-6 md:gap-8">
                     {filteredItems.map((item, i) => (
-                      <div key={itemKey(item)}>{renderItem(item, i)}</div>
+                      <div key={itemKey(item)} className="grid w-full md:w-[calc(50%-1rem)] lg:w-[calc((100%-4rem)/3)]">{renderItem(item, i)}</div>
                     ))}
                   </div>
                 </>

@@ -19,6 +19,7 @@ import type { UpcomingTrip } from '../types/types-index';
 
 
 import { pageTitle } from '../constants/site';
+import { SleighRow } from '../components/ui/Christmas';
 const HERO_IMAGE = 'https://images.unsplash.com/photo-1488085061387-422e29b40080?w=1600&q=80';
 
 // Module-level (not inline) so useMonthFilteredTrips' memoization gets a
@@ -115,7 +116,8 @@ export default function UpcomingTripsPage() {
           // Live special offer(s) — only rendered when at least one trip has
           // a flash offer live right now; disappears on its own once the
           // offer's end date passes.
-          activeSpecialOfferTrips.length > 0 && (
+          <>
+          {activeSpecialOfferTrips.length > 0 && (
             <div className="px-4 sm:px-6 lg:px-8 pt-6">
               <div className="max-w-[1344px] mx-auto">
                 <motion.div
@@ -154,7 +156,13 @@ export default function UpcomingTripsPage() {
                 </motion.div>
               </div>
             </div>
-          )
+          )}
+          {!loading && (
+            <div className="px-4 sm:px-6 lg:px-8 pt-4">
+              <SleighRow cards={filtered.length} className="-mb-2 md:-mb-4" />
+            </div>
+          )}
+          </>
         }
         loading={loading}
         skeletonType="trip"

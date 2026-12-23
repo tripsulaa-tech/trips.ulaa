@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { NavLink, useLocation } from 'react-router-dom';
+import NavSnow from '../ui/NavSnow';
 import { ACCOUNT_NAV_ID, BOTTOM_NAV_ITEMS } from '../../constants/bottomNav';
 import { useCustomerAuth } from '../../context/useCustomerAuth';
 import { useAccountUpdates } from '../../hooks/useAccountUpdates';
@@ -83,7 +84,7 @@ export default function BottomNav() {
       aria-label="Primary mobile navigation"
       data-toast-avoid
       aria-hidden={hidden || undefined}
-      className={`pointer-events-none fixed bottom-0 inset-x-0 z-40 lg:hidden px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] transition-transform duration-300 ease-out [backface-visibility:hidden] ${hidden ? '[transform:translateY(calc(100%+1rem))]' : '[transform:translateY(0)]'}`}
+      className={`pointer-events-none fixed bottom-0 inset-x-0 z-40 lg:hidden px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] transition-transform duration-300 ease-out [backface-visibility:hidden] ${hidden ? '[transform:translateY(calc(100%+2.5rem))]' : '[transform:translateY(0)]'}`}
     >
       <svg width="0" height="0" aria-hidden="true" focusable="false" className="absolute">
         <defs>
@@ -95,6 +96,7 @@ export default function BottomNav() {
         </defs>
       </svg>
       <div className={`relative mx-auto flex h-[60px] w-full max-w-md items-center rounded-full border border-background-warm bg-white p-1.5 shadow-[0_8px_30px_rgba(61,32,16,0.18)] ${hidden ? 'pointer-events-none' : 'pointer-events-auto'}`}>
+        <NavSnow tab={indicatorIndex} hidden={hidden} />
         {/* One highlight for the whole bar. It only ever slides along X (one tab width per step), so moving
             to a tab on the right glides right and to the left glides left, with a soft spring and no overshoot
             sideways jitter. Drawn first so the icons paint on top. */}
