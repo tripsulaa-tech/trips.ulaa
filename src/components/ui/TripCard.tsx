@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useChristmas } from '../../hooks/useChristmas';
 import { motion } from 'framer-motion';
 import {
   MapPin,
@@ -206,14 +205,10 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
     ? trip.card_feature_tags.slice(0, 4)
     : fallbackFeatureTags;
 
-  const festive = useChristmas();
-
   return (
-    // Special-offer cards get a 3px animated green-yellow stroke around
-    // the whole card (separate offer-border-gradient-shift class, kept
-    // distinct from the offer-badge-gradient-shift badge/banner colour) —
-    // early-bird / plain cards are untouched.
-    <div {...press} className={`[-webkit-touch-callout:none] ${showSpecialOfferPromo ? `${festive ? 'xmas-border p-[3px]' : 'offer-border-gradient-shift p-[2px]'} rounded-2xl shadow-warm-lg` : ''}`}>
+    // A card with a running special offer gets a red and silver rim, whatever the site theme.
+    // When the offer ends or is removed, it is a plain card again.
+    <div {...press} className={`[-webkit-touch-callout:none] ${showSpecialOfferPromo ? `offer-card-border p-[3px] rounded-2xl shadow-warm-lg` : ''}`}>
       <BottomSheet open={quickOpen} onClose={() => setQuickOpen(false)} title={trip.title}>
         <div className="space-y-1 pb-1">
           {([

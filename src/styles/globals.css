@@ -691,8 +691,8 @@ input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; marg
 input[type="search"]:has(~ [aria-label="Clear search"])::-webkit-search-cancel-button { -webkit-appearance: none; }
 summary::marker { color: var(--color-primary); }
 
-/* Christmas card border: a still red and silver gradient. */
-.xmas-border {
+/* Special-offer card border: a still red and silver gradient, the same in every theme. */
+.offer-card-border {
   background-image: linear-gradient(135deg, #b3161b 0%, #e8ebf0 25%, #b3161b 50%, #c3c9d3 75%, #b3161b 100%);
   box-shadow: 0 10px 30px rgba(122, 15, 28, 0.16);
 }
