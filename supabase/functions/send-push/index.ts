@@ -42,12 +42,29 @@ Deno.serve(async (req) => {
   // Only devices belonging to people currently on the staff list get notifications:
   // they contain traveller names and contact details.
   const { data: allSubs, error } = await supabaseAdmin.from('push_subscriptions').select('*');
-  const { data: staff, error: staffError } = await supabaseAdmin.from('admins').select('user_id');
-  const dbError = error ?? staffError;
+  const { data: staff, error: staffError } = await supabaseAdmin.from('admins').select('user_id, role');
+  // Who this alert is for is recorded on its in-app notification (see
+  // add_notification_audience_and_cleanup.sql).
+  const { data: note, error: noteError } = await supabaseAdmin
+    .from('notifications')
+    .select('type, recipient')
+    .eq('title', payload.title)
+    .eq('link', payload.link ?? '')
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const dbError = error ?? staffError ?? noteError;
   if (dbError) {
     return new Response(`DB error: ${dbError.message}`, { status: 500 });
   }
-  const staffIds = new Set((staff ?? []).map((a) => a.user_id));
+  // Admins get everything except alerts addressed to one salesperson (follow-ups
+  // reach both). A salesperson gets only what is addressed to them.
+  const adminToo = !note?.recipient || String(note.type).endsWith('follow_up_due');
+  const staffIds = new Set(
+    (staff ?? [])
+      .filter((a) => a.user_id === note?.recipient || (adminToo && a.role === 'admin'))
+      .map((a) => a.user_id)
+  );
   const subs = (allSubs ?? []).filter((s) => staffIds.has(s.admin_id));
   if (subs.length === 0) {
     return new Response(JSON.stringify({ sent: 0, note: 'No subscriptions yet' }), { status: 200 });

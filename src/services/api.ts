@@ -123,6 +123,7 @@ export {
   markNotificationRead,
   markAllNotificationsRead,
   clearAllNotifications,
+  markPageNotificationsRead,
 } from './api/notifications';
 
 export {

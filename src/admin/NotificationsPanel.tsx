@@ -1,7 +1,7 @@
 import ListSkeleton from '../components/ui/ListSkeleton';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useDragControls, useReducedMotion } from 'framer-motion';
 import {
   Bell,
@@ -12,7 +12,7 @@ import {
 } from '@phosphor-icons/react';
 import { useToast } from '../components/ui/useToast';
 import { supabase } from '../services/supabase';
-import { getNotifications, getUnreadNotificationCount, markNotificationRead, markAllNotificationsRead, clearAllNotifications } from '../services/api';
+import { getNotifications, getUnreadNotificationCount, markNotificationRead, markAllNotificationsRead, clearAllNotifications, markPageNotificationsRead } from '../services/api';
 import { formatDate } from '../utils/utils-index';
 import { REFERRAL_UPDATE_EVENT } from './enquiries/ownership';
 import type { AdminNotification } from '../types/types-index';
@@ -46,6 +46,7 @@ function useIsDesktop(): boolean {
 
 export default function NotificationsPanel() {
   const navigate = useNavigate();
+  const { pathname, search } = useLocation();
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<AdminNotification[]>([]);
@@ -134,6 +135,14 @@ export default function NotificationsPanel() {
       supabase.removeChannel(channel);
     };
   }, [navigate, toast]);
+
+  // The page on screen is read: clear its notifications from the badge.
+  useEffect(() => {
+    markPageNotificationsRead(pathname, search)
+      .then(getUnreadNotificationCount)
+      .then(setUnreadCount)
+      .catch(console.error);
+  }, [pathname, search]);
 
   // Fetch the list the first time the panel is opened
   useEffect(() => {

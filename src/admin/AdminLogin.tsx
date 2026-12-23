@@ -41,8 +41,9 @@ export default function AdminLogin({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  // Starts with the reason if a Google sign-in just failed.
-  const [error, setError] = useState(peekGoogleError);
+  const [error, setError] = useState('');
+  // Shown under the Google button; starts with the reason if Google sign-in just failed.
+  const [googleError, setGoogleError] = useState(peekGoogleError);
   const [googleLoading, setGoogleLoading] = useState(false);
   useEffect(() => {
     clearGoogleError();
@@ -92,6 +93,7 @@ export default function AdminLogin({
     try {
       setLoading(true);
       setError('');
+      setGoogleError('');
       await signIn(email, password);
     } catch (err) {
       console.error(err);
@@ -121,10 +123,11 @@ export default function AdminLogin({
     try {
       setGoogleLoading(true);
       setError('');
+      setGoogleError('');
       await signInWithGoogle();
     } catch (err) {
       console.error(err);
-      setError("Couldn't start Google sign-in. Please try again.");
+      setGoogleError("Couldn't start Google sign-in. Please try again.");
       setGoogleLoading(false);
     }
   };
@@ -176,6 +179,27 @@ export default function AdminLogin({
 
         {mfa?.kind === 'onboard' ? <SalesOnboardingStep /> : mfa ? <AdminMfaStep mfa={mfa} /> : (
         <div className="bg-white rounded-lg shadow-warm-lg p-8">
+          {mode === 'signin' && (
+            <>
+              <Button type="button" variant="outline" size="lg" fullWidth loading={googleLoading} onClick={() => void handleGoogle()}>
+                <span className="inline-flex items-center justify-center gap-2">
+                  <GoogleMark />
+                  Continue with Google
+                </span>
+              </Button>
+              {googleError && (
+                <div role="alert" className="flex items-center gap-2 text-danger-fg bg-danger-bg rounded-md p-3 mt-3">
+                  <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
+                  <p className="text-sm">{googleError}</p>
+                </div>
+              )}
+              <div className="flex items-center gap-3 my-5">
+                <span className="h-px flex-1 bg-background-warm" aria-hidden="true" />
+                <span className="text-xs text-dark-muted">or sign in with email</span>
+                <span className="h-px flex-1 bg-background-warm" aria-hidden="true" />
+              </div>
+            </>
+          )}
           <form onSubmit={mode === 'forgot' ? handleReset : handleSubmit} className="space-y-5">
             {mode === 'forgot' && (
               <p className="text-sm text-dark-muted">Enter your account email and we'll send you a link to choose a new password.</p>
@@ -243,22 +267,6 @@ export default function AdminLogin({
               </button>
             </p>
           </form>
-
-          {mode === 'signin' && (
-            <>
-              <div className="flex items-center gap-3 my-5" aria-hidden="true">
-                <span className="h-px flex-1 bg-background-warm" />
-                <span className="text-xs text-dark-muted">or</span>
-                <span className="h-px flex-1 bg-background-warm" />
-              </div>
-              <Button type="button" variant="outline" size="lg" fullWidth loading={googleLoading} onClick={() => void handleGoogle()}>
-                <span className="inline-flex items-center justify-center gap-2">
-                  <GoogleMark />
-                  Continue with Google
-                </span>
-              </Button>
-            </>
-          )}
         </div>
         )}
       </motion.div>
