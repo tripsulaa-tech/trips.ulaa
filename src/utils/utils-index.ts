@@ -177,13 +177,8 @@ export function formatTime(dateStr: string): string {
  * early-bird price, or a one-day special offer price.
  *
  * Precedence:
- * 1. An explicit strike_through_price, if it's actually higher than what's
- *    being shown — this is the new, independent "was ₹X" marketing price
- *    and applies the same way whether early-bird/special-offer is active
- *    or not.
- * 2. Otherwise, the old built-in behavior: while early-bird or a special
- *    offer is active, cross out the regular price (so existing trips that
- *    never set a strike_through_price keep working exactly as before).
+ * 1. While early-bird or a special offer is applied: the normal price.
+ * 2. Otherwise: the admin's strike_through_price, if higher than what's shown.
  * 3. Otherwise, nothing is crossed out.
  */
 export function getStrikeThroughPrice(
@@ -193,10 +188,14 @@ export function getStrikeThroughPrice(
   strikeThroughPrice?: number | null,
   isSpecialOffer?: boolean
 ): number | undefined {
+  // An applied offer (early bird or special) always strikes out the trip's normal price.
+  if ((isEarlyBird || isSpecialOffer) && regularPrice && activePrice != null && regularPrice > activePrice) {
+    return regularPrice;
+  }
+  // With no offer running, show the admin's "was" price when it is higher than what the traveller pays.
   if (strikeThroughPrice && activePrice != null && strikeThroughPrice > activePrice) {
     return strikeThroughPrice;
   }
-  if ((isEarlyBird || isSpecialOffer) && regularPrice) return regularPrice;
   return undefined;
 }
 
