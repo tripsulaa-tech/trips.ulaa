@@ -31,6 +31,7 @@ import { formatDate, slugify, formatBatchLabel, formatBatchShortLabel } from '..
 import { FORM_INPUT_CLASS as inputClass } from '../constants/formStyles';
 import { STORAGE_BUCKET } from '../constants/storage';
 import { isManagedUrl } from '../utils/storageUrls';
+import { safeHref } from '../utils/safeUrl';
 import { useAlert } from '../components/ui/useAlert';
 import { useToast } from '../components/ui/useToast';
 import LoadErrorState from '../components/ui/LoadErrorState';
@@ -538,7 +539,7 @@ export default function AdminAlbums() {
               {form.map_url.trim() && (
                 <>
                   {' '}
-                  <a href={form.map_url} target="_blank" rel="noopener noreferrer" className="text-primary font-medium hover:underline">
+                  <a href={safeHref(form.map_url)} target="_blank" rel="noopener noreferrer" className="text-primary font-medium hover:underline">
                     Open this link ↗
                   </a>
                 </>

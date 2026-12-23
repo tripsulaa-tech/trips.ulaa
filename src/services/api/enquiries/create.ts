@@ -1,4 +1,5 @@
 import { supabase } from '../../supabase';
+import { passCaptcha } from '../../../utils/captcha';
 import type { Enquiry, BookingFormData } from '../../../types/types-index';
 import { getWaitlistReservedCounts } from '../trips';
 import { enquirySource, isRateLimitedError, isSeatsUnavailableError, computeAutoStatus, computeBookingStatus, computeJourneyStage, refreshJourneyStage } from './shared';
@@ -14,6 +15,7 @@ import { enquirySource, isRateLimitedError, isSeatsUnavailableError, computeAuto
 // keyed on all three fields together (not email/phone alone) so a family
 // booking several seats through one shared contact still works fine.
 export async function submitEnquiry(enquiry: BookingFormData): Promise<void> {
+  await passCaptcha();
   const { error } = await supabase.from('enquiries').insert(enquiry);
   if (error) {
     // Log the raw Postgrest error so the real cause (bad column, NOT NULL
@@ -55,6 +57,7 @@ export async function submitContactEnquiry(contact: {
   phone?: string;
   message: string;
 }): Promise<void> {
+  await passCaptcha();
   const { error } = await supabase.from('enquiries').insert({
     full_name: contact.full_name.trim(),
     email: contact.email.trim(),
@@ -108,6 +111,7 @@ export async function submitGroupEnquiry(
     group_size: groupSize,
     group_seq: i + 1,
   }));
+  await passCaptcha();
   const { error } = await supabase.from('enquiries').insert(rows);
   if (error) {
     if (error.code === '23505') {

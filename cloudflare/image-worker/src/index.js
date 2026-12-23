@@ -52,6 +52,12 @@ async function route(request, env, ctx) {
 
   if (method === 'OPTIONS') return preflight(request, env);
 
+  // Uploads, deletes and moves are limited per IP, before any call to the database.
+  if ((method === 'PUT' || method === 'POST') && env.WRITE_LIMITER) {
+    const { success } = await env.WRITE_LIMITER.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' });
+    if (!success) throw new HttpError(429, 'Too many requests. Please wait a minute and try again.');
+  }
+
   const key = keyFromPath(url.pathname);
 
   if (key === '') {

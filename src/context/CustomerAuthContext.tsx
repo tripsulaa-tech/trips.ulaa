@@ -1,3 +1,4 @@
+import { getCaptchaToken } from '../utils/captcha';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { getCustomerSupabase } from '../services/customerSupabase';
@@ -60,7 +61,7 @@ function LiveCustomerAuth({ children }: { children: ReactNode }) {
     if (!CUSTOMER_EMAIL_CODE_ENABLED) return { ok: false, message: SIGN_IN_NOT_OPEN };
     const { error } = await getCustomerSupabase().auth.signInWithOtp({
       email: normalise(email),
-      options: { shouldCreateUser: true },
+      options: { shouldCreateUser: true, captchaToken: await getCaptchaToken() },
     });
     return error ? { ok: false, message: messageFor(error) } : { ok: true };
   }, []);

@@ -21,3 +21,12 @@ SUPABASE_URL = "https://wyxijpnrrozidcpwefdd.supabase.co"
 SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind5eGlqcG5ycm96aWRjcHdlZmRkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMDA1NDYsImV4cCI6MjExMjg3NjU0Nn0.S1cJnw3hfHijIduGN10Mh-6CsPMosf0M3l4PQ_fIu7o"
 # Browser origins allowed to upload / delete (comma separated). Reads are open to everyone.
 ALLOWED_ORIGINS = "https://www.ulaatrips.com,https://ulaatrips.com,http://localhost:5173"
+
+# Upload/delete limit per IP (needs Wrangler 4.36 or newer).
+[[ratelimits]]
+name = "WRITE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 300
+  period = 60

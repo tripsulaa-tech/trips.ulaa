@@ -1,3 +1,4 @@
+import { getCaptchaToken } from '../utils/captcha';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../services/supabase';
 import type { Session, User } from '@supabase/supabase-js';
@@ -160,7 +161,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [resolve]);
 
   const signIn = async (email: string, password: string) => {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+      options: { captchaToken: await getCaptchaToken() },
+    });
     if (error) throw error;
     // Valid credentials are not enough — the account must be on the admin
     // allowlist. Fail like a wrong password so the login screen doesn't reveal

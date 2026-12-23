@@ -1,3 +1,4 @@
+import { getCaptchaToken } from '../utils/captcha';
 import { useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/useAuth';
@@ -111,6 +112,7 @@ export default function AdminLogin({
       setError('');
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
         redirectTo: passwordResetRedirectUrl(),
+        captchaToken: await getCaptchaToken(),
       });
       if (resetError && (resetError.status === 429 || /rate limit|too many/i.test(resetError.message))) {
         setError('Too many requests. Please wait a few minutes and try again.');

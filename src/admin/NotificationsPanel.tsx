@@ -16,6 +16,7 @@ import { getNotifications, getUnreadNotificationCount, markNotificationRead, mar
 import { formatDate } from '../utils/utils-index';
 import { REFERRAL_UPDATE_EVENT } from './enquiries/ownership';
 import type { AdminNotification } from '../types/types-index';
+import { safePath } from '../utils/safeUrl';
 
 function timeAgo(dateStr: string): string {
   const seconds = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
@@ -105,19 +106,19 @@ export default function NotificationsPanel() {
             if (item.type === 'referral_decision' && item.recipient === me) {
               toast.success(item.body || '', {
                 title: item.title, duration: 15000,
-                action: { label: 'Open', onClick: () => navigate(item.link || '/admin/referrals') },
+                action: { label: 'Open', onClick: () => navigate(safePath(item.link) || '/admin/referrals') },
               });
             } else if (item.type === 'referral_claim') {
               toast.warning(item.body || 'A salesperson sent a referral claim', {
                 title: item.title, duration: 15000,
-                action: { label: 'Review', onClick: () => navigate(item.link || '/admin/referrals') },
+                action: { label: 'Review', onClick: () => navigate(safePath(item.link) || '/admin/referrals') },
               });
             }
           }
           if (item.type === 'lead_follow_up_due' || item.type === 'booking_follow_up_due') {
             toast.warning(item.body || 'Follow-up due', {
               title: item.title, duration: 15000,
-              action: { label: 'Open', onClick: () => navigate(item.link || '/admin/enquiries') },
+              action: { label: 'Open', onClick: () => navigate(safePath(item.link) || '/admin/enquiries') },
             });
           }
         }
@@ -161,7 +162,8 @@ export default function NotificationsPanel() {
       setUnreadCount(c => Math.max(0, c - 1));
       markNotificationRead(n.id).catch(console.error);
     }
-    if (n.link) navigate(n.link);
+    const path = safePath(n.link);
+    if (path) navigate(path);
   };
 
   const handleMarkAllRead = async () => {

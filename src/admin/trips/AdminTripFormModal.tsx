@@ -41,6 +41,7 @@ import MeetingPointMapPicker from '../../components/ui/MeetingPointMapPicker';
 import { COVER_IMAGE_TARGET_SIZE_BYTES } from '../../services/api';
 import type { UpcomingTrip, TripLeader } from '../../types/types-index';
 import { slugify, isOneDayTrip, ONE_DAY_STAY_TEXT } from '../../utils/utils-index';
+import { safeHref } from '../../utils/safeUrl';
 import type { TripRevenue } from './useTripFinanceData';
 import { computeDuration, type TripForm } from './tripFormTypes';
 import { inputClass } from './useTripFormModal';
@@ -964,7 +965,7 @@ export default function AdminTripFormModal({
                   <>
                     {' '}
                     <a
-                      href={form.meeting_point_map_url}
+                      href={safeHref(form.meeting_point_map_url)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-primary font-medium hover:underline"

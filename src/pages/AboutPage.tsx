@@ -27,6 +27,7 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import { DEFAULT_ABOUT, mergeWithDefaults } from '../constants/about';
 import { getTripHighlightIcon } from '../constants/tripHighlightIcons';
 import { fadeUp } from '../utils/animation';
+import { safeLink } from '../utils/safeUrl';
 import type {
   AboutContent,
   AboutWhyDifferentCard,
@@ -259,7 +260,7 @@ export default function AboutPage() {
                 variants={heroTextVariants}
                 className="flex flex-row flex-wrap gap-3 sm:gap-4"
               >
-                <Link to={hero.cta_url || '/trips'}>
+                <Link to={safeLink(hero.cta_url) || '/trips'}>
                   <Button
                     variant="primary"
                     size="sm"

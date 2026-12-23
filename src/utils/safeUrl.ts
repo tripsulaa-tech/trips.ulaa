@@ -13,3 +13,15 @@ export function safeHref(value?: string | null): string | undefined {
   const v = value?.trim();
   return v && SAFE_SCHEME.test(v) ? v : undefined;
 }
+
+/** An in-app path such as `/trips`. Rejects `//other-site.com`, backslash tricks and any scheme. */
+export function safePath(value?: string | null): string | undefined {
+  const v = value?.trim();
+  return v && /^\/(?![/\\])[^\\\t\r\n]*$/.test(v) ? v : undefined;
+}
+
+/** For router links that come from the database: an in-app path, a `#anchor`, or a safe full URL. */
+export function safeLink(value?: string | null): string | undefined {
+  const v = value?.trim();
+  return v?.startsWith('#') ? v : safePath(v) ?? safeHref(v);
+}

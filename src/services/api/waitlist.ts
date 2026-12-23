@@ -1,4 +1,5 @@
 import { supabase } from '../supabase';
+import { passCaptcha } from '../../utils/captcha';
 import type { WaitlistEntry, WaitlistFormData } from '../../types/types-index';
 import { isRateLimitedError, logActivity } from './enquiries';
 
@@ -11,6 +12,7 @@ import { isRateLimitedError, logActivity } from './enquiries';
 // distinct error so the UI can show "you're already on the list" instead
 // of a generic failure.
 export async function submitWaitlist(entry: WaitlistFormData): Promise<void> {
+  await passCaptcha();
   const { error } = await supabase.from('waitlist').insert(entry);
   if (error) {
     if (error.code === '23505') {

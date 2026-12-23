@@ -24,7 +24,7 @@ const supabaseAdmin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 Deno.serve(async (req) => {
   // Simple shared-secret check — the DB trigger sends this header.
   const authHeader = req.headers.get('Authorization');
-  if (authHeader !== `Bearer ${EDGE_FUNCTION_SECRET}`) {
+  if (!EDGE_FUNCTION_SECRET || authHeader !== `Bearer ${EDGE_FUNCTION_SECRET}`) {
     return new Response('Unauthorized', { status: 401 });
   }
 
