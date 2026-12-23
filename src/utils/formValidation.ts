@@ -43,7 +43,7 @@ export function validateCity(value: string): true | string {
 
 /** Indian mobile number: optional +91/91 country code, then exactly 10
  * digits starting with 6-9. Strips spaces/hyphens/parens before checking,
- * so "+91 63813 36772" and "6381336772" both pass. Also rejects numbers
+ * so "+91 98765 43210" and "9876543210" both pass. Also rejects numbers
  * where all 10 digits are the same (e.g. "9999999999") — technically
  * matches the shape above but is never a real number. */
 export function validatePhone(value: string): true | string {

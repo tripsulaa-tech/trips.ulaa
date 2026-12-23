@@ -1,4 +1,4 @@
-/** Display-friendly phone number: "8778911368" -> "+91 87789 11368".
+/** Display-friendly phone number: "9876543210" -> "+91 98765 43210".
  *  Handles 10-digit Indian numbers, with or without a leading 91/+91/0.
  *  Anything else is returned unchanged. Display only: keep the raw value
  *  for tel:/wa.me links. */
@@ -17,7 +17,7 @@ export function formatPhone(phone: string | null | undefined): string {
 const DEFAULT_COUNTRY_CODE = '91';
 
 /** Digits-only number for a wa.me link, which needs the country code:
- *  "87789 11368", "08778911368" and "+91 87789 11368" all become "918778911368".
+ *  "98765 43210", "09876543210" and "+91 98765 43210" all become "919876543210".
  *  Numbers that already look international (more than 10 digits after any leading 0) are kept as typed.
  *  Returns '' when there is no usable number. */
 function toWhatsAppNumber(phone: string | null | undefined): string {

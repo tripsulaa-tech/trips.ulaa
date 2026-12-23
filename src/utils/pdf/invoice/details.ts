@@ -7,9 +7,9 @@ import { formatPhone } from '../../formatPhone';
 // Billed-to / Trip block — two plain columns split by a thin vertical line:
 //
 //   BILLED TO                 │  TRIP
-//   Irine Thomas              │  Varkala Girls Escape
-//   +91 82811 35894           │  Package - Premium
-//   irinethomas07@gmail.com   │  City - Bengaluru
+//   Sample Traveller          │  Varkala Girls Escape
+//   +91 98765 43210           │  Package - Premium
+//   traveller@example.com     │  City - Bengaluru
 //
 // No boxes or pills — just a small label and the details beneath it.
 // Advances `ctx.cursor.y` past whichever column is taller.

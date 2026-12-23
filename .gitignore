@@ -38,3 +38,13 @@ PSD/
 supabase/.temp/
 .vercel
 .env*
+
+# keys, certificates and Cloudflare local secrets - never commit
+!.env.example
+*.pem
+*.key
+*.p12
+.dev.vars*
+.wrangler/
+*.sql.gz
+*.zip

@@ -78,8 +78,8 @@ const BANK_FIELDS: { key: keyof InvoiceGeneratorBankDetails; label: string; plac
   { key: 'accountNumber', label: 'Account Number', placeholder: 'e.g. 423801505983' },
   { key: 'ifscCode', label: 'IFSC Code', placeholder: 'e.g. ICIC0004238' },
   { key: 'bankName', label: 'Bank Name', placeholder: 'e.g. ICICI Bank' },
-  { key: 'accountHolderName', label: 'Name', placeholder: 'e.g. Jini J Tracy' },
-  { key: 'gpayNumber', label: 'GPAY No.', placeholder: 'e.g. 6383336772' },
+  { key: 'accountHolderName', label: 'Name', placeholder: 'e.g. Account holder name' },
+  { key: 'gpayNumber', label: 'GPAY No.', placeholder: 'e.g. 98765 43210' },
 ];
 
 // The invoice being composed is kept for this browser tab while it differs from a fresh form, so
@@ -548,7 +548,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
                   value={data.invoiceTitle}
                   onChange={e => setField('invoiceTitle', e.target.value)}
                   className={inputClass}
-                  placeholder="e.g. Jini J Tracy"
+                  placeholder="e.g. Account holder name"
                 />
               </div>
               <div>
@@ -755,7 +755,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
                 value={data.signatoryName}
                 onChange={e => setField('signatoryName', e.target.value)}
                 className={inputClass}
-                placeholder="e.g. Jini J Tracy"
+                placeholder="e.g. Account holder name"
               />
               <p className="text-2xs text-dark-muted mt-0.5">Printed under the signature line. Defaults to the bank account name if blank.</p>
             </div>
