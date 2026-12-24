@@ -86,8 +86,8 @@ export const CONTENT_W = PAGE_W - MARGIN * 2;
 export const FOOTER_RESERVE = 34; // room left at the bottom of every page for the page-number badge
 
 /** Filename used for both downloaded and shared files. */
-export function invoiceFileName(enquiry: Enquiry): string {
-  const ref = (enquiry.booking_id || enquiry.id).replace(/[^a-zA-Z0-9-]/g, '');
+export function invoiceFileName(enquiry: Enquiry, invoiceNumber?: string | null): string {
+  const ref = [enquiry.booking_id || enquiry.id, invoiceNumber].filter(Boolean).join('-').replace(/[^a-zA-Z0-9-]/g, '');
   return `Ulaa-Invoice-${ref}.pdf`;
 }
 

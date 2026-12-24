@@ -307,7 +307,8 @@ export default function AboutPage() {
           <motion.div {...fadeUp()}>
             {our_story.image ? (
               <img
-                src={localSiteImage(our_story.image)}
+                key={our_story.image}
+                {...siteThumbImgProps(our_story.image)}
                 alt={our_story.heading}
                 className="rounded-2xl shadow-warm-lg w-full h-80 md:h-[440px] object-cover"
                 loading="lazy"

@@ -19,11 +19,35 @@ export function thumbPath(path: string): string {
   return `${THUMB_FOLDER}/${path.replace(/\.[A-Za-z0-9]+$/, '')}.webp`;
 }
 
-/** Thumbnail URL for one of our storage URLs; any other URL is returned unchanged. */
+// Stock photos pasted as links aren't in our storage, so they have no thumbnail.
+// These sites can resize on request, so ask them for the same 720px width.
+function resizedStockUrl(src: string): string {
+  let url: URL;
+  try {
+    url = new URL(src);
+  } catch {
+    return src; // relative path: nothing to resize
+  }
+  if (url.hostname === 'images.pexels.com') {
+    url.searchParams.set('auto', 'compress');
+    url.searchParams.set('cs', 'tinysrgb');
+  } else if (url.hostname === 'images.unsplash.com' || url.hostname === 'plus.unsplash.com') {
+    url.searchParams.set('auto', 'format');
+    url.searchParams.set('q', '75');
+  } else {
+    return src;
+  }
+  url.searchParams.set('w', '720');
+  url.searchParams.delete('h');
+  url.searchParams.delete('dpr');
+  return url.toString();
+}
+
+/** Thumbnail URL for one of our storage URLs or a Pexels/Unsplash link; anything else is returned unchanged. */
 export function thumbUrl(rawSrc: string): string {
   const src = toCdnUrl(rawSrc); // old Supabase links are served from Cloudflare R2 now
   const parsed = parseStorageUrl(src);
-  if (!parsed) return src;
+  if (!parsed) return resizedStockUrl(src);
   const path = parsed.encodedPath;
   if (path.startsWith(`${THUMB_FOLDER}/`)) return src;
   if (/\.(gif|svg)$/i.test(path)) return src; // animated / vector: no thumbnail
@@ -88,6 +112,6 @@ export function siteThumbImgProps(src: string | undefined | null): {
   onError?: (e: SyntheticEvent<HTMLImageElement>) => void;
 } {
   const local = localSiteImage(src);
-  if (local !== (src ?? '')) return { src: local };
+  if (local !== toCdnUrl(src ?? '')) return { src: local }; // mirrored copy
   return thumbImgProps(local);
 }

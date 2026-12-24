@@ -8,13 +8,11 @@
 // scroll the person has to discover, so mobile gets its own layout instead
 // of the table squeezed down.
 //
-// Download/Share Invoice are NOT repeated here — they only ever act on the
-// whole booking's invoice PDF (there's no per-line-item PDF to download),
-// so they live once as icon buttons in AdminEnquiryHeaderCard next to Set
-// Follow-up, instead of being duplicated on every row of this ledger.
+// Every row can be downloaded or shared as that payment's own invoice. The
+// icon buttons in AdminEnquiryHeaderCard still cover the whole booking.
 import ListSkeleton from '../../components/ui/ListSkeleton';
 import {
-  FileText, Plus, SealCheck as BadgeCheck,
+  DownloadSimple, FileText, Plus, SealCheck as BadgeCheck, ShareNetwork,
 } from '@phosphor-icons/react';
 import Button from '../../components/ui/Button';
 import type { Enquiry, Payment } from '../../types/types-index';
@@ -39,6 +37,28 @@ interface AdminEnquiryInvoicesCardProps {
   /** Sales logins can see the ledger but only admins can add invoices or mark them paid. */
   readOnly?: boolean;
   markPaidBusyId: string | null;
+  onShareInvoice: (paymentId: string) => void;
+  onDownloadInvoice: (paymentId: string) => void;
+  /** An invoice PDF is being built; busyId is the row, or null for the whole booking. */
+  invoiceBusy: boolean;
+  invoiceBusyId: string | null;
+}
+
+function RowInvoiceActions({ invoice, busy, working, onShare, onDownload }: {
+  invoice: Payment; busy: boolean; working: boolean; onShare: (id: string) => void; onDownload: (id: string) => void;
+}) {
+  const name = invoice.invoice_number || 'this payment';
+  const style = 'inline-flex items-center justify-center w-9 h-9 rounded-md border border-background-warm text-primary hover:bg-background-warm disabled:opacity-50 disabled:cursor-not-allowed transition-colors';
+  return (
+    <span className={`inline-flex items-center gap-1 ${working ? 'animate-pulse' : ''}`}>
+      <button type="button" className={style} disabled={busy} onClick={() => onShare(invoice.id)} title="Share this invoice" aria-label={`Share invoice for ${name}`}>
+        <ShareNetwork size={16} aria-hidden="true" />
+      </button>
+      <button type="button" className={style} disabled={busy} onClick={() => onDownload(invoice.id)} title="Download this invoice" aria-label={`Download invoice for ${name}`}>
+        <DownloadSimple size={16} aria-hidden="true" />
+      </button>
+    </span>
+  );
 }
 
 // Small badge — identical markup used in both the table and the mobile
@@ -57,6 +77,7 @@ function StatusPill({ isPending, forfeited = false }: { isPending: boolean; forf
 
 export default function AdminEnquiryInvoicesCard({
   enquiry, payments, paymentsLoading, showAllInvoices, setShowAllInvoices, onAddInvoice, onMarkPaid, markPaidBusyId, readOnly = false,
+  onShareInvoice, onDownloadInvoice, invoiceBusy, invoiceBusyId,
 }: AdminEnquiryInvoicesCardProps) {
   if (!enquiry.booking_id) return null;
 
@@ -125,7 +146,8 @@ export default function AdminEnquiryInvoicesCard({
                       <td className="px-4 py-3 whitespace-nowrap">
                         <StatusPill isPending={isPending} forfeited={isForfeited(enquiry)} />
                       </td>
-                      <td className="px-5 py-3 text-right">
+                      <td className="px-5 py-3 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-2">
                         {isPending && !readOnly && (
                           // Deliberately not the shared <Button> here — its
                           // smallest size is still a 44px-min-height touch
@@ -141,6 +163,8 @@ export default function AdminEnquiryInvoicesCard({
                             {markPaidBusyId === inv.id ? 'Marking…' : 'Mark Paid'}
                           </button>
                         )}
+                        <RowInvoiceActions invoice={inv} busy={invoiceBusy} working={invoiceBusyId === inv.id} onShare={onShareInvoice} onDownload={onDownloadInvoice} />
+                        </div>
                       </td>
                     </tr>
                   );
@@ -181,8 +205,8 @@ export default function AdminEnquiryInvoicesCard({
                       {inv.payment_method || ''}{inv.payment_method && inv.utr_number ? ' · ' : ''}{inv.utr_number ? `UTR ${inv.utr_number}` : ''}
                     </p>
                   )}
-                  {isPending && !readOnly && (
-                    <div className="flex items-center justify-end pt-0.5">
+                  <div className="flex items-center justify-end gap-2 pt-0.5">
+                    {isPending && !readOnly && (
                       <button
                         type="button"
                         onClick={() => onMarkPaid(inv)}
@@ -191,8 +215,9 @@ export default function AdminEnquiryInvoicesCard({
                       >
                         {markPaidBusyId === inv.id ? 'Marking…' : 'Mark Paid'}
                       </button>
-                    </div>
-                  )}
+                    )}
+                    <RowInvoiceActions invoice={inv} busy={invoiceBusy} working={invoiceBusyId === inv.id} onShare={onShareInvoice} onDownload={onDownloadInvoice} />
+                  </div>
                 </div>
               );
             })}

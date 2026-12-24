@@ -114,17 +114,17 @@ async function buildInvoicePdfDoc(enquiry: Enquiry, payments: Payment[], tripUrl
  * Generates the invoice PDF and triggers an immediate, direct browser
  * download — no print dialog, no manual "Save as PDF" step required.
  */
-export async function downloadInvoicePdf(enquiry: Enquiry, payments: Payment[], tripUrl?: string | null): Promise<void> {
+export async function downloadInvoicePdf(enquiry: Enquiry, payments: Payment[], tripUrl?: string | null, invoiceNumber?: string | null): Promise<void> {
   const doc = await buildInvoicePdfDoc(enquiry, payments, tripUrl);
-  doc.save(invoiceFileName(enquiry));
+  doc.save(invoiceFileName(enquiry, invoiceNumber));
 }
 
 /**
  * Returns the invoice as a real application/pdf File, suitable for the Web
  * Share API (navigator.canShare({ files })) as well as any other file input.
  */
-export async function invoiceAsFile(enquiry: Enquiry, payments: Payment[]): Promise<File> {
+export async function invoiceAsFile(enquiry: Enquiry, payments: Payment[], invoiceNumber?: string | null): Promise<File> {
   const doc = await buildInvoicePdfDoc(enquiry, payments);
   const blob = doc.output('blob');
-  return new File([blob], invoiceFileName(enquiry), { type: 'application/pdf' });
+  return new File([blob], invoiceFileName(enquiry, invoiceNumber), { type: 'application/pdf' });
 }

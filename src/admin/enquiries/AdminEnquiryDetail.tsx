@@ -38,6 +38,7 @@ import {
 } from '../../services/api';
 import type { ActivityLogEntry, CancellationReason, ClosedReason, Enquiry, Payment, UpcomingTrip } from '../../types/types-index';
 import { downloadInvoicePdf, invoiceAsFile } from '../../utils/invoicePdf';
+import { invoiceAsOfPayment } from '../../utils/invoiceSnapshot';
 import { sendBookingEmail, bookingEmailPreview } from '../../utils/bookingEmail';
 import { bookingEmailStatFromLog, logActivity } from '../../services/api/enquiries/activity';
 import { supabase } from '../../services/supabase';
@@ -120,6 +121,8 @@ export default function AdminEnquiryDetail() {
   // currently in flight — tracked per-action, not a single shared flag, so
   // clicking one doesn't disable the other two.
   const [invoiceBusyAction, setInvoiceBusyAction] = useState<InvoiceAction | null>(null);
+  // Which ledger row is being built, when it is a single payment's invoice.
+  const [invoiceBusyId, setInvoiceBusyId] = useState<string | null>(null);
   // Read-only "what will actually be sent" preview, opened from the Eye
   // icon next to Email Booking Confirmation — see handlePreviewEmail below.
   // null = closed; otherwise holds the same to/subject/html the real send
@@ -820,46 +823,59 @@ export default function AdminEnquiryDetail() {
     setActivityTick(t => t + 1);
   };
 
-  const handleDownloadInvoice = async () => {
+  // No paymentId = the whole booking; with one = the invoice for that payment.
+  const invoiceFor = async (paymentId?: string) => {
+    const data = await loadInvoiceData();
+    if (!paymentId) return { customer: data.customer, rows: data.rows, payment: undefined };
+    const snapshot = invoiceAsOfPayment(data.customer, data.rows, paymentId);
+    return { customer: snapshot.enquiry, rows: snapshot.payments, payment: data.rows.find(p => p.id === paymentId) };
+  };
+
+  const downloadInvoice = async (paymentId?: string) => {
     if (!enquiry) return;
     setInvoiceBusyAction('download');
+    setInvoiceBusyId(paymentId ?? null);
     try {
-      const { customer, rows } = await loadInvoiceData();
-      await downloadInvoicePdf(customer, rows);
-      await logInvoiceActivity('Invoice downloaded');
+      const { customer, rows, payment } = await invoiceFor(paymentId);
+      await downloadInvoicePdf(customer, rows, undefined, payment?.invoice_number);
+      await logInvoiceActivity('Invoice downloaded', payment?.invoice_number || undefined);
     } catch (err) {
       console.error(err);
       toast.error('Failed to generate invoice.');
     } finally {
       setInvoiceBusyAction(null);
+      setInvoiceBusyId(null);
     }
   };
 
-  const handleShareInvoice = async () => {
+  const shareInvoice = async (paymentId?: string) => {
     if (!enquiry) return;
     setInvoiceBusyAction('share');
+    setInvoiceBusyId(paymentId ?? null);
     try {
-      const { customer, rows } = await loadInvoiceData();
-      const file = await invoiceAsFile(customer, rows);
+      const { customer, rows, payment } = await invoiceFor(paymentId);
+      const file = await invoiceAsFile(customer, rows, payment?.invoice_number);
+      const ref = payment?.invoice_number || enquiry.booking_id || '';
       const canShareFile = typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] });
       if (canShareFile) {
         await navigator.share({
           files: [file],
-          title: `Ulaa Invoice - ${enquiry.booking_id || ''}`,
-          text: `Invoice for booking ${enquiry.booking_id || ''} (${enquiry.trip_title || 'Ulaa trip'})`,
+          title: `Ulaa Invoice - ${ref}`,
+          text: `Invoice ${payment?.invoice_number ? `${payment.invoice_number} ` : ''}for booking ${enquiry.booking_id || ''} (${enquiry.trip_title || 'Ulaa trip'})`,
         });
-        await logInvoiceActivity('Invoice shared', `${enquiry.booking_id || ''} · via share sheet`);
+        await logInvoiceActivity('Invoice shared', `${ref} · via share sheet`);
       } else {
-        await downloadInvoicePdf(customer, rows);
+        await downloadInvoicePdf(customer, rows, undefined, payment?.invoice_number);
         const text = encodeURIComponent(
           `Hi ${enquiry.full_name}, here's your Ulaa booking summary:\n` +
           `Booking ID: ${enquiry.booking_id || '-'}\n` +
+          (payment?.invoice_number ? `Invoice: ${payment.invoice_number}\n` : '') +
           `Trip: ${enquiry.trip_title || '-'}\n` +
           `Amount paid: ${formatPrice(customer.amount_paid || 0)}${customer.total_amount ? ` of ${formatPrice(customer.total_amount)}` : ''}\n` +
           `The invoice PDF has been downloaded - please attach it to this chat.`
         );
         window.open(whatsAppUrl(enquiry.phone, text), '_blank', 'noopener,noreferrer');
-        await logInvoiceActivity('Invoice shared', `${enquiry.booking_id || ''} · via WhatsApp`);
+        await logInvoiceActivity('Invoice shared', `${ref} · via WhatsApp`);
       }
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') return;
@@ -867,8 +883,13 @@ export default function AdminEnquiryDetail() {
       toast.error('Failed to share invoice.');
     } finally {
       setInvoiceBusyAction(null);
+      setInvoiceBusyId(null);
     }
   };
+
+  // The header buttons always act on the whole booking.
+  const handleDownloadInvoice = () => downloadInvoice();
+  const handleShareInvoice = () => shareInvoice();
 
   // Actually sends the booking confirmation — see
   // src/utils/bookingEmail.ts / supabase/functions/send-booking-email for
@@ -1140,6 +1161,10 @@ export default function AdminEnquiryDetail() {
           onAddInvoice={openPayment}
           onMarkPaid={inv => markPaid.open(inv)}
           markPaidBusyId={markPaid.busyId}
+          onShareInvoice={shareInvoice}
+          onDownloadInvoice={downloadInvoice}
+          invoiceBusy={invoiceBusyAction !== null}
+          invoiceBusyId={invoiceBusyId}
         />
         )}
 
@@ -1261,6 +1286,10 @@ export default function AdminEnquiryDetail() {
                   onAddInvoice={openPayment}
                   onMarkPaid={inv => markPaid.open(inv)}
                   markPaidBusyId={markPaid.busyId}
+                  onShareInvoice={shareInvoice}
+                  onDownloadInvoice={downloadInvoice}
+                  invoiceBusy={invoiceBusyAction !== null}
+                  invoiceBusyId={invoiceBusyId}
                 />
               )}
             </>
