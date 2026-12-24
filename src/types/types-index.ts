@@ -1242,6 +1242,8 @@ export interface CreatorCollaboration {
   usage_start_date?: string | null;
   usage_status: string;
   renewal_fee: number;
+  /** Your own money spent boosting this collab's content. A cost: never part of the deal value or balance. */
+  ad_spend: number;
   advance_received: number;
   other_payments_received: number;
   payment_due_date?: string | null;

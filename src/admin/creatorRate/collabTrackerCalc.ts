@@ -9,6 +9,8 @@
 //   Barter Value     = retail value of what the brand gives, only for Barter and Hybrid deals
 //   It is never added to Total Deal Value, Total Received, Balance Due or the monthly income,
 //   so a barter deal can never show as "unpaid".
+// Ad spend (your own money boosting the post) is a cost:
+//   Net after ads = Total Deal Value - Ad Spend (can be negative, e.g. a boosted barter deal)
 // Dates are plain 'YYYY-MM-DD' strings, handled in local time so nothing shifts by a day.
 import type { CreatorCollaboration } from '../../types/types-index';
 
@@ -53,6 +55,9 @@ export function todayISO(): string {
 export const totalDealValue = (c: CreatorCollaboration) => (c.collaboration_fee || 0) + (c.ad_rights_fee || 0);
 export const totalReceived = (c: CreatorCollaboration) => (c.advance_received || 0) + (c.other_payments_received || 0);
 export const balanceDue = (c: CreatorCollaboration) => Math.max(0, totalDealValue(c) - totalReceived(c));
+
+export const adSpend = (c: CreatorCollaboration) => c.ad_spend || 0;
+export const netAfterAds = (c: CreatorCollaboration) => totalDealValue(c) - adSpend(c);
 
 export function dealType(c: CreatorCollaboration): DealType {
   return c.deal_type === 'Barter' || c.deal_type === 'Hybrid' ? c.deal_type : 'Paid';

@@ -34,6 +34,7 @@ import {
   DELIVERABLE_SUGGESTIONS, AD_RIGHTS_OPTIONS, AD_RIGHTS_TYPES, AD_RIGHTS_DURATIONS, USAGE_STATUSES,
   DEAL_TYPES, DEAL_TYPE_LABELS, BARTER_STATUSES, BARTER_ITEM_SUGGESTIONS, COLLAB_STATUSES,
   totalDealValue, totalReceived, balanceDue, adRightsReceived, monthKey, monthLabel,
+  adSpend, netAfterAds,
   dealType, hasBarter, barterValue, barterPending, collabStatus,
   financialYearOf, financialYearLabel, financialYearMonths, adRightsExpiry, expiryReminder, todayISO,
   type CollabStatus, type DealType, type ExpiryReminder,
@@ -170,6 +171,7 @@ interface CollabForm {
   go_live_date: string; content_link: string; collaboration_fee: string;
   ad_rights: string; ad_rights_type: string; ad_rights_duration: string; ad_rights_fee: string;
   usage_start_date: string; usage_status: string; renewal_fee: string;
+  ad_spend: string;
   advance_received: string; other_payments_received: string; payment_due_date: string; payment_date: string;
   exclusivity_period: string; remarks: string;
 }
@@ -177,7 +179,7 @@ interface CollabForm {
 const EMPTY_FORM: CollabForm = {
   deal_type: 'Paid', barter_item: '', barter_value: '', barter_status: 'Not Received', barter_received_date: '',
   brand_name: '', campaign_name: '', contact_person: '', deliverables: '', go_live_date: '', content_link: '', collaboration_fee: '',
-  ad_rights: 'No', ad_rights_type: '', ad_rights_duration: '', ad_rights_fee: '', usage_start_date: '', usage_status: 'Not Started', renewal_fee: '',
+  ad_rights: 'No', ad_rights_type: '', ad_rights_duration: '', ad_rights_fee: '', usage_start_date: '', usage_status: 'Not Started', renewal_fee: '', ad_spend: '',
   advance_received: '', other_payments_received: '', payment_due_date: '', payment_date: '', exclusivity_period: '', remarks: '',
 };
 
@@ -190,7 +192,7 @@ function formFrom(c: CreatorCollaboration): CollabForm {
     brand_name: c.brand_name, campaign_name: c.campaign_name ?? '', contact_person: c.contact_person ?? '', deliverables: c.deliverables ?? '',
     go_live_date: c.go_live_date ?? '', content_link: c.content_link ?? '', collaboration_fee: numStr(c.collaboration_fee),
     ad_rights: c.ad_rights, ad_rights_type: c.ad_rights_type ?? '', ad_rights_duration: c.ad_rights_duration ?? '', ad_rights_fee: numStr(c.ad_rights_fee),
-    usage_start_date: c.usage_start_date ?? '', usage_status: c.usage_status, renewal_fee: numStr(c.renewal_fee),
+    usage_start_date: c.usage_start_date ?? '', usage_status: c.usage_status, renewal_fee: numStr(c.renewal_fee), ad_spend: numStr(c.ad_spend || 0),
     advance_received: numStr(c.advance_received), other_payments_received: numStr(c.other_payments_received),
     payment_due_date: c.payment_due_date ?? '', payment_date: c.payment_date ?? '', exclusivity_period: c.exclusivity_period ?? '', remarks: c.remarks ?? '',
   };
@@ -224,6 +226,7 @@ function inputFrom(f: CollabForm): CreatorCollaborationInput {
     renewal_fee: hasAds ? num(f.renewal_fee) : 0,
     advance_received: cash ? num(f.advance_received) : 0, other_payments_received: cash ? num(f.other_payments_received) : 0,
     payment_due_date: cash ? f.payment_due_date || null : null, payment_date: cash ? f.payment_date || null : null,
+    ad_spend: num(f.ad_spend),
     exclusivity_period: nullable(f.exclusivity_period), remarks: nullable(f.remarks),
   };
 }
@@ -280,7 +283,7 @@ export default function CollabTracker() {
 
   const preview = useMemo(() => {
     const c = inputFrom(form) as CreatorCollaboration;
-    return { deal: totalDealValue(c), received: totalReceived(c), balance: balanceDue(c), status: collabStatus(c), barter: barterValue(c) };
+    return { deal: totalDealValue(c), received: totalReceived(c), balance: balanceDue(c), status: collabStatus(c), barter: barterValue(c), spend: adSpend(c), net: netAfterAds(c) };
   }, [form]);
 
   const handleSaveCollab = async () => {
@@ -399,6 +402,7 @@ export default function CollabTracker() {
     received: collabs.reduce((s, c) => s + totalReceived(c), 0),
     outstanding: collabs.reduce((s, c) => s + balanceDue(c), 0),
     barter: collabs.reduce((s, c) => s + barterValue(c), 0),
+    spend: collabs.reduce((s, c) => s + adSpend(c), 0),
     barterPending: collabs.filter(barterPending).length,
     hasBarter: collabs.some(hasBarter),
   }), [collabs]);
@@ -419,12 +423,13 @@ export default function CollabTracker() {
       const ads = inMonth.reduce((s, c) => s + (c.ad_rights_fee || 0), 0);
       const received = inMonth.reduce((s, c) => s + totalReceived(c), 0);
       const barter = inMonth.reduce((s, c) => s + barterValue(c), 0);
-      return { key, count: inMonth.length, fees, ads, total: fees + ads, received, outstanding: Math.max(0, fees + ads - received), barter };
+      const spend = inMonth.reduce((s, c) => s + adSpend(c), 0);
+      return { key, spend, net: fees + ads - spend, count: inMonth.length, fees, ads, total: fees + ads, received, outstanding: Math.max(0, fees + ads - received), barter };
     });
     const sum = (pick: (r: typeof rows[number]) => number) => rows.reduce((s, r) => s + pick(r), 0);
     return {
       rows,
-      totals: { count: sum(r => r.count), fees: sum(r => r.fees), ads: sum(r => r.ads), total: sum(r => r.total), received: sum(r => r.received), outstanding: sum(r => r.outstanding), barter: sum(r => r.barter) },
+      totals: { count: sum(r => r.count), fees: sum(r => r.fees), ads: sum(r => r.ads), total: sum(r => r.total), received: sum(r => r.received), outstanding: sum(r => r.outstanding), barter: sum(r => r.barter), spend: sum(r => r.spend), net: sum(r => r.net) },
     };
   }, [collabs, fy]);
   const undated = collabs.filter(c => !c.go_live_date).length;
@@ -501,6 +506,7 @@ export default function CollabTracker() {
                 {hasBarter(c) && <p className="text-xs text-dark-muted mt-1.5 truncate">{barterLine(c)} · {formatPrice(barterValue(c))}</p>}
               </>
             )}
+            {adSpend(c) > 0 && <p className="text-xs text-dark-muted mt-1.5">Ad spend {formatPrice(adSpend(c))} · Net after ads {formatPrice(netAfterAds(c))}</p>}
             <div className="flex items-center justify-between gap-2 mt-2 pt-1.5 border-t border-background-warm">
               <p className="text-xs text-dark-muted min-w-0 truncate">{when}</p>
               <RowActions name={c.brand_name} onEdit={() => openEdit(c)} onDelete={() => { void handleDeleteCollab(c); }} busy={deletingId === c.id} />
@@ -520,6 +526,7 @@ export default function CollabTracker() {
           <Stat label="Received" value={formatPrice(dashboard.totals.received)} />
           <Stat label="Outstanding" value={formatPrice(dashboard.totals.outstanding)} strong warn={dashboard.totals.outstanding > 0} />
         </div>
+        {dashboard.totals.spend > 0 && <p className="text-xs text-dark-muted mt-1.5">Ad spend {formatPrice(dashboard.totals.spend)} · Net after ads {formatPrice(dashboard.totals.net)}</p>}
       </MobileCard>
       {dashboard.rows.filter(r => r.count > 0).map(r => (
         <MobileCard key={r.key}>
@@ -533,6 +540,7 @@ export default function CollabTracker() {
             <Stat label="Outstanding" value={formatPrice(r.outstanding)} strong warn={r.outstanding > 0} />
           </div>
           {r.ads > 0 && <p className="text-xs text-dark-muted mt-1.5">Includes {formatPrice(r.ads)} ad rights</p>}
+          {r.spend > 0 && <p className="text-xs text-dark-muted mt-1.5">Ad spend {formatPrice(r.spend)} · Net after ads {formatPrice(r.net)}</p>}
           {r.barter > 0 && <p className="text-xs text-dark-muted mt-1.5">Plus {formatPrice(r.barter)} barter (not counted above)</p>}
         </MobileCard>
       ))}
@@ -646,6 +654,8 @@ export default function CollabTracker() {
                     <Kpi label="Total deal value" value={formatPrice(kpis.value)} />
                     <Kpi label="Received" value={formatPrice(kpis.received)} />
                     <Kpi label="Outstanding" value={formatPrice(kpis.outstanding)} />
+                    {kpis.spend > 0 && <Kpi label="Ad spend" value={formatPrice(kpis.spend)} />}
+                    {kpis.spend > 0 && <Kpi label="Net after ads" value={formatPrice(kpis.value - kpis.spend)} />}
                     {kpis.hasBarter && <Kpi label="Barter value" value={formatPrice(kpis.barter)} />}
                     {kpis.hasBarter && <Kpi label="Barter to receive" value={String(kpis.barterPending)} />}
                   </div>
@@ -701,6 +711,7 @@ export default function CollabTracker() {
                                   <span className="font-medium">{c.brand_name}</span><DealTypeBadge c={c} />
                                   {c.campaign_name && <span className="block text-xs text-dark-muted">{c.campaign_name}</span>}
                                   {hasBarter(c) && <span className="block text-xs text-dark-muted">{barterLine(c)}</span>}
+                                  {adSpend(c) > 0 && <span className="block text-xs text-dark-muted">Ad spend {formatPrice(adSpend(c))} · Net {formatPrice(netAfterAds(c))}</span>}
                                 </td>
                                 <td className={`${TD} text-right`}>{cashless ? emptyCell : formatPrice(totalDealValue(c))}</td>
                                 <td className={`${TD} text-right`}>{cashless ? emptyCell : formatPrice(totalReceived(c))}</td>
@@ -726,13 +737,14 @@ export default function CollabTracker() {
                     </div>
                   </div>
                   <><div className="hidden md:block overflow-x-auto rounded-lg border border-background-warm">
-                    <table className="w-full text-sm min-w-[820px]">
+                    <table className="w-full text-sm min-w-[1000px]">
                       <thead>
                         <tr className="border-b border-background-warm text-left bg-background-warm/40">
                           <th className={TH}>Month</th><th className={`${TH} text-right`}>Collabs</th><th className={`${TH} text-right`}>Collab fees</th>
                           <th className={`${TH} text-right`}>Ad rights</th><th className={`${TH} text-right`}>Deal value</th>
                           <th className={`${TH} text-right`}>Received</th><th className={`${TH} text-right`}>Outstanding</th>
                           <th className={`${TH} text-right`}>Barter value</th>
+                          <th className={`${TH} text-right`}>Ad spend</th><th className={`${TH} text-right`}>Net after ads</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -746,6 +758,8 @@ export default function CollabTracker() {
                             <td className={`${TD} text-right`}>{formatPrice(r.received)}</td>
                             <td className={`${TD} text-right ${r.outstanding > 0 ? 'text-amber-800 font-semibold' : ''}`}>{formatPrice(r.outstanding)}</td>
                             <td className={`${TD} text-right`}>{r.barter > 0 ? formatPrice(r.barter) : emptyCell}</td>
+                            <td className={`${TD} text-right`}>{r.spend > 0 ? formatPrice(r.spend) : emptyCell}</td>
+                            <td className={`${TD} text-right`}>{formatPrice(r.net)}</td>
                           </tr>
                         ))}
                         <tr className="bg-background-warm/60 font-bold text-dark">
@@ -757,6 +771,8 @@ export default function CollabTracker() {
                           <td className={`${TD} text-right`}>{formatPrice(dashboard.totals.received)}</td>
                           <td className={`${TD} text-right`}>{formatPrice(dashboard.totals.outstanding)}</td>
                           <td className={`${TD} text-right`}>{formatPrice(dashboard.totals.barter)}</td>
+                          <td className={`${TD} text-right`}>{formatPrice(dashboard.totals.spend)}</td>
+                          <td className={`${TD} text-right`}>{formatPrice(dashboard.totals.net)}</td>
                         </tr>
                       </tbody>
                     </table>
@@ -987,6 +1003,13 @@ export default function CollabTracker() {
           </div>
           )}
 
+          <div className="pt-3 border-t border-background-warm">
+            <Field label="Ad Spend (₹)" htmlFor="cc-adspend">
+              <input id="cc-adspend" type="number" min={0} inputMode="numeric" value={form.ad_spend} onChange={e => setField('ad_spend', e.target.value)} className={inputClass} placeholder="0" />
+            </Field>
+            <p className="text-xs text-dark-muted mt-1">Your own money spent boosting this post on Instagram / Meta. It doesn't change what the brand owes.</p>
+          </div>
+
           <div className="flex flex-wrap gap-2">
             {form.deal_type !== 'Barter' && (
               <>
@@ -995,6 +1018,7 @@ export default function CollabTracker() {
                 <Kpi label="Balance due" value={formatPrice(preview.balance)} />
               </>
             )}
+            {preview.spend > 0 && <Kpi label="Net after ads" value={formatPrice(preview.net)} />}
             {form.deal_type !== 'Paid' && <Kpi label="Barter value" value={formatPrice(preview.barter)} />}
             <div className="bg-background-warm rounded-md px-3 py-1.5 flex items-center gap-2">
               <Badge className={PAYMENT_BADGE[preview.status]}>{preview.status}</Badge>
