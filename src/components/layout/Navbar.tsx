@@ -13,6 +13,7 @@ import { useCustomerAuth } from '../../context/useCustomerAuth';
 import { useAccountUpdates } from '../../hooks/useAccountUpdates';
 import { CUSTOMER_LOGIN_ENABLED } from '../../constants/features';
 import { HEADER_LOGO_SRC } from '../../constants/site';
+import { useChristmas } from '../../hooks/useChristmas';
 
 const navLinks = [
   { label: 'Home', to: '/' },
@@ -86,6 +87,17 @@ function useHeaderTheme(routeKey: string) {
   return { dark, scrolled };
 }
 
+/** Sits on the logo's "U" while the Christmas theme is on. */
+function SantaHat() {
+  return (
+    <svg viewBox="0 0 40 32" aria-hidden="true" className="pointer-events-none absolute left-[6%] top-[4%] w-[25%] -rotate-12">
+      <path d="M8 25C10 12 18 3 27 4c6 1 9 6 9 13-3-4-6-5-8-4 2 3 3 7 3 12Z" fill="#c4182c" />
+      <rect x="5" y="22" width="29" height="7" rx="3.5" fill="#fff" />
+      <circle cx="36" cy="18" r="3.8" fill="#fff" />
+    </svg>
+  );
+}
+
 export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
@@ -96,7 +108,9 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
   const { dark: overDark, scrolled } = useHeaderTheme(location.key);
   // The open mobile menu is a solid white panel, so the bar above it must
   // read as light no matter what is behind it.
-  const dark = overDark || forceDark; // the side menu covers the page, so the bar keeps its own look
+  const christmas = useChristmas();
+  // Christmas: a solid pine bar with the light logo on every page, at any scroll position.
+  const dark = overDark || forceDark || christmas; // the side menu covers the page, so the bar keeps its own look
 
   // Close the mobile menu whenever the route changes. Adjusted during render
   // (rather than in an effect) to avoid an extra cascading render.
@@ -146,7 +160,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 transform-gpu transition-opacity duration-200 ${
-          !scrolled && !forceDark ? 'opacity-0' : 'opacity-100'
+          !scrolled && !forceDark && !christmas ? 'opacity-0' : 'opacity-100'
         }`}
       >
         {/* Two solid layers that crossfade by opacity only (no blur and no
@@ -158,7 +172,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
           }`}
         />
         <div
-          className={`absolute inset-0 ${forceDark ? 'bg-footer' : 'bg-dark/95'} transition-opacity duration-300 ${
+          className={`absolute inset-0 ${forceDark || christmas ? 'bg-footer' : 'bg-dark/95'} transition-opacity duration-300 ${
             dark ? 'opacity-100' : 'opacity-0'
           }`}
         />
@@ -170,7 +184,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
                 they overlap pixel-for-pixel and only the colours crossfade
                 (display:block also removes the inline-image baseline gap that
                 nudged the second logo's position). */}
-            <span className="grid transition-transform duration-300 group-hover:scale-105">
+            <span className="relative grid transition-transform duration-300 group-hover:scale-105">
               <img
                 src={HEADER_LOGO_SRC}
                 alt="Ulaa Logo"
@@ -186,6 +200,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
                   dark ? 'opacity-100' : 'opacity-0'
                 }`}
               />
+              {christmas && <SantaHat />}
             </span>
           </Link>
 
