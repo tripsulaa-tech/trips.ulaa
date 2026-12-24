@@ -7,7 +7,7 @@ import {
 } from '@phosphor-icons/react';
 import Button from './Button';
 import type { UpcomingTrip } from '../../types/types-index';
-import { canShareItineraryPdf, downloadTripItineraryPdf, shareTripItineraryPdf } from '../../utils/tripItineraryPdf';
+import { canShareItineraryPdf } from '../../utils/canShareItineraryPdf';
 import { useCloseOnOutsideClick } from '../../hooks/useCloseOnOutsideClick';
 import { useToast } from './useToast';
 
@@ -64,6 +64,8 @@ export default function PdfDownloadMenu({ trip, variant, className = '' }: PdfDo
     setOpen(false);
     setBusy('download');
     try {
+      // The PDF library is large, so it is fetched only when someone asks for a PDF.
+      const { downloadTripItineraryPdf } = await import('../../utils/tripItineraryPdf');
       await downloadTripItineraryPdf(trip);
     } catch (err) {
       console.error('Failed to generate itinerary PDF', err);
@@ -77,6 +79,7 @@ export default function PdfDownloadMenu({ trip, variant, className = '' }: PdfDo
     setOpen(false);
     setBusy('share');
     try {
+      const { shareTripItineraryPdf } = await import('../../utils/tripItineraryPdf');
       await shareTripItineraryPdf(trip);
     } catch (err) {
       console.error('Failed to share itinerary PDF', err);

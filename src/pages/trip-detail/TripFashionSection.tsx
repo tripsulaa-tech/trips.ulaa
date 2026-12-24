@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import GalleryViewer from '../../components/ui/GalleryViewer';
 import SectionTitle from '../../components/ui/SectionTitle';
-import { thumbImgProps } from '../../utils/imageUrls';
+import { thumbImgProps, thumbUrl } from '../../utils/imageUrls';
 
 interface TripFashionSectionProps {
   photos: string[];
@@ -41,7 +41,10 @@ export default function TripFashionSection({ photos, description, tripTitle }: T
           setRatios(r => (r[src] ? r : { ...r, [src]: img.naturalHeight / img.naturalWidth }));
         }
       };
-      img.src = src;
+      // The thumbnail has the same shape as the original and is what the grid shows.
+      const thumb = thumbUrl(src);
+      if (thumb !== src) img.onerror = () => { img.onerror = null; img.src = src; };
+      img.src = thumb;
     });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps

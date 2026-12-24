@@ -3,6 +3,7 @@ import { getTripHighlightIcon } from '../../constants/tripHighlightIcons';
 import { getThingsToCarryIcon } from './tripDetailUtils';
 import SectionTitle from '../../components/ui/SectionTitle';
 import { useRef, useState } from 'react';
+import { siteThumbImgProps } from '../../utils/imageUrls';
 import { MapPin, NavigationArrow as Navigation } from '@phosphor-icons/react';
 import { safeHref } from '../../utils/safeUrl';
 import { usePackedOrder } from './usePackedOrder';
@@ -104,7 +105,7 @@ export default function TripDetailsSection({ trip }: TripDetailsSectionProps) {
             <div className="flex flex-col items-center text-center border-r border-white/10 pr-10 py-1">
               {leader!.photo ? (
                 <img
-                  src={leader!.photo}
+                  {...siteThumbImgProps(leader!.photo)}
                   alt={leader!.name}
                   loading="lazy" decoding="async"
                   className="w-32 h-32 rounded-full object-cover border-4 border-primary/30 mb-3"
@@ -147,7 +148,7 @@ export default function TripDetailsSection({ trip }: TripDetailsSectionProps) {
           <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 sm:gap-y-2 max-w-3xl mx-auto">
             {leader!.photo ? (
               <img
-                src={leader!.photo}
+                {...siteThumbImgProps(leader!.photo)}
                 alt={leader!.name}
                 loading="lazy" decoding="async"
                 className="w-16 h-16 rounded-full object-cover border-2 sm:border-4 border-primary/30"

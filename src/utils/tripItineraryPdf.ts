@@ -1,3 +1,4 @@
+import { canShareItineraryPdf } from './canShareItineraryPdf';
 import { jsPDF } from 'jspdf';
 // Side-effect import — patches jsPDF's prototype with `.svg(element, opts)`,
 // used by drawLucideIcon (see pdf/itinerary/context.ts) to draw real
@@ -165,19 +166,7 @@ export async function downloadTripItineraryPdf(trip: UpcomingTrip): Promise<void
 // clickable link back to this trip's page.
 // =============================================================================
 
-/** True only when the browser can actually hand a file to the native OS
- *  share sheet (iOS Safari 15+, Chrome/Android, some desktop browsers with
- *  a registered share target). Most desktop browsers return false here —
- *  callers should treat that as "just download, no sharing option to offer". */
-export function canShareItineraryPdf(): boolean {
-  if (typeof navigator === 'undefined' || !navigator.canShare) return false;
-  try {
-    const probe = new File([''], 'probe.pdf', { type: 'application/pdf' });
-    return navigator.canShare({ files: [probe] });
-  } catch {
-    return false;
-  }
-}
+export { canShareItineraryPdf };
 
 /** Canonical, clean URL for a trip's public detail page — always what
  *  travels alongside a shared PDF, never a transient `blob:` URL. */

@@ -1,6 +1,8 @@
 import type { UpcomingTrip } from '../../types/types-index';
 import { ArrowSquareOut as ExternalLink, ArrowRight } from '@phosphor-icons/react';
 import { safeHref } from '../../utils/safeUrl';
+import { useIsPhone } from '../../hooks/useIsPhone';
+import { thumbImgProps } from '../../utils/imageUrls';
 
 interface TripEndBannerProps {
   endBanner: NonNullable<UpcomingTrip['end_banner']>;
@@ -8,12 +10,13 @@ interface TripEndBannerProps {
 }
 
 export default function TripEndBanner({ endBanner, onBook }: TripEndBannerProps) {
+  const phone = useIsPhone();
   if (!endBanner.heading && !endBanner.image) return null;
 
   return (
     <div className="relative overflow-hidden mt-0">
       {endBanner.image && (
-        <img src={endBanner.image} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
+        <img {...(phone ? thumbImgProps(endBanner.image) : { src: endBanner.image })} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
       )}
       <div className={`relative ${endBanner.image ? 'bg-dark/70' : 'bg-dark'} pt-12 sm:pt-20 pb-10 px-4 sm:px-6 lg:px-8`}>
         <div className="max-w-[1344px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">

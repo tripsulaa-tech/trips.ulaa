@@ -5,6 +5,7 @@ import PdfDownloadMenu from '../../components/ui/PdfDownloadMenu';
 import type { UpcomingTrip, ButtonLabelsConfig } from '../../types/types-index';
 import { PLACEHOLDER_IMAGE, formatDateRange, getCoverImageStyle, formatDuration } from '../../utils/utils-index';
 import { ArrowLeft, ArrowRight, CaretDown, MapPin, Calendar, Clock, Users, Sparkle, Fire } from '@phosphor-icons/react';
+import { useIsPhone } from '../../hooks/useIsPhone';
 
 interface TripHeroProps {
   trip: UpcomingTrip;
@@ -162,6 +163,9 @@ export default function TripHero({
     );
   };
 
+  // Only the picture for this screen width is rendered: a CSS-hidden <img> still downloads.
+  const phone = useIsPhone();
+
   return (
     <>
       {/* ---------------- Mobile (<sm) ----------------
@@ -172,16 +176,18 @@ export default function TripHero({
           Cover Image Editor's crop is framed at) and anchored to the top,
           with bg-dark filling the rest. */}
       <div className="sm:hidden relative mb-3 min-h-[max(440px,calc(100svh-9.6rem))] flex flex-col overflow-hidden bg-dark">
-        <img
-          src={trip.hero_mobile_image || trip.cover_image || PLACEHOLDER_IMAGE}
-          alt={trip.title}
-          className={
-            trip.hero_mobile_image
-              ? 'absolute inset-0 w-full h-full object-cover'
-              : 'absolute inset-x-0 top-0 w-full aspect-[9/8] object-cover'
-          }
-          style={trip.hero_mobile_image ? undefined : getCoverImageStyle(trip.cover_image_crop)}
-        />
+        {phone && (
+          <img
+            src={trip.hero_mobile_image || trip.cover_image || PLACEHOLDER_IMAGE}
+            alt={trip.title}
+            className={
+              trip.hero_mobile_image
+                ? 'absolute inset-0 w-full h-full object-cover'
+                : 'absolute inset-x-0 top-0 w-full aspect-[9/8] object-cover'
+            }
+            style={trip.hero_mobile_image ? undefined : getCoverImageStyle(trip.cover_image_crop)}
+          />
+        )}
         <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_0%,transparent_55%,var(--color-dark)_78%)]" />
         {/* App-style back button floating over the photo (the header is hidden on phones). */}
         <Link
@@ -208,12 +214,14 @@ export default function TripHero({
           trip facts all sit INSIDE it, over a dark fade from the bottom. The card
           grows only if the content (e.g. an expanded description) needs more room. */}
       <div className="hidden sm:flex relative lg:mt-16 mb-5 overflow-hidden bg-dark min-h-[max(520px,calc(100svh-4.4rem))]">
-        <img
-          src={trip.cover_image || PLACEHOLDER_IMAGE}
-          alt={trip.title}
-          className="absolute inset-0 w-full h-full object-cover"
-          style={getCoverImageStyle(trip.cover_image_crop)}
-        />
+        {!phone && (
+          <img
+            src={trip.cover_image || PLACEHOLDER_IMAGE}
+            alt={trip.title}
+            className="absolute inset-0 w-full h-full object-cover"
+            style={getCoverImageStyle(trip.cover_image_crop)}
+          />
+        )}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-dark via-dark/75 via-40% to-dark/10" aria-hidden="true" />
 
         <motion.div
