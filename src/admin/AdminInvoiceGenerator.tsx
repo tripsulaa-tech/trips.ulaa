@@ -892,7 +892,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
         aria-label="Preview"
         title="Preview"
         whileTap={{ scale: 0.92 }}
-        className="xl:hidden fixed right-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] lg:bottom-5 [body.nav-hidden_&]:bottom-5 transition-[bottom] duration-300 z-30 w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center shadow-warm-lg"
+        className="jini-fab xl:hidden fixed right-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] lg:bottom-5 [body.nav-hidden_&]:bottom-5 transition-[bottom] duration-300 z-30 w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center shadow-warm-lg"
       >
         <Eye size={22} weight="bold" aria-hidden="true" />
       </motion.button>

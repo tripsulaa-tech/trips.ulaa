@@ -143,6 +143,9 @@ input, select, textarea { accent-color: var(--color-primary-600); }
 /* The tab bar keeps the rounded pill shape of the other bottom bars. */
 .jini-nav, .jini-nav .jini-tab, .jini-nav .jini-tab-pill { border-radius: 9999px !important; }
 
+/* Floating action buttons (add, preview, back to top) stay circles. */
+.jini-fab, .jini-surface button[aria-label='Back to top'] { border-radius: 9999px !important; }
+
 /* Phones: the new tab's page slides in from the side you moved towards. */
 @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
   main[data-slide='next'] > [role='tabpanel']:not([hidden]) { animation: jini-from-right 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -150,3 +153,9 @@ input, select, textarea { accent-color: var(--color-primary-600); }
 }
 @keyframes jini-from-right { from { opacity: 0; transform: translateX(22%); } }
 @keyframes jini-from-left { from { opacity: 0; transform: translateX(-22%); } }
+
+/* Popups and forms with two buttons: the secondary one (Cancel / Not now) gets an outline,
+   so it reads apart from the filled one. No other button is outlined. */
+[role='dialog'] button[data-btn].border-transparent,
+[role='alertdialog'] button[data-btn].border-transparent { border-color: var(--color-primary); }
+button.jini-outline { border: 2px solid var(--color-primary); } /* "Not now" on the install popup */

@@ -11,7 +11,7 @@
 // shown beside the cash figures but never added to them, so it can't look like unpaid income.
 import ListSkeleton from '../../components/ui/ListSkeleton';
 import { pillBtn, pillGroupInset } from '../../components/ui/pillTabs';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PencilSimple as EditIcon, Trash as Trash2, Plus } from '@phosphor-icons/react';
 import Select from '../../components/ui/Select';
 import Button from '../../components/ui/Button';
@@ -39,7 +39,8 @@ import {
   financialYearOf, financialYearLabel, financialYearMonths, adRightsExpiry, expiryReminder, todayISO,
   type CollabStatus, type DealType, type ExpiryReminder,
 } from './collabTrackerCalc';
-import CollabDashboard from './CollabDashboard';
+import CollabDashboard, { type TrackerTarget } from './CollabDashboard';
+import CollabIncome from './CollabIncome';
 
 type SubTab = 'collabs' | 'dashboard' | 'adRights' | 'brands';
 const SUB_TABS: { id: SubTab; label: string; short: string }[] = [
@@ -129,16 +130,14 @@ function RowActions({ onEdit, onDelete, busy, name }: { onEdit: () => void; onDe
   );
 }
 
-function Kpi({ label, value }: { label: string; value: string }) {
+function Kpi({ label, value, selected, onClick }: { label: string; value: string; selected: boolean; onClick: () => void }) {
   return (
-    <div className="bg-background-warm rounded-md px-3 py-1.5 min-w-0 flex items-baseline gap-2">
+    <button type="button" onClick={onClick} aria-pressed={selected} className={`rounded-md px-3 py-1.5 min-w-0 flex items-baseline gap-2 ${selected ? 'bg-primary-100' : 'bg-background-warm'}`}>
       <span className="font-display text-sm font-bold text-dark whitespace-nowrap">{value}</span>
       <span className="text-xs text-dark-muted whitespace-nowrap">{label}</span>
-    </div>
+    </button>
   );
 }
-
-const ADD_BTN = 'inline-flex items-center justify-center gap-1.5 w-full sm:w-auto shrink-0 rounded-md bg-primary px-3 py-1.5 text-xs font-button font-bold text-white hover:bg-primary-dark transition-colors';
 
 function MobileCard({ children }: { children: React.ReactNode }) {
   return <div className="rounded-lg border border-background-warm p-3">{children}</div>;
@@ -381,10 +380,21 @@ export default function CollabTracker() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [typeFilter, setTypeFilter] = useState('All');
+  const [period, setPeriod] = useState('');
+  const periodLabel = period.startsWith('FY') ? financialYearLabel(Number(period.slice(2))) : period ? monthLabel(period) : '';
+  const inPeriod = (c: CreatorCollaboration) => {
+    if (!period) return true;
+    const k = monthKey(c);
+    if (!k) return false;
+    return period.startsWith('FY') ? financialYearOf(k) === Number(period.slice(2)) : k === period;
+  };
   // "Barter ..." filters look at the barter side of every deal that has one (Hybrid included);
   // the cash statuses only match deals whose badge shows that cash status.
   const matchesStatus = (c: CreatorCollaboration, f: string) => {
     if (f === 'All') return true;
+    if (f === 'To collect') return balanceDue(c) > 0;
+    if (f === 'With ad spend') return adSpend(c) > 0;
+    if (f === 'With barter') return hasBarter(c);
     if (f === 'Barter Pending') return barterPending(c);
     if (f === 'Barter Received') return hasBarter(c) && !barterPending(c);
     return collabStatus(c) === f;
@@ -393,9 +403,10 @@ export default function CollabTracker() {
     const q = search.trim().toLowerCase();
     return collabs.filter(c =>
       matchesStatus(c, statusFilter)
+      && inPeriod(c)
       && (typeFilter === 'All' || dealType(c) === typeFilter)
       && (!q || `${c.brand_name} ${c.campaign_name ?? ''} ${c.barter_item ?? ''}`.toLowerCase().includes(q)));
-  }, [collabs, search, statusFilter, typeFilter]);
+  }, [collabs, search, statusFilter, typeFilter, period]);
 
   const anyBarter = useMemo(() => collabs.some(hasBarter), [collabs]);
 
@@ -436,6 +447,26 @@ export default function CollabTracker() {
   }, [collabs]);
   const expiringSoon = adRows.filter(r => r.reminder === 'Expiring Soon').length;
   const expired = adRows.filter(r => r.reminder === 'Expired').length;
+
+  const [adFilter, setAdFilter] = useState<'All' | 'Expiring Soon' | 'Expired'>('All');
+  const shownAdRows = adFilter === 'All' ? adRows : adRows.filter(r => r.reminder === adFilter);
+
+  // ---- Tapped KPI cards and charts: open the matching tab, filtered, and scroll to it. ----
+  const listRef = useRef<HTMLDivElement>(null);
+  const goTo = ({ tab: next, status = 'All', type, period: when = '' }: TrackerTarget) => {
+    setTab(next);
+    if (next === 'collabs') {
+      setSearch('');
+      setStatusFilter(status);
+      setTypeFilter(type ?? 'All');
+      setPeriod(when);
+    }
+    if (next === 'adRights') setAdFilter('All');
+    // After the new tab has rendered.
+    requestAnimationFrame(() => listRef.current?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    }));
+  };
 
   // ---- Brands tab ----
   const brandRows = useMemo(() => {
@@ -509,41 +540,9 @@ export default function CollabTracker() {
     </div>
   );
 
-  const dashboardCards = (
-    <div className="md:hidden space-y-2">
-      <MobileCard>
-        <p className="text-xs font-button font-bold text-dark-muted uppercase tracking-wide mb-1.5">{financialYearLabel(fy)} total</p>
-        <div className="grid grid-cols-3 gap-1.5">
-          <Stat label="Deal value" value={formatPrice(dashboard.totals.total)} />
-          <Stat label="Received" value={formatPrice(dashboard.totals.received)} />
-          <Stat label="Outstanding" value={formatPrice(dashboard.totals.outstanding)} strong warn={dashboard.totals.outstanding > 0} />
-        </div>
-        {dashboard.totals.spend > 0 && <p className="text-xs text-dark-muted mt-1.5">Ad spend {formatPrice(dashboard.totals.spend)} · Net after ads {formatPrice(dashboard.totals.net)}</p>}
-      </MobileCard>
-      {dashboard.rows.filter(r => r.count > 0).map(r => (
-        <MobileCard key={r.key}>
-          <div className="flex items-center justify-between gap-2 mb-2">
-            <p className="font-medium text-dark">{monthLabel(r.key)}</p>
-            <span className="text-xs text-dark-muted">{r.count} {r.count === 1 ? 'collab' : 'collabs'}</span>
-          </div>
-          <div className="grid grid-cols-3 gap-1.5">
-            <Stat label="Deal value" value={formatPrice(r.total)} />
-            <Stat label="Received" value={formatPrice(r.received)} />
-            <Stat label="Outstanding" value={formatPrice(r.outstanding)} strong warn={r.outstanding > 0} />
-          </div>
-          {r.ads > 0 && <p className="text-xs text-dark-muted mt-1.5">Includes {formatPrice(r.ads)} ad rights</p>}
-          {r.spend > 0 && <p className="text-xs text-dark-muted mt-1.5">Ad spend {formatPrice(r.spend)} · Net after ads {formatPrice(r.net)}</p>}
-          {r.barter > 0 && <p className="text-xs text-dark-muted mt-1.5">Plus {formatPrice(r.barter)} barter (not counted above)</p>}
-        </MobileCard>
-      ))}
-      {dashboard.totals.barter > 0 && <p className="text-center text-xs text-dark-muted">{financialYearLabel(fy)} barter value: {formatPrice(dashboard.totals.barter)}, tracked separately from cash.</p>}
-      {dashboard.totals.count === 0 && <p className="text-center text-sm text-dark-muted py-4">No collaborations in this financial year.</p>}
-    </div>
-  );
-
   const adRightsCards = (
     <div className="md:hidden space-y-2">
-      {adRows.map(({ c, expiry, reminder }) => (
+      {shownAdRows.map(({ c, expiry, reminder }) => (
         <MobileCard key={c.id}>
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
@@ -608,8 +607,8 @@ export default function CollabTracker() {
 
   return (
     <>
-    {!loading && !loadFailed && <CollabDashboard collabs={collabs} onOpen={openEdit} />}
-    <div className={`bg-white rounded-lg shadow-card p-3 sm:p-4 ${tab === 'collabs' ? 'mb-16' : ''}`}>
+    {!loading && !loadFailed && <CollabDashboard collabs={collabs} onOpen={openEdit} onGo={goTo} />}
+    <div ref={listRef} style={{ scrollMarginTop: 'calc(4.5rem + env(safe-area-inset-top))' }} className={`bg-white rounded-lg shadow-card p-3 sm:p-4 ${tab === 'collabs' || tab === 'brands' ? 'mb-16' : ''}`}>
       <div>
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 mb-3">
               <div role="tablist" aria-label="Tracker sections" className={pillGroupInset + ' !grid grid-cols-4 w-full sm:w-auto sm:!inline-flex sm:overflow-x-auto min-w-0'}>
@@ -627,9 +626,6 @@ export default function CollabTracker() {
                   </button>
                 ))}
               </div>
-              {!loading && !loadFailed && tab === 'brands' && (
-                <button type="button" onClick={() => openBrand({}, null)} className={ADD_BTN}><Plus size={14} aria-hidden="true" /> Add Brand</button>
-              )}
               </div>
 
               {loading ? (
@@ -662,10 +658,15 @@ export default function CollabTracker() {
                         size="sm"
                         value={statusFilter}
                         onChange={setStatusFilter}
-                        options={[{ value: 'All', label: 'All statuses' }, ...COLLAB_STATUSES.map(s => ({ value: s, label: s }))]}
+                        options={[{ value: 'All', label: 'All statuses' }, ...[...COLLAB_STATUSES, 'To collect', 'With ad spend', 'With barter'].map(s => ({ value: s, label: s }))]}
                       />
                     </div>
                   </div>
+                  {period && (
+                    <button type="button" onClick={() => setPeriod('')} className="text-xs font-button font-semibold text-primary">
+                      {periodLabel} ✕
+                    </button>
+                  )}
                   {shownCollabs.length === 0 ? (
                     <div className="text-center text-dark-muted text-sm py-6">
                       {collabs.length === 0 ? 'No collaborations yet. Add your first brand deal (paid, barter or hybrid) to start tracking.' : 'No collaborations match this filter.'}
@@ -717,47 +718,7 @@ export default function CollabTracker() {
                       <Select size="sm" value={fy} onChange={setFy} options={fyOptions} />
                     </div>
                   </div>
-                  <><div className="hidden md:block overflow-x-auto rounded-lg border border-background-warm">
-                    <table className="w-full text-sm min-w-[1000px]">
-                      <thead>
-                        <tr className="border-b border-background-warm text-left bg-background-warm/40">
-                          <th className={TH}>Month</th><th className={`${TH} text-right`}>Collabs</th><th className={`${TH} text-right`}>Collab fees</th>
-                          <th className={`${TH} text-right`}>Ad rights</th><th className={`${TH} text-right`}>Deal value</th>
-                          <th className={`${TH} text-right`}>Received</th><th className={`${TH} text-right`}>Outstanding</th>
-                          <th className={`${TH} text-right`}>Barter value</th>
-                          <th className={`${TH} text-right`}>Ad spend</th><th className={`${TH} text-right`}>Net after ads</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {dashboard.rows.map(r => (
-                          <tr key={r.key} className={`border-b border-background-warm ${r.count === 0 ? 'text-dark-muted' : 'text-dark'}`}>
-                            <td className={`${TD} font-medium`}>{monthLabel(r.key)}</td>
-                            <td className={`${TD} text-right`}>{r.count}</td>
-                            <td className={`${TD} text-right`}>{formatPrice(r.fees)}</td>
-                            <td className={`${TD} text-right`}>{formatPrice(r.ads)}</td>
-                            <td className={`${TD} text-right`}>{formatPrice(r.total)}</td>
-                            <td className={`${TD} text-right`}>{formatPrice(r.received)}</td>
-                            <td className={`${TD} text-right ${r.outstanding > 0 ? 'text-amber-800 font-semibold' : ''}`}>{formatPrice(r.outstanding)}</td>
-                            <td className={`${TD} text-right`}>{r.barter > 0 ? formatPrice(r.barter) : emptyCell}</td>
-                            <td className={`${TD} text-right`}>{r.spend > 0 ? formatPrice(r.spend) : emptyCell}</td>
-                            <td className={`${TD} text-right`}>{formatPrice(r.net)}</td>
-                          </tr>
-                        ))}
-                        <tr className="bg-background-warm/60 font-bold text-dark">
-                          <td className={TD}>Total</td>
-                          <td className={`${TD} text-right`}>{dashboard.totals.count}</td>
-                          <td className={`${TD} text-right`}>{formatPrice(dashboard.totals.fees)}</td>
-                          <td className={`${TD} text-right`}>{formatPrice(dashboard.totals.ads)}</td>
-                          <td className={`${TD} text-right`}>{formatPrice(dashboard.totals.total)}</td>
-                          <td className={`${TD} text-right`}>{formatPrice(dashboard.totals.received)}</td>
-                          <td className={`${TD} text-right`}>{formatPrice(dashboard.totals.outstanding)}</td>
-                          <td className={`${TD} text-right`}>{formatPrice(dashboard.totals.barter)}</td>
-                          <td className={`${TD} text-right`}>{formatPrice(dashboard.totals.spend)}</td>
-                          <td className={`${TD} text-right`}>{formatPrice(dashboard.totals.net)}</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>{dashboardCards}</>
+                  <CollabIncome rows={dashboard.rows} totals={dashboard.totals} year={fy} onGo={(when, status) => goTo({ tab: 'collabs', period: when, status })} />
                   {undated > 0 && (
                     <p className="text-xs text-amber-800">
                       {undated} {undated === 1 ? 'collaboration has' : 'collaborations have'} no go-live date and {undated === 1 ? 'is' : 'are'} left out of these months.
@@ -767,9 +728,9 @@ export default function CollabTracker() {
               ) : tab === 'adRights' ? (
                 <div className="space-y-3">
                   <div className="flex flex-wrap gap-2">
-                    <Kpi label="With ad rights" value={String(adRows.length)} />
-                    <Kpi label="Expiring in 30 days" value={String(expiringSoon)} />
-                    <Kpi label="Expired" value={String(expired)} />
+                    <Kpi label="With ad rights" value={String(adRows.length)} selected={adFilter === 'All'} onClick={() => setAdFilter('All')} />
+                    <Kpi label="Expiring in 30 days" value={String(expiringSoon)} selected={adFilter === 'Expiring Soon'} onClick={() => setAdFilter('Expiring Soon')} />
+                    <Kpi label="Expired" value={String(expired)} selected={adFilter === 'Expired'} onClick={() => setAdFilter('Expired')} />
                   </div>
                   {adRows.length === 0 ? (
                     <div className="text-center text-dark-muted text-sm py-6">
@@ -786,7 +747,7 @@ export default function CollabTracker() {
                           </tr>
                         </thead>
                         <tbody>
-                          {adRows.map(({ c, expiry, reminder }) => (
+                          {shownAdRows.map(({ c, expiry, reminder }) => (
                             <tr key={c.id} className="border-b border-background-warm last:border-0 hover:bg-background-warm/30">
                               <td className={`${TD} font-medium text-dark`}>{c.brand_name}{c.campaign_name && <span className="text-dark-muted font-normal"> &middot; {c.campaign_name}</span>}</td>
                               <td className={`${TD} text-dark-muted`}>{c.ad_rights_type || emptyCell}</td>
@@ -858,17 +819,17 @@ export default function CollabTracker() {
               )}
       </div>
 
-      {/* Floating add button, kept above the phone tab bar. */}
-      {!loading && !loadFailed && tab === 'collabs' && (
+      {/* Floating add button (collaboration or brand), kept above the phone tab bar. */}
+      {!loading && !loadFailed && (tab === 'collabs' || tab === 'brands') && (
         <button
           type="button"
-          onClick={openNew}
-          aria-label="Add collaboration"
-          title="Add collaboration"
+          onClick={tab === 'brands' ? () => openBrand({}, null) : openNew}
+          aria-label={tab === 'brands' ? 'Add brand' : 'Add collaboration'}
+          title={tab === 'brands' ? 'Add brand' : 'Add collaboration'}
           data-toast-avoid
-          className="fixed right-4 md:right-6 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] md:bottom-6 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-warm-lg hover:bg-primary-dark active:scale-95 transition"
+          className="jini-fab fixed right-4 md:right-6 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] md:bottom-6 z-30 flex h-11 w-11 md:h-14 md:w-14 items-center justify-center rounded-full bg-primary text-white shadow-warm-lg hover:bg-primary-dark active:scale-95 transition"
         >
-          <Plus size={26} weight="bold" aria-hidden="true" />
+          <Plus className="size-5 md:size-[26px]" weight="bold" aria-hidden="true" />
         </button>
       )}
 

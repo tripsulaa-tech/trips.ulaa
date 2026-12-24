@@ -191,7 +191,7 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
             </button>
             <button
               onClick={() => setDismissed(true)}
-              className="rounded-lg px-3 py-1.5 font-button text-xs text-dark-muted transition-colors hover:bg-gray-100"
+              className="jini-outline rounded-lg px-3 py-1.5 font-button text-xs text-dark-muted transition-colors hover:bg-gray-100"
             >
               Not now
             </button>
@@ -207,7 +207,7 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
             </button>
             <button
               onClick={() => setDismissed(true)}
-              className="rounded-lg px-3 py-1.5 font-button text-xs text-dark-muted transition-colors hover:bg-gray-100"
+              className="jini-outline rounded-lg px-3 py-1.5 font-button text-xs text-dark-muted transition-colors hover:bg-gray-100"
             >
               Not now
             </button>
