@@ -19,7 +19,7 @@ interface TripComingSoonProps {
 export default function TripComingSoon({ trip }: TripComingSoonProps) {
   return (
     <Layout>
-      <div className="relative mt-16 h-[calc(100svh-9.6rem)] min-h-[440px] sm:h-[calc(100svh-4.4rem)] sm:min-h-[520px] overflow-hidden bg-dark">
+      <div className="relative mt-16 lg:mt-20 h-[calc(100svh-9.6rem)] min-h-[440px] sm:h-[calc(100svh-4.4rem)] lg:h-[calc(100svh-5.4rem)] sm:min-h-[520px] overflow-hidden bg-dark">
         <img
           src={trip.hero_mobile_image || trip.cover_image || PLACEHOLDER_IMAGE}
           alt={trip.title}

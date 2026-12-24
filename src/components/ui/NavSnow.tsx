@@ -7,15 +7,17 @@ const BASE = 32;     // y of the bar's top edge inside the canvas
 const STEP = 4;      // width of one snow column
 const MAX = 13;      // deepest the pile gets
 const RADIUS = 30;   // corner radius of the pill
+const AIR = 220;     // height of the see-through canvas that thrown snowballs fly in
 
 interface Bit { x: number; y: number; vx: number; vy: number; r: number; life: number; puff: boolean }
 
 /**
- * Snow that settles on top of the mobile bottom bar. Brush it off with a finger, and changing tabs sweeps it
+ * Snow that settles on top of the mobile bottom bar. Grab a handful with a finger and fling it; changing tabs sweeps it
  * away in the direction of travel. Must sit inside the (relative) pill.
  */
 export default function NavSnow({ tab, hidden }: { tab: number; hidden: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const airRef = useRef<HTMLCanvasElement>(null);
   const sweep = useRef<{ dir: number; t: number } | null>(null);
   const prevTab = useRef(tab);
   const isHidden = useRef(hidden);
@@ -33,13 +35,18 @@ export default function NavSnow({ tab, hidden }: { tab: number; hidden: boolean 
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext('2d');
-    if (!on || reduce || !canvas || !ctx) return;
+    const air = airRef.current;
+    const sky = air?.getContext('2d');
+    if (!on || reduce || !canvas || !ctx || !air || !sky) return;
 
     let w = 0;
     let depth: number[] = [];
     let bits: Bit[] = [];
     let frame = 0;
     let last = 0;
+    // The snowball in the finger, and the ones already thrown. y is measured like the pile's canvas.
+    let held: { id: number; x: number; y: number; vx: number; vy: number; r: number; t: number } | null = null;
+    let balls: { x: number; y: number; vx: number; vy: number; r: number }[] = [];
 
     // Height of the pill's top edge at x, so the snow hugs the rounded ends.
     const edge = (x: number) => {
@@ -55,6 +62,9 @@ export default function NavSnow({ tab, hidden }: { tab: number; hidden: boolean 
       canvas.width = w * dpr;
       canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      air.width = w * dpr;
+      air.height = AIR * dpr;
+      sky.setTransform(dpr, 0, 0, dpr, 0, (AIR - H) * dpr);
       depth = new Array(Math.ceil(w / STEP) + 1).fill(0);
     };
 
@@ -104,19 +114,16 @@ export default function NavSnow({ tab, hidden }: { tab: number; hidden: boolean 
       // Let neighbouring columns settle into each other so the pile stays soft.
       depth = depth.map((d, i) => d * 0.9 + ((depth[i - 1] ?? d) + (depth[i + 1] ?? d)) * 0.05);
 
-      const fill = ctx.createLinearGradient(0, BASE - MAX, 0, BASE + 4);
-      fill.addColorStop(0, '#eaf4ff');
-      fill.addColorStop(1, '#b7d3f0');
       ctx.beginPath();
       ctx.moveTo(0, edge(0));
       depth.forEach((d, i) => ctx.lineTo(Math.min(i * STEP, w), edge(Math.min(i * STEP, w)) - d));
       for (let x = w; x >= 0; x -= STEP) ctx.lineTo(x, edge(x) + Math.min(2.5, (depth[Math.round(x / STEP)] ?? 0) * 0.4));
       ctx.closePath();
-      ctx.fillStyle = fill;
-      ctx.shadowColor = 'rgba(45,85,135,0.55)';
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(60,75,100,0.4)';
       ctx.shadowBlur = 6;
       ctx.fill();
-      ctx.strokeStyle = 'rgba(100,145,200,0.7)';
+      ctx.strokeStyle = 'rgba(120,135,160,0.35)';
       ctx.lineWidth = 1;
       ctx.stroke();
       ctx.shadowBlur = 0;
@@ -133,7 +140,7 @@ export default function NavSnow({ tab, hidden }: { tab: number; hidden: boolean 
         if (b.life <= 0 || b.y > H) return false;
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-        ctx.fillStyle = '#cfe4fb';
+        ctx.fillStyle = '#ffffff';
         ctx.shadowColor = 'rgba(90,115,150,0.6)';
         ctx.shadowBlur = 2;
         ctx.fill();
@@ -141,26 +148,93 @@ export default function NavSnow({ tab, hidden }: { tab: number; hidden: boolean 
         return true;
       });
 
-      // Only catch touches while there is something to brush, so the page underneath stays tappable.
-      canvas.style.pointerEvents = !isHidden.current && depth.some(d => d > 3) ? 'auto' : 'none';
+      sky.clearRect(0, H - AIR, w, AIR);
+      const ball = (x: number, y: number, r: number) => {
+        sky.beginPath();
+        sky.arc(x, y, r, 0, Math.PI * 2);
+        sky.fillStyle = '#ffffff';
+        sky.shadowColor = 'rgba(60,75,100,0.6)';
+        sky.shadowBlur = 4;
+        sky.fill();
+      };
+      balls = balls.filter(b => {
+        b.vy += 700 * dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        if (b.x < b.r || b.x > w - b.r) { b.x = Math.max(b.r, Math.min(w - b.r, b.x)); b.vx *= -0.6; }
+        if (b.vy > 0 && b.y >= edge(b.x) - b.r) {
+          // Splat: the snow goes back on the pile and a few bits scatter.
+          land(Math.round(b.x / STEP), b.r);
+          for (let k = 0; k < 10; k++) {
+            bits.push({ x: b.x, y: edge(b.x) - 6, vx: (Math.random() - 0.5) * 140, vy: -30 - Math.random() * 70, r: 1 + Math.random() * 1.6, life: 0.6, puff: true });
+          }
+          return false;
+        }
+        ball(b.x, b.y, b.r);
+        return true;
+      });
+      if (held) ball(held.x, held.y, held.r);
+
+      // Only catch touches while there is snow to grab, so the page underneath stays tappable.
+      canvas.style.pointerEvents = held || (!isHidden.current && depth.some(d => d > 3)) ? 'auto' : 'none';
     };
 
-    const onPointer = (e: PointerEvent) => brush(e.clientX - canvas.getBoundingClientRect().left);
+    const at = (e: PointerEvent) => {
+      const box = canvas.getBoundingClientRect();
+      return { x: e.clientX - box.left, y: e.clientY - box.top };
+    };
+    const grab = (e: PointerEvent) => {
+      if (held) return;
+      const { x, y } = at(e);
+      if ((depth[Math.round(x / STEP)] ?? 0) < 2) return;
+      brush(x);
+      held = { id: e.pointerId, x, y, vx: 0, vy: 0, r: 5, t: e.timeStamp };
+      canvas.setPointerCapture(e.pointerId);
+    };
+    const drag = (e: PointerEvent) => {
+      if (!held || e.pointerId !== held.id) return;
+      const { x, y } = at(e);
+      const dt = Math.max(8, e.timeStamp - held.t) / 1000;
+      held.vx = held.vx * 0.4 + ((x - held.x) / dt) * 0.6;
+      held.vy = held.vy * 0.4 + ((y - held.y) / dt) * 0.6;
+      // Dragging along the pile rolls up more snow.
+      if (y > edge(x) - MAX && (depth[Math.round(x / STEP)] ?? 0) > 2) {
+        brush(x);
+        held.r = Math.min(11, held.r + 0.3);
+      }
+      Object.assign(held, { x, y, t: e.timeStamp });
+    };
+    const release = (e: PointerEvent) => {
+      if (!held || e.pointerId !== held.id) return;
+      const still = e.timeStamp - held.t > 100;   // paused before letting go: just drop it
+      const limit = (v: number) => (still ? 0 : Math.max(-500, Math.min(500, v)));
+      balls.push({ x: held.x, y: held.y, vx: limit(held.vx), vy: limit(held.vy), r: held.r });
+      held = null;
+    };
     // Keep a brushing finger from also swiping between tabs.
     const stop = (e: Event) => e.stopPropagation();
     const touches = ['touchstart', 'touchmove', 'touchend'] as const;
-    canvas.addEventListener('pointerdown', onPointer);
-    canvas.addEventListener('pointermove', onPointer);
+    canvas.addEventListener('pointerdown', grab);
+    canvas.addEventListener('pointermove', drag);
+    canvas.addEventListener('pointerup', release);
+    canvas.addEventListener('pointercancel', release);
     touches.forEach(n => canvas.addEventListener(n, stop, { passive: true }));
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
-      canvas.removeEventListener('pointerdown', onPointer);
-      canvas.removeEventListener('pointermove', onPointer);
+      canvas.removeEventListener('pointerdown', grab);
+      canvas.removeEventListener('pointermove', drag);
+      canvas.removeEventListener('pointerup', release);
+      canvas.removeEventListener('pointercancel', release);
       touches.forEach(n => canvas.removeEventListener(n, stop));
     };
   }, [reduce, on]);
 
   if (!on || reduce) return null;
-  return <canvas ref={ref} aria-hidden="true" className="absolute inset-x-0 z-20 w-full touch-none" style={{ top: -BASE, height: H, pointerEvents: 'none' }} />;
+  return (
+    <>
+      <canvas ref={ref} aria-hidden="true" className="absolute inset-x-0 z-20 w-full touch-none" style={{ top: -BASE, height: H, pointerEvents: 'none' }} />
+      <canvas ref={airRef} aria-hidden="true" className="pointer-events-none absolute inset-x-0 z-30 w-full" style={{ top: H - BASE - AIR, height: AIR }} />
+    </>
+  );
 }

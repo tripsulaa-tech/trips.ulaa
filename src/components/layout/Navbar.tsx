@@ -178,7 +178,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
         />
       </div>
       <nav className="relative max-w-[84rem] mx-auto">
-        <div className="flex items-center justify-between h-16 py-2">
+        <div className="flex items-center justify-between h-16 lg:h-20 py-2">
           <Link to="/" onClick={handleLogoClick} className="flex items-center gap-3 group">
             {/* Both logos sit in the same grid cell with identical sizing, so
                 they overlap pixel-for-pixel and only the colours crossfade
@@ -188,7 +188,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
               <img
                 src={HEADER_LOGO_SRC}
                 alt="Ulaa Logo"
-                className={`col-start-1 row-start-1 block h-12 w-auto transition-opacity duration-300 ${
+                className={`col-start-1 row-start-1 block h-12 lg:h-16 w-auto transition-opacity duration-300 ${
                   dark ? 'opacity-0' : 'opacity-100'
                 }`}
               />
@@ -196,7 +196,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
                 src={LIGHT_LOGO}
                 alt=""
                 aria-hidden="true"
-                className={`col-start-1 row-start-1 block h-12 w-auto transition-opacity duration-300 ${
+                className={`col-start-1 row-start-1 block h-12 lg:h-16 w-auto transition-opacity duration-300 ${
                   dark ? 'opacity-100' : 'opacity-0'
                 }`}
               />
@@ -211,7 +211,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
                 to={to}
                 end={to === '/'}
                 className={({ isActive }) => `
-                  relative font-body text-sm font-medium transition-colors duration-200
+                  relative font-body text-sm lg:text-base xl:text-lg font-medium transition-colors duration-200
                   ${
                     dark
                       ? isActive
@@ -234,13 +234,13 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
 
           <div className="hidden lg:flex items-center gap-4">
             {CUSTOMER_LOGIN_ENABLED && (
-              <Link to={customer ? '/me' : signInPath(location)} className={`text-sm font-button font-semibold transition-colors ${dark ? 'text-white/90 hover:text-white' : 'text-dark hover:text-primary'}`}>
+              <Link to={customer ? '/me' : signInPath(location)} className={`text-sm lg:text-base xl:text-lg font-button font-semibold transition-colors ${dark ? 'text-white/90 hover:text-white' : 'text-dark hover:text-primary'}`}>
                 {customer ? 'My account' : 'Sign in'}
                 {customer && updates > 0 && <span aria-label={`${updates} new update${updates === 1 ? '' : 's'}`} className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-none text-white">{updates > 9 ? '9+' : updates}</span>}
               </Link>
             )}
             <Link to="/trips">
-              <Button variant="primary" size="sm">
+              <Button variant="primary" size="sm" className="lg:text-base xl:text-lg">
                 Book Now
               </Button>
             </Link>

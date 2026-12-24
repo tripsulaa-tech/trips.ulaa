@@ -213,7 +213,7 @@ export default function TripHero({
           the cover photo fills the card and the title, description, buttons and
           trip facts all sit INSIDE it, over a dark fade from the bottom. The card
           grows only if the content (e.g. an expanded description) needs more room. */}
-      <div className="hidden sm:flex relative lg:mt-16 mb-5 overflow-hidden bg-dark min-h-[max(520px,calc(100svh-4.4rem))]">
+      <div className="hidden sm:flex relative lg:mt-20 mb-5 overflow-hidden bg-dark min-h-[max(520px,calc(100svh-4.4rem))] lg:min-h-[max(520px,calc(100svh-5.4rem))]">
         {!phone && (
           <img
             src={trip.cover_image || PLACEHOLDER_IMAGE}

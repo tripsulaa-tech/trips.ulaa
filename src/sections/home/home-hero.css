@@ -96,12 +96,14 @@
 }
 @media (min-width: 768px) { .ulaa-hero-heading { font-size: 3rem; } }
 @media (min-width: 1024px) {
-  .ulaa-home-hero { min-height: calc(100svh - 8rem); }
-  .ulaa-hero-content { padding: 6rem 2rem 6.5rem; }
+  .ulaa-hero-frame { padding-top: 5rem; }
+  .ulaa-home-hero { min-height: calc(100svh - 9rem); }
+  .ulaa-hero-content { max-width: calc(var(--page-column) + 4rem); padding: 6rem 2rem 6.5rem; }
   .ulaa-hero-heading { font-size: 3.75rem; }
   .ulaa-hero-eyebrow { font-size: 0.75rem; }
   .ulaa-hero-description { font-size: 1rem; }
-  .ulaa-hero-toolbar { left: max(2rem, calc((100vw - 1408px) / 2 + 2rem)); right: 7rem; bottom: 1.25rem; }
+  /* The right side keeps at least 5.5rem so the pause button stays clear of the floating WhatsApp button. */
+  .ulaa-hero-toolbar { left: calc((100% - var(--page-column)) / 2); right: max(5.5rem, calc((100% - var(--page-column)) / 2)); bottom: 1.25rem; }
   .ulaa-hero-toolbar p { font-size: 0.8125rem; }
 }
 /* Content can grow on short screens or with larger accessibility text. */

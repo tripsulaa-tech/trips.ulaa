@@ -84,13 +84,13 @@ export default function UpcomingTripsPreview() {
             autoPlayMs={4500}
             autoHeight
             keyExtractor={trip => trip.id}
-            renderItem={(trip, i) => <TripCard trip={trip} index={i} />}
+            renderItem={(trip, i) => <TripCard trip={trip} index={i} compact />}
           />
         ) : (
           <div className="flex flex-wrap justify-start gap-6 md:gap-8">
             {trips.map((trip, i) => (
               <div key={trip.id} className="grid grid-cols-1 min-w-0 w-full md:w-[calc(50%-1rem)] lg:w-[360px]">
-                <TripCard trip={trip} index={i} />
+                <TripCard trip={trip} index={i} compact />
               </div>
             ))}
           </div>

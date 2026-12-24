@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { NavLink, useLocation } from 'react-router-dom';
 import NavSnow from '../ui/NavSnow';
+import NavPlay from '../ui/NavPlay';
 import { ACCOUNT_NAV_ID, BOTTOM_NAV_ITEMS } from '../../constants/bottomNav';
 import { useCustomerAuth } from '../../context/useCustomerAuth';
 import { signInPath } from '../../context/signInNext';
@@ -98,6 +99,7 @@ export default function BottomNav() {
       </svg>
       <div className={`relative mx-auto flex h-[60px] w-full max-w-md items-center rounded-full border border-background-warm bg-white p-1.5 shadow-[0_8px_30px_rgba(61,32,16,0.18)] ${hidden ? 'pointer-events-none' : 'pointer-events-auto'}`}>
         <NavSnow tab={indicatorIndex} hidden={hidden} />
+        <NavPlay />
         {/* One highlight for the whole bar. It only ever slides along X (one tab width per step), so moving
             to a tab on the right glides right and to the left glides left, with a soft spring and no overshoot
             sideways jitter. Drawn first so the icons paint on top. */}

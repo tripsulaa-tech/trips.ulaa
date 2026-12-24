@@ -53,7 +53,7 @@ export default function MeetTheFounder({ showAboutLink = true }: MeetTheFounderP
   return (
     <section data-header-theme="dark" className="py-12 sm:py-20 px-4 sm:px-6 lg:px-8 bg-dark relative overflow-hidden">
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary to-transparent" />
-      <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-[auto_1fr] gap-8 md:gap-16 items-center">
+      <div className="max-w-[84rem] mx-auto grid grid-cols-1 md:grid-cols-[auto_1fr] gap-8 md:gap-16 items-center">
         <motion.div {...fadeUp()} className="flex justify-center md:justify-start">
           <div className="w-64 h-72 sm:w-80 sm:h-96 md:w-[22rem] md:h-[26rem] rounded-[2.5rem] border-4 border-primary overflow-hidden -rotate-6 shadow-warm-lg">
             {founder.photo ? (
@@ -87,7 +87,7 @@ export default function MeetTheFounder({ showAboutLink = true }: MeetTheFounderP
             </p>
           )}
 
-          <p className="text-white/65 text-sm sm:text-base leading-relaxed whitespace-pre-line mt-5">
+          <p className="text-white/65 text-sm sm:text-base leading-relaxed whitespace-pre-line mt-5 max-w-3xl">
             {founder.description}
           </p>
 

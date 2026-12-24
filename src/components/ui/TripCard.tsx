@@ -12,6 +12,7 @@ import {
   Sparkle,
   CaretRight,
   Gift,
+  Hourglass,
   WhatsappLogo,
 } from '@phosphor-icons/react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -35,6 +36,8 @@ import { getWhatsAppLink } from '../../utils/utils-index';
 interface TripCardProps {
   trip: UpcomingTrip;
   index?: number;
+  /** Home page card: shorter image with a duration tab, and no location, feature tags or reserve strip. */
+  compact?: boolean;
 }
 
 // Plump rounded shield with a solid white checkmark — matches the "Reserve
@@ -97,7 +100,7 @@ function resolveFeatureTagIcon(label: string, iconKey: string): { Icon: TripHigh
   return suggestion ? { Icon: suggestion.Icon, colorClass: 'text-primary' } : undefined;
 }
 
-export default function TripCard({ trip, index = 0 }: TripCardProps) {
+export default function TripCard({ trip, index = 0, compact = false }: TripCardProps) {
   // Press and hold a card (phones) for quick actions: open, share, calendar, ask on WhatsApp.
   const [quickOpen, setQuickOpen] = useState(false);
   const press = useLongPress(() => setQuickOpen(true));
@@ -127,7 +130,7 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
         transition={{ delay: index * 0.05, duration: 0.3 }}
         className="group bg-white rounded-2xl border border-background-warm shadow-warm hover:shadow-warm-lg transition-all duration-300 h-full flex flex-col overflow-hidden"
       >
-        <Link to={`/trips/${trip.slug}`} className="relative h-56 md:h-64 overflow-hidden block">
+        <Link to={`/trips/${trip.slug}`} className={`relative ${compact ? 'h-44 md:h-48' : 'h-56 md:h-64'} overflow-hidden block`}>
           <div className="w-full h-full transition-transform duration-700 group-hover:scale-110">
             <TripCardCover src={trip.cover_image || PLACEHOLDER_IMAGE} alt={trip.title} crop={trip.cover_image_crop} />
           </div>
@@ -230,7 +233,7 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
         className={`group bg-white rounded-2xl ${showSpecialOfferPromo ? '' : 'border border-background-warm'} shadow-warm hover:shadow-warm-lg transition-all duration-300 flex flex-col overflow-hidden`}
       >
       {/* Image */}
-      <Link to={`/trips/${trip.slug}`} className="relative h-56 md:h-64 overflow-hidden block">
+      <Link to={`/trips/${trip.slug}`} className={`relative ${compact ? 'h-44 md:h-48' : 'h-56 md:h-64'} overflow-hidden block`}>
         {/*
           The hover-zoom (group-hover:scale-110) lives on this wrapper div
           rather than the <img> itself, because the saved cover_image_crop
@@ -301,6 +304,18 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
 
         {/* Destination overlay — kept to a single line; formatDestinationDotsCompact
             folds anything past the fitted destinations into a trailing "+N". */}
+        {compact ? (
+          // White tab cut into the bottom of the photo, sloping down on the right.
+          <div className="absolute bottom-0 left-0 flex h-8">
+            <span className="flex items-center gap-1.5 bg-white pl-5 pr-1 pt-1 text-xs font-medium text-dark-muted whitespace-nowrap">
+              <Hourglass size={13} className="text-primary shrink-0" aria-hidden="true" />
+              {formatDuration(trip.duration)}
+            </span>
+            <svg viewBox="0 0 40 32" preserveAspectRatio="none" className="h-full w-10 fill-white" aria-hidden="true">
+              <path d="M0 0C20 0 20 32 40 32H0Z" />
+            </svg>
+          </div>
+        ) : (
         <div className="absolute bottom-4 left-4 right-4">
           <div className="inline-flex items-center gap-1.5 bg-white text-dark text-xs font-button font-semibold px-3 py-1.5 rounded-md shadow-warm max-w-full">
             <MapPin size={13} className="text-primary shrink-0" />
@@ -310,10 +325,11 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
             <span className="hidden truncate xl:inline">{formatDestinationDotsCompact(trip.destination, 52)}</span>
           </div>
         </div>
+        )}
       </Link>
 
       {/* Content */}
-      <div className="p-5 flex-1 flex flex-col">
+      <div className={`p-5 ${compact ? 'pt-3' : ''} flex-1 flex flex-col`}>
         <div className="flex-1">
           <h3 className="font-display text-xl font-bold text-dark mb-2 line-clamp-2">
             {trip.title}
@@ -325,11 +341,15 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
               <Calendar size={13} className="text-primary shrink-0" />
               <span>{formatDateRange(trip.start_date, trip.end_date)}</span>
             </div>
-            <span className="text-background-warm">|</span>
-            <div className="flex items-center gap-1.5 whitespace-nowrap">
-              <Clock size={13} className="text-primary shrink-0" />
-              <span>{formatDuration(trip.duration)}</span>
-            </div>
+            {!compact && (
+              <>
+                <span className="text-background-warm">|</span>
+                <div className="flex items-center gap-1.5 whitespace-nowrap">
+                  <Clock size={13} className="text-primary shrink-0" />
+                  <span>{formatDuration(trip.duration)}</span>
+                </div>
+              </>
+            )}
           </div>
 
           {!closed && activePrice != null && (
@@ -382,6 +402,7 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
               below, rather than a bare column grid with divider rules, so
               the two rows read as one consistent card language instead of
               two different UI kits stacked on top of each other. */}
+          {!compact && (
           <div className="flex items-stretch gap-1.5 mb-3">
             {featureTags.slice(0, 3).map((tag, i) => {
               const resolved = resolveFeatureTagIcon(tag.label, tag.icon);
@@ -401,8 +422,9 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
               );
             })}
           </div>
+          )}
 
-          {!closed && activePrice != null && trip.advance_amount != null && (
+          {!compact && !closed && activePrice != null && trip.advance_amount != null && (
             <Link
               to={isFull ? `/trips/${trip.slug}` : `/trips/${trip.slug}?book=1`}
               onClick={(e) => e.stopPropagation()}

@@ -213,10 +213,21 @@
   box-sizing: border-box;
 }
 
-/* Desktop: the public site is drawn at 87.5% size. Text, spacing, cards and the page width are all in rem,
-   so they shrink together. Phones, tablets and the admin side keep the normal size. */
+/* Desktop: the whole site, admin included, is drawn at 85% size. Text, spacing, cards and the page width
+   in rem shrink together. Phones and tablets keep the normal size. */
 @media (min-width: 1024px) {
-  html:not(.admin-ui) { font-size: 87.5%; }
+  html { font-size: 85%; }
+}
+
+/* Desktop: one shared page column for the header, hero text, page sections and footer, so their left and
+   right edges line up with equal space on both sides. Capped so lines do not stretch endlessly on very large
+   monitors. Narrow reading columns (max-w-3xl and so on) stay as they are. */
+@media (min-width: 1024px) {
+  :root { --page-column: min(88vw, 1600px); }
+  [class~="max-w-[84rem]"] { max-width: var(--page-column); }
+  /* Where the column element carries its own side padding, add it back so the content still lines up. */
+  [class~="max-w-[84rem]"]:is([class~="lg:px-8"], [class~="lg:pl-8"]) { max-width: calc(var(--page-column) + 4rem); }
+  [class~="max-w-7xl"], .container:not([class*="max-w-"]) { max-width: min(100%, 1840px); }
 }
 
 html {

@@ -22,9 +22,11 @@ function makeCrystal() {
   }
   c.lineCap = 'round';
   c.lineJoin = 'round';
-  // A mid blue shows on both the light page and dark photos.
-  c.strokeStyle = '#6a9fdd';
-  c.lineWidth = 4.5;
+  // White, with a faint shadow so it can still be seen on the cream page.
+  c.strokeStyle = '#ffffff';
+  c.lineWidth = 6;
+  c.shadowColor = 'rgba(70,100,140,0.6)';
+  c.shadowBlur = 4;
   c.stroke();
   return sprite;
 }
@@ -32,8 +34,8 @@ function makeCrystal() {
 /**
  * Gentle snowfall drawn on one transparent canvas laid over the page. It never takes taps (pointer-events none),
  * sits under the header, bottom bar and pop-ups, stops while the tab is hidden, and is skipped completely for
- * people who asked their device to reduce motion. Each flake has a soft blue-white glow so it still shows on the
- * cream page, and reads as plain white over dark photos.
+ * people who asked their device to reduce motion. All snow is white; a faint shadow keeps it visible on the
+ * cream page.
  */
 export default function SnowFall() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -56,13 +58,13 @@ export default function SnowFall() {
 
     const make = (initial: boolean): Flake => ({
       x: Math.random() * w,
-      y: initial ? Math.random() * h : -10,
-      r: 1.2 + Math.random() * 2.6,
+      y: initial ? Math.random() * h : -10 - Math.random() * 120,
+      r: 0.9 + Math.random() * 1.6,
       vy: 25 + Math.random() * 45,        // pixels per second
       drift: 8 + Math.random() * 18,
       phase: Math.random() * Math.PI * 2,
       a: 0.55 + Math.random() * 0.4,
-      crystal: Math.random() < 0.35,      // about one in three is a shaped snowflake, the rest are soft dots
+      crystal: Math.random() < 0.12,      // only a few, picked at random, are shaped snowflakes
       angle: Math.random() * Math.PI * 2,
       spin: (Math.random() - 0.5) * 1.2,  // radians per second
     });
@@ -91,7 +93,7 @@ export default function SnowFall() {
         if (f.x < -10) f.x = w + 10; else if (f.x > w + 10) f.x = -10;
         if (f.crystal) {
           f.angle += f.spin * dt;
-          const d = 9 + f.r * 6;   // about 16 to 32 px across
+          const d = 4 + f.r * 3.5; // about 7 to 13 px across
           ctx.save();
           ctx.globalAlpha = 0.4 + f.a * 0.6;   // shaped flakes stay clearly visible
           ctx.translate(f.x, f.y);
@@ -100,12 +102,13 @@ export default function SnowFall() {
           ctx.restore();
           continue;
         }
-        // Soft-edged flake: a pale blue-white glow that fades out, with no outline.
+        // Soft-edged white dot with a very faint shadow at its rim.
         const size = f.r * 1.7;
         const glow = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, size);
         glow.addColorStop(0, `rgba(255,255,255,${f.a})`);
-        glow.addColorStop(0.5, `rgba(140,178,225,${f.a})`);
-        glow.addColorStop(1, 'rgba(140,178,225,0)');
+        glow.addColorStop(0.6, `rgba(255,255,255,${f.a})`);
+        glow.addColorStop(0.75, `rgba(120,145,180,${f.a * 0.35})`);
+        glow.addColorStop(1, 'rgba(120,145,180,0)');
         ctx.beginPath();
         ctx.arc(f.x, f.y, size, 0, Math.PI * 2);
         ctx.fillStyle = glow;

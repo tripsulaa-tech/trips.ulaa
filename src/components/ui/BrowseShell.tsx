@@ -10,7 +10,7 @@ import { localSiteImage } from '../../utils/imageUrls';
 // each page hand-rolling `sticky top-20`) is what stops that offset from
 // drifting out of sync in just one place the next time the navbar's height
 // changes.
-export const STICKY_FILTER_TOP_CLASS = 'top-16';
+export const STICKY_FILTER_TOP_CLASS = 'top-16 lg:top-20';
 
 interface FilterBarProps {
   search: string;
@@ -86,7 +86,7 @@ export default function BrowseShell<T>({
   return (
     <>
       {/* Hero */}
-      <div className="pt-16">
+      <div className="pt-16 lg:pt-20">
       <div className="relative h-80 md:h-96 overflow-hidden">
         <img src={localSiteImage(hero.image)} alt={hero.imageAlt} className="w-full h-full object-cover" loading="eager" fetchPriority="high" />
         <div className="absolute inset-0 bg-gradient-to-b from-dark/60 to-dark/80" />
