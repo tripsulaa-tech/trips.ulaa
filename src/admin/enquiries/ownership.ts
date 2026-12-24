@@ -120,12 +120,6 @@ export const CLAIM_AFTER_PAYMENT_HINT = 'You can ask for referral credit once th
 export const claimInputOk = (source: string, note: string) =>
   !!source && (source !== 'Other' || note.trim().length >= 3);
 
-/** Forget the cached ownership for a lead so every screen re-reads it after a claim or take. */
-export function refreshOwnership(id: string) {
-  cache.delete(id);
-  schedule(id);
-}
-
 /** Fired (by the notification bell) whenever a referral claim or decision arrives, so open referral screens refresh without a reload. */
 export const REFERRAL_UPDATE_EVENT = 'ulaa-referral-update';
 if (typeof window !== 'undefined') {

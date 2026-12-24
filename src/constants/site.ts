@@ -41,8 +41,6 @@ export const RESPONSE_TIME = 'within 24 hours';
 export const WHATSAPP_DEFAULT_MESSAGE = 'Hi! I am interested in Ulaa trips.';
 
 /** Footer copy (the mobile and desktop layouts show different blurbs on purpose). */
-export const FOOTER_TAGLINE = 'Girls-only travel experiences';
-export const FOOTER_TAGLINE_SUB = 'Discover hidden destinations together.';
 export const FOOTER_BLURB = "A girls-only travel community for curated trips to India's most beautiful hidden destinations.";
 export const FOOTER_REGION = 'India';
 export const FOOTER_REGION_LONG = 'India - Explore Everywhere';

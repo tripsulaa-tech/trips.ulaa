@@ -123,7 +123,12 @@ function PersistentSnow() {
   const admin = pathname.startsWith('/admin');
   const christmas = useChristmas();
   // Swaps the whole public site to the Christmas colours (see html.xmas in globals.css).
-  useEffect(() => { document.documentElement.classList.toggle('xmas', christmas && !admin); }, [christmas, admin]);
+  useEffect(() => {
+    const on = christmas && !admin;
+    document.documentElement.classList.toggle('xmas', on);
+    // The phone's bar colour: pine for Christmas (matches --color-footer), brand brown otherwise.
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', on ? '#0B2218' : '#A85A2A');
+  }, [christmas, admin]);
   // Scopes the shorter desktop buttons to admin and sales pages (see globals.css).
   useEffect(() => { document.documentElement.classList.toggle('admin-ui', admin); }, [admin]);
   return admin ? null : <SnowFall />;
