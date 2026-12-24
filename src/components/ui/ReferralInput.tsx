@@ -18,6 +18,8 @@ export default function ReferralInput({ id, value, onChange, className }: Referr
   const timer = useRef<number | undefined>(undefined);
   // Only the latest search may show its results.
   const latest = useRef(0);
+  // Results already fetched, so retyping or backspacing shows them instantly.
+  const cache = useRef(new Map<string, { name: string; code: string }[]>());
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -29,25 +31,41 @@ export default function ReferralInput({ id, value, onChange, className }: Referr
     setOpen(false);
   };
 
+  const show = (found: { name: string; code: string }[]) => {
+    setMatches(found);
+    setIndex(-1);
+    setOpen(found.length > 0);
+  };
+
   const type = (raw: string) => {
     const next = raw.toUpperCase();
     onChange(next);
-    close();
-    if (next.trim().length < 2) return;
-    const request = latest.current;
+    window.clearTimeout(timer.current);
+    const request = ++latest.current;
+    const query = next.trim();
+    if (query.length < 2) {
+      setMatches([]);
+      setOpen(false);
+      return;
+    }
+    const known = cache.current.get(query);
+    if (known) {
+      show(known);
+      return;
+    }
+    // Keep the names that still fit on screen while the database answers.
+    show(matches.filter(m => ` ${m.name.toUpperCase()}`.includes(` ${query}`) || m.code.startsWith(query)));
     timer.current = window.setTimeout(async () => {
-      const { data, error } = await supabase.rpc('search_referrers', { p_query: next.trim() });
-      if (request !== latest.current) return;
+      const { data, error } = await supabase.rpc('search_referrers', { p_query: query });
       if (error) {
         // Most often the search_referrers migration hasn't been run on this database.
         console.warn('Referral suggestions failed:', error.message);
         return;
       }
       const found = (data ?? []) as { name: string; code: string }[];
-      setMatches(found);
-      setIndex(-1);
-      setOpen(found.length > 0);
-    }, 250);
+      cache.current.set(query, found);
+      if (request === latest.current) show(found);
+    }, 100);
   };
 
   const select = (item: string) => {
