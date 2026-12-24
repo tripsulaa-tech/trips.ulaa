@@ -16,7 +16,9 @@ export function handleSuggestionKeyDown(
   activeIndex: number,
   setActiveIndex: (index: number) => void,
   onSelect: (value: string) => void,
-  setOpen: (open: boolean) => void
+  setOpen: (open: boolean) => void,
+  // Tab takes the highlighted (else first) row and still moves to the next field.
+  tabSelects = false
 ) {
   if (!isOpen || items.length === 0) return;
   if (e.key === 'ArrowDown') {
@@ -30,6 +32,8 @@ export function handleSuggestionKeyDown(
       e.preventDefault();
       onSelect(items[activeIndex]);
     }
+  } else if (e.key === 'Tab') {
+    if (tabSelects && !e.shiftKey) onSelect(items[Math.max(activeIndex, 0)]);
   } else if (e.key === 'Escape') {
     setOpen(false);
   }

@@ -1057,20 +1057,22 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
         {/* City */}
         <div className="relative col-span-1 sm:col-span-3">
           <label htmlFor={ids.city} className="block text-sm font-medium text-dark mb-1">City *</label>
-          <input
-            id={ids.city}
-            {...cityReg}
-            onChange={e => { cityReg.onChange(e); handleCityInput(e.target.value); }}
-            onBlur={e => { cityReg.onBlur(e); setCitySuggestionsOpen(false); }}
-            onKeyDown={e => handleSuggestionKeyDown(e, citySuggestions, citySuggestionsOpen, citySuggestionIndex, setCitySuggestionIndex, selectCitySuggestion, setCitySuggestionsOpen)}
-            placeholder="Your city"
-            autoComplete="address-level2"
-            aria-invalid={!!errors.city}
-            aria-describedby={errors.city ? `${ids.city}-error` : undefined}
-            className={inputClass}
-          />
+          <div className="relative">
+            <input
+              id={ids.city}
+              {...cityReg}
+              onChange={e => { cityReg.onChange(e); handleCityInput(e.target.value); }}
+              onBlur={e => { cityReg.onBlur(e); setCitySuggestionsOpen(false); }}
+              onKeyDown={e => handleSuggestionKeyDown(e, citySuggestions, citySuggestionsOpen, citySuggestionIndex, setCitySuggestionIndex, selectCitySuggestion, setCitySuggestionsOpen, true)}
+              placeholder="Your city"
+              autoComplete="address-level2"
+              aria-invalid={!!errors.city}
+              aria-describedby={errors.city ? `${ids.city}-error` : undefined}
+              className={inputClass}
+            />
+            {citySuggestionsOpen && <KeyboardNavSuggestionDropdown items={citySuggestions} activeIndex={citySuggestionIndex} onSelect={selectCitySuggestion} />}
+          </div>
           {errors.city && <p id={`${ids.city}-error`} role="alert" className={errorClass}>{errors.city.message}</p>}
-          {citySuggestionsOpen && <KeyboardNavSuggestionDropdown items={citySuggestions} activeIndex={citySuggestionIndex} onSelect={selectCitySuggestion} />}
         </div>
 
         {/* Phone */}
@@ -1093,21 +1095,23 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
         {/* Email */}
         <div className="relative col-span-2 sm:col-span-3">
           <label htmlFor={ids.email} className="block text-sm font-medium text-dark mb-1">Email *</label>
-          <input
-            id={ids.email}
-            type="email"
-            {...emailReg}
-            onChange={e => { emailReg.onChange(e); handleEmailInput(e.target.value); }}
-            onBlur={e => { emailReg.onBlur(e); setEmailSuggestionsOpen(false); }}
-            onKeyDown={e => handleSuggestionKeyDown(e, emailSuggestions, emailSuggestionsOpen, emailSuggestionIndex, setEmailSuggestionIndex, selectEmailSuggestion, setEmailSuggestionsOpen)}
-            placeholder="you@example.com"
-            autoComplete="email"
-            aria-invalid={!!errors.email}
-            aria-describedby={errors.email ? `${ids.email}-error` : undefined}
-            className={inputClass}
-          />
+          <div className="relative">
+            <input
+              id={ids.email}
+              type="email"
+              {...emailReg}
+              onChange={e => { emailReg.onChange(e); handleEmailInput(e.target.value); }}
+              onBlur={e => { emailReg.onBlur(e); setEmailSuggestionsOpen(false); }}
+              onKeyDown={e => handleSuggestionKeyDown(e, emailSuggestions, emailSuggestionsOpen, emailSuggestionIndex, setEmailSuggestionIndex, selectEmailSuggestion, setEmailSuggestionsOpen, true)}
+              placeholder="you@example.com"
+              autoComplete="email"
+              aria-invalid={!!errors.email}
+              aria-describedby={errors.email ? `${ids.email}-error` : undefined}
+              className={inputClass}
+            />
+            {emailSuggestionsOpen && <KeyboardNavSuggestionDropdown items={emailSuggestions} activeIndex={emailSuggestionIndex} onSelect={selectEmailSuggestion} />}
+          </div>
           {errors.email && <p id={`${ids.email}-error`} role="alert" className={errorClass}>{errors.email.message}</p>}
-          {emailSuggestionsOpen && <KeyboardNavSuggestionDropdown items={emailSuggestions} activeIndex={emailSuggestionIndex} onSelect={selectEmailSuggestion} />}
         </div>
 
         {/* Emergency Contact */}

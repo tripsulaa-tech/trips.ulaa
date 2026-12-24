@@ -521,7 +521,23 @@ export default function AdminEnquiries() {
     const existing = groupEarliestCreatedAt.get(e.group_id);
     if (!existing || e.created_at < existing) groupEarliestCreatedAt.set(e.group_id, e.created_at);
   });
+  // Completed enquiries (marked Completed, or the trip has ended) go below everything still to come.
+  // A group only moves down once all its members are completed.
+  const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, local time
+  const isDone = (e: Enquiry) => {
+    if (e.journey_stage === 'completed' || e.booking_status === 'completed') return true;
+    if (!e.trip_id) return false;
+    // Check the trip's end date first: an album is created as soon as a trip starts.
+    const trip = trips.find(t => t.id === e.trip_id);
+    if (trip?.end_date) return trip.end_date.slice(0, 10) < today;
+    const past = completedTrips.find(t => t.id === e.trip_id);
+    return !!past && past.trip_date.slice(0, 10) < today;
+  };
+  const openGroups = new Set(scopedEnquiries.filter(e => e.group_id && !isDone(e)).map(e => e.group_id));
+  const doneRank = (e: Enquiry) => Number(e.group_id ? !openGroups.has(e.group_id) : isDone(e));
   const sortedScoped = [...scopedEnquiries].sort((a, b) => {
+    const doneDiff = doneRank(a) - doneRank(b);
+    if (doneDiff !== 0) return doneDiff;
     const aKey = a.group_id ? groupEarliestCreatedAt.get(a.group_id)! : a.created_at;
     const bKey = b.group_id ? groupEarliestCreatedAt.get(b.group_id)! : b.created_at;
     if (aKey !== bKey) return aKey < bKey ? 1 : -1; // newest batch/entry first

@@ -55,8 +55,9 @@ export function CommissionGuide({ admin }: { admin: boolean }) {
       {!admin && (
         <GuideSection label="Getting credit" tinted>
           <GuideStep icon={Handshake} title="Ask for referral credit">
-            Open an enquiry to request referral credit once the traveller has paid in full. Handling calls or collecting
-            money earns no automatic credit.
+            Enquiries you add yourself are credited to you, unless that contact already has one for the trip. For others,
+            open the enquiry to request credit once the traveller has paid in full. Handling calls or collecting money
+            earns no automatic credit.
           </GuideStep>
         </GuideSection>
       )}

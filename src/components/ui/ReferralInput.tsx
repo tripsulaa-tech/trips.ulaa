@@ -84,7 +84,7 @@ export default function ReferralInput({ id, value, onChange, className }: Referr
         autoComplete="off"
         placeholder="Code or salesperson name"
         onChange={e => type(e.target.value)}
-        onKeyDown={e => handleSuggestionKeyDown(e, items, open, index, setIndex, select, setOpen)}
+        onKeyDown={e => handleSuggestionKeyDown(e, items, open, index, setIndex, select, setOpen, true)}
         onBlur={close}
       />
       {open && <KeyboardNavSuggestionDropdown items={items} activeIndex={index} onSelect={select} />}
