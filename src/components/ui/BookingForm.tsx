@@ -672,7 +672,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
   }
 
   const inputClass = `
-    w-full min-w-0 px-3 sm:px-4 py-3 rounded-md border-2 bg-white/70
+    w-full min-w-0 px-3 sm:px-4 py-3 max-sm:py-1.5 max-sm:leading-[26px] rounded-md border-2 bg-white/70
     font-body text-dark placeholder-dark-muted/75
     transition-all duration-200 outline-none
     focus:border-primary focus:bg-white
@@ -746,7 +746,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
           {...register('message')}
           rows={isMd ? 3 : 2}
           placeholder="Any questions or requirements..."
-          className={`${inputClass} resize-none field-sizing-content min-h-[3.5rem] max-h-40`}
+          className={`${inputClass} resize-none field-sizing-content min-h-[3.5rem] max-sm:min-h-[42px] max-h-40`}
         />
       </div>
     </div>

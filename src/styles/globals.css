@@ -768,3 +768,50 @@ html.xmas :is(.bg-dark, .bg-footer, .from-dark)
     line-height: 1.25rem;
   }
 }
+
+/* Phone typography: font sizes and weights matched to captureatrip.com.
+   Public pages only (not admin/sales); tablet and desktop are unchanged.
+   Game headings (font-extrabold) are deliberately not matched. */
+@media (max-width: 639px) {
+  /* Section headings: 20px / 500. */
+  html:not(.admin-ui) h2.font-display.font-bold:is(.text-xl, .text-2xl, .text-3xl, .text-4xl) {
+    font-size: 1.25rem;
+    font-weight: 500;
+  }
+
+  /* Script accent lines: 20px. */
+  html:not(.admin-ui) :is(p, span).font-script.text-3xl {
+    font-size: 1.25rem;
+  }
+
+  /* Card headings: 16px / 500. */
+  html:not(.admin-ui) h3.font-display.font-bold:is(.text-base, .text-lg, .text-xl, .text-2xl) {
+    font-size: 1rem;
+  }
+  html:not(.admin-ui) h3.font-display.font-bold {
+    font-weight: 500;
+  }
+
+  /* Buttons and button-styled links: 500. */
+  html:not(.admin-ui) button:is(.font-semibold, .font-bold),
+  html:not(.admin-ui) a.font-button:is(.font-semibold, .font-bold) {
+    font-weight: 500;
+  }
+}
+
+/* Phone form fields: one height everywhere (admin and sales included), the same
+   as the booking form: 26px line + 12px padding + 4px border = 42px.
+   Only fields that draw their own border are matched, so borderless inputs inside
+   a search bar or chip box don't stretch their wrapper. Textareas keep their own. */
+@media (max-width: 639px) {
+  input:is([class~="border"], [class~="border-2"]):not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [type="color"], [type="submit"], [type="button"]),
+  select:is([class~="border"], [class~="border-2"]),
+  button[role="combobox"][aria-haspopup="listbox"],
+  span:has(> button[aria-haspopup="dialog"]) {
+    box-sizing: border-box;
+    height: 42px;
+    min-height: 42px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
