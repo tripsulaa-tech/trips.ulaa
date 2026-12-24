@@ -8,6 +8,14 @@ import { enquirySource, isRateLimitedError, isSeatsUnavailableError, computeAuto
 // Enquiries — creation / intake
 // =============================================
 
+// Public inserts only: adds the CAPTCHA pass header, when there is one.
+async function insertEnquiries(rows: object | object[]) {
+  const headers = await passCaptcha();
+  const query = supabase.from('enquiries').insert(rows);
+  for (const [name, value] of Object.entries(headers)) query.setHeader(name, value);
+  return query;
+}
+
 // The (trip_id, name, phone, email) unique constraint (active enquiries
 // only — cancelled ones are excluded) means an exact literal re-submission
 // throws a Postgres 23505. Surfaced as a distinct error so the UI can show
@@ -15,8 +23,7 @@ import { enquirySource, isRateLimitedError, isSeatsUnavailableError, computeAuto
 // keyed on all three fields together (not email/phone alone) so a family
 // booking several seats through one shared contact still works fine.
 export async function submitEnquiry(enquiry: BookingFormData): Promise<void> {
-  await passCaptcha();
-  const { error } = await supabase.from('enquiries').insert(enquiry);
+  const { error } = await insertEnquiries(enquiry);
   if (error) {
     // Log the raw Postgrest error so the real cause (bad column, NOT NULL
     // violation, check constraint, RLS, etc.) is visible in devtools instead
@@ -28,6 +35,9 @@ export async function submitEnquiry(enquiry: BookingFormData): Promise<void> {
     }
     if (error.code === '23505') {
       throw new Error('DUPLICATE_ENQUIRY');
+    }
+    if (error.message?.includes('CAPTCHA_REQUIRED')) {
+      throw new Error('CAPTCHA_REQUIRED');
     }
     if (isRateLimitedError(error)) {
       throw new Error('RATE_LIMITED');
@@ -57,8 +67,7 @@ export async function submitContactEnquiry(contact: {
   phone?: string;
   message: string;
 }): Promise<void> {
-  await passCaptcha();
-  const { error } = await supabase.from('enquiries').insert({
+  const { error } = await insertEnquiries({
     full_name: contact.full_name.trim(),
     email: contact.email.trim(),
     // enquiries.phone is NOT NULL in the schema, so '' is the "not
@@ -73,6 +82,9 @@ export async function submitContactEnquiry(contact: {
   if (error) {
     if (error.code === '23505') {
       throw new Error('DUPLICATE_ENQUIRY');
+    }
+    if (error.message?.includes('CAPTCHA_REQUIRED')) {
+      throw new Error('CAPTCHA_REQUIRED');
     }
     if (isRateLimitedError(error)) {
       throw new Error('RATE_LIMITED');
@@ -111,11 +123,13 @@ export async function submitGroupEnquiry(
     group_size: groupSize,
     group_seq: i + 1,
   }));
-  await passCaptcha();
-  const { error } = await supabase.from('enquiries').insert(rows);
+  const { error } = await insertEnquiries(rows);
   if (error) {
     if (error.code === '23505') {
       throw new Error('DUPLICATE_ENQUIRY');
+    }
+    if (error.message?.includes('CAPTCHA_REQUIRED')) {
+      throw new Error('CAPTCHA_REQUIRED');
     }
     if (isRateLimitedError(error)) {
       throw new Error('RATE_LIMITED');

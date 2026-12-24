@@ -1,20 +1,17 @@
 @echo off
 setlocal
+pushd "%~dp0"
+if exist Ulaa.zip del /q Ulaa.zip
 
-cd /d "%~dp0"
+"%SystemRoot%\System32\tar.exe" -a -c -f Ulaa.zip ^
+ --exclude=node_modules --exclude=dist --exclude=.git --exclude=.vercel ^
+ --exclude=.wrangler --exclude=.temp --exclude=ulaa-storage-transfer ^
+ --exclude=.env --exclude=.env.local --exclude=.env.production ^
+ --exclude=.dev.vars* --exclude=*.pem --exclude=*.key --exclude=*.p12 ^
+ --exclude=test.webp --exclude=package-lock.json --exclude=parisienneFont.ts ^
+ --exclude=*.zip --exclude=*.dump --exclude=*.sql.gz --exclude=*.psd --exclude=PSD ^
+ .
 
-echo.
-echo Creating Ulaa.zip (skipping src\assets)...
-echo.
-
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $source = (Get-Location).Path; $zip = Join-Path $source 'Ulaa.zip'; $temp = Join-Path $env:TEMP ('UlaaZip_' + [guid]::NewGuid().ToString()); New-Item -ItemType Directory -Path $temp | Out-Null; Get-ChildItem -LiteralPath $source -Force | Where-Object { $_.Name -notin @('dist','node_modules','public','.git','src','Ulaa.zip','zip.bat') } | Copy-Item -Destination $temp -Recurse -Force; $srcDir = Join-Path $source 'src'; if (Test-Path -LiteralPath $srcDir) { $tempSrc = Join-Path $temp 'src'; New-Item -ItemType Directory -Path $tempSrc | Out-Null; Get-ChildItem -LiteralPath $srcDir -Force | Where-Object { $_.Name -ne 'assets' } | Copy-Item -Destination $tempSrc -Recurse -Force }; if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }; Compress-Archive -Path (Join-Path $temp '*') -DestinationPath $zip -CompressionLevel Optimal; Remove-Item $temp -Recurse -Force; Write-Host ''; Write-Host 'ZIP CREATED SUCCESSFULLY (src\assets skipped)' -ForegroundColor Green; Write-Host $zip"
-
-if errorlevel 1 (
-    echo.
-    echo ERROR: Failed to create ZIP.
-    pause
-    exit /b 1
-)
-
-echo.
+if errorlevel 1 (echo ZIP failed) else (for %%F in (Ulaa.zip) do echo Created Ulaa.zip - %%~zF bytes)
+popd
 pause

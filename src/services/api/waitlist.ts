@@ -12,11 +12,16 @@ import { isRateLimitedError, logActivity } from './enquiries';
 // distinct error so the UI can show "you're already on the list" instead
 // of a generic failure.
 export async function submitWaitlist(entry: WaitlistFormData): Promise<void> {
-  await passCaptcha();
-  const { error } = await supabase.from('waitlist').insert(entry);
+  const headers = await passCaptcha();
+  const query = supabase.from('waitlist').insert(entry);
+  for (const [name, value] of Object.entries(headers)) query.setHeader(name, value);
+  const { error } = await query;
   if (error) {
     if (error.code === '23505') {
       throw new Error('DUPLICATE_WAITLIST_ENTRY');
+    }
+    if (error.message?.includes('CAPTCHA_REQUIRED')) {
+      throw new Error('CAPTCHA_REQUIRED');
     }
     if (isRateLimitedError(error)) {
       throw new Error('RATE_LIMITED');
