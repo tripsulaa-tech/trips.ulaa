@@ -5,6 +5,7 @@ import type { ButtonLabelsConfig } from '../../../types/types-index';
 import { BRAND, MARGIN, PAGE_W, PAGE_H, COLORS, money, heroMoneyRupee, rgbToHex, loadCoverCroppedImage } from './shared';
 import { formatDateRange, formatDate, getActivePrice, earlyBirdSeatsLabelWhenLow, getStrikeThroughPrice, publicSeatsLeft, formatDuration } from '../../utils-index';
 import { withBasicPricing } from '../../tripOptions';
+import { sanitizeForPdf } from '../../pdfText';
 
 import { RESPONSE_TIME } from '../../../constants/site';
 
@@ -191,8 +192,25 @@ export async function renderTripLeaderAndBooking(ctx: PdfCtx, trip: PdfTrip, but
     const earlyNote = isEarlyBird
       ? (earlyBirdSeatsLabelWhenLow(priced) ?? (trip.early_bird_deadline ? `Offer ends ${formatDate(trip.early_bird_deadline, { day: 'numeric', month: 'long', year: 'numeric' })}` : null))
       : null;
+    // A live named offer (e.g. Christmas): its name and last day, on its own line.
+    if (isSpecialOffer) {
+      const endDate = trip.special_offer_end_date || trip.special_offer_date;
+      const offer = [
+        sanitizeForPdf(trip.special_offer_name || 'Special Offer').trim(),
+        endDate ? `Offer ends ${formatDate(endDate, { day: 'numeric', month: 'long', year: 'numeric' })}` : '',
+      ].filter(Boolean).join('  |  ');
+      setText(COLORS.primary);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+      const offerLines: string[] = clampLines(offer, RW, 2);
+      doc.text(offerLines, RX, ry);
+      ry += offerLines.length * 13 + 4;
+    }
     const noteParts: string[] = [];
     if (strikeThroughPrice != null && activePrice != null) noteParts.push(`Save ${money(strikeThroughPrice - activePrice)}`);
+    // Same "PLUS offer" as the website: saving against the regular price, when it differs from "Save".
+    const plusOff = isSpecialOffer && !trip.hide_special_offer_promo && priced.price != null ? priced.price - activePrice : 0;
+    if (plusOff > 0 && plusOff !== (strikeThroughPrice ?? 0) - activePrice) noteParts.push(`PLUS ${money(plusOff)} OFFER`);
     if (earlyNote) noteParts.push(earlyNote);
     if (noteParts.length) {
       const label = noteParts.join('  |  ');

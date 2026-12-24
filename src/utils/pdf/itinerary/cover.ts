@@ -100,11 +100,12 @@ export async function renderCover(ctx: PdfCtx, trip: PdfTrip): Promise<void> {
     // (long destinations/durations, or an early-bird pill, can push it over).
     // Basic (first package) price when the trip has packages.
     const priced = withBasicPricing(trip);
-    const { activePrice, isEarlyBird } = getActivePrice(priced.price, priced.early_bird_price, priced.early_bird_deadline, priced.special_offer_price, priced.special_offer_date, priced.special_offer_end_date, priced.early_bird_seats, priced.early_bird_seats_taken);
+    const { activePrice, isEarlyBird, isSpecialOffer } = getActivePrice(priced.price, priced.early_bird_price, priced.early_bird_deadline, priced.special_offer_price, priced.special_offer_date, priced.special_offer_end_date, priced.early_bird_seats, priced.early_bird_seats_taken);
     const metaParts = [
       formatDateRange(trip.start_date, trip.end_date),
       formatDuration(trip.duration),
       trip.total_seats ? `${trip.total_seats} Travelers` : '',
+      isSpecialOffer && activePrice ? `${trip.special_offer_name || 'Special Offer'} ${money(activePrice)}` : '',
       isEarlyBird && activePrice ? `Early Bird ${money(activePrice)}` : '',
     ]
       .filter(Boolean)
