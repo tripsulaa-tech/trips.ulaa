@@ -184,7 +184,7 @@ Then committed and pushed to `main`, which starts a Vercel deployment.
 
 ## 6. Scripts not changed
 
-`mirror-site-images.mjs` and `make-thumbs.mjs` still read the old Supabase bucket. `refresh-storage-cache-control.mjs` is no longer needed. They do not affect the live site.
+The old Supabase storage scripts have since been removed.
 
 ## 7. Lessons and gotchas
 

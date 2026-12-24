@@ -96,5 +96,4 @@ The images and their URLs do not change.
   upload a new timestamped path; it never overwrites an existing URL.
 - Uploads are limited to JPEG, PNG, WebP, GIF, AVIF and SVG, up to 25 MB.
 - R2's free tier (10 GB, 1M writes and 10M reads a month, no egress fees) covers a site this size.
-- `scripts/refresh-storage-cache-control.mjs` is no longer needed. `scripts/mirror-site-images.mjs`
-  and `scripts/make-thumbs.mjs` still read the old Supabase bucket, so leave them alone for now.
+- Thumbnails are created on upload; see `docs/image-optimisation.md`.

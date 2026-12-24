@@ -1,16 +1,14 @@
 import type { SyntheticEvent } from 'react';
-import { parseStorageUrl, pathFromUrl, toCdnUrl } from './storageUrls';
-import siteImageManifest from '../generated/siteImageManifest.json';
+import { parseStorageUrl, toCdnUrl } from './storageUrls';
 
 // Thumbnail URLs
 // --------------
 // Grids, filmstrips and cards show photos at a few hundred pixels, but the
 // stored originals are 0.3-2 MB. Convention (no database change needed):
 //   <bucket>/albums/x/123-photo.jpg  ->  <bucket>/thumbs/albums/x/123-photo.webp
-// Thumbnails are created on upload (uploadImage in services/api/shared.ts) and,
-// for existing photos, by scripts/make-thumbs.mjs. If a thumbnail is missing the
-// <img> falls back to the original, so a page never breaks - it just costs the
-// old bandwidth.
+// Thumbnails are created on upload (uploadImage in services/api/shared.ts). If one is
+// missing the <img> falls back to the original, so a page never breaks - it just
+// loads the bigger file.
 
 const THUMB_FOLDER = 'thumbs';
 
@@ -77,41 +75,15 @@ export function thumbImgProps(rawSrc: string): {
   };
 }
 
-// Site images served from the website itself
-// ------------------------------------------
-// Logos, hero banners, the founder photo and About-page photos are the same for
-// every visitor, so they are mirrored into public/site-images/ (see
-// scripts/mirror-site-images.mjs) and served by the website's own host instead of
-// Supabase Storage. That keeps them out of Supabase's cached-egress quota, and
-// means a traffic spike on these images can never take login and data down.
-//
-// The database keeps the original Supabase URLs (admin editing is unchanged);
-// only the <img> src is swapped at render time, and only for files listed in the
-// manifest. A photo the admin uploads later is not in the manifest yet, so it
-// simply keeps loading from Supabase until the mirror script is run again.
-
-const LOCAL_SITE_IMAGES = new Set<string>(siteImageManifest as string[]);
-
-/** Local /site-images/... URL for a mirrored image; any other URL is returned unchanged. */
+/** For full-size site images (logos, hero banners): the current image service URL. */
 export function localSiteImage(rawSrc: string | undefined | null): string {
-  const src = toCdnUrl(rawSrc);
-  if (!src) return src ?? '';
-  if (LOCAL_SITE_IMAGES.size === 0) return src;
-  const path = pathFromUrl(src);
-  if (!path || !LOCAL_SITE_IMAGES.has(path)) return src;
-  return `/site-images/${path.split('/').map(encodeURIComponent).join('/')}`;
+  return toCdnUrl(rawSrc) ?? '';
 }
 
 /**
- * For photos shown small (grid tiles, cards): a mirrored local copy if one
- * exists, otherwise the ~720px thumbnail with automatic fallback to the
- * original. Do NOT use for full-width hero banners.
+ * For photos shown small (grid tiles, cards): the ~720px thumbnail with automatic
+ * fallback to the original. Do NOT use for full-width hero banners.
  */
-export function siteThumbImgProps(src: string | undefined | null): {
-  src: string;
-  onError?: (e: SyntheticEvent<HTMLImageElement>) => void;
-} {
-  const local = localSiteImage(src);
-  if (local !== toCdnUrl(src ?? '')) return { src: local }; // mirrored copy
-  return thumbImgProps(local);
+export function siteThumbImgProps(src: string | undefined | null) {
+  return thumbImgProps(src ?? '');
 }
