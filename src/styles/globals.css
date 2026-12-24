@@ -835,13 +835,13 @@ html.xmas :is(.bg-dark, .bg-footer, .from-dark)
 
 /* Parisienne ships in one thin weight (400), so every script heading gets a slight
    outline in its own text colour to thicken it. It scales with the font size:
-   raise or lower 0.022em to make it heavier or lighter. */
+   raise or lower 0.014em to make it heavier or lighter. */
 .font-script {
-  -webkit-text-stroke: 0.022em currentColor;
+  -webkit-text-stroke: 0.014em currentColor;
 }
 
 /* SVG text takes its outline from `stroke`, matched to its fill colour. */
 svg text.font-script {
   stroke: var(--color-dark-muted);
-  stroke-width: 0.022em;
+  stroke-width: 0.014em;
 }
