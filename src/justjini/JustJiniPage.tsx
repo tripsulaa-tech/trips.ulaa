@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Receipt, Calculator, Briefcase } from '@phosphor-icons/react';
-import JustJiniLayout, { type JiniTabDef } from './JustJiniLayout';
+import JustJiniLayout, { JiniLoader, type JiniTabDef } from './JustJiniLayout';
 
 const AdminInvoiceGenerator = lazy(() => import('../admin/AdminInvoiceGenerator'));
 const AdminCreatorRateCalculator = lazy(() => import('../admin/AdminCreatorRateCalculator'));
@@ -66,7 +66,7 @@ export default function JustJiniPage() {
     setSearchParams({ tab }, { replace: true });
   };
 
-  const fallback = <div className="py-16 text-center text-sm text-dark-muted">Loading...</div>;
+  const fallback = <div className="py-14 flex justify-center"><JiniLoader className="h-9 w-9" /></div>;
 
   return (
     <JustJiniLayout tabs={TABS} active={active} onSelect={selectTab}>

@@ -24,6 +24,15 @@ export function JiniLogoMark({ className = 'h-10 w-10' }: { className?: string }
   );
 }
 
+/** The Just Jini loader: one fine ring with a fading tail. */
+export function JiniLoader({ className = 'h-12 w-12' }: { className?: string }) {
+  return (
+    <div role="status" className={`jini-loader ${className}`}>
+      <span className="sr-only">Loading</span>
+    </div>
+  );
+}
+
 export interface JiniTabDef {
   id: string;
   label: string;

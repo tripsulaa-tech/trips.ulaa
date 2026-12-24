@@ -162,3 +162,16 @@ input, select, textarea { accent-color: var(--color-primary-600); }
 [role='dialog'] button[data-btn].border-transparent,
 [role='alertdialog'] button[data-btn].border-transparent { border-color: var(--color-primary); }
 button.jini-outline { border: 2px solid var(--color-primary); } /* "Not now" on the install popup */
+
+/* Loader: a single ring whose tail fades out as it turns. */
+.jini-loader {
+  border-radius: 9999px;
+  background: conic-gradient(transparent 10%, #2C5272);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  animation: jini-orbit 1s linear infinite;
+}
+@keyframes jini-orbit { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .jini-loader { animation-duration: 2.4s; }
+}
