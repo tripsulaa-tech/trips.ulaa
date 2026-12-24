@@ -1,6 +1,7 @@
 import type { PdfCtx } from './context';
 import type { PdfTrip } from './shared';
 import { MARGIN, CONTENT_W, CONTENT_BOTTOM, COLORS, loadCoverCroppedImage } from './shared';
+import { thumbUrl } from '../../imageUrls';
 
   // =========================================================================
   // SLIDES — Detailed Itinerary (2×2 photo cards per slide, paginated)
@@ -99,7 +100,10 @@ import { MARGIN, CONTENT_W, CONTENT_BOTTOM, COLORS, loadCoverCroppedImage } from
           const thumbGap = 6;
           const thumbW = (cardW - pad * 2 - thumbGap * (imgs.length - 1)) / imgs.length;
           const thumbY = cy + cardH - pad - thumbH;
-          const crops = await Promise.all(imgs.map(url => loadCoverCroppedImage(url, thumbW, thumbH, 4)));
+          const crops = await Promise.all(imgs.map(async url =>
+            // These boxes are small, so the thumbnail is sharp enough; the original is the fallback.
+            await loadCoverCroppedImage(thumbUrl(url), thumbW, thumbH, 4)
+              ?? (thumbUrl(url) !== url ? loadCoverCroppedImage(url, thumbW, thumbH, 4) : null)));
           crops.forEach((cropped, idx) => {
             const tx = cx + pad + idx * (thumbW + thumbGap);
             if (cropped) {
