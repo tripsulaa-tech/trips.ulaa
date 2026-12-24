@@ -45,7 +45,10 @@ set search_path = public, pg_temp as $$
   select t.name, t.referral_code
     from ulaa_credit.team t
    where t.enabled and length(trim(p_query)) >= 2
+     -- Any word of the name ("Kabs" finds "Mohamed Kabs"), or the code itself.
      and (starts_with(lower(t.name), lower(trim(p_query)))
+          or position(' ' || lower(trim(p_query)) in lower(t.name)) > 0
+          or t.referral_code = upper(trim(p_query))
           or (length(trim(p_query)) > 5 and starts_with(t.referral_code, upper(trim(p_query)))))
    order by t.name
    limit 5

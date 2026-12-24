@@ -37,7 +37,12 @@ export default function ReferralInput({ id, value, onChange, className }: Referr
     const request = latest.current;
     timer.current = window.setTimeout(async () => {
       const { data, error } = await supabase.rpc('search_referrers', { p_query: next.trim() });
-      if (request !== latest.current || error) return;
+      if (request !== latest.current) return;
+      if (error) {
+        // Most often the search_referrers migration hasn't been run on this database.
+        console.warn('Referral suggestions failed:', error.message);
+        return;
+      }
       const found = (data ?? []) as { name: string; code: string }[];
       setMatches(found);
       setIndex(-1);
