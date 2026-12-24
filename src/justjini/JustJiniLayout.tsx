@@ -74,6 +74,18 @@ export default function JustJiniLayout({ children, tabs, active, onSelect }: Jus
     await signOut();
   };
 
+  const openAdmin = async (e: React.MouseEvent) => {
+    // New-tab clicks and pages with nothing unsaved just follow the link.
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0 || !hasAnyDraft()) return;
+    e.preventDefault();
+    const ok = await confirm({
+      title: 'Leave Just Jini?',
+      message: 'You have unsaved changes. Leave for the admin panel anyway?',
+      confirmLabel: 'Leave',
+    });
+    if (ok) window.location.assign('/admin/dashboard');
+  };
+
   // Same app behaviour as the Ulaa bottom bar: hide on scroll-down, show on scroll-up.
   const reduceMotion = useReducedMotion();
   const hidden = useHideOnScroll(active);
@@ -127,10 +139,11 @@ export default function JustJiniLayout({ children, tabs, active, onSelect }: Jus
     <div className="jini-surface min-h-screen flex flex-col">
       <header className="jini-glass sticky top-0 z-20" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
         <div className="mx-auto max-w-7xl h-16 px-4 sm:px-6 flex items-center justify-between">
-          <div className="flex items-center gap-3 min-w-0">
+          {/* A full page load: the admin panel is a separate app. */}
+          <a href="/admin/dashboard" onClick={openAdmin} aria-label="Go to the Ulaa admin panel" className="flex items-center gap-3 min-w-0">
             <JiniLogoMark className="h-10 w-10" />
             <span className="jini-wordmark text-2xl truncate">justjini_</span>
-          </div>
+          </a>
 
           <div className="flex items-center gap-2 shrink-0">
             {user?.email && (
@@ -153,6 +166,8 @@ export default function JustJiniLayout({ children, tabs, active, onSelect }: Jus
 
       {/* Bottom padding keeps content clear of the floating tab bar on phones. */}
       <main data-slide={move.dir} className="overflow-x-clip flex-1 min-w-0 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-32 md:pb-12">
+        {/* Collabs has its own dashboard, so it skips the welcome banner. */}
+        {active === 'collabs' ? <h1 className="sr-only">{current.heading}</h1> : (
         <section className="jini-hero rounded-3xl px-6 py-6 sm:px-8 sm:py-7 mb-5">
           <p className="relative flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-white/85">
             <Sparkle size={14} weight="fill" aria-hidden="true" />
@@ -162,6 +177,7 @@ export default function JustJiniLayout({ children, tabs, active, onSelect }: Jus
           <h1 className="relative mt-1.5 font-display text-2xl sm:text-3xl font-bold text-white">{current.heading}</h1>
           <p className="relative mt-1 max-w-xl text-sm sm:text-base text-white/90">{current.blurb}</p>
         </section>
+        )}
 
         <motion.div
           layoutRoot

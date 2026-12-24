@@ -271,6 +271,10 @@ interface DragTarget {
   label?: string;
 }
 
+function LogoLink({ to, href, ...rest }: { to?: string; href?: string; className: string; onClick?: (e: React.MouseEvent) => void; children: ReactNode }) {
+  return href ? <a href={href} {...rest} /> : <Link to={to ?? '/'} {...rest} />;
+}
+
 function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed = false, onToggleCollapse, guardNavigate, onSignOut, onChangePassword }: SidebarContentProps) {
   const { urls: brand } = useBranding();
   const { role } = useAuth();
@@ -502,13 +506,18 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
           as a visual position change. */}
       <div aria-live="polite" className="sr-only">{moveAnnouncement}</div>
       <div className={`relative flex items-center ${collapsed ? 'flex-col justify-center gap-2 px-2 py-3' : `${roomy ? 'h-16 border-b border-background-warm' : 'h-16'} justify-start pl-5 pr-16`}`}>
-        <Link to="/" className="inline-block shrink-0" onClick={guardNavigate}>
+        {/* Admins go to Just Jini (a separate app, so a full page load); sales keep the public site. */}
+        <LogoLink
+          {...(role === 'admin' ? { href: '/justjini' } : { to: '/' })}
+          className="inline-block shrink-0"
+          onClick={guardNavigate}
+        >
           {collapsed ? (
             <img src={brand.admin_icon} onError={brandingImgFallback('admin_icon')} alt="Ulaa" className="h-8 w-8 object-contain" />
           ) : (
             <img src={brand.admin_logo} onError={brandingImgFallback('admin_logo')} alt="Ulaa" className="h-11 max-w-full object-contain" />
           )}
-        </Link>
+        </LogoLink>
         {/* Collapse/expand toggle — desktop only; the mobile drawer always
             renders full-width so this callback is omitted there. */}
         {onToggleCollapse && (
@@ -804,7 +813,9 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
     }).then(ok => {
       if (!ok) return;
       proceed?.();
-      if (href) navigate(href);
+      // Just Jini is its own HTML entry, outside this router.
+      if (href === '/justjini') window.location.assign(href);
+      else if (href) navigate(href);
     });
   };
 

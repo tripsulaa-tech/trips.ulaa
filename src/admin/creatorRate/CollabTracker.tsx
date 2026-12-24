@@ -39,6 +39,7 @@ import {
   financialYearOf, financialYearLabel, financialYearMonths, adRightsExpiry, expiryReminder, todayISO,
   type CollabStatus, type DealType, type ExpiryReminder,
 } from './collabTrackerCalc';
+import CollabDashboard from './CollabDashboard';
 
 type SubTab = 'collabs' | 'dashboard' | 'adRights' | 'brands';
 const SUB_TABS: { id: SubTab; label: string; short: string }[] = [
@@ -396,16 +397,7 @@ export default function CollabTracker() {
       && (!q || `${c.brand_name} ${c.campaign_name ?? ''} ${c.barter_item ?? ''}`.toLowerCase().includes(q)));
   }, [collabs, search, statusFilter, typeFilter]);
 
-  const kpis = useMemo(() => ({
-    deals: collabs.length,
-    value: collabs.reduce((s, c) => s + totalDealValue(c), 0),
-    received: collabs.reduce((s, c) => s + totalReceived(c), 0),
-    outstanding: collabs.reduce((s, c) => s + balanceDue(c), 0),
-    barter: collabs.reduce((s, c) => s + barterValue(c), 0),
-    spend: collabs.reduce((s, c) => s + adSpend(c), 0),
-    barterPending: collabs.filter(barterPending).length,
-    hasBarter: collabs.some(hasBarter),
-  }), [collabs]);
+  const anyBarter = useMemo(() => collabs.some(hasBarter), [collabs]);
 
   // ---- Dashboard tab ----
   const currentFy = financialYearOf(todayISO().slice(0, 7));
@@ -615,7 +607,9 @@ export default function CollabTracker() {
   const emptyCell = <span className="text-dark-muted">-</span>;
 
   return (
-    <div className="bg-white rounded-lg shadow-card p-3 sm:p-4">
+    <>
+    {!loading && !loadFailed && <CollabDashboard collabs={collabs} onOpen={openEdit} />}
+    <div className={`bg-white rounded-lg shadow-card p-3 sm:p-4 ${tab === 'collabs' ? 'mb-16' : ''}`}>
       <div>
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 mb-3">
               <div role="tablist" aria-label="Tracker sections" className={pillGroupInset + ' !grid grid-cols-4 w-full sm:w-auto sm:!inline-flex sm:overflow-x-auto min-w-0'}>
@@ -633,9 +627,6 @@ export default function CollabTracker() {
                   </button>
                 ))}
               </div>
-              {!loading && !loadFailed && tab === 'collabs' && (
-                <button type="button" onClick={openNew} className={ADD_BTN}><Plus size={14} aria-hidden="true" /> Add Collaboration</button>
-              )}
               {!loading && !loadFailed && tab === 'brands' && (
                 <button type="button" onClick={() => openBrand({}, null)} className={ADD_BTN}><Plus size={14} aria-hidden="true" /> Add Brand</button>
               )}
@@ -649,16 +640,6 @@ export default function CollabTracker() {
                 </div>
               ) : tab === 'collabs' ? (
                 <div className="space-y-3">
-                  <div className="flex flex-wrap gap-2">
-                    <Kpi label="Collaborations" value={String(kpis.deals)} />
-                    <Kpi label="Total deal value" value={formatPrice(kpis.value)} />
-                    <Kpi label="Received" value={formatPrice(kpis.received)} />
-                    <Kpi label="Outstanding" value={formatPrice(kpis.outstanding)} />
-                    {kpis.spend > 0 && <Kpi label="Ad spend" value={formatPrice(kpis.spend)} />}
-                    {kpis.spend > 0 && <Kpi label="Net after ads" value={formatPrice(kpis.value - kpis.spend)} />}
-                    {kpis.hasBarter && <Kpi label="Barter value" value={formatPrice(kpis.barter)} />}
-                    {kpis.hasBarter && <Kpi label="Barter to receive" value={String(kpis.barterPending)} />}
-                  </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <input
                       type="search"
@@ -691,12 +672,12 @@ export default function CollabTracker() {
                     </div>
                   ) : (
                     <><div className="hidden md:block overflow-x-auto rounded-lg border border-background-warm">
-                      <table className={`w-full text-sm ${kpis.hasBarter ? 'min-w-[780px]' : 'min-w-[680px]'}`}>
+                      <table className={`w-full text-sm ${anyBarter ? 'min-w-[780px]' : 'min-w-[680px]'}`}>
                         <thead>
                           <tr className="border-b border-background-warm text-left bg-background-warm/40">
                             <th className={TH}>Month</th><th className={TH}>Brand</th>
                             <th className={`${TH} text-right`}>Deal value</th><th className={`${TH} text-right`}>Received</th>
-                            <th className={`${TH} text-right`}>Balance</th>{kpis.hasBarter && <th className={`${TH} text-right`}>Barter value</th>}<th className={TH}>Due</th><th className={TH}>Status</th><th className={TH}><span className="sr-only">Actions</span></th>
+                            <th className={`${TH} text-right`}>Balance</th>{anyBarter && <th className={`${TH} text-right`}>Barter value</th>}<th className={TH}>Due</th><th className={TH}>Status</th><th className={TH}><span className="sr-only">Actions</span></th>
                           </tr>
                         </thead>
                         <tbody>
@@ -716,7 +697,7 @@ export default function CollabTracker() {
                                 <td className={`${TD} text-right`}>{cashless ? emptyCell : formatPrice(totalDealValue(c))}</td>
                                 <td className={`${TD} text-right`}>{cashless ? emptyCell : formatPrice(totalReceived(c))}</td>
                                 <td className={`${TD} text-right font-semibold`}>{cashless ? emptyCell : formatPrice(balanceDue(c))}</td>
-                                {kpis.hasBarter && <td className={`${TD} text-right`}>{hasBarter(c) ? formatPrice(barterValue(c)) : emptyCell}</td>}
+                                {anyBarter && <td className={`${TD} text-right`}>{hasBarter(c) ? formatPrice(barterValue(c)) : emptyCell}</td>}
                                 <td className={`${TD} text-dark-muted`}>{cashless ? (c.barter_status === 'Received' ? dateOrDash(c.barter_received_date) : emptyCell) : status === 'Paid' ? dateOrDash(c.payment_date) : dateOrDash(c.payment_due_date)}</td>
                                 <td className={TD}><Badge className={PAYMENT_BADGE[status]}>{status}</Badge></td>
                                 <td className={TD}><RowActions name={c.brand_name} onEdit={() => openEdit(c)} onDelete={() => { void handleDeleteCollab(c); }} busy={deletingId === c.id} /></td>
@@ -876,6 +857,20 @@ export default function CollabTracker() {
                 </div>
               )}
       </div>
+
+      {/* Floating add button, kept above the phone tab bar. */}
+      {!loading && !loadFailed && tab === 'collabs' && (
+        <button
+          type="button"
+          onClick={openNew}
+          aria-label="Add collaboration"
+          title="Add collaboration"
+          data-toast-avoid
+          className="fixed right-4 md:right-6 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] md:bottom-6 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-warm-lg hover:bg-primary-dark active:scale-95 transition"
+        >
+          <Plus size={26} weight="bold" aria-hidden="true" />
+        </button>
+      )}
 
       {/* ---- Collaboration form ---- */}
       <Modal
@@ -1069,5 +1064,6 @@ export default function CollabTracker() {
         </div>
       </Modal>
     </div>
+    </>
   );
 }
