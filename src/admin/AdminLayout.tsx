@@ -923,7 +923,12 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
         <header className="bg-white border-b border-background-warm px-4 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-[76px] sm:min-h-[92px] flex items-center justify-between sticky top-0 z-20">
           <div className="flex items-center gap-3 min-w-0">
             <div className="min-w-0">
-              <h1 className="font-display text-xl sm:text-2xl font-bold text-dark truncate">{title}</h1>
+              <h1 className="font-display text-xl sm:text-2xl font-bold text-dark truncate">
+                {/* The Dashboard heading is an easy-to-reach shortcut to Just Jini (the logo sits inside the menu on phones). */}
+                {role === 'admin' && title === 'Dashboard'
+                  ? <a href="/justjini" onClick={guardNavigate}>{title}</a>
+                  : title}
+              </h1>
               {subtitle && (
                 <p className="text-sm text-dark-muted mt-0.5 hidden sm:block truncate">{subtitle}</p>
               )}
