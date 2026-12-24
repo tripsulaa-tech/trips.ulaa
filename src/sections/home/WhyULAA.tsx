@@ -28,7 +28,7 @@ export default function WhyULAA() {
 
   return (
     <section className="relative isolate pt-6 pb-12 sm:py-12 px-4 sm:px-6 lg:px-8 bg-cream">
-      <div className="max-w-[1344px] mx-auto">
+      <div className="max-w-[84rem] mx-auto">
         <div className="mb-8 sm:mb-16 flex justify-center">
           <SectionTitle
             label={sub_heading}
@@ -46,7 +46,7 @@ export default function WhyULAA() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1, duration: 0.5 }}
               whileHover={{ y: -4 }}
-              className="relative aspect-[4/3] rounded-lg sm:rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 group"
+              className="relative aspect-[4/3] lg:aspect-[16/9] rounded-lg sm:rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 group"
             >
               {loaded && (
                 <img

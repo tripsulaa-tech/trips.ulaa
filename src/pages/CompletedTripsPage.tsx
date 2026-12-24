@@ -147,7 +147,7 @@ export default function CompletedTripsPage() {
           <>
             {/* Stats */}
             <div className="bg-white border-b border-background-warm py-8 px-4 sm:px-6 lg:px-8">
-              <div className="max-w-[1344px] mx-auto grid grid-cols-3 gap-6 text-center">
+              <div className="max-w-[84rem] mx-auto grid grid-cols-3 gap-6 text-center">
                 {stats.map(({ value, label }) => (
                   <div key={label}>
                     <p className="font-display text-3xl md:text-4xl font-bold text-primary">
@@ -161,7 +161,7 @@ export default function CompletedTripsPage() {
 
             {/* Albums intro */}
             <div className="relative isolate px-6 lg:px-8 pt-6 md:pt-16">
-              <div className="max-w-[1344px] mx-auto">
+              <div className="max-w-[84rem] mx-auto">
                 <div className="mb-4 md:mb-6 flex justify-center">
                   <SectionTitle
                     label="Our Stories"

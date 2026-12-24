@@ -17,10 +17,9 @@ interface TripAccommodationSectionProps {
 
 export default function TripAccommodationSection({ description, photos, carouselRef, isOneDay = false }: TripAccommodationSectionProps) {
   const text = description || (isOneDay ? ONE_DAY_STAY_TEXT : null);
-  const accommodationPerView = useResponsiveItemsPerView({ base: 1, sm: 2, lg: 3 });
+  const accommodationPerView = useResponsiveItemsPerView({ base: 2, sm: 3, md: 4, lg: 6 });
   const hasPhotos = (photos?.length ?? 0) > 0;
-  const INITIAL_COUNT = 3;
-  const hasMore = hasPhotos && photos!.length > INITIAL_COUNT;
+    const hasMore = hasPhotos && photos!.length > accommodationPerView;
 
   return (
     <section id="accommodation" className="scroll-mt-44">
@@ -36,7 +35,7 @@ export default function TripAccommodationSection({ description, photos, carousel
             itemsPerView={accommodationPerView}
             keyExtractor={(_photo, i) => i}
             renderItem={(photo, i) => (
-              <div className="aspect-video overflow-hidden rounded-lg">
+              <div className="aspect-[4/3] overflow-hidden rounded-lg">
                 <img {...thumbImgProps(photo)} alt={`Accommodation ${i + 1}`} loading="lazy" decoding="async" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
               </div>
             )}

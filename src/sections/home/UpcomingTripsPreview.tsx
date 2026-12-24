@@ -48,7 +48,7 @@ export default function UpcomingTripsPreview() {
 
   return (
     <section className="pt-12 pb-6 sm:pt-24 sm:pb-12 px-4 sm:px-6 lg:px-8 bg-background">
-      <div className="max-w-[1344px] mx-auto">
+      <div className="max-w-[84rem] mx-auto">
         {/* Trips that have left and are still running (empty when none). The strip has its own side padding, so cancel the section's. */}
         <OngoingTripsStrip className="-mx-4 sm:-mx-6 lg:-mx-8 mb-8 sm:mb-12" />
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-8 sm:mb-12">
@@ -66,7 +66,7 @@ export default function UpcomingTripsPreview() {
           </Link>
         </div>
 
-        {!loading && <SleighRow trips={trips} className="-mb-[3px] md:mb-0" />}
+        {!loading && <SleighRow trips={trips} align="left" className="-mb-[3px] md:mb-0" />}
 
         {loading ? (
           <SkeletonGrid count={3} type="trip" />
@@ -87,9 +87,9 @@ export default function UpcomingTripsPreview() {
             renderItem={(trip, i) => <TripCard trip={trip} index={i} />}
           />
         ) : (
-          <div className="flex flex-wrap justify-center gap-6 md:gap-8">
+          <div className="flex flex-wrap justify-start gap-6 md:gap-8">
             {trips.map((trip, i) => (
-              <div key={trip.id} className="grid grid-cols-1 min-w-0 w-full md:w-[calc(50%-1rem)] lg:w-[calc((100%-4rem)/3)]">
+              <div key={trip.id} className="grid grid-cols-1 min-w-0 w-full md:w-[calc(50%-1rem)] lg:w-[360px]">
                 <TripCard trip={trip} index={i} />
               </div>
             ))}

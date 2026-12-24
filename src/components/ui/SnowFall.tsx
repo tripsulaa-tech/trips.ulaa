@@ -1,7 +1,33 @@
 import { useEffect, useRef } from 'react';
 import { useChristmas } from '../../hooks/useChristmas';
 
-interface Flake { x: number; y: number; r: number; vy: number; drift: number; phase: number; a: number }
+interface Flake { x: number; y: number; r: number; vy: number; drift: number; phase: number; a: number; crystal: boolean; angle: number; spin: number }
+
+const SPRITE = 64;   // the snowflake is drawn once at this size, then scaled for each flake
+
+/** A six-armed snowflake, drawn once and reused so every frame stays cheap. */
+function makeCrystal() {
+  const sprite = document.createElement('canvas');
+  sprite.width = sprite.height = SPRITE;
+  const c = sprite.getContext('2d');
+  if (!c) return sprite;
+  c.translate(SPRITE / 2, SPRITE / 2);
+  c.beginPath();
+  for (let i = 0; i < 6; i++) {
+    // One arm with two pairs of side branches.
+    c.moveTo(0, 0); c.lineTo(0, -27);
+    c.moveTo(-8, -23); c.lineTo(0, -16); c.lineTo(8, -23);
+    c.moveTo(-6, -14); c.lineTo(0, -9); c.lineTo(6, -14);
+    c.rotate(Math.PI / 3);
+  }
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  // A mid blue shows on both the light page and dark photos.
+  c.strokeStyle = '#6a9fdd';
+  c.lineWidth = 4.5;
+  c.stroke();
+  return sprite;
+}
 
 /**
  * Gentle snowfall drawn on one transparent canvas laid over the page. It never takes taps (pointer-events none),
@@ -21,6 +47,7 @@ export default function SnowFall() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const crystal = makeCrystal();
     let w = 0;
     let h = 0;
     let flakes: Flake[] = [];
@@ -35,6 +62,9 @@ export default function SnowFall() {
       drift: 8 + Math.random() * 18,
       phase: Math.random() * Math.PI * 2,
       a: 0.55 + Math.random() * 0.4,
+      crystal: Math.random() < 0.35,      // about one in three is a shaped snowflake, the rest are soft dots
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 1.2,  // radians per second
     });
 
     const resize = () => {
@@ -44,7 +74,7 @@ export default function SnowFall() {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const target = w < 640 ? 28 : w < 1100 ? 40 : 50;
+      const target = w < 640 ? 32 : w < 1100 ? 48 : 64;
       flakes = Array.from({ length: target }, () => make(true));
     };
 
@@ -57,14 +87,25 @@ export default function SnowFall() {
         f.y += f.vy * dt;
         f.phase += dt * 0.9;
         f.x += Math.sin(f.phase) * f.drift * dt;
-        if (f.y - f.r > h) { Object.assign(f, make(false)); f.x = Math.random() * w; }
+        if (f.y - f.r * 3 > h) { Object.assign(f, make(false)); f.x = Math.random() * w; }
         if (f.x < -10) f.x = w + 10; else if (f.x > w + 10) f.x = -10;
+        if (f.crystal) {
+          f.angle += f.spin * dt;
+          const d = 9 + f.r * 6;   // about 16 to 32 px across
+          ctx.save();
+          ctx.globalAlpha = 0.4 + f.a * 0.6;   // shaped flakes stay clearly visible
+          ctx.translate(f.x, f.y);
+          ctx.rotate(f.angle);
+          ctx.drawImage(crystal, -d / 2, -d / 2, d, d);
+          ctx.restore();
+          continue;
+        }
         // Soft-edged flake: a pale blue-white glow that fades out, with no outline.
         const size = f.r * 1.7;
         const glow = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, size);
         glow.addColorStop(0, `rgba(255,255,255,${f.a})`);
-        glow.addColorStop(0.5, `rgba(205,220,240,${f.a * 0.75})`);
-        glow.addColorStop(1, 'rgba(190,208,232,0)');
+        glow.addColorStop(0.5, `rgba(140,178,225,${f.a})`);
+        glow.addColorStop(1, 'rgba(140,178,225,0)');
         ctx.beginPath();
         ctx.arc(f.x, f.y, size, 0, Math.PI * 2);
         ctx.fillStyle = glow;

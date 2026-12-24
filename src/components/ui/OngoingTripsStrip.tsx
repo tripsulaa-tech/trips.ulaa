@@ -18,7 +18,7 @@ export default function OngoingTripsStrip({ className = '' }: { className?: stri
 
   return (
     <section aria-label="Trips on the road right now" className={`px-4 sm:px-6 lg:px-8 ${className}`}>
-      <div className="max-w-[1344px] mx-auto rounded-2xl border border-success-border bg-success-bg/60 p-4 sm:p-5">
+      <div className="max-w-[84rem] mx-auto rounded-2xl border border-success-border bg-success-bg/60 p-4 sm:p-5">
         <p className="font-display text-lg sm:text-xl font-bold text-dark">On the road right now</p>
         <p className="mt-0.5 text-sm text-dark-muted">Our girls are out there living it. The next adventure could be yours.</p>
         <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">

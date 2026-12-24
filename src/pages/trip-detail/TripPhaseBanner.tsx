@@ -16,7 +16,7 @@ export default function TripPhaseBanner({ phase }: { phase: TripPhase }) {
         : 'This trip has ended. See what is coming next.';
   return (
     <div role="status" className="border-b border-success-border bg-success-bg px-4 py-3 sm:px-6 lg:px-8">
-      <div className="mx-auto flex max-w-[1344px] flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="mx-auto flex max-w-[84rem] flex-wrap items-center gap-x-4 gap-y-2">
         <TripPhaseBadge phase={phase} />
         <p className="min-w-0 flex-1 text-sm text-dark">{message}</p>
         <Link

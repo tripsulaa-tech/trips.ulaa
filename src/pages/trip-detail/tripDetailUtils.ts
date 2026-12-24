@@ -44,25 +44,6 @@ export function useIsDesktop(): boolean {
   return isDesktop;
 }
 
-// Maps the number of itinerary days to a responsive grid so the cards always
-// land in the requested row pattern on larger screens (2→one row of 2,
-// 3→one row of 3, 4→2+2, 5→3+2, 6→3+3) while still stacking to fewer
-// columns on narrow screens instead of ever scrolling horizontally.
-export function getItineraryGridClass(days: number): string {
-  switch (days) {
-    case 1:
-      return 'grid-cols-1';
-    case 2:
-      return 'grid-cols-1 sm:grid-cols-2';
-    case 4:
-      return 'grid-cols-1 sm:grid-cols-2';
-    default:
-      // 3, 5, 6, and anything larger: 3 per row on large screens, which
-      // naturally wraps into the 3+2 / 3+3 pattern for 5/6-day trips.
-      return 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3';
-  }
-}
-
 // Fallback icon matching for Things to Carry items that don't have an
 // admin-picked icon. The keyword→key matching rules are shared with the PDF
 // export (see constants/thingsToCarryIconRules.ts) so both resolve to the

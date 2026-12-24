@@ -155,17 +155,17 @@ function hasChristmasOffer(trip: UpcomingTrip) {
 }
 
 /** The sleigh laid out on the same columns as the trip cards, so it is never wider than them. */
-export function SleighRow({ trips, className = '' }: { trips: UpcomingTrip[]; className?: string }) {
+export function SleighRow({ trips, className = '', align = 'center' }: { trips: UpcomingTrip[]; className?: string; align?: 'left' | 'center' }) {
   const festive = useChristmas();
   const cards = trips.length;
   // Shown with the Christmas theme, and in the normal theme while a Christmas offer is running on a card.
   if (cards < 1 || !(festive || trips.some(hasChristmasOffer))) return null;
-  // Cards are centred on the page, so the sleigh is centred and as wide as the row of cards.
-  const width = cards >= 3 ? 'w-full'
-    : cards === 2 ? 'w-full lg:w-[calc((200%-2rem)/3)]'
-    : 'w-full md:w-[calc(50%-1rem)] lg:w-[calc((100%-4rem)/3)]';
+  // The sleigh is as wide as the row of cards and aligned the same way as they are.
+  const width = cards >= 3 ? 'w-full lg:w-[calc(1080px+4rem)]'
+    : cards === 2 ? 'w-full lg:w-[calc(720px+2rem)]'
+    : 'w-full md:w-[calc(50%-1rem)] lg:w-[360px]';
   return (
-    <div className={`relative z-10 pointer-events-none max-w-[1344px] mx-auto flex justify-center ${className}`}>
+    <div className={`relative z-10 pointer-events-none max-w-[84rem] mx-auto flex ${align === 'left' ? 'justify-start' : 'justify-center'} ${className}`}>
       <div className={width}><SantaSleigh /></div>
     </div>
   );

@@ -177,7 +177,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
           }`}
         />
       </div>
-      <nav className="relative max-w-[1344px] mx-auto">
+      <nav className="relative max-w-[84rem] mx-auto">
         <div className="flex items-center justify-between h-16 py-2">
           <Link to="/" onClick={handleLogoClick} className="flex items-center gap-3 group">
             {/* Both logos sit in the same grid cell with identical sizing, so

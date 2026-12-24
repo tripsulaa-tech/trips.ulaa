@@ -234,7 +234,7 @@ export default function AboutPage() {
           style={{ opacity: heroOpacity }}
           className="absolute inset-x-0 bottom-0 z-10 px-4 sm:px-6 lg:px-8 pb-8 sm:pb-14 lg:pb-20 text-white"
         >
-          <div className="max-w-[1344px] mx-auto">
+          <div className="max-w-[84rem] mx-auto">
             <div className="max-w-3xl">
               <motion.h1
                 custom={1}
@@ -303,7 +303,7 @@ export default function AboutPage() {
           2. OUR STORY
       ══════════════════════════════════════════════════════════════ */}
       <section className="pt-6 pb-0 sm:pt-12 sm:pb-12 px-4 sm:px-6 lg:px-8 bg-background">
-        <div className="max-w-[1344px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+        <div className="max-w-[84rem] mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
           <motion.div {...fadeUp()}>
             {our_story.image ? (
               <img
@@ -351,7 +351,7 @@ export default function AboutPage() {
           5. WHY Ulaa IS DIFFERENT
       ══════════════════════════════════════════════════════════════ */}
       <section className="py-12 px-4 sm:px-6 lg:px-8 bg-background-warm">
-        <div className="max-w-[1344px] mx-auto">
+        <div className="max-w-[84rem] mx-auto">
           <motion.div {...fadeUp()} className="text-center mb-6 sm:mb-12">
             {why_different.sub_heading && (
               <p className="font-script font-normal text-3xl md:text-4xl text-primary mb-2 whitespace-pre-line">
@@ -410,7 +410,7 @@ export default function AboutPage() {
       ══════════════════════════════════════════════════════════════ */}
       {(community.photos.length > 0 || community.heading) && (
         <section className="pt-12 pb-12 px-4 sm:px-6 lg:px-8 bg-background">
-          <div className="max-w-[1344px] mx-auto">
+          <div className="max-w-[84rem] mx-auto">
             {community.photos.length > 0 ? (
               <div className="flex flex-col lg:flex-row gap-4 lg:h-[560px]">
                 {/* Left column: heading card + hero photo */}
@@ -517,7 +517,7 @@ export default function AboutPage() {
           7. STATISTICS
       ══════════════════════════════════════════════════════════════ */}
       <section className="py-6 sm:py-12 px-4 sm:px-6 lg:px-8 bg-primary">
-        <div className="max-w-[1344px] mx-auto">
+        <div className="max-w-[84rem] mx-auto">
           <div className="grid grid-cols-3 gap-6 text-center text-white">
             {[
               { value: `${statsDisplay.girls_travelled}+`, label: stats.girls_travelled_label },
@@ -542,7 +542,7 @@ export default function AboutPage() {
       ══════════════════════════════════════════════════════════════ */}
       {testimonials.length > 0 && (
         <section className="py-12 px-4 sm:px-6 lg:px-8 bg-background-warm">
-          <div className="max-w-[1344px] mx-auto">
+          <div className="max-w-[84rem] mx-auto">
             <motion.div {...fadeUp()} className="text-center mb-6">
               {testimonialsContent.sub_heading && (
                 <p className="font-script font-normal text-3xl md:text-4xl text-primary mb-2 whitespace-pre-line">

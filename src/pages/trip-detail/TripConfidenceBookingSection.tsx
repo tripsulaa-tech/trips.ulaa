@@ -100,7 +100,7 @@ export default function TripConfidenceBookingSection({
             {confidenceItems!.map((item, i) => {
               const pos = confidenceOrder.indexOf(i);
               return (
-              <div key={i} style={{ '--p': pos < 0 ? i : pos } as React.CSSProperties} className="order-[var(--p)] lg:order-none group relative inline-flex items-center gap-2 rounded-xl bg-background-warm/60 py-1.5 pl-2 pr-3">
+              <div key={i} style={{ '--p': pos < 0 ? i : pos } as React.CSSProperties} className="order-[var(--p)] lg:order-none group relative inline-flex max-w-full items-center gap-2 rounded-xl bg-background-warm/60 py-1.5 pl-2 pr-3">
                 <button
                   type="button"
                   onClick={() => toggleInSet(setActiveConfidenceItems, i)}
@@ -111,7 +111,7 @@ export default function TripConfidenceBookingSection({
                 {item.icon && (
                   <TripHighlightIconDisplay icon={item.icon} index={i} size="xs" filled={activeConfidenceItems.has(i)} hoverFill />
                 )}
-                <p className="text-dark text-sm font-medium leading-snug whitespace-nowrap">{item.description}</p>
+                <p className="min-w-0 text-dark text-sm font-medium leading-snug break-words">{item.description}</p>
               </div>
               );
             })}

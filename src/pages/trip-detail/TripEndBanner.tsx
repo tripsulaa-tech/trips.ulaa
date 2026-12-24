@@ -19,7 +19,7 @@ export default function TripEndBanner({ endBanner, onBook }: TripEndBannerProps)
         <img {...(phone ? thumbImgProps(endBanner.image) : { src: endBanner.image })} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
       )}
       <div className={`relative ${endBanner.image ? 'bg-dark/70' : 'bg-dark'} pt-12 sm:pt-20 pb-10 px-4 sm:px-6 lg:px-8`}>
-        <div className="max-w-[1344px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+        <div className="max-w-[84rem] mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
           <div className="mt-8 sm:mt-12">
             {endBanner.heading && (
               <h2 className="font-display text-2xl sm:text-4xl md:text-5xl font-bold text-white leading-tight mb-4">

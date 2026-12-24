@@ -247,7 +247,7 @@ export default function AlbumPage() {
             pt-24 = the fixed navbar (h-20) + 16px: the hero starts at the very
             top of the page, underneath the navbar, so anything higher is hidden. */}
         <div className="absolute inset-x-0 top-0 z-10 px-4 sm:px-6 lg:px-8 max-lg:pt-[env(safe-area-inset-top)]">
-          <div className="max-w-[1344px] mx-auto pt-4 sm:pt-6 flex items-center justify-between gap-3">
+          <div className="max-w-[84rem] mx-auto pt-4 sm:pt-6 flex items-center justify-between gap-3">
             <Link
               to="/completed-trips"
               onClick={() => {
@@ -280,7 +280,7 @@ export default function AlbumPage() {
         </div>
 
         <div className="absolute inset-x-0 bottom-0 px-5 sm:px-6 lg:px-8">
-          <div className="max-w-[1344px] mx-auto pb-20 sm:pb-24">
+          <div className="max-w-[84rem] mx-auto pb-20 sm:pb-24">
             <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
               {/* Eyebrow — location + batch as plain text, no badges. */}
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-white text-[13px] sm:text-base font-button font-bold uppercase tracking-[0.12em] [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
@@ -314,7 +314,7 @@ export default function AlbumPage() {
           facts: an even three-column strip with hairline dividers. The
           Photos cell doubles as a jump link to the gallery. */}
       <div className="relative z-10 px-4 sm:px-6 lg:px-8 -mt-12 sm:-mt-14">
-        <div className="max-w-[1344px] mx-auto">
+        <div className="max-w-[84rem] mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -363,7 +363,7 @@ export default function AlbumPage() {
       </div>
 
       <div className="relative isolate px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <div className="max-w-[1344px] mx-auto space-y-16 sm:space-y-20">
+        <div className="max-w-[84rem] mx-auto space-y-16 sm:space-y-20">
 
           {/* Description — a real recap gets the full heading block; a
               one-liner is shown as a plain line so it doesn't cost ~200px. */}

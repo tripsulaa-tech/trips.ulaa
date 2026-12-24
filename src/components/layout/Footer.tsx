@@ -109,7 +109,7 @@ export default function Footer() {
 
       {/* ===================== DESKTOP ===================== */}
       <div className="hidden lg:block relative px-6 xl:px-10 py-10">
-        <div className="relative max-w-[1344px] mx-auto grid grid-cols-[1.3fr_1fr_1fr_1fr] gap-x-10 xl:gap-x-16">
+        <div className="relative max-w-[84rem] mx-auto grid grid-cols-[1.3fr_1fr_1fr_1fr] gap-x-10 xl:gap-x-16">
           {/* Logo + description */}
           <div>
             <Link to="/" className="inline-block">
@@ -204,7 +204,7 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="relative max-w-[1344px] mx-auto mt-8 pt-5 border-t border-white/10 flex items-center justify-center gap-3 text-sm text-cream/60">
+        <div className="relative max-w-[84rem] mx-auto mt-8 pt-5 border-t border-white/10 flex items-center justify-center gap-3 text-sm text-cream/60">
           <span className="flex items-center gap-1.5">
             Made with <Heart className="w-3.5 h-3.5 text-secondary fill-secondary" /> {FOOTER_SIGNOFF}
           </span>

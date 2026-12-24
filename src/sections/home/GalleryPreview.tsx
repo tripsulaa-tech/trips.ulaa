@@ -46,7 +46,7 @@ export default function GalleryPreview() {
 
   return (
     <section className="pt-12 pb-12 sm:py-12 px-4 sm:px-6 lg:px-8 bg-background">
-      <div className="max-w-[1344px] mx-auto">
+      <div className="max-w-[84rem] mx-auto">
         <div className="flex flex-col items-center mb-8 sm:mb-16">
           <SectionTitle
             label="Instagram Moments"

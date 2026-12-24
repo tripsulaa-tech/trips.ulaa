@@ -202,7 +202,7 @@ export default function TripDetailPage() {
   const [activeIncludedGroups, setActiveIncludedGroups] = useState<Set<number>>(new Set());
   const [activeIncludedItems, setActiveIncludedItems] = useState<Set<number>>(new Set());
   const [activeConfidenceItems, setActiveConfidenceItems] = useState<Set<number>>(new Set());
-  const [expandedItineraryDays, setExpandedItineraryDays] = useState<Set<number>>(new Set());
+  const [expandedItineraryDays, setExpandedItineraryDays] = useState<Set<number>>(() => new Set([0]));
   const toggleItineraryDay = (i: number) => {
     setExpandedItineraryDays(prev => {
       const next = new Set(prev);
@@ -498,7 +498,7 @@ export default function TripDetailPage() {
 
       {/* Main Content */}
       <div className="relative isolate px-4 sm:px-6 lg:px-8 py-8 sm:py-16 pb-12 lg:pb-16">
-        <div className="max-w-[1344px] mx-auto space-y-9 sm:space-y-12">
+        <div className="max-w-[84rem] mx-auto space-y-9 sm:space-y-12">
           {/* Countdown — boarding-pass card: sleeps-to-go + route on the
               left, seat map + booking button on the stub. Stacks on mobile.
               Renders nothing once the trip has started. */}

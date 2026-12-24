@@ -119,7 +119,7 @@ export default function UpcomingTripsPage() {
           <>
           {activeSpecialOfferTrips.length > 0 && (
             <div className="px-4 sm:px-6 lg:px-8 pt-6">
-              <div className="max-w-[1344px] mx-auto">
+              <div className="max-w-[84rem] mx-auto">
                 <motion.div
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -159,7 +159,7 @@ export default function UpcomingTripsPage() {
           )}
           {!loading && (
             <div className="px-4 sm:px-6 lg:px-8 pt-4">
-              <SleighRow trips={filtered} className="-mb-2 md:-mb-4" />
+              <SleighRow trips={filtered} align="left" className="-mb-2 md:-mb-4" />
             </div>
           )}
           </>
@@ -175,6 +175,7 @@ export default function UpcomingTripsPage() {
         countLabel={NAV_LABEL}
         countNoun="trip"
         itemKey={trip => trip.id}
+        align="left"
         renderItem={(trip, i) => <TripCard trip={trip} index={i} />}
       />
     </Layout>

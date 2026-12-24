@@ -225,7 +225,7 @@ export default function TripHero({
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-dark via-dark/75 via-40% to-dark/10" aria-hidden="true" />
 
         <motion.div
-          className="relative z-10 w-full max-w-[1344px] mx-auto px-6 lg:px-8 pt-28 pb-6 lg:pb-8 flex flex-col justify-end"
+          className="relative z-10 w-full max-w-[84rem] mx-auto px-6 lg:px-8 pt-28 pb-6 lg:pb-8 flex flex-col justify-end"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}

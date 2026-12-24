@@ -154,7 +154,7 @@ export default function ContactPage() {
       <div className="pt-20">
 <section className="relative overflow-hidden bg-gradient-to-br from-background-warm via-background to-cream px-4 sm:px-6 lg:px-8 py-8 sm:py-16 lg:py-8">
         <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-primary/10 blur-3xl" aria-hidden="true" />
-        <div className="max-w-[1344px] mx-auto">
+        <div className="max-w-[84rem] mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-8 items-center">
             <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
               <p className="font-button text-primary text-[11px] sm:text-xs font-semibold uppercase tracking-[0.3em]">
@@ -264,7 +264,7 @@ export default function ContactPage() {
           Channels + message form
          --------------------------------------------------------------- */}
       <section className="relative isolate bg-white px-4 sm:px-6 lg:px-8 py-6 sm:py-16 lg:py-10">
-        <div className="max-w-[1344px] mx-auto">
+        <div className="max-w-[84rem] mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12">
             {/* Channels: phones already have these as the buttons at the top. */}
             <motion.div {...fadeUp()} className="hidden sm:block">
@@ -571,7 +571,7 @@ export default function ContactPage() {
           Why travel with Ulaa
          --------------------------------------------------------------- */}
       <section className="bg-cream px-4 sm:px-6 lg:px-8 py-8 sm:py-16">
-        <div className="max-w-[1344px] mx-auto">
+        <div className="max-w-[84rem] mx-auto">
           <motion.div {...fadeUp()}>
             <SectionTitle
               variant="plain"

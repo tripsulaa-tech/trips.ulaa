@@ -68,7 +68,7 @@ export default function Testimonials() {
 
   return (
     <section data-header-theme="dark" className="pt-12 pb-12 sm:py-12 px-4 sm:px-6 lg:px-8 bg-dark overflow-hidden">
-      <div className="max-w-[1344px] mx-auto">
+      <div className="max-w-[84rem] mx-auto">
         <div className="text-center mb-8 sm:mb-16">
           <SectionTitle
             label={sectionText.sub_heading}

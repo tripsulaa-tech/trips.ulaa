@@ -57,6 +57,8 @@ interface BrowseShellProps<T> {
   /** Singular noun for the count line, e.g. "trip" or "album" — pluralized automatically. */
   countNoun: string;
   renderItem: (item: T, index: number) => ReactNode;
+  /** Where an unfilled row of cards sits. Defaults to 'center'. */
+  align?: 'left' | 'center';
   /** Grid item key extractor. */
   itemKey: (item: T) => string;
 }
@@ -78,6 +80,7 @@ export default function BrowseShell<T>({
   countLabel,
   countNoun,
   renderItem,
+  align = 'center',
   itemKey,
 }: BrowseShellProps<T>) {
   return (
@@ -104,7 +107,7 @@ export default function BrowseShell<T>({
         {/* White card holding the search box and month filters. The sticky
             strip around it stays page-coloured so cards scrolling underneath
             are covered, and the card itself floats on top. */}
-        <div className="max-w-[1344px] mx-auto bg-white rounded-xl border border-background-warm shadow-card p-2.5 sm:p-3">
+        <div className="max-w-[84rem] mx-auto bg-white rounded-xl border border-background-warm shadow-card p-2.5 sm:p-3">
           <TripSearchFilterBar
             search={filters.search}
             onSearchChange={filters.onSearchChange}
@@ -121,7 +124,7 @@ export default function BrowseShell<T>({
 
       {/* Grid */}
       <div className="relative isolate px-4 sm:px-6 lg:px-8 pt-2 pb-6 md:pt-4 md:pb-16">
-        <div className="max-w-[1344px] mx-auto">
+        <div className="max-w-[84rem] mx-auto">
           {loading ? (
             <SkeletonGrid count={6} type={skeletonType} />
           ) : (
@@ -153,9 +156,9 @@ export default function BrowseShell<T>({
                       {filteredItems.length !== 1 ? 's' : ''}
                     </span>
                   </p>
-                  <div className="flex flex-wrap justify-center gap-6 md:gap-8">
+                  <div className={`flex flex-wrap ${align === 'left' ? 'justify-start' : 'justify-center'} gap-6 md:gap-8`}>
                     {filteredItems.map((item, i) => (
-                      <div key={itemKey(item)} className="grid grid-cols-1 min-w-0 w-full md:w-[calc(50%-1rem)] lg:w-[calc((100%-4rem)/3)]">{renderItem(item, i)}</div>
+                      <div key={itemKey(item)} className={`grid grid-cols-1 min-w-0 w-full md:w-[calc(50%-1rem)] ${align === 'left' ? 'lg:w-[360px]' : 'lg:w-[calc((100%-4rem)/3)]'}`}>{renderItem(item, i)}</div>
                     ))}
                   </div>
                 </>
