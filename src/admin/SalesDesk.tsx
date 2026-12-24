@@ -289,7 +289,7 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
                   {e.last_contact_outcome && <p className="text-dark-muted line-clamp-2" title={e.last_contact_notes ?? undefined}>Last contact: {e.last_contact_outcome.replace(/_/g, ' ')}{e.last_contact_notes && ', ' + e.last_contact_notes}</p>}
                 </div>
                 <div className="flex items-center gap-1.5 xl:justify-end">
-                  <Button variant="outline" size="sm" className={actionBtn} onClick={main.run}>{main.label}</Button>
+                  <Button variant={log ? 'primary' : 'outline'} size="sm" className={actionBtn} onClick={main.run}>{main.label}</Button>
                   {e.phone && <>
                     <IconButton aria-label={'Call ' + e.full_name} title="Call" onClick={() => { window.location.href = 'tel:' + e.phone; }}><Phone size={16} /></IconButton>
                     <IconButton aria-label={'WhatsApp ' + e.full_name} title="WhatsApp" onClick={() => openLink(getWhatsAppLink(e.phone, message))}><WhatsAppIcon size={16} /></IconButton>
