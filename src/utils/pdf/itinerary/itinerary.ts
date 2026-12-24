@@ -2,6 +2,7 @@ import type { PdfCtx } from './context';
 import type { PdfTrip } from './shared';
 import { MARGIN, CONTENT_W, CONTENT_BOTTOM, COLORS, loadCoverCroppedImage } from './shared';
 import { thumbUrl } from '../../imageUrls';
+import { getDayDate } from '../../itineraryDayDate';
 
   // =========================================================================
   // SLIDES — Detailed Itinerary (2×2 photo cards per slide, paginated)
@@ -57,7 +58,14 @@ import { thumbUrl } from '../../imageUrls';
         const textBottom = cy + cardH - pad - thumbH - (hasImages ? 10 : 0);
         let ty = cy + pad + 12;
 
+        // Same "Day 1, Sun, 14 Mar" line as the trip page.
+        const dayDate = getDayDate(trip.start_date, day.day);
         doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        setText(COLORS.primary);
+        doc.text(`Day ${day.day}${dayDate ? `, ${dayDate}` : ''}`, cx + pad, ty);
+        ty += 16;
+
         doc.setFontSize(11.5);
         setText(COLORS.dark);
         const titleLines = clampLines(day.title, cardW - pad * 2, 2);

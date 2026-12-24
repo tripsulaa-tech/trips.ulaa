@@ -1,3 +1,4 @@
+import { getDayDate } from '../../utils/itineraryDayDate';
 import { useRef, useState } from 'react';
 import { motion, AnimatePresence, animate, useReducedMotion } from 'framer-motion';
 import { CaretDown } from '@phosphor-icons/react';
@@ -12,14 +13,6 @@ interface TripItinerarySectionProps {
   startDate?: string;
   expandedItineraryDays: Set<number>;
   toggleItineraryDay: (i: number) => void;
-}
-
-// "Sun, 14 Mar" for the given day of the trip; empty when the trip has no usable start date.
-function getDayDate(startDate: string | undefined, day: number): string {
-  const date = new Date(`${startDate?.slice(0, 10)}T00:00:00Z`);
-  if (Number.isNaN(date.getTime())) return '';
-  date.setUTCDate(date.getUTCDate() + day - 1);
-  return date.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 }
 
 // The card and the page share one timing, so they move as a single motion.
