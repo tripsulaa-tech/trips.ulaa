@@ -146,6 +146,9 @@ input, select, textarea { accent-color: var(--color-primary-600); }
 /* Floating action buttons (add, preview, back to top) stay circles. */
 .jini-fab, .jini-surface button[aria-label='Back to top'] { border-radius: 9999px !important; }
 
+/* Jini's photo stays a circle too. */
+.jini-logo-mark { border-radius: 9999px !important; }
+
 /* Phones: the new tab's page slides in from the side you moved towards. */
 @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
   main[data-slide='next'] > [role='tabpanel']:not([hidden]) { animation: jini-from-right 0.32s cubic-bezier(0.22, 1, 0.36, 1); }

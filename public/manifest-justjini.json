@@ -7,8 +7,8 @@
   "scope": "/justjini",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FFF3F8",
-  "theme_color": "#D6336F",
+  "theme_color": "#263746",
+  "background_color": "#263746",
   "icons": [
     { "src": "/icons/justjini/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icons/justjini/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Receipt, Calculator, Briefcase } from '@phosphor-icons/react';
 import JustJiniLayout, { type JiniTabDef } from './JustJiniLayout';
@@ -37,13 +37,24 @@ function parseTab(value: string | null): JiniTab {
   return value === 'rate' || value === 'collabs' ? value : 'invoice';
 }
 
+const LAST_TAB_KEY = 'jini:lastTab';
+
+function readLastTab(): string | null {
+  try { return localStorage.getItem(LAST_TAB_KEY); } catch { return null; }
+}
+
 /** The Just Jini app: one page that holds the Invoice Generator, the Creator Rate
  *  Calculator and the Collaboration & Income Tracker as tabs. Each tab is mounted the first time it is opened and
  *  then kept mounted (just hidden), so a half-filled invoice or rate
  *  calculation is not lost when switching between them. */
 export default function JustJiniPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const active = parseTab(searchParams.get('tab'));
+  const active = parseTab(searchParams.get('tab') ?? readLastTab());
+
+  // Reopening the app without a ?tab= lands on the tab used last.
+  useEffect(() => {
+    try { localStorage.setItem(LAST_TAB_KEY, active); } catch { /* storage unavailable */ }
+  }, [active]);
   const [visited, setVisited] = useState<Set<JiniTab>>(() => new Set([active]));
 
   // Mount a tab the first time it is shown (adjusting state during render,

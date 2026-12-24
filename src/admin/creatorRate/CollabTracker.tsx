@@ -12,6 +12,7 @@
 import ListSkeleton from '../../components/ui/ListSkeleton';
 import { pillBtn, pillGroupInset } from '../../components/ui/pillTabs';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { usePersistedState } from '../usePersistedState';
 import { PencilSimple as EditIcon, Trash as Trash2, Plus } from '@phosphor-icons/react';
 import Select from '../../components/ui/Select';
 import Button from '../../components/ui/Button';
@@ -39,8 +40,14 @@ import {
   financialYearOf, financialYearLabel, financialYearMonths, adRightsExpiry, expiryReminder, todayISO,
   type CollabStatus, type DealType, type ExpiryReminder,
 } from './collabTrackerCalc';
+import DraftConflictNotice from '../DraftConflictNotice';
+import {
+  useDraftKeeper, modalDraftBase, resolveModalDraft, clearDraft, discardDraft, type ModalDraftValue,
+} from '../../hooks/useSessionDraft';
 import CollabDashboard, { type TrackerTarget } from './CollabDashboard';
 import CollabIncome from './CollabIncome';
+
+const COLLAB_DRAFT_KEY = 'collab-form';
 
 type SubTab = 'collabs' | 'dashboard' | 'adRights' | 'brands';
 const SUB_TABS: { id: SubTab; label: string; short: string }[] = [
@@ -130,13 +137,18 @@ function RowActions({ onEdit, onDelete, busy, name }: { onEdit: () => void; onDe
   );
 }
 
-function Kpi({ label, value, selected, onClick }: { label: string; value: string; selected: boolean; onClick: () => void }) {
-  return (
-    <button type="button" onClick={onClick} aria-pressed={selected} className={`rounded-md px-3 py-1.5 min-w-0 flex items-baseline gap-2 ${selected ? 'bg-primary-100' : 'bg-background-warm'}`}>
+/** A filter button when given onClick (Ad Rights tab), otherwise a read-only figure (form preview). */
+function Kpi({ label, value, selected, onClick }: { label: string; value: string; selected?: boolean; onClick?: () => void }) {
+  const className = `rounded-md px-3 py-1.5 min-w-0 flex items-baseline gap-2 ${selected ? 'bg-primary-100' : 'bg-background-warm'}`;
+  const content = (
+    <>
       <span className="font-display text-sm font-bold text-dark whitespace-nowrap">{value}</span>
       <span className="text-xs text-dark-muted whitespace-nowrap">{label}</span>
-    </button>
+    </>
   );
+  return onClick
+    ? <button type="button" onClick={onClick} aria-pressed={selected} className={className}>{content}</button>
+    : <div className={className}>{content}</div>;
 }
 
 function MobileCard({ children }: { children: React.ReactNode }) {
@@ -238,7 +250,7 @@ export default function CollabTracker() {
   const toast = useToast();
   const confirm = useConfirm();
 
-  const [tab, setTab] = useState<SubTab>('collabs');
+  const [tab, setTab] = usePersistedState<SubTab>('jini:collabs:tab', 'collabs');
   const [collabs, setCollabs] = useState<CreatorCollaboration[]>([]);
   const [brands, setBrands] = useState<CreatorCollabBrand[]>([]);
   const [loading, setLoading] = useState(true);
@@ -267,8 +279,51 @@ export default function CollabTracker() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const setField = <K extends keyof CollabForm>(key: K, value: CollabForm[K]) => setForm(prev => ({ ...prev, [key]: value }));
 
-  const openNew = () => { setEditingId(null); setForm(EMPTY_FORM); setFormOpen(true); };
-  const openEdit = (c: CreatorCollaboration) => { setEditingId(c.id); setForm(formFrom(c)); setFormOpen(true); };
+  // The form as it was when the pop-up opened (blank, or built from the saved record): what the
+  // kept draft is measured against; and a kept draft held back because the record changed.
+  const [baseline, setBaseline] = useState<CollabForm | null>(null);
+  const [heldDraft, setHeldDraft] = useState<{ recordId: string | null; form: CollabForm; baseline: CollabForm } | null>(null);
+
+  const openWithForm = (recordId: string | null, next: CollabForm, from: CollabForm) => {
+    setEditingId(recordId);
+    setForm(next);
+    setBaseline(from);
+    setFormOpen(true);
+  };
+  const openNew = () => openWithForm(null, EMPTY_FORM, EMPTY_FORM);
+  const openEdit = (c: CreatorCollaboration) => { const saved = formFrom(c); openWithForm(c.id, saved, saved); };
+
+  // Once the records have loaded, reopen the pop-up as it was left in this browser tab (or hold
+  // the draft if the record changed meanwhile). Skipped after a failed load, so that a draft is
+  // never dropped just because its record couldn't be fetched.
+  const resumedRef = useRef(false);
+  useEffect(() => {
+    if (loading || loadFailed || resumedRef.current) return;
+    resumedRef.current = true;
+    const result = resolveModalDraft<CollabForm>(COLLAB_DRAFT_KEY, id => {
+      if (id === null) return EMPTY_FORM;
+      const record = collabs.find(c => c.id === id);
+      return record ? formFrom(record) : null;
+    });
+    if (result.status === 'none') return;
+    const kept = { ...EMPTY_FORM, ...result.form };
+    if (result.status === 'stale') setHeldDraft({ recordId: result.recordId, form: kept, baseline: result.baseline });
+    else openWithForm(result.recordId, kept, result.baseline);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, loadFailed]);
+
+  // Keep the pop-up's unsaved edits while they differ from where it started.
+  const draftValue = useMemo<ModalDraftValue<CollabForm>>(() => ({ recordId: editingId, form }), [editingId, form]);
+  useDraftKeeper({
+    key: COLLAB_DRAFT_KEY,
+    value: draftValue,
+    base: formOpen && baseline ? modalDraftBase(editingId, baseline) : null,
+  });
+
+  const closeForm = () => {
+    setFormOpen(false);
+    discardDraft(COLLAB_DRAFT_KEY);
+  };
 
   const brandNames = useMemo(
     () => Array.from(new Set([...brands.map(b => b.brand_name), ...collabs.map(c => c.brand_name)])).sort((a, b) => a.localeCompare(b)),
@@ -300,6 +355,7 @@ export default function CollabTracker() {
         setCollabs(prev => [saved, ...prev]);
       }
       setFormOpen(false);
+      clearDraft(COLLAB_DRAFT_KEY);
       toast.success('Collaboration saved.');
     } catch (err) {
       console.error(err);
@@ -315,6 +371,10 @@ export default function CollabTracker() {
     try {
       await deleteCreatorCollaboration(c.id);
       setCollabs(prev => prev.filter(x => x.id !== c.id));
+      if (heldDraft?.recordId === c.id) {
+        discardDraft(COLLAB_DRAFT_KEY);
+        setHeldDraft(null);
+      }
     } catch (err) {
       console.error(err);
       toast.error("Couldn't delete this collaboration. Please try again.");
@@ -377,10 +437,10 @@ export default function CollabTracker() {
   };
 
   // ---- Collaborations tab ----
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All');
-  const [typeFilter, setTypeFilter] = useState('All');
-  const [period, setPeriod] = useState('');
+  const [search, setSearch] = usePersistedState('jini:collabs:search', '');
+  const [statusFilter, setStatusFilter] = usePersistedState('jini:collabs:status', 'All');
+  const [typeFilter, setTypeFilter] = usePersistedState('jini:collabs:type', 'All');
+  const [period, setPeriod] = usePersistedState('jini:collabs:period', '');
   const periodLabel = period.startsWith('FY') ? financialYearLabel(Number(period.slice(2))) : period ? monthLabel(period) : '';
   const inPeriod = (c: CreatorCollaboration) => {
     if (!period) return true;
@@ -412,7 +472,7 @@ export default function CollabTracker() {
 
   // ---- Dashboard tab ----
   const currentFy = financialYearOf(todayISO().slice(0, 7));
-  const [fy, setFy] = useState(currentFy);
+  const [fy, setFy] = usePersistedState('jini:collabs:fy', currentFy);
   const fyOptions = useMemo(() => {
     const years = new Set<number>([currentFy]);
     collabs.forEach(c => { const k = monthKey(c); if (k) years.add(financialYearOf(k)); });
@@ -448,7 +508,7 @@ export default function CollabTracker() {
   const expiringSoon = adRows.filter(r => r.reminder === 'Expiring Soon').length;
   const expired = adRows.filter(r => r.reminder === 'Expired').length;
 
-  const [adFilter, setAdFilter] = useState<'All' | 'Expiring Soon' | 'Expired'>('All');
+  const [adFilter, setAdFilter] = usePersistedState<'All' | 'Expiring Soon' | 'Expired'>('jini:collabs:ad', 'All');
   const shownAdRows = adFilter === 'All' ? adRows : adRows.filter(r => r.reminder === adFilter);
 
   // ---- Tapped KPI cards and charts: open the matching tab, filtered, and scroll to it. ----
@@ -607,6 +667,14 @@ export default function CollabTracker() {
 
   return (
     <>
+    {heldDraft && (
+      <DraftConflictNotice
+        subject={`the collaboration "${heldDraft.form.brand_name || 'New collaboration'}"`}
+        onRestore={() => { openWithForm(heldDraft.recordId, heldDraft.form, heldDraft.baseline); setHeldDraft(null); }}
+        onDiscard={() => { discardDraft(COLLAB_DRAFT_KEY); setHeldDraft(null); }}
+        className="mb-3"
+      />
+    )}
     {!loading && !loadFailed && <CollabDashboard collabs={collabs} onOpen={openEdit} onGo={goTo} />}
     <div ref={listRef} style={{ scrollMarginTop: 'calc(4.5rem + env(safe-area-inset-top))' }} className={`bg-white rounded-lg shadow-card p-3 sm:p-4 ${tab === 'collabs' || tab === 'brands' ? 'mb-16' : ''}`}>
       <div>
@@ -836,14 +904,14 @@ export default function CollabTracker() {
       {/* ---- Collaboration form ---- */}
       <Modal
         isOpen={formOpen}
-        onClose={() => setFormOpen(false)}
+        onClose={closeForm}
         title={editingId ? 'Edit Collaboration' : 'Add Collaboration'}
         size="lg"
         mobileFullScreen
         compactHeader
         footer={
           <div className="flex justify-end gap-2 max-sm:[&>button]:flex-1">
-            <Button variant="ghost" size="sm" onClick={() => setFormOpen(false)}>Cancel</Button>
+            <Button variant="ghost" size="sm" onClick={closeForm}>Cancel</Button>
             <Button variant="primary" size="sm" onClick={() => { void handleSaveCollab(); }} loading={saving}>Save</Button>
           </div>
         }

@@ -23,6 +23,8 @@ export function useHideOnScroll(resetKey: string): boolean {
       frame = 0;
       const y = Math.max(0, window.scrollY);
       const max = document.documentElement.scrollHeight - window.innerHeight;
+      // A restored scroll position is a jump, not the user scrolling.
+      if (document.documentElement.dataset.restoring) { last = y; return; }
       const delta = y - last;
       if (y <= 8 || y >= max - 8) setHidden(false); // top, or bottom of the page (also covers rubber-banding)
       else if (delta > 6) setHidden(true);

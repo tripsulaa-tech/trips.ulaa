@@ -1,6 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { useLocation } from 'react-router-dom';
 import { SignOut as LogOut, Sparkle, Heart, type Icon } from '@phosphor-icons/react';
 import { useAuth } from '../context/useAuth';
 import { useConfirm } from '../components/ui/useConfirm';
@@ -8,7 +7,7 @@ import ScrollToTopButton from '../components/layout/ScrollToTopButton';
 import { useHideOnScroll } from '../components/layout/BottomNav';
 import { busyHorizontally } from '../hooks/useSwipeBetweenTabs';
 import { haptic } from '../components/ui/haptics';
-import { useScrollRestoration } from '../hooks/useScrollRestoration';
+import { useTabScrollMemory } from './useTabScrollMemory';
 import { sweepAbandonedDraftUploads, discardAllDrafts, hasAnyDraft } from '../hooks/useSessionDraft';
 
 /** The round Jini photo mark used in the header and on the sign-in screen. The ?v= on the file
@@ -47,11 +46,10 @@ interface JustJiniLayoutProps {
 export default function JustJiniLayout({ children, tabs, active, onSelect }: JustJiniLayoutProps) {
   const { user, signOut } = useAuth();
   const confirm = useConfirm();
-  const location = useLocation();
   const current = tabs.find(t => t.id === active) ?? tabs[0];
 
-  // Brings the user back to where they were scrolled after a refresh.
-  useScrollRestoration(location.pathname, true);
+  // Brings the user back to where they were on each tab, after a switch or a refresh.
+  useTabScrollMemory(active);
 
   // Once per load: delete images that belonged to drafts whose tab was closed
   // without saving or discarding them (see useSessionDraft).
