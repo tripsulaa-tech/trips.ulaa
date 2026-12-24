@@ -42,8 +42,8 @@ const LINK_OUTLINE = `${LINK_BASE} border-primary text-primary hover:bg-primary 
  *  a trip/album whose slug doesn't exist, and unknown admin URLs all render
  *  this, so a visitor never meets two different dead-end screens. */
 export default function NotFoundScene({ label = 'Off the map', title, message, primary, secondary, showHelp = true }: NotFoundSceneProps) {
-  const { pathname, search } = useLocation();
-  const requested = `${pathname}${search}`;
+  // Path only: shared links carry long tracking codes (?fbclid=…) that mean nothing to the visitor.
+  const { pathname: requested } = useLocation();
   const shown = [primary.to, secondary?.to];
   const quickLinks = QUICK_LINKS.filter(l => !shown.includes(l.to));
 

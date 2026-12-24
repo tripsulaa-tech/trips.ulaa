@@ -15,6 +15,8 @@ import type { UpcomingTrip, ButtonLabelsConfig, BookingFormDraft } from '../type
 import { publicSeatsLeft, getActivePrice, getStrikeThroughPrice, formatPrice, isOneDayTrip } from '../utils/utils-index';
 import { DEFAULT_BUTTON_LABELS } from '../constants/buttonLabels';
 
+import TripPastState from './trip-detail/TripPastState';
+import { getPastTrip, type PastTrip } from '../services/api/pastTrips';
 import TripComingSoon from './trip-detail/TripComingSoon';
 import TripHero from './trip-detail/TripHero';
 import TripQuickNav from './trip-detail/TripQuickNav';
@@ -58,6 +60,8 @@ export default function TripDetailPage() {
   const navigate = useNavigate();
   const [trip, setTrip] = useState<UpcomingTrip | null>(null);
   const [loading, setLoading] = useState(true);
+  // Set when the link belongs to a trip that has already left.
+  const [past, setPast] = useState<PastTrip | null>(null);
   const [buttonLabels, setButtonLabels] = useState<ButtonLabelsConfig>(DEFAULT_BUTTON_LABELS);
   const [bookingOpen, setBookingOpen] = useState(false);
   // Whatever the user has typed/picked into the booking form so far, kept
@@ -239,6 +243,7 @@ export default function TripDetailPage() {
             navigate(`/trips/${newSlug}${location.search}${location.hash}`, { replace: true });
             return;
           }
+          setPast(await getPastTrip(slug));
         }
         setTrip(data ?? null);
       })
@@ -321,7 +326,7 @@ export default function TripDetailPage() {
       if (data) { setTrip(data); return; }
       const newSlug = await getUpcomingTripRedirectSlug(slug);
       if (newSlug && newSlug !== slug) navigate(`/trips/${newSlug}${location.search}${location.hash}`, { replace: true });
-      else setTrip(null);
+      else { setPast(await getPastTrip(slug)); setTrip(null); }
     },
     { ...PUBLIC_LIVE, enabled: !loading && !!trip },
   );
@@ -389,6 +394,10 @@ export default function TripDetailPage() {
         <TripDetailSkeleton />
       </Layout>
     );
+  }
+
+  if (!trip && past && past.slug === slug) {
+    return <Layout><TripPastState trip={past} /></Layout>;
   }
 
   if (!trip) {
