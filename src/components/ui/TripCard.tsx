@@ -245,7 +245,7 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
         <div className="absolute inset-0 bg-gradient-to-t from-dark/60 via-transparent to-transparent" />
 
         {/* Badges */}
-        <div className="absolute top-4 left-4 flex gap-2">
+        <div className="absolute top-4 left-4 flex items-start gap-2">
           {closed ? (
             <TripPhaseBadge phase={phase} />
           ) : isFull ? (
@@ -257,10 +257,10 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
               Only {remaining} left!
             </span>
           ) : null}
-          {closed ? null : showSpecialOfferPromo && trip.special_offer_name ? (
-            <span className="offer-badge-gradient-shift inline-flex items-center gap-1.5 text-white text-xs font-button font-bold uppercase tracking-wide px-3 py-1.5 rounded-md shadow-warm-lg ring-1 ring-inset ring-white/15">
-              <Sparkle size={14} weight="fill" />
-              {trip.special_offer_name}
+          {closed ? null : showSpecialOfferPromo && (trip.special_offer_name || trip.special_offer_date) ? (
+            <span className="offer-badge-gradient-shift inline-flex items-center gap-1 text-white text-2xs font-button font-bold uppercase tracking-wide px-2 py-1 rounded-md shadow-warm-lg ring-1 ring-inset ring-white/15">
+              <Sparkle size={12} weight="fill" />
+              {trip.special_offer_name || 'Special offer'}
             </span>
           ) : isEarlyBird && (
             <span className="offer-gradient-shift inline-flex items-center max-w-[70vw] gap-1.5 text-white text-xs font-button font-bold uppercase tracking-wide px-3 py-1.5 rounded-md shadow-warm-lg ring-1 ring-inset ring-white/15">
@@ -363,6 +363,11 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
                   </span>
                 </div>
               )}
+              {showSpecialOfferPromo && trip.special_offer_date && (
+                <p className="mt-1 text-xs font-semibold text-red-800">
+                  Offer ends {formatDate(trip.special_offer_end_date || trip.special_offer_date, { day: 'numeric', month: 'short' })} · {specialOfferDaysRemaining <= 1 ? 'last day' : `${specialOfferDaysRemaining} days left`}
+                </p>
+              )}
             </div>
           )}
 
@@ -384,14 +389,14 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
               return (
                 <div
                   key={i}
-                  className="flex-1 min-w-0 flex items-center gap-1.5 bg-background-warm/70 rounded-lg px-2 py-1.5"
+                  className="flex-1 min-w-0 min-h-9 flex items-center gap-1 bg-background-warm/70 rounded-lg px-1.5 py-1"
                 >
                   {TagIcon && (
-                    <span className={`shrink-0 inline-flex items-center justify-center w-6 h-6 ${resolved.colorClass}`}>
+                    <span className={`shrink-0 inline-flex items-center justify-center w-4 h-6 ${resolved.colorClass}`}>
                       <TagIcon size={13} weight="regular" aria-hidden="true" />
                     </span>
                   )}
-                  <span className="text-2xs font-semibold text-dark leading-tight truncate">{tag.label}</span>
+                  <span className="min-w-0 text-2xs font-semibold text-dark leading-tight line-clamp-2 break-words">{tag.label}</span>
                 </div>
               );
             })}
@@ -416,20 +421,8 @@ export default function TripCard({ trip, index = 0 }: TripCardProps) {
             </Link>
           )}
 
-          {closed ? null : showSpecialOfferPromo && trip.special_offer_date ? (
-            // One slim line in the same red gradient as the offer badge, shorter than the Explore button below it.
-            <div className="flex items-center justify-between gap-2 offer-badge-gradient-shift rounded-lg ring-1 ring-inset ring-white/15 py-1.5 pl-3 pr-1.5 mb-4">
-              <p className="min-w-0 truncate text-xs leading-tight text-white">
-                <span className="font-bold">{trip.special_offer_name || 'Special offer'}</span>
-                <span className="ml-1.5 text-2xs text-white/80">
-                  Offer ends {formatDate(trip.special_offer_end_date || trip.special_offer_date, { day: 'numeric', month: 'short', year: 'numeric' })}
-                </span>
-              </p>
-              <span className="shrink-0 whitespace-nowrap rounded-md bg-white px-2 py-1 text-2xs font-bold leading-none text-red-800 tabular-nums">
-                {specialOfferDaysRemaining <= 1 ? 'Ends today' : `${specialOfferDaysRemaining} days left`}
-              </span>
-            </div>
-          ) : isEarlyBird && !(earlySeatsLabel && earlyBirdOffer) && trip.early_bird_deadline && (
+          {/* A live special offer shows its end date under the price, so no strip here. */}
+          {closed || (showSpecialOfferPromo && trip.special_offer_date) ? null : isEarlyBird && !(earlySeatsLabel && earlyBirdOffer) && trip.early_bird_deadline && (
             // (The "Only N exclusive Early-bird seats" strip is intentionally not
             // shown on cards; this plain countdown only renders for date-based offers.)
             <div className="offer-gradient-shift flex items-center gap-1.5 rounded-lg px-3 py-2 mb-5 shadow-warm-lg ring-1 ring-inset ring-white/15">

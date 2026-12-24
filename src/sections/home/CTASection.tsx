@@ -14,10 +14,15 @@ import { localSiteImage } from '../../utils/imageUrls';
 export default function CTASection() {
   const [content, setContent] = useState<CtaBannerContent>(DEFAULT_CTA_BANNER);
 
+  // No photo is requested until the saved content has arrived, so the placeholder
+  // pictures aren't downloaded only to be replaced a moment later.
+  const [loaded, setLoaded] = useState(false);
+
   const refresh = () =>
     getSiteContent<Partial<CtaBannerContent>>('cta_banner')
       .then(data => { if (data) setContent(mergeWithDefaults(data)); })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoaded(true));
 
   useEffect(() => { void refresh(); }, []);
   // Live: Admin edits show at once.
@@ -29,7 +34,15 @@ export default function CTASection() {
     <section data-header-theme="dark" className="relative py-20 sm:py-32 px-4 sm:px-6 lg:px-8 overflow-hidden">
       {/* Background */}
       <div className="absolute inset-0">
-        <img src={localSiteImage(image)} alt="Adventure awaits" loading="lazy" decoding="async" className="w-full h-full object-cover" />
+        {loaded && (
+          <picture>
+            {/* Phones get a narrower copy of an Unsplash banner; it sits under a dark overlay. */}
+            {image.startsWith('https://images.unsplash.com/') && image.includes('w=1400') && (
+              <source media="(max-width: 639px)" srcSet={image.replace('w=1400', 'w=828')} />
+            )}
+            <img src={localSiteImage(image)} alt="Adventure awaits" loading="lazy" decoding="async" className="w-full h-full object-cover" />
+          </picture>
+        )}
         <div className="absolute inset-0 bg-gradient-to-r from-dark/90 via-dark/70 to-dark/50" />
       </div>
 

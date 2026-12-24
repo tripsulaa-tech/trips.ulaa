@@ -9,6 +9,7 @@ import {
 } from '../../utils/utils-index';
 import { addOfferReminderToCalendar } from '../../utils/calendar';
 import type { UpcomingTrip } from '../../types/types-index';
+import { thumbImgProps } from '../../utils/imageUrls';
 
 interface SpecialOfferPopupCardProps {
   visible: boolean;
@@ -123,7 +124,10 @@ export default function SpecialOfferPopupCard({
                   panel keeps all four corners visually consistent. */}
               <div className="relative h-24 sm:h-32 w-full rounded-t-lg overflow-hidden">
                 <img
-                  src={trip.cover_image || PLACEHOLDER_IMAGE}
+                  // Thumbnail unless the crop zooms in far enough to look soft (as on trip cards).
+                  {...(!trip.cover_image_crop || trip.cover_image_crop.zoom <= 1.25
+                    ? thumbImgProps(trip.cover_image || PLACEHOLDER_IMAGE)
+                    : { src: trip.cover_image || PLACEHOLDER_IMAGE })}
                   alt=""
                   className="w-full h-full object-cover"
                   style={getCoverImageStyle(trip.cover_image_crop)}

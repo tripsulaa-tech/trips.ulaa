@@ -5,15 +5,20 @@ import SectionTitle from '../../components/ui/SectionTitle';
 import { getSiteContent } from '../../services/api';
 import { DEFAULT_WHY_ULAA } from '../../constants/why-ulaa';
 import type { WhyUlaaContent } from '../../types/types-index';
-import { localSiteImage } from '../../utils/imageUrls';
+import { siteThumbImgProps } from '../../utils/imageUrls';
 
 export default function WhyULAA() {
   const [content, setContent] = useState<WhyUlaaContent>(DEFAULT_WHY_ULAA);
 
+  // No photo is requested until the saved content has arrived, so the placeholder
+  // pictures aren't downloaded only to be replaced a moment later.
+  const [loaded, setLoaded] = useState(false);
+
   const refresh = () =>
     getSiteContent<WhyUlaaContent>('why_ulaa')
       .then(data => { if (data) setContent(data); })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoaded(true));
 
   useEffect(() => { void refresh(); }, []);
   // Live: Admin edits show at once.
@@ -43,12 +48,16 @@ export default function WhyULAA() {
               whileHover={{ y: -4 }}
               className="relative aspect-[4/3] rounded-lg sm:rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 group"
             >
-              <img
-                src={localSiteImage(image)}
-                alt={title}
-                loading="lazy"
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-              />
+              {loaded && (
+                <img
+                  key={image}
+                  {...siteThumbImgProps(image)}
+                  alt={title}
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                />
+              )}
               <div
                 className="absolute inset-0"
                 style={{
