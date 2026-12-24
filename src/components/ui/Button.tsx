@@ -44,6 +44,7 @@ export default function Button({
 }: ButtonProps) {
   return (
     <motion.button
+      data-btn={size}
       whileHover={{ scale: disabled || loading ? 1 : 1.02 }}
       whileTap={{ scale: disabled || loading ? 1 : 0.98 }}
       className={`

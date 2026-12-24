@@ -124,6 +124,8 @@ function PersistentSnow() {
   const christmas = useChristmas();
   // Swaps the whole public site to the Christmas colours (see html.xmas in globals.css).
   useEffect(() => { document.documentElement.classList.toggle('xmas', christmas && !admin); }, [christmas, admin]);
+  // Scopes the shorter desktop buttons to admin and sales pages (see globals.css).
+  useEffect(() => { document.documentElement.classList.toggle('admin-ui', admin); }, [admin]);
   return admin ? null : <SnowFall />;
 }
 

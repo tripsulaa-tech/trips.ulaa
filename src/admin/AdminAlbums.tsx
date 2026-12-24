@@ -9,6 +9,8 @@ import {
   Trash as Trash2,
   Eye,
   EyeSlash as EyeOff,
+  CaretLeft,
+  CaretRight,
   MagnifyingGlass,
   X,
 } from '@phosphor-icons/react';
@@ -19,12 +21,13 @@ import Modal from '../components/ui/Modal';
 import ImageUploadField from '../components/ui/ImageUploadField';
 import MultiImageUploadField from '../components/ui/MultiImageUploadField';
 import DatePicker from '../components/ui/DatePicker';
+import Select from '../components/ui/Select';
 import { getAllCompletedTripsAdmin, createCompletedTrip, updateCompletedTrip, deleteCompletedTripCascade, getCompletedTripDeletionImpact, deleteImageByUrl, COVER_IMAGE_TARGET_SIZE_BYTES } from '../services/api';
 
 import { useConfirm } from '../components/ui/useConfirm';
 import DraftConflictNotice from './DraftConflictNotice';
 import {
-  useDraftKeeper, modalDraftBase, resolveModalDraft, settleDraft, discardDraft, type ModalDraftValue,
+  useDraftKeeper, modalDraftBase, resolveModalDraft, settleDraft, discardDraft, stableStringify, type ModalDraftValue,
 } from '../hooks/useSessionDraft';
 import type { CompletedTrip } from '../types/types-index';
 import { formatDate, slugify, formatBatchLabel, formatBatchShortLabel } from '../utils/utils-index';
@@ -135,7 +138,12 @@ export default function AdminAlbums() {
 
   const isStorageUrl = (url: string) => isManagedUrl(url);
 
+  // Changes whenever the pop-up is opened or closed, so a save that finishes late
+  // can't pull the admin back to an album they have already left.
+  const modalSessionRef = useRef(0);
+
   const openCreate = () => {
+    modalSessionRef.current += 1;
     setEditing(null);
     setErrors({});
     setForm(EMPTY_ALBUM_FORM);
@@ -145,6 +153,7 @@ export default function AdminAlbums() {
   };
 
   const openEdit = (album: CompletedTrip) => {
+    modalSessionRef.current += 1;
     setEditing(album);
     setErrors({});
     const editForm = albumToForm(album);
@@ -155,6 +164,7 @@ export default function AdminAlbums() {
   };
 
   const openFromDraft = (recordId: string | null, draftForm: AlbumForm, draftBaseline: AlbumForm) => {
+    modalSessionRef.current += 1;
     setEditing(recordId ? albums.find(a => a.id === recordId) ?? null : null);
     setErrors({});
     setForm(draftForm);
@@ -229,13 +239,22 @@ export default function AdminAlbums() {
       // on create; on edit, the existing slug column is left untouched.
       const slugSource = batch ? `${form.title} ${batch}` : form.title;
       const data = { ...form, batch, ...(editing ? {} : { slug: slugify(slugSource) }) };
-      if (editing) await updateCompletedTrip(editing.id, data);
-      else await createCompletedTrip(data);
+      const session = modalSessionRef.current;
+      const saved = editing ? await updateCompletedTrip(editing.id, data) : await createCompletedTrip(data);
       // All uploads committed to DB — nothing to clean up on close. Photos that were uploaded
       // and then replaced before saving are deleted now.
-      initialModalUrlsRef.current = new Set();
-      setModalOpen(false);
       settleDraft(ALBUM_DRAFT_KEY, collectAlbumFormUrls(form));
+      setAlbums(list => editing ? list.map(a => a.id === saved.id ? saved : a) : [saved, ...list]);
+      // Stay on this album: what was just saved is now the starting point.
+      if (modalSessionRef.current === session) {
+        const savedForm = albumToForm(saved);
+        initialModalUrlsRef.current = collectAlbumFormUrls(savedForm);
+        setEditing(saved);
+        setBaseline(savedForm);
+        // Keep anything typed while the save was still running.
+        setForm(current => current === form ? savedForm : current);
+      }
+      toast.success(editing ? 'Changes saved.' : 'Album created.');
       load();
     } catch { toast.error("Couldn't save the album. Check your connection.", { action: { label: 'Try again', onClick: () => { void handleSave(); } } }); }
     finally { setSaving(false); }
@@ -262,7 +281,8 @@ export default function AdminAlbums() {
     load();
   };
 
-  const closeModal = () => {
+  // Deletes photos uploaded in the pop-up that were never saved.
+  const dropUnsavedUploads = () => {
     const currentUrls = collectAlbumFormUrls(form);
     const initial = initialModalUrlsRef.current;
     for (const url of currentUrls) {
@@ -271,8 +291,13 @@ export default function AdminAlbums() {
       }
     }
     initialModalUrlsRef.current = new Set();
-    setModalOpen(false);
     discardDraft(ALBUM_DRAFT_KEY);
+  };
+
+  const closeModal = () => {
+    modalSessionRef.current += 1;
+    setModalOpen(false);
+    dropUnsavedUploads();
   };
 
   // Live, as the admin types — recomputed on every render so a
@@ -291,6 +316,33 @@ export default function AdminAlbums() {
   );
   const publishedCount = albums.filter(a => a.is_published).length;
   const clearFilters = () => { setQuery(''); setStatusFilter('all'); };
+
+  // Previous / next inside the edit pop-up, in the order of the list behind it.
+  const position = editing ? visibleAlbums.findIndex(a => a.id === editing.id) : -1;
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  const changed = !!baseline && stableStringify(form) !== stableStringify(baseline);
+
+  // The dropdown follows the list's filters, but always includes the album that is open.
+  const pickerAlbums = editing && position < 0 ? [editing, ...visibleAlbums] : visibleAlbums;
+
+  const switchAlbum = async (album: CompletedTrip) => {
+    if (changed && !(await confirm({ title: 'Discard unsaved changes?', message: `Your changes to "${form.title || 'this album'}" haven't been saved.`, confirmLabel: 'Discard changes' }))) return;
+    dropUnsavedUploads();
+    openEdit(album);
+    bodyRef.current?.scrollTo({ top: 0 });
+  };
+
+  // An upload can finish after the admin has moved to another album: that photo must not land there.
+  const openAlbumRef = useRef<string | null>(null);
+  useEffect(() => { openAlbumRef.current = editing?.id ?? null; }, [editing]);
+  const uploadOwner = editing?.id ?? null;
+  const stillOpen = (urls: string[]) => {
+    if (openAlbumRef.current === uploadOwner) return true;
+    const known = new Set(albums.flatMap(a => [a.cover_image, ...(a.gallery_images || [])]));
+    urls.filter(u => u && !known.has(u) && isStorageUrl(u)).forEach(u => { deleteImageByUrl(STORAGE_BUCKET, u).catch(() => {}); });
+    return false;
+  };
 
   return (
     <AdminLayout title="Completed Trips" scrollRestorationReady={!loading}>
@@ -431,8 +483,8 @@ export default function AdminAlbums() {
                       <th className="px-4 py-4 text-left">Album</th>
                       <th className="px-4 py-4 text-left hidden md:table-cell">Destination</th>
                       <th className="px-4 py-4 text-left hidden md:table-cell">Date</th>
-                      <th className="px-4 py-4 text-left hidden lg:table-cell">Participants</th>
-                      <th className="px-4 py-4 text-left hidden lg:table-cell">Photos</th>
+                      <th className="px-3 py-4 text-left hidden xl:table-cell">Participants</th>
+                      <th className="px-3 py-4 text-left hidden xl:table-cell">Photos</th>
                       <th className="px-2 py-4 text-center whitespace-nowrap">Status</th>
                       <th className="px-3 py-4 text-right whitespace-nowrap">Actions</th>
                     </tr>
@@ -444,7 +496,7 @@ export default function AdminAlbums() {
                           <div className="flex items-center gap-1.5 min-w-0">
                             <button
                               onClick={() => setViewing(album)}
-                              className="truncate text-left hover:text-primary hover:underline underline-offset-2"
+                              className="text-left break-words line-clamp-2 hover:text-primary hover:underline underline-offset-2"
                               aria-label={`View details for ${album.title}`}
                             >
                               {album.title}
@@ -457,10 +509,12 @@ export default function AdminAlbums() {
                             )}
                           </div>
                         </td>
-                        <td className="px-4 py-4 text-dark-muted hidden md:table-cell truncate">{album.destination}</td>
-                        <td className="px-4 py-4 text-dark-muted hidden md:table-cell whitespace-nowrap">{formatDate(album.trip_date, { month: 'long', year: 'numeric' })}</td>
-                        <td className="px-4 py-4 text-dark-muted hidden lg:table-cell">{album.participants}</td>
-                        <td className="px-4 py-4 text-dark-muted hidden lg:table-cell">{album.gallery_images?.length || 0}</td>
+                        <td className="px-4 py-4 text-dark-muted hidden md:table-cell">
+                          <div className="max-w-[10rem] xl:max-w-[14rem] truncate" title={album.destination}>{album.destination}</div>
+                        </td>
+                        <td className="px-4 py-4 text-dark-muted hidden md:table-cell whitespace-nowrap">{formatDate(album.trip_date, { month: 'short', year: 'numeric' })}</td>
+                        <td className="px-3 py-4 text-dark-muted hidden xl:table-cell">{album.participants}</td>
+                        <td className="px-3 py-4 text-dark-muted hidden xl:table-cell">{album.gallery_images?.length || 0}</td>
                         <td className="px-2 py-4 text-center">
                           <span className={`text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${album.is_published ? 'bg-success-bg text-success-fg' : 'bg-background-warm text-dark-muted'}`}>
                             {album.is_published ? 'Published' : 'Draft'}
@@ -490,8 +544,66 @@ export default function AdminAlbums() {
         )}
       </div>
 
-      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Edit Album' : 'Add Album'} size="lg">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <Modal
+        isOpen={modalOpen}
+        onClose={closeModal}
+        title={editing ? 'Edit Album' : 'Add Album'}
+        size="2xl"
+        compactHeader
+        bodyRef={bodyRef}
+        footer={(
+        <div className="flex gap-3 sm:justify-end">
+          <Button variant="outline" size="md" className="flex-1 sm:flex-none max-sm:!px-4 max-sm:!py-2.5 max-sm:!text-sm max-sm:!min-h-[44px]" onClick={closeModal}>{editing && !changed ? 'Close' : 'Cancel'}</Button>
+          <Button
+            variant="primary"
+            size="md"
+            className="flex-1 sm:flex-none max-sm:!px-4 max-sm:!py-2.5 max-sm:!text-sm max-sm:!min-h-[44px]"
+            onClick={handleSave}
+            loading={saving}
+            disabled={!!duplicateAlbum}
+            title={duplicateAlbum ? 'Fix the highlighted fields before saving' : undefined}
+          >
+            {editing ? 'Save Changes' : 'Create Album'}
+          </Button>
+        </div>
+        )}
+        headerContent={editing && pickerAlbums.length > 1 ? (
+          <div className="flex items-center justify-end gap-1 w-full min-w-0">
+            <div className="flex-1 min-w-0 max-w-xs">
+              <Select
+                value={editing.id}
+                onChange={id => {
+                  const next = pickerAlbums.find(a => a.id === id);
+                  if (next && next.id !== editing.id) void switchAlbum(next);
+                }}
+                options={pickerAlbums.map(a => ({ value: a.id, label: a.batch ? `${a.title} (${formatBatchLabel(a.batch)})` : a.title }))}
+                disabled={saving}
+                title="Select trip"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => void switchAlbum(visibleAlbums[position - 1])}
+              disabled={saving || position <= 0}
+              aria-label="Previous album"
+              className="p-2.5 rounded-full text-dark-muted hover:bg-background hover:text-dark transition-colors disabled:opacity-30 disabled:pointer-events-none"
+            >
+              <CaretLeft size={18} aria-hidden="true" />
+            </button>
+            <span className="text-xs text-dark-muted tabular-nums whitespace-nowrap" aria-live="polite">{position >= 0 ? `${position + 1} of ${visibleAlbums.length}` : ''}</span>
+            <button
+              type="button"
+              onClick={() => void switchAlbum(visibleAlbums[position + 1])}
+              disabled={saving || position < 0 || position === visibleAlbums.length - 1}
+              aria-label="Next album"
+              className="p-2.5 rounded-full text-dark-muted hover:bg-background hover:text-dark transition-colors disabled:opacity-30 disabled:pointer-events-none"
+            >
+              <CaretRight size={18} aria-hidden="true" />
+            </button>
+          </div>
+        ) : undefined}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <div className="md:col-span-2">
             <label htmlFor="album-title" className="block text-sm font-medium text-dark mb-1">Album Title *</label>
             <input
@@ -502,6 +614,16 @@ export default function AdminAlbums() {
               placeholder="e.g. Magical Meghalaya"
             />
             {errors.title && <p role="alert" className="text-xs text-danger-fg mt-1">{errors.title}</p>}
+          </div>
+          <div>
+            <label htmlFor="album-trip-date" className="block text-sm font-medium text-dark mb-1">Trip Date *</label>
+            <DatePicker
+              id="album-trip-date"
+              value={form.trip_date}
+              onChange={trip_date => { setForm(f => ({ ...f, trip_date })); setErrors(err => ({ ...err, trip_date: undefined })); }}
+              className={errors.trip_date ? '!border-red-400' : ''}
+            />
+            {errors.trip_date && <p role="alert" className="text-xs text-danger-fg mt-1">{errors.trip_date}</p>}
           </div>
           <div>
             <label htmlFor="album-destination" className="block text-sm font-medium text-dark mb-1">Destination *</label>
@@ -546,36 +668,29 @@ export default function AdminAlbums() {
               )}
             </p>
           </div>
-          <div>
-            <label htmlFor="album-batch" className="block text-sm font-medium text-dark mb-1">Batch (optional)</label>
-            <input id="album-batch" value={form.batch} onChange={e => setForm(f => ({ ...f, batch: e.target.value }))} className={`${inputClass} ${duplicateAlbum ? '!border-red-400' : ''}`} placeholder="e.g. 1 (shows as 'Batch 1')" />
-            <p className="text-xs text-dark-muted mt-1">Use when the same trip ran in more than one batch.</p>
-            {duplicateAlbum && (
-              <p role="alert" className="text-xs text-danger-fg mt-1">
-                An album with this title already exists{form.batch.trim() ? ' for this batch' : ''}. Use a different batch, or change the title.
-              </p>
-            )}
-          </div>
-          <div>
-            <label htmlFor="album-trip-date" className="block text-sm font-medium text-dark mb-1">Trip Date *</label>
-            <DatePicker
-              id="album-trip-date"
-              value={form.trip_date}
-              onChange={trip_date => { setForm(f => ({ ...f, trip_date })); setErrors(err => ({ ...err, trip_date: undefined })); }}
-              className={errors.trip_date ? '!border-red-400' : ''}
-            />
-            {errors.trip_date && <p role="alert" className="text-xs text-danger-fg mt-1">{errors.trip_date}</p>}
-          </div>
-          <div>
-            <label htmlFor="album-participants" className="block text-sm font-medium text-dark mb-1">Participants</label>
-            <input id="album-participants" type="number" value={form.participants} onChange={e => setForm(f => ({ ...f, participants: +e.target.value }))} className={inputClass} aria-describedby="album-participants-hint" />
-            <p id="album-participants-hint" className="text-xs text-dark-muted mt-1">Number of travelers on this trip.</p>
+          <div className="md:col-span-2 lg:col-span-1 grid grid-cols-2 gap-4 content-start">
+            <div>
+              <label htmlFor="album-batch" className="block text-sm font-medium text-dark mb-1">Batch (optional)</label>
+              <input id="album-batch" value={form.batch} onChange={e => setForm(f => ({ ...f, batch: e.target.value }))} className={`${inputClass} ${duplicateAlbum ? '!border-red-400' : ''}`} placeholder="e.g. 1 (shows as 'Batch 1')" />
+              <p className="text-xs text-dark-muted mt-1">Use when the same trip ran in more than one batch.</p>
+              {duplicateAlbum && (
+                <p role="alert" className="text-xs text-danger-fg mt-1">
+                  An album with this title already exists{form.batch.trim() ? ' for this batch' : ''}. Use a different batch, or change the title.
+                </p>
+              )}
+            </div>
+            <div>
+              <label htmlFor="album-participants" className="block text-sm font-medium text-dark mb-1">Participants</label>
+              <input id="album-participants" type="number" value={form.participants} onChange={e => setForm(f => ({ ...f, participants: +e.target.value }))} className={inputClass} aria-describedby="album-participants-hint" />
+              <p id="album-participants-hint" className="text-xs text-dark-muted mt-1">Number of travelers on this trip.</p>
+            </div>
           </div>
           <div>
             <ImageUploadField
+              key={uploadOwner ?? 'new'}
               label="Cover Image"
               value={form.cover_image}
-              onChange={url => setForm(f => ({ ...f, cover_image: url }))}
+              onChange={url => { if (stillOpen([url])) setForm(f => ({ ...f, cover_image: url })); }}
               bucket={STORAGE_BUCKET}
               pathPrefix="album-covers"
               fileNamePrefix={editing ? editing.slug : (slugify(form.title) || undefined)}
@@ -585,9 +700,10 @@ export default function AdminAlbums() {
           </div>
           <div className="md:col-span-2">
             <MultiImageUploadField
+              key={uploadOwner ?? 'new'}
               label="Album Photos"
               value={form.gallery_images}
-              onChange={urls => setForm(f => ({ ...f, gallery_images: urls }))}
+              onChange={urls => { if (stillOpen(urls)) setForm(f => ({ ...f, gallery_images: urls })); }}
               bucket={STORAGE_BUCKET}
               // Folder name is the album's slug (e.g. "attapadi") rather than
               // its UUID, so storage stays human-readable. For an existing
@@ -599,7 +715,7 @@ export default function AdminAlbums() {
               hint="Any orientation, min 800px on the shortest side. Shown uncropped in a grid."
             />
           </div>
-          <div className="md:col-span-2">
+          <div className="md:col-span-2 lg:col-span-3">
             <label htmlFor="album-description" className="block text-sm font-medium text-dark mb-1">Description *</label>
             <textarea
               id="album-description"
@@ -610,25 +726,11 @@ export default function AdminAlbums() {
             />
             {errors.description && <p role="alert" className="text-xs text-danger-fg mt-1">{errors.description}</p>}
           </div>
-          <div className="md:col-span-2 flex items-center gap-3">
+          <div className="md:col-span-2 lg:col-span-3 flex items-center gap-3">
             <input type="checkbox" id="pub" checked={form.is_published} onChange={e => setForm(f => ({ ...f, is_published: e.target.checked }))} className="w-4 h-4 accent-primary" />
             <label htmlFor="pub" className="text-sm font-medium text-dark">Publish immediately</label>
             <span className="text-xs text-dark-muted">Leave unchecked to save as a draft.</span>
           </div>
-        </div>
-        <div className="flex gap-3 mt-6">
-          <Button variant="outline" size="md" className="flex-1 max-sm:!px-4 max-sm:!py-2.5 max-sm:!text-sm max-sm:!min-h-[44px]" onClick={closeModal}>Cancel</Button>
-          <Button
-            variant="primary"
-            size="md"
-            className="flex-1 max-sm:!px-4 max-sm:!py-2.5 max-sm:!text-sm max-sm:!min-h-[44px]"
-            onClick={handleSave}
-            loading={saving}
-            disabled={!!duplicateAlbum}
-            title={duplicateAlbum ? 'Fix the highlighted fields before saving' : undefined}
-          >
-            {editing ? 'Save Changes' : 'Create Album'}
-          </Button>
         </div>
       </Modal>
 

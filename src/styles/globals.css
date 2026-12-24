@@ -756,3 +756,15 @@ html.xmas :is(.bg-dark, .bg-footer, .from-dark)
   --color-primary-light: #f0d695;
   --color-primary-dark: #cfa54a;
 }
+
+/* Admin and sales pages, desktop: every Button shares one slightly shorter size,
+   so paired actions such as Close / Save Changes match on every screen.
+   Phones keep the 44px touch target. */
+@media (min-width: 640px) {
+  html.admin-ui button[data-btn] {
+    min-height: 40px;
+    padding: 0.375rem 1.25rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+}
