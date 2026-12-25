@@ -152,3 +152,7 @@ UI/code changes in this project are applied via small Python patch scripts run d
 - A timestamped backup of the file before editing
 - An `assert` that aborts with no changes if the target string isn't found (prevents silent no-ops or partial matches)
 - Direct edits with no intermediate file transfer — scripts are written to a temp `.py` file, run, then deleted
+
+- [Design System](DESIGN_SYSTEM.md)
+- [SEO](SEO.md)
+- [Changelog 2026-12-25](CHANGELOG-2026-12-25.md)
