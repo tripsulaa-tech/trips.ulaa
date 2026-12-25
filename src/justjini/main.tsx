@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Analytics } from '@vercel/analytics/react'
 import '../styles/globals.css'
 import './justjini.css'
+import '../utils/recoverStaleBuild'
 import JustJiniApp from './JustJiniApp'
 
 createRoot(document.getElementById('root')!).render(
