@@ -180,7 +180,7 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
     return (
       <section className="space-y-3 sm:space-y-4" aria-label="Sales desk">
         {viewTabs}
-        <TeamTemplatesPanel templates={saved.templates} reload={saved.reload} />
+        <TeamTemplatesPanel trips={trips} templates={saved.templates} reload={saved.reload} />
       </section>
     );
   }
