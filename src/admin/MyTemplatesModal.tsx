@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Button from '../components/ui/Button';
+import Select from '../components/ui/Select';
+import { Chip } from './enquiries/AdminEnquiryFilterPanel';
 import { supabase } from '../services/supabase';
 import { TEMPLATE_FIELDS, fillTemplate, whatsAppTemplates } from '../utils/whatsappTemplates';
 import type { UpcomingTrip } from '../types/types-index';
@@ -38,6 +40,20 @@ export default function TeamTemplatesPanel({ templates, reload, trips }: {
   const trip = trips.find(t => t.id === tripId) ?? trips[0];
   const fill = (text: string) => fillTemplate(text, trip, SAMPLE_NAME, trip?.title ?? 'your trip');
   const toggle = (id: string) => setOpenId(current => (current === id ? null : id));
+  const [caret, setCaret] = useState(0);
+  const boxRef = useRef<HTMLTextAreaElement>(null);
+  // The word being typed before the cursor: "{pr" or "pri" both suggest {price}.
+  const typed = /(\{[a-z_]*|\b[a-z_]{3,})$/i.exec(body.slice(0, caret))?.[0] ?? '';
+  const word = typed.replace('{', '').toLowerCase();
+  const suggestions = typed ? TEMPLATE_FIELDS.filter(f => f.startsWith(word)) : [];
+  const insert = (name: string, replace = '') => {
+    const at = Math.min(caret, body.length);
+    const before = body.slice(0, at - replace.length);
+    setBody(`${before}{${name}}${body.slice(at)}`);
+    const next = before.length + name.length + 2;
+    setCaret(next);
+    requestAnimationFrame(() => { boxRef.current?.focus(); boxRef.current?.setSelectionRange(next, next); });
+  };
   const clear = () => { setEditId(null); setTitle(''); setBody(''); setError(''); };
 
   const run = async (action: PromiseLike<{ error: unknown }>, done: () => void) => {
@@ -53,19 +69,17 @@ export default function TeamTemplatesPanel({ templates, reload, trips }: {
     if (!row.title || !row.body) { setError('Add a name and a message.'); return; }
     void run(editId ? supabase.from(TABLE).update(row).eq('id', editId) : supabase.from(TABLE).insert(row), clear);
   };
-  const field = 'w-full rounded-md border border-background-warm bg-white px-3 py-2 text-sm text-dark';
+  const field = 'w-full rounded-md border border-background-warm bg-background-warm/50 px-3 py-2 text-base sm:text-sm text-dark focus:outline-none focus:border-primary';
 
   return (
     <div className="bg-white rounded-lg shadow-card border border-background-warm p-4 sm:p-6 max-w-2xl">
       <h2 className="font-display text-lg font-bold text-dark mb-3">Team WhatsApp templates</h2>
       {templates.length === 0 && <p className="text-sm text-dark-muted">No saved templates yet. Add the first one below.</p>}
       {trips.length > 0 && (
-        <label className="mb-3 block text-xs text-dark-muted">
-          Preview with trip (sample name: {SAMPLE_NAME})
-          <select className="mt-1 w-full rounded-md border border-background-warm bg-white px-3 py-2 text-sm text-dark" value={trip?.id ?? ''} onChange={e => setTripId(e.target.value)}>
-            {trips.map(t => <option key={t.id} value={t.id}>{t.title}</option>)}
-          </select>
-        </label>
+        <div className="mb-3">
+          <p className="mb-1 text-xs text-dark-muted">Preview with trip (sample name: {SAMPLE_NAME})</p>
+          <Select<string> size="sm" title="Trip" value={trip?.id ?? ''} onChange={setTripId} options={trips.map(t => ({ value: t.id, label: t.title }))} />
+        </div>
       )}
       <ul className="space-y-2">
         {templates.map(t => (
@@ -88,7 +102,7 @@ export default function TeamTemplatesPanel({ templates, reload, trips }: {
           <h3 className="mt-4 mb-2 text-sm font-bold text-dark">Built-in messages</h3>
           <div className="flex flex-wrap gap-1.5">
             {whatsAppTemplates(trip, SAMPLE_NAME).map(b => (
-              <Button key={b.label} variant="outline" size="sm" aria-expanded={openId === b.label} onClick={() => toggle(b.label)}>{b.label}</Button>
+              <Chip key={b.label} selected={openId === b.label} onClick={() => toggle(b.label)}>{b.label}</Chip>
             ))}
           </div>
           {whatsAppTemplates(trip, SAMPLE_NAME).filter(b => b.label === openId).map(b => (
@@ -98,7 +112,14 @@ export default function TeamTemplatesPanel({ templates, reload, trips }: {
       )}
       <div className="mt-4 space-y-2">
         <input className={field} value={title} maxLength={40} onChange={e => setTitle(e.target.value)} placeholder="Template name, e.g. Follow up" aria-label="Template name" />
-        <textarea className={field} value={body} maxLength={2000} rows={7} onChange={e => setBody(e.target.value)} placeholder="Hi {name} ma'am, ..." aria-label="Message" />
+        <textarea ref={boxRef} className={field} value={body} maxLength={2000} rows={7} placeholder="Hi {name} ma'am, ..." aria-label="Message"
+          onChange={e => { setBody(e.target.value); setCaret(e.target.selectionStart); }} onSelect={e => setCaret(e.currentTarget.selectionStart)} />
+        {suggestions.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5" aria-label="Suggestions">
+            <span className="text-xs text-dark-muted">Insert:</span>
+            {suggestions.map(f => <Chip key={f} selected onClick={() => insert(f, typed)}>{`{${f}}`}</Chip>)}
+          </div>
+        )}
         {body.trim() && (
           <>
             <p className="text-xs font-semibold text-dark-muted">Preview</p>
@@ -108,7 +129,7 @@ export default function TeamTemplatesPanel({ templates, reload, trips }: {
         <p className="text-xs text-dark-muted">Tap to add details that fill in by themselves. Everyone in the team sees these. Please don’t mention how many seats are booked.</p>
         <div className="flex flex-wrap gap-1.5">
           {TEMPLATE_FIELDS.map(f => (
-            <button key={f} type="button" className="rounded-md border border-background-warm px-2 py-1 text-xs text-primary" onClick={() => setBody(b => `${b}{${f}}`)}>{`{${f}}`}</button>
+            <Chip key={f} selected={false} onClick={() => insert(f)}>{`{${f}}`}</Chip>
           ))}
         </div>
         {error && <p role="alert" className="text-sm text-danger-fg">{error}</p>}
