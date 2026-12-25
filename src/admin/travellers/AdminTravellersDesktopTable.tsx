@@ -210,7 +210,7 @@ export default function AdminTravellersDesktopTable({
                                   {tripBadge.label}
                                 </span>
                                 {trip.seatCount > 1 && (
-                                  <span className="text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-slate-200 text-dark-muted">
+                                  <span className="text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-background text-dark-muted">
                                     Group of {trip.seatCount}
                                   </span>
                                 )}

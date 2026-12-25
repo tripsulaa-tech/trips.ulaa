@@ -238,7 +238,7 @@ export default function AdminEnquiriesDesktopTable({
                         {!e.trip_id && !activeGroup && (
                           <span
                             title={isGeneralContactMessage(e) ? 'A "Contact Us" message from the website - not linked to any trip' : 'Logged without picking a trip'}
-                            className="inline-flex items-center gap-1 text-xs font-button font-semibold px-1.5 py-0.5 rounded-md bg-slate-100 text-dark-muted shrink-0"
+                            className="inline-flex items-center gap-1 text-xs font-button font-semibold px-1.5 py-0.5 rounded-md bg-background-warm text-dark-muted shrink-0"
                           >
                             <MessageCircle size={9} className="shrink-0" aria-hidden="true" /> General
                           </span>
@@ -249,7 +249,7 @@ export default function AdminEnquiriesDesktopTable({
                         {e.group_size && e.group_size > 1 && (
                           <span
                             title={`${groupLabel(e)} - part of a group booking of ${e.group_size}`}
-                            className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-0.5 rounded-md shrink-0 whitespace-nowrap ${clr ? clr.badge : 'bg-slate-100 text-dark-muted'}`}
+                            className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-0.5 rounded-md shrink-0 whitespace-nowrap ${clr ? clr.badge : 'bg-background-warm text-dark-muted'}`}
                           >
                             <Users size={12} className="shrink-0" aria-hidden="true" /> {groupLabel(e)} · {e.group_seq}/{e.group_size}
                           </span>
@@ -290,7 +290,7 @@ export default function AdminEnquiriesDesktopTable({
                     )}
                     <p
                       title={e.package_type === 'early_bird' ? 'Early Bird pricing applied' : 'Regular (normal) pricing applied'}
-                      className={`flex items-center gap-1 text-xs font-semibold ${e.package_type === 'early_bird' ? 'text-purple-700' : 'text-dark-muted'}`}
+                      className={`flex items-center gap-1 text-xs font-semibold ${e.package_type === 'early_bird' ? 'text-gold-700' : 'text-dark-muted'}`}
                     >
                       {e.package_type === 'early_bird' && <Bird size={12} className="shrink-0" aria-hidden="true" />}
                       {PACKAGE_CONFIG[e.package_type || 'normal'].label}

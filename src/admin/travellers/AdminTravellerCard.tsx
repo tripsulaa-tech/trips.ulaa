@@ -157,7 +157,7 @@ export default function AdminTravellerCard({
                 <div className="min-w-0 flex items-center gap-2 flex-wrap">
                   <span className="font-button font-semibold text-xs text-dark truncate">{trip.tripTitle}</span>
                   {trip.seatCount > 1 && (
-                    <span className="text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-slate-200 text-dark-muted">
+                    <span className="text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-background text-dark-muted">
                       Group of {trip.seatCount}
                     </span>
                   )}

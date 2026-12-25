@@ -145,7 +145,7 @@ export default function AdminTripCheckInModal({ trip, onClose }: AdminTripCheckI
                 <span className="text-xs font-button font-semibold px-2 py-1 rounded-md bg-success-bg text-success-fg">
                   {booked.length} Booked
                 </span>
-                <span className="text-xs font-button font-semibold px-2 py-1 rounded-md bg-indigo-100 text-indigo-700">
+                <span className="text-xs font-button font-semibold px-2 py-1 rounded-md bg-gold-50 text-gold-700">
                   {checkedInCount} Checked In
                 </span>
               </div>
@@ -229,7 +229,7 @@ export default function AdminTripCheckInModal({ trip, onClose }: AdminTripCheckI
                     <div className="shrink-0 flex flex-col items-end gap-1.5">
                       {e.checked_in_at ? (
                         <>
-                          <span className="inline-flex items-center gap-1 text-2xs font-button font-semibold px-2 py-1 rounded-md bg-indigo-100 text-indigo-700 whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1 text-2xs font-button font-semibold px-2 py-1 rounded-md bg-gold-50 text-gold-700 whitespace-nowrap">
                             <LogIn size={11} aria-hidden="true" /> Checked In
                           </span>
                           <button

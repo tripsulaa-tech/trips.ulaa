@@ -119,14 +119,14 @@ export default function DetailsModal({
               {detailsTarget.group_size && detailsTarget.group_size > 1 ? (
                 <span
                   title={`${groupLabel(detailsTarget)} - part of a group booking of ${detailsTarget.group_size}`}
-                  className="inline-flex items-center gap-0.5 text-2xs font-button font-semibold px-2 py-0.5 rounded-md whitespace-nowrap bg-slate-100 text-dark-muted"
+                  className="inline-flex items-center gap-0.5 text-2xs font-button font-semibold px-2 py-0.5 rounded-md whitespace-nowrap bg-background-warm text-dark-muted"
                 >
                   <Users size={10} aria-hidden="true" /> {groupLabel(detailsTarget)} · {detailsTarget.group_seq}/{detailsTarget.group_size}
                 </span>
               ) : (
                 <span
                   title="Booked individually, not part of a group"
-                  className="inline-flex items-center gap-0.5 text-2xs font-button font-semibold px-2 py-0.5 rounded-md whitespace-nowrap bg-slate-100 text-dark-muted"
+                  className="inline-flex items-center gap-0.5 text-2xs font-button font-semibold px-2 py-0.5 rounded-md whitespace-nowrap bg-background-warm text-dark-muted"
                 >
                   <User size={10} aria-hidden="true" /> Solo
                 </span>
@@ -376,8 +376,8 @@ export default function DetailsModal({
                   )}
                   <p className={`truncate ${
                     detailsTarget.package_name
-                      ? `text-xs ${detailsTarget.package_type === 'early_bird' ? 'text-purple-700 font-semibold' : 'text-dark-muted'}`
-                      : `text-sm font-semibold ${detailsTarget.package_type === 'early_bird' ? 'text-purple-700' : 'text-dark'}`
+                      ? `text-xs ${detailsTarget.package_type === 'early_bird' ? 'text-gold-700 font-semibold' : 'text-dark-muted'}`
+                      : `text-sm font-semibold ${detailsTarget.package_type === 'early_bird' ? 'text-gold-700' : 'text-dark'}`
                   }`}>
                     {PACKAGE_CONFIG[detailsTarget.package_type || 'normal'].label}
                   </p>

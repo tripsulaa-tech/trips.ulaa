@@ -129,7 +129,7 @@ export default function AdminWaitlistDesktopTable({
                     ) : (
                       <span
                         title="Booked individually, not part of a group"
-                        className="inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-md bg-slate-100 text-dark-muted whitespace-nowrap"
+                        className="inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-md bg-background-warm text-dark-muted whitespace-nowrap"
                       >
                         <UserPlus size={12} className="shrink-0" aria-hidden="true" /> Solo
                       </span>

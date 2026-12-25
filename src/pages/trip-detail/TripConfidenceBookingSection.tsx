@@ -136,7 +136,7 @@ export default function TripConfidenceBookingSection({
                       Save {formatPrice(saveAmount as number)}
                     </span>
                     {showPlusOffer && (
-                      <span className="inline-flex items-center gap-1.5 bg-pink-50 border border-pink-200 text-pink-600 text-xs font-button font-bold px-2.5 py-1 rounded-md">
+                      <span className="inline-flex items-center gap-1.5 bg-danger-bg border border-danger-border text-danger-fg text-xs font-button font-bold px-2.5 py-1 rounded-md">
                         <Gift size={12} weight="fill" className="shrink-0" />
                         PLUS {formatPrice(plusOfferAmount as number)} OFFER
                       </span>

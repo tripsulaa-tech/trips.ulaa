@@ -88,10 +88,10 @@ export function emailSignature(email: string | null | undefined): string | null 
 // other".
 export const GROUP_COLOR_PALETTE = [
   { row: 'bg-info-bg/60 hover:bg-info-bg', accent: 'border-blue-400', badge: 'bg-info-bg text-info-fg' },
-  { row: 'bg-purple-50/60 hover:bg-purple-50', accent: 'border-purple-400', badge: 'bg-purple-100 text-purple-700' },
+  { row: 'bg-gold-50/60 hover:bg-gold-50', accent: 'border-purple-400', badge: 'bg-gold-50 text-gold-700' },
   { row: 'bg-teal-50/60 hover:bg-teal-50', accent: 'border-teal-400', badge: 'bg-teal-100 text-teal-700' },
   { row: 'bg-warning-bg/60 hover:bg-warning-bg', accent: 'border-amber-400', badge: 'bg-warning-bg text-warning-fg' },
-  { row: 'bg-pink-50/60 hover:bg-pink-50', accent: 'border-pink-400', badge: 'bg-pink-100 text-pink-700' },
+  { row: 'bg-danger-bg/60 hover:bg-danger-bg', accent: 'border-pink-400', badge: 'bg-pink-100 text-danger-fg' },
   { row: 'bg-lime-50/60 hover:bg-lime-50', accent: 'border-lime-400', badge: 'bg-lime-100 text-lime-700' },
   { row: 'bg-cyan-50/60 hover:bg-cyan-50', accent: 'border-cyan-400', badge: 'bg-cyan-100 text-cyan-700' },
   { row: 'bg-danger-bg/60 hover:bg-danger-bg', accent: 'border-rose-400', badge: 'bg-danger-bg text-danger-fg' },
@@ -187,12 +187,12 @@ export function paymentStatus(e: Enquiry): { label: string; color: string } {
   if (isForfeited(e)) return { label: 'Forfeited', color: 'bg-warning-bg text-warning-fg' };
   // Cancelled with only the non-refundable advance paid: nothing to give back, nothing more owed.
   if (e.cancelled_at && e.amount_paid > 0 && refundDue(e) <= 0 && !(e.refund_amount > 0)) {
-    return { label: 'Advance kept', color: 'bg-slate-100 text-dark-muted' };
+    return { label: 'Advance kept', color: 'bg-background-warm text-dark-muted' };
   }
   const key = paymentFilterKey(e);
   if (key === 'not_set') {
     if (e.journey_stage === 'contacted') return { label: 'Needs Pricing', color: 'bg-danger-bg text-danger-fg' };
-    return { label: 'Not set', color: 'bg-slate-100 text-dark-muted' };
+    return { label: 'Not set', color: 'bg-background-warm text-dark-muted' };
   }
   if (key === 'unpaid') return { label: 'Unpaid', color: 'bg-danger-bg text-danger-fg' };
   if (key === 'paid') return { label: 'Paid in full', color: 'bg-success-bg text-success-fg' };
@@ -250,8 +250,8 @@ export function bookingStateBadge(e: Enquiry): { label: string; color: string } 
 // giving that pair a single named badge to render together.
 export function attendanceBadge(e: Enquiry): { label: string; color: string } {
   if (e.is_no_show) return { label: 'No Show', color: 'bg-warning-bg text-warning-fg' };
-  if (e.checked_in_at) return { label: 'Checked In', color: 'bg-indigo-100 text-indigo-700' };
-  return { label: 'Not Started', color: 'bg-slate-100 text-dark-muted' };
+  if (e.checked_in_at) return { label: 'Checked In', color: 'bg-gold-50 text-gold-700' };
+  return { label: 'Not Started', color: 'bg-background-warm text-dark-muted' };
 }
 
 // Seat-status badge shown in the table/card — same underlying
@@ -306,7 +306,7 @@ export function refundStatus(e: Enquiry, short = false): { label: string; color:
   // it, fall back to "paid minus the advance" when the advance is known.
   const due = refundDue(e);
   if (due <= 0 && refunded <= 0) {
-    return { label: short ? 'No refund due' : `No refund due - ${formatPrice(e.amount_paid)} advance kept`, color: 'bg-slate-100 text-dark-muted' };
+    return { label: short ? 'No refund due' : `No refund due - ${formatPrice(e.amount_paid)} advance kept`, color: 'bg-background-warm text-dark-muted' };
   }
   if (refunded >= due) return { label: 'Refunded', color: 'bg-success-bg text-success-fg' };
   if (refunded > 0) return { label: `Refund pending - ${formatPrice(due - refunded)} left`, color: 'bg-warning-bg text-warning-fg' };

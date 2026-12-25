@@ -183,7 +183,7 @@ export default function AdminEnquiriesMobileCards({
                     {e.package_type === 'early_bird' && (
                       <span
                         title="Early Bird"
-                        className="inline-flex items-center gap-0.5 text-2xs font-button font-semibold px-1.5 py-0.5 rounded-md bg-purple-100 text-purple-700 shrink-0"
+                        className="inline-flex items-center gap-0.5 text-2xs font-button font-semibold px-1.5 py-0.5 rounded-md bg-gold-50 text-gold-700 shrink-0"
                       >
                         <Bird size={11}  aria-hidden="true" />
                       </span>
@@ -191,7 +191,7 @@ export default function AdminEnquiriesMobileCards({
                     {!e.trip_id && !activeGroup && (
                       <span
                         title={isGeneralContactMessage(e) ? 'A "Contact Us" message from the website - not linked to any trip' : 'Logged without picking a trip'}
-                        className="inline-flex items-center gap-0.5 text-2xs font-button font-semibold px-1.5 py-0.5 rounded-md bg-slate-100 text-dark-muted shrink-0"
+                        className="inline-flex items-center gap-0.5 text-2xs font-button font-semibold px-1.5 py-0.5 rounded-md bg-background-warm text-dark-muted shrink-0"
                       >
                         <MessageCircle size={9}  aria-hidden="true" /> General
                       </span>
@@ -226,14 +226,14 @@ export default function AdminEnquiriesMobileCards({
                   {e.group_size && e.group_size > 1 ? (
                     <span
                       title={`${groupLabel(e)} - part of a group booking of ${e.group_size}`}
-                      className={`inline-flex items-center gap-0.5 text-2xs font-button font-semibold px-1.5 py-0.5 rounded-md shrink-0 whitespace-nowrap ${clr ? clr.badge : 'bg-slate-100 text-dark-muted'}`}
+                      className={`inline-flex items-center gap-0.5 text-2xs font-button font-semibold px-1.5 py-0.5 rounded-md shrink-0 whitespace-nowrap ${clr ? clr.badge : 'bg-background-warm text-dark-muted'}`}
                     >
                       <Users size={9}  aria-hidden="true" /> {groupLabel(e).replace(/^Group /, '')} · {e.group_seq}/{e.group_size}
                     </span>
                   ) : (
                     <span
                       title="Booked individually, not part of a group"
-                      className="inline-flex items-center gap-0.5 text-2xs font-button font-semibold px-1.5 py-0.5 rounded-md shrink-0 whitespace-nowrap bg-slate-100 text-dark-muted"
+                      className="inline-flex items-center gap-0.5 text-2xs font-button font-semibold px-1.5 py-0.5 rounded-md shrink-0 whitespace-nowrap bg-background-warm text-dark-muted"
                     >
                       <User size={9}  aria-hidden="true" /> Solo
                     </span>

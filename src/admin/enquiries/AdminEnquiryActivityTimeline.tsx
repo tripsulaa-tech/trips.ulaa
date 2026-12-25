@@ -178,7 +178,7 @@ export default function AdminEnquiryActivityTimeline({ activityLog, loading }: A
                       </>
                     ) : (
                       // No signed-in user behind the row: the traveller's own website form (or a row from before actors were recorded).
-                      /website|submitted/i.test(entry.action) && <> · by <span className="font-medium text-dark">Customer</span> <span className="ml-1.5 inline-block rounded-md px-1.5 py-px text-xs font-semibold leading-tight align-middle bg-slate-100 text-dark-muted">Website</span></>
+                      /website|submitted/i.test(entry.action) && <> · by <span className="font-medium text-dark">Customer</span> <span className="ml-1.5 inline-block rounded-md px-1.5 py-px text-xs font-semibold leading-tight align-middle bg-background-warm text-dark-muted">Website</span></>
                     )}
                   </p>
                 </div>
