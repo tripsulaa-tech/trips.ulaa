@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -168,7 +169,7 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
     if (accepted) setDismissed(true);
   };
 
-  return (
+  return createPortal(
     <div className={`fixed bottom-4 inset-x-4 sm:inset-x-auto sm:left-auto sm:right-4 sm:w-80 ${overlayZ.banner} flex items-start gap-3 border border-background-warm p-4 ${overlayPanel}`}>
       <img
         src={copy.icon ?? brand.app_icon}
@@ -280,6 +281,7 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
           )}
         </AnimatePresence>
       ) : null}
-    </div>
+    </div>,
+    document.body,
   );
 }

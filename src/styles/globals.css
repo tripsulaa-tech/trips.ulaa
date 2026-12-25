@@ -244,6 +244,18 @@
   box-sizing: border-box;
 }
 
+/* Overlay stacking tokens on :root so var(--z-*) always resolves,
+   even where @theme tree-shaking would drop unused theme vars. */
+:root {
+  --z-banner: 60;
+  --z-menu: 70;
+  --z-dialog: 80;
+  --z-alert: 200;
+  --z-sheet: 300;
+  --z-toast: 310;
+  --z-offline: 9998;
+}
+
 /* Desktop: the whole site, admin included, is drawn at 85% size. Text, spacing, cards and the page width
    in rem shrink together. Phones and tablets keep the normal size. */
 @media (min-width: 1024px) {

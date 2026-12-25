@@ -226,7 +226,7 @@ export default function TripDetailPage() {
   const [activeIncludedGroups, setActiveIncludedGroups] = useState<Set<number>>(new Set());
   const [activeIncludedItems, setActiveIncludedItems] = useState<Set<number>>(new Set());
   const [activeConfidenceItems, setActiveConfidenceItems] = useState<Set<number>>(new Set());
-  const [expandedItineraryDays, setExpandedItineraryDays] = useState<Set<number>>(() => new Set([0]));
+  const [expandedItineraryDays, setExpandedItineraryDays] = useState<Set<number>>(() => new Set());
   const toggleItineraryDay = (i: number) => {
     setExpandedItineraryDays(prev => {
       const next = new Set(prev);

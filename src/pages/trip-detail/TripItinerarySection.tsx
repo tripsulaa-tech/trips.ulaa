@@ -52,8 +52,8 @@ export default function TripItinerarySection({
           </button>
         </div>
       )}
-      {/* One short row per day, so the whole trip reads at a glance. Tap a row for the details. */}
-      <ol className={`mx-auto grid items-start gap-3 ${itinerary.length > 1 ? 'max-w-6xl grid-cols-1 lg:grid-cols-2 lg:gap-4' : 'max-w-3xl grid-cols-1'}`}>
+      {/* Desktop 3 per row, phone 1 per row; none expanded by default. Tap a day for details. */}
+      <ol className={`grid items-stretch gap-3 ${itinerary.length > 1 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4' : 'mx-auto max-w-3xl grid-cols-1'}`}>
         {itinerary.map((day, i) => {
           const meta = getTripHighlightIcon(day.icon);
           const palette = getTripHighlightPalette(i);
@@ -64,14 +64,14 @@ export default function TripItinerarySection({
           const dayDate = getDayDate(startDate, day.day);
           const panelId = `itinerary-day-${day.day}`;
           return (
-            <li key={day.day} className="scroll-mt-44 rounded-lg border border-background-warm bg-white shadow-card">
+            <li key={day.day} className="flex h-full flex-col scroll-mt-44 rounded-lg border border-background-warm bg-white shadow-card">
               <button
                 type="button"
                 onClick={() => toggleItineraryDay(i)}
                 disabled={!hasDetails}
                 aria-expanded={hasDetails ? isOpen : undefined}
                 aria-controls={isOpen ? panelId : undefined}
-                className="flex min-h-[64px] w-full items-center gap-3 rounded-lg p-3 text-left enabled:cursor-pointer sm:p-4 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className={`flex min-h-[64px] w-full items-center gap-3 rounded-lg p-3 text-left enabled:cursor-pointer sm:p-4 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${isOpen ? '' : 'flex-1'}`}
               >
                 <span
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-button text-sm font-bold text-white"
@@ -124,7 +124,7 @@ export default function TripItinerarySection({
                 <button
                   type="button"
                   onClick={e => showLess(i, e.currentTarget.closest('li'))}
-                  className="sticky bottom-40 z-10 mx-3 mb-3 flex min-h-[44px] w-[calc(100%-1.5rem)] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-background-warm bg-white text-sm font-semibold text-primary shadow-card lg:bottom-3 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  className="sticky bottom-40 z-10 mx-3 mb-3 mt-auto flex min-h-[44px] w-[calc(100%-1.5rem)] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-background-warm bg-white text-sm font-semibold text-primary shadow-card lg:bottom-3 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
                   Show less
                   <CaretDown size={16} weight="bold" aria-hidden="true" className="rotate-180" />
