@@ -97,7 +97,7 @@ export default function FindMyTwinGame({ tripTitle = 'Ulaa', className = '', com
                 >
                   <Users size={46} weight="duotone" />
                 </motion.div>
-                <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">Group game · 2 to 24 players</span>
+                <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-md px-3 py-1 mb-2">Group game · 2 to 24 players</span>
                 <h2 className="font-display text-4xl md:text-5xl font-bold text-white leading-tight">Find My Twin</h2>
                 <p className="text-body text-cream/60 mt-1 mb-4 px-4">Answer {QUESTIONS.length} quick travel questions. ULAA secretly matches you with a travel twin. Then you have to find them!</p>
                 </div>

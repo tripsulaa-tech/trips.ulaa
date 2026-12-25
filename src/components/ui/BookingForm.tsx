@@ -27,6 +27,7 @@ import { getEmailDomainSuggestions } from '../../constants/emailDomains';
 import ChickenLegIcon from '../icons/ChickenLegIcon';
 import LeafIcon from '../icons/LeafIcon';
 import Button from './Button';
+import { inputClass, errorClass, labelClass } from './formStyles';
 import Modal from './Modal';
 import TermsBlocks from './TermsBlocks';
 import BookingPackagePicker from './BookingPackagePicker';
@@ -685,15 +686,6 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
     );
   }
 
-  const inputClass = `
-    w-full min-w-0 px-3 sm:px-4 py-3 max-sm:py-1.5 max-sm:leading-[26px] rounded-md border-2 bg-white/70
-    font-body text-dark placeholder-dark-muted/75
-    transition-all duration-200 outline-none
-    focus:border-primary focus:bg-white
-    border-[#D5C29A]
-  `;
-
-  const errorClass = 'text-danger-fg text-xs mt-1';
 
   // City suggestions — filters INDIAN_CITIES against whatever's typed so
   // far. validateCity enforces this same list: picking a suggestion (or

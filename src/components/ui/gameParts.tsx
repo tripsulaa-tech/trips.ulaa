@@ -181,7 +181,7 @@ export function GameTile({ onClick, compact, thumb, row, Icon, iconSrc, title, s
           <span className="block font-display text-[15px] font-extrabold leading-tight text-white">{title}</span>
           <span className="block text-xs text-cream/60 truncate">{subtitle}</span>
         </span>
-        <span className="relative shrink-0 rounded-full bg-white/10 border border-white/20 px-3.5 py-1.5 text-xs font-bold text-gold-300">Play</span>
+        <span className="relative shrink-0 rounded-md bg-white/10 border border-white/20 px-3.5 py-1.5 text-xs font-bold text-gold-300">Play</span>
       </motion.button>
     );
   }
@@ -218,7 +218,7 @@ export function GameTile({ onClick, compact, thumb, row, Icon, iconSrc, title, s
         {iconSrc ? <img src={iconSrc} alt="" className="w-7 h-7 object-contain" draggable={false} /> : Icon && <Icon size={28} weight="duotone" />}
       </motion.span>
       <span className="relative flex-1 min-w-0">
-        <span className="inline-flex items-center whitespace-nowrap text-xs font-bold uppercase tracking-[0.14em] bg-gold/20 text-gold-300 border border-gold/40 rounded-full px-2 py-0.5 mb-1">{chip}</span>
+        <span className="inline-flex items-center whitespace-nowrap text-xs font-bold uppercase tracking-[0.14em] bg-gold/20 text-gold-300 border border-gold/40 rounded-md px-2 py-0.5 mb-1">{chip}</span>
         <span className="block font-display text-lg font-extrabold leading-tight text-white">{title}</span>
         <span className="block text-xs text-cream/60 truncate">{subtitle}</span>
       </span>

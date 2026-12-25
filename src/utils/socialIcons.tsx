@@ -94,7 +94,7 @@ const BRAND_CLASSES: { match: RegExp; className: string }[] = [
   { match: /twitter|\bx\.com\b|^x$|\btwitter\/x\b/i, className: 'bg-black' },
   { match: /linkedin/i, className: 'bg-[#0A66C2]' },
   { match: /youtube|\byt\b/i, className: 'bg-[#FF0000]' },
-  { match: /whatsapp/i, className: 'bg-[#25D366]' },
+  { match: /whatsapp/i, className: 'bg-primary' },
   { match: /pinterest/i, className: 'bg-[#E60023]' },
   { match: /tiktok/i, className: 'bg-black' },
   { match: /mail|email/i, className: 'bg-primary' },

@@ -66,12 +66,12 @@ export default function TripPackagesSection({ trip, buttonLabels, onChoose }: Tr
               className={`relative flex flex-col rounded-lg p-6 ${popular ? 'popular-gold-card' : 'bg-background-warm border-2 border-transparent'} ${soldOut ? 'opacity-60 grayscale select-none' : ''}`}
             >
               {soldOut && (
-                <span className="absolute -top-3 left-6 inline-flex items-center gap-1 bg-dark text-white text-xs font-semibold px-3 py-1 rounded-full">
+                <span className="absolute -top-3 left-6 inline-flex items-center gap-1 bg-dark text-white text-xs font-semibold px-3 py-1 rounded-md">
                   Sold out
                 </span>
               )}
               {popular && (
-                <span className="absolute -top-3 left-6 inline-flex items-center gap-1 popular-gold-badge text-xs font-semibold px-3 py-1 rounded-full">
+                <span className="absolute -top-3 left-6 inline-flex items-center gap-1 popular-gold-badge text-xs font-semibold px-3 py-1 rounded-md">
                   <Star size={12} weight="fill" aria-hidden="true" /> Most popular
                 </span>
               )}

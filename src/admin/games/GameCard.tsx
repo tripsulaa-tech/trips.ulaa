@@ -43,7 +43,7 @@ export const EmptyGame = ({ title, iconSrc, Icon, children }: { title: string; i
       <span className="block font-display text-[15px] font-extrabold leading-tight text-white">{title}</span>
       <span className="block text-xs text-cream/60 truncate">{children}</span>
     </span>
-    <span className="relative shrink-0 rounded-full bg-white/10 border border-white/20 px-3.5 py-1.5 text-xs font-bold text-gold-300">Play</span>
+    <span className="relative shrink-0 rounded-md bg-white/10 border border-white/20 px-3.5 py-1.5 text-xs font-bold text-gold-300">Play</span>
   </div>
 );
 
@@ -66,7 +66,7 @@ export default function GameCard({ game, url, shareText = '', shareTitle, action
     <div className="h-full bg-white rounded-md shadow-card p-3 sm:p-4 flex flex-col gap-3">
       {game}
       {status && (
-        <p role="status" className={`self-start inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${TONE[status.tone].chip}`}>
+        <p role="status" className={`self-start inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold ${TONE[status.tone].chip}`}>
           <span className={`w-1.5 h-1.5 rounded-full ${TONE[status.tone].dot}`} aria-hidden="true" />
           {status.text}
         </p>
@@ -78,7 +78,7 @@ export default function GameCard({ game, url, shareText = '', shareTitle, action
             {url && (
               <>
                 <button type="button" onClick={() => void copyLink()} className={`${smallBtn} flex-1`}><Copy size={15} aria-hidden="true" /> Copy link</button>
-                <a href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer" className={`${primaryBtn} flex-1`}><WhatsappLogo size={15} weight="fill" aria-hidden="true" /> WhatsApp</a>
+                <a href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer" className={`${primaryBtn} !bg-primary !text-white flex-1`}><WhatsappLogo size={15} weight="fill" aria-hidden="true" /> WhatsApp</a>
                 {canNativeShare && (
                   <button type="button" onClick={() => void shareNative()} className={`${smallBtn} w-10 sm:w-9 !px-0 shrink-0`} aria-label="More sharing options"><ShareNetwork size={16} aria-hidden="true" /></button>
                 )}

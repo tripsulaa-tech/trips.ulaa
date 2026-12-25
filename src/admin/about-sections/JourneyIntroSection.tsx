@@ -104,8 +104,8 @@ export default function JourneyIntroSection({
       <div>
         <p className={previewLabelClass}>Live preview</p>
         <div className={previewBoxClass}>
-          <span className="font-script text-2xl text-primary">{content.sub_heading || 'From Worries'}</span>
-          <span className="font-display text-2xl sm:text-3xl font-bold text-dark leading-tight">{content.heading || 'To Unforgettable Journeys'}</span>
+          <span className="font-script text-primary">{content.sub_heading || 'From Worries'}</span>
+          <span className="script-title font-display font-bold text-dark ">{content.heading || 'To Unforgettable Journeys'}</span>
           {content.description && (
             <span className="text-sm text-dark-muted max-w-md leading-relaxed">{content.description}</span>
           )}

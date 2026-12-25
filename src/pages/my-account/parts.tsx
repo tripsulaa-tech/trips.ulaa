@@ -32,7 +32,7 @@ export function Pill({ tone, children }: { tone: Tone; children: ReactNode }) {
     info: 'bg-info-bg text-info-fg border-info-border',
     neutral: 'bg-background-warm text-dark-muted border-background-warm',
   };
-  return <span className={`inline-block whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold ${tones[tone]}`}>{children}</span>;
+  return <span className={`inline-block whitespace-nowrap rounded-md border px-2.5 py-0.5 text-xs font-semibold ${tones[tone]}`}>{children}</span>;
 }
 
 export function Thumb({ src, crop, alt, className }: { src: string | null; crop: MyBooking['cover_image_crop']; alt: string; className: string }) {

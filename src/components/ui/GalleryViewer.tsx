@@ -610,7 +610,7 @@ export default function GalleryViewer({
                 transition={{ duration: 0.2 }}
                 className="relative z-20 flex items-center justify-between gap-2 sm:gap-3 px-3 sm:px-6 py-3 sm:py-4"
               >
-                <div className="flex items-center gap-2 text-white/90 text-xs sm:text-sm font-medium bg-black/40 backdrop-blur-xl border border-white/10 rounded-full px-3 sm:px-4 py-2 shrink-0">
+                <div className="flex items-center gap-2 text-white/90 text-xs sm:text-sm font-medium bg-black/40 backdrop-blur-xl border border-white/10 rounded-md px-3 sm:px-4 py-2 shrink-0">
                   {index + 1} / {items.length}
                 </div>
                 <div className="flex items-center gap-1.5 sm:gap-2">
@@ -683,7 +683,7 @@ export default function GalleryViewer({
               <button
                 type="button"
                 onClick={() => setIsZoomed(false)}
-                className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 text-white text-xs font-medium bg-black/45 backdrop-blur-xl border border-white/15 px-4 py-2 rounded-full cursor-pointer hover:bg-black/60 transition-colors shadow-warm-lg"
+                className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 text-white text-xs font-medium bg-black/45 backdrop-blur-xl border border-white/15 px-4 py-2 rounded-md cursor-pointer hover:bg-black/60 transition-colors shadow-warm-lg"
               >
                 <RotateCcw size={13} />
                 Reset zoom ({zoomPct}%)

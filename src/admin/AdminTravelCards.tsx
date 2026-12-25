@@ -609,7 +609,7 @@ export default function AdminTravelCards() {
                             onClick={() => downloadOne(p)}
                             disabled={!!busyKey || bulkBusy}
                             aria-label={`Download ${displayName(p)}'s card`}
-                            className="shrink-0 inline-flex items-center gap-1.5 text-xs font-button font-semibold px-3 py-1.5 rounded-md bg-primary/10 text-primary hover:bg-primary hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-h-[44px] sm:min-h-[36px]"
+                            className="shrink-0 inline-flex items-center gap-1.5 text-xs font-button font-semibold px-3 py-1.5 rounded-md border-2 border-primary text-primary hover:bg-primary hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-h-[44px] sm:min-h-[36px]"
                           >
                             {busyKey === p.key ? <CircleNotch size={14} weight="bold" className="animate-spin" aria-hidden="true" /> : <Download size={14} aria-hidden="true" />}
                             Download

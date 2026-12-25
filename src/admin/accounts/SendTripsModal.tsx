@@ -116,7 +116,7 @@ function SendTripsDialog({ account, onClose }: { account: CustomerAccount; onClo
                     <span className="block text-xs text-dark-muted">{[i.dates, i.duration, i.price ? `from ${i.price}` : ''].filter(Boolean).join(' · ')}</span>
                   </span>
                   {(i.comingSoon || i.seatsLeft === 0) && (
-                    <span className="shrink-0 rounded-full border border-warning-border bg-warning-bg px-2 py-0.5 text-2xs font-semibold text-warning-fg">{i.comingSoon ? 'Coming soon' : 'Full'}</span>
+                    <span className="shrink-0 rounded-md border border-warning-border bg-warning-bg px-2 py-0.5 text-2xs font-semibold text-warning-fg">{i.comingSoon ? 'Coming soon' : 'Full'}</span>
                   )}
                 </label>
               ))}

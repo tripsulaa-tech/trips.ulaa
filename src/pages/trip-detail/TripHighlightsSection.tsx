@@ -34,10 +34,10 @@ export default function TripHighlightsSection({
 
   return (
     <section id="highlights" className="scroll-mt-44">
-      <p className="font-script font-normal text-3xl md:text-4xl text-primary text-center mb-2 whitespace-pre-line">
+      <p className="font-script font-normal text-primary text-center mb-2 whitespace-pre-line">
         The little things
       </p>
-      <h2 className="font-display text-2xl sm:text-3xl font-bold text-dark mb-2 flex items-center justify-center gap-2 text-center">
+      <h2 className="script-title font-display font-bold text-dark mb-2 flex items-center justify-center gap-2 text-center">
         Why You'll Love This Trip
         <button
           type="button"

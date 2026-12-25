@@ -24,7 +24,7 @@ interface SelectProps<T extends string | number = string> {
   disabled?: boolean;
   inputId?: string;
   // 'default' is the boxy bordered look used in forms throughout the
-  // admin. 'pill' matches the rounded-full, shadow-card chip styling used
+  // admin. 'pill' matches the rounded-md, shadow-card chip styling used
   // in filter bars (e.g. Reports' period toggle and Export button) — for
   // a Select that sits alongside those chips instead of inside a form.
   // 'toolbar' is the 40px white box used next to icon buttons in a toolbar
@@ -60,11 +60,8 @@ export default function Select<T extends string | number = string>({
     ? 'px-3 py-1.5 text-xs'
     : 'px-3 py-2 text-sm';
 
-  const variantClasses = variant === 'toolbar'
-    ? `rounded-lg border-2 bg-white font-button font-medium ${isOpen ? 'border-primary/50' : 'border-background-warm hover:border-primary/30'}`
-    : variant === 'pill'
-    ? `rounded-full border-2 bg-white shadow-card font-button font-semibold ${isOpen ? 'border-primary/40' : 'border-transparent hover:shadow-card-hover'}`
-    : `rounded-md border-2 border-background-warm bg-background font-body ${isOpen ? 'border-primary' : 'hover:border-primary/50'}`;
+  // One look for every variant (they differ in size only), matching the date and time pickers.
+  const variantClasses = `rounded-md border-2 bg-white font-body font-medium ${isOpen ? 'border-primary' : 'border-background-warm hover:border-primary/50'}`;
 
   useCloseOnOutsideClick(isOpen && !phone, [triggerRef, listRef], () => setIsOpen(false), { escape: true });
 

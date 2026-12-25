@@ -78,7 +78,7 @@ export type Hub = {
 };
 
 export const chipBase =
-  'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-button font-semibold whitespace-nowrap ';
+  'inline-flex items-center rounded-md px-2 py-0.5 text-xs font-button font-semibold whitespace-nowrap ';
 export const STATE_STYLE: Record<string, string> = {
   Ready: 'bg-success-bg text-success-fg',
   Paid: 'bg-info-bg text-info-fg',

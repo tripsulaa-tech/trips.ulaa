@@ -31,9 +31,9 @@ function ago(iso: string | null): string {
 const providerLabel = (p: string) => (p === 'google' ? 'Google' : p === 'email' ? 'Email code' : p);
 
 function Status({ a }: { a: CustomerAccount }) {
-  if (a.booking_count > 0) return <span className="inline-flex items-center gap-1 rounded-full border border-success-border bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-fg"><CheckCircle size={13} aria-hidden="true" /> {a.booking_count} booking{a.booking_count === 1 ? '' : 's'}</span>;
-  if (a.enquiry_count > 0 || a.waitlist_count > 0) return <span className="inline-block rounded-full border border-info-border bg-info-bg px-2.5 py-0.5 text-xs font-semibold text-info-fg">{a.enquiry_count > 0 ? 'Enquired' : 'On waitlist'}, not booked</span>;
-  return <span className="inline-flex items-center gap-1 rounded-full border border-warning-border bg-warning-bg px-2.5 py-0.5 text-xs font-semibold text-warning-fg"><WarningCircle size={13} aria-hidden="true" /> No booking found</span>;
+  if (a.booking_count > 0) return <span className="inline-flex items-center gap-1 rounded-md border border-success-border bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-fg"><CheckCircle size={13} aria-hidden="true" /> {a.booking_count} booking{a.booking_count === 1 ? '' : 's'}</span>;
+  if (a.enquiry_count > 0 || a.waitlist_count > 0) return <span className="inline-block rounded-md border border-info-border bg-info-bg px-2.5 py-0.5 text-xs font-semibold text-info-fg">{a.enquiry_count > 0 ? 'Enquired' : 'On waitlist'}, not booked</span>;
+  return <span className="inline-flex items-center gap-1 rounded-md border border-warning-border bg-warning-bg px-2.5 py-0.5 text-xs font-semibold text-warning-fg"><WarningCircle size={13} aria-hidden="true" /> No booking found</span>;
 }
 
 /** The name they gave on their booking, else the one on their Google account. */

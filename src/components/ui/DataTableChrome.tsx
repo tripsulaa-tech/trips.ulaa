@@ -161,9 +161,45 @@ export function MobilePaginationFooter({
   totalPages,
   onPageChange,
 }: MobilePaginationFooterProps) {
+  const footerRef = useRef<HTMLDivElement>(null);
+  // While the pager is near the bottom of the screen, tell the floating buttons how high to sit above it.
+  useEffect(() => {
+    const root = document.documentElement;
+    const update = () => {
+      const box = footerRef.current?.getBoundingClientRect();
+      const near = !!box && box.height > 0 && box.top < window.innerHeight && box.bottom > window.innerHeight - 220;
+      root.style.setProperty('--pager-lift', near ? `${Math.round(window.innerHeight - box.top + 8)}px` : '0px');
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(document.body);
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+      root.style.removeProperty('--pager-lift');
+    };
+  }, []);
+  // Start the new page at its first card, not at the bottom where the pager is.
+  const changePage = (page: number) => {
+    onPageChange(page);
+    requestAnimationFrame(() => {
+      const list = footerRef.current?.previousElementSibling as HTMLElement | null;
+      if (!list) return;
+      list.style.scrollMarginTop = '5rem';
+      list.scrollIntoView({ block: 'start' });
+    });
+  };
   return (
-    <div className="sm:hidden bg-white rounded-lg shadow-card overflow-hidden">
-      <p className="text-dark-muted text-xs text-center px-4 pt-3 pb-3.5">
+    <div
+      ref={footerRef}
+      data-pagination
+      className="sm:hidden bg-white rounded-lg shadow-card overflow-hidden [&_nav]:border-t-0 [&_nav]:pb-1.5"
+    >
+      <TablePagination currentPage={currentPage} totalPages={totalPages} onPageChange={changePage} />
+      <p className="text-dark-muted text-xs text-center px-4 pb-2 first:pt-2">
         {total === 0 ? (
           `No ${itemLabel} found`
         ) : (
@@ -176,7 +212,6 @@ export function MobilePaginationFooter({
           </>
         )}
       </p>
-      <TablePagination currentPage={currentPage} totalPages={totalPages} onPageChange={onPageChange} />
     </div>
   );
 }
@@ -258,13 +293,13 @@ export function TablePagination({ currentPage, totalPages, onPageChange }: Table
   return (
     <nav
       aria-label="Table pagination"
-      className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-3.5 border-t border-background-warm"
+      className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-3.5 border-t border-background-warm"
     >
       <button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
         aria-label="Previous page"
-        className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] shrink-0 inline-flex items-center gap-1 text-xs font-button font-semibold pl-2 pr-2.5 sm:px-3 h-9 rounded-md border-2 border-background-warm text-dark hover:border-primary/30 disabled:text-dark-muted/75 disabled:hover:border-background-warm disabled:cursor-default transition-colors"
+        className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[36px] shrink-0 inline-flex items-center gap-1 text-xs font-button font-semibold pl-2 pr-2.5 sm:px-3 h-9 rounded-md border-2 border-background-warm text-dark hover:border-primary/30 disabled:text-dark-muted/75 disabled:hover:border-background-warm disabled:cursor-default transition-colors"
       >
         <CaretLeft size={12} weight="bold" aria-hidden="true" />
         <span className="hidden sm:inline">Prev</span>
@@ -283,7 +318,7 @@ export function TablePagination({ currentPage, totalPages, onPageChange }: Table
               onClick={() => onPageChange(p)}
               aria-current={p === currentPage ? 'page' : undefined}
               aria-label={`Page ${p}`}
-              className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] shrink-0 min-w-[34px] h-9 px-2 inline-flex items-center justify-center text-xs font-button font-semibold rounded-md border-2 transition-colors ${
+              className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[36px] shrink-0 min-w-[34px] h-9 px-2 inline-flex items-center justify-center text-xs font-button font-semibold rounded-md border-2 transition-colors ${
                 p === currentPage
                   ? 'bg-primary border-primary text-white'
                   : 'border-background-warm text-dark hover:border-primary/30'
@@ -299,7 +334,7 @@ export function TablePagination({ currentPage, totalPages, onPageChange }: Table
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
         aria-label="Next page"
-        className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] shrink-0 inline-flex items-center gap-1 text-xs font-button font-semibold pr-2 pl-2.5 sm:px-3 h-9 rounded-md border-2 border-background-warm text-dark hover:border-primary/30 disabled:text-dark-muted/75 disabled:hover:border-background-warm disabled:cursor-default transition-colors"
+        className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[36px] shrink-0 inline-flex items-center gap-1 text-xs font-button font-semibold pr-2 pl-2.5 sm:px-3 h-9 rounded-md border-2 border-background-warm text-dark hover:border-primary/30 disabled:text-dark-muted/75 disabled:hover:border-background-warm disabled:cursor-default transition-colors"
       >
         <span className="hidden sm:inline">Next</span>
         <CaretRight size={12} weight="bold" aria-hidden="true" />
@@ -396,7 +431,7 @@ export function ContactQuickLinks({ phone, email, name, tripTitle, size = 'sm' }
           rel="noopener noreferrer"
           title={whatsappLabel}
           aria-label={whatsappLabel}
-          className={btnClass}
+          className={`${btnClass} !bg-primary/10 !border-primary/10 !text-primary`}
         >
           <WhatsAppIcon size={iconSize} />
         </a>

@@ -270,7 +270,7 @@ function PlayerChips({ players, hostId, meId, canKick, onKick }: {
       {players.map(p => (
         <li
           key={p.id}
-          className={`inline-flex items-center gap-1 rounded-full pl-2.5 ${canKick && p.id !== meId ? 'pr-1' : 'pr-2.5'} py-1 text-xs font-bold border ${p.answered ? 'bg-emerald-400/15 border-success-border/40 text-emerald-200' : 'bg-white/[0.06] border-white/15 text-cream/60'} ${p.away ? 'opacity-50' : ''}`}
+          className={`inline-flex items-center gap-1 rounded-md pl-2.5 ${canKick && p.id !== meId ? 'pr-1' : 'pr-2.5'} py-1 text-xs font-bold border ${p.answered ? 'bg-emerald-400/15 border-success-border/40 text-emerald-200' : 'bg-white/[0.06] border-white/15 text-cream/60'} ${p.away ? 'opacity-50' : ''}`}
         >
           {p.id === hostId && <Crown size={11} weight="fill" className="text-gold-300" aria-label="Host" />}
           {p.answered && <CheckCircle size={11} weight="fill" aria-label="Answered" />}
@@ -363,7 +363,7 @@ function Quiz({ onSubmit, busy, play }: { onSubmit: (answers: string) => void; b
                 const o = picks[i] === 1 ? qq.right : qq.left;
                 return (
                   <li key={qq.id}>
-                    <button type="button" onClick={() => setIdx(i)} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] border border-white/15 px-3 py-1.5 text-sm font-bold text-white hover:bg-white/15 transition-colors" aria-label={`${o.label}. Change answer`}>
+                    <button type="button" onClick={() => setIdx(i)} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1.5 rounded-md bg-white/[0.07] border border-white/15 px-3 py-1.5 text-sm font-bold text-white hover:bg-white/15 transition-colors" aria-label={`${o.label}. Change answer`}>
                       <o.Icon size={16} weight="duotone" className="text-gold-300" aria-hidden="true" /> {o.label}
                     </button>
                   </li>
@@ -412,7 +412,7 @@ function TwinCard({ edge, round, reduce, busy, onFound, onDone }: {
     >
       {!bothFound && (
         <>
-          <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">👯 Your travel twin</span>
+          <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-md px-3 py-1 mb-2">👯 Your travel twin</span>
           <h3 className="font-display text-3xl font-bold text-white leading-tight">You + <span className={GOLD_GRAD_TEXT}>{first}</span></h3>
           <div className="my-3"><MatchRing score={edge.score} reduce={reduce} /></div>
           <p className="font-display text-xl font-extrabold text-white">{edge.score}% Match <span aria-hidden="true">💗</span></p>
@@ -639,7 +639,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
     <div className="relative">
       {/* Top bar */}
       <div className="flex items-center gap-2 pr-12 mb-3">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-2.5 py-1 text-xs font-bold text-cream/80">
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-white/10 border border-white/15 px-2.5 py-1 text-xs font-bold text-cream/80">
           <Hash size={12} weight="bold" /> <span className="font-display tracking-[0.2em] text-gold-300">{room.code}</span>
         </span>
         {offline && <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-300"><WifiSlash size={13} weight="bold" /> Reconnecting…</span>}
@@ -726,7 +726,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
               <p className={eyebrow}>Round {room.round_no} of {maxRounds}</p>
               <h2 className="font-display text-2xl font-bold text-white leading-tight">{edges.length > 0 ? 'Go find your twin' : 'Sit tight'}</h2>
             </div>
-            <span className="inline-flex items-center rounded-full bg-white/10 border border-white/15 px-2.5 py-1 text-xs font-bold text-cream/80 tabular-nums">
+            <span className="inline-flex items-center rounded-md bg-white/10 border border-white/15 px-2.5 py-1 text-xs font-bold text-cream/80 tabular-nums">
               {progress.done}/{progress.total} connected
             </span>
           </div>
@@ -779,7 +779,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
       {phase === 'roundEnd' && (
         <div className="relative text-center pt-2">
           {!reduce && <Confetti />}
-          <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">Round {room.round_no} complete</span>
+          <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-md px-3 py-1 mb-2">Round {room.round_no} complete</span>
           <h2 className={`font-display text-3xl font-extrabold leading-tight ${GOLD_GRAD_TEXT}`}>Everyone found their twin!</h2>
           <p className="text-body text-cream/60 mt-1 mb-4">{progress.total} new connection{progress.total === 1 ? '' : 's'} made in this room.</p>
 
@@ -813,7 +813,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
       {phase === 'final' && (
         <div className="relative text-center pt-1">
           {!reduce && <Confetti />}
-          <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">{roundNo} round{roundNo === 1 ? '' : 's'} played</span>
+          <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-md px-3 py-1 mb-2">{roundNo} round{roundNo === 1 ? '' : 's'} played</span>
           <div className="w-16 h-16 mx-auto mb-2 rounded-[22px] bg-gradient-to-br from-gold-300 to-gold text-dark flex items-center justify-center shadow-[0_12px_30px_rgba(200,150,42,0.45)]" aria-hidden="true">
             <Heart size={36} weight="fill" />
           </div>

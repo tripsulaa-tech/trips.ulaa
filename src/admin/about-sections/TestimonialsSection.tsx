@@ -68,8 +68,8 @@ export default function TestimonialsSection({
       <div>
         <p className={previewLabelClass}>Live preview</p>
         <div className={previewBoxClass}>
-          <span className="font-script text-2xl text-primary">{content.sub_heading || 'Stories That Inspire'}</span>
-          <span className="font-display text-2xl sm:text-3xl font-bold text-dark leading-tight">{content.heading || 'What Our Girls Say'}</span>
+          <span className="font-script text-primary">{content.sub_heading || 'Stories That Inspire'}</span>
+          <span className="script-title font-display font-bold text-dark ">{content.heading || 'What Our Girls Say'}</span>
           {content.subheading && (
             <span className="text-sm text-dark-muted max-w-md leading-relaxed">{content.subheading}</span>
           )}

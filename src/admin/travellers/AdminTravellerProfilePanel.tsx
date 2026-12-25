@@ -47,17 +47,19 @@ function SectionHeading({ title, count }: { title: string; count?: number }) {
 
 function Pill({ className, children }: { className: string; children: ReactNode }) {
   return (
-    <span className={`inline-flex items-center gap-1 text-2xs font-button font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${className}`}>
+    <span className={`inline-flex items-center gap-1 text-2xs font-button font-semibold px-2 py-0.5 rounded-md whitespace-nowrap ${className}`}>
       {children}
     </span>
   );
 }
 
 function QuickAction({
-  label, icon, href, onClick, primary = false,
-}: { label: string; icon: ReactNode; href?: string; onClick?: () => void; primary?: boolean }) {
-  const base = 'flex flex-col items-center justify-center gap-1 rounded-lg py-2.5 min-h-[56px] text-2xs font-button font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
-  const tone = primary
+  label, icon, href, onClick, primary = false, whatsapp = false,
+}: { label: string; icon: ReactNode; href?: string; onClick?: () => void; primary?: boolean; whatsapp?: boolean }) {
+  const base = 'flex flex-col items-center justify-center gap-1 rounded-md py-2.5 min-h-[56px] text-2xs font-button font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+  const tone = whatsapp
+    ? 'bg-primary text-white hover:bg-primary-dark'
+    : primary
     ? 'bg-primary text-white hover:bg-primary-dark'
     : 'bg-white border border-background-warm text-dark hover:border-primary/40 hover:text-primary';
   const disabled = 'opacity-40 pointer-events-none';
@@ -316,7 +318,7 @@ export default function AdminTravellerProfilePanel({
                 </div>
 
                 <div className="mt-4 grid grid-cols-4 gap-2">
-                  <QuickAction primary label="WhatsApp" icon={<WhatsappLogo size={18} weight="fill" aria-hidden="true" />} href={contact.phone ? getWhatsAppLink(contact.phone) : undefined} />
+                  <QuickAction whatsapp label="WhatsApp" icon={<WhatsappLogo size={18} weight="fill" aria-hidden="true" />} href={contact.phone ? getWhatsAppLink(contact.phone) : undefined} />
                   <QuickAction label="Call" icon={<Phone size={18} aria-hidden="true" />} href={contact.phone ? `tel:${contact.phone.replace(/[^\d+]/g, '')}` : undefined} />
                   <QuickAction label="Email" icon={<Mail size={18} aria-hidden="true" />} href={contact.email ? `mailto:${contact.email}` : undefined} />
                   <QuickAction label="Edit" icon={<Edit2 size={18} aria-hidden="true" />} onClick={contact.waitlistOnly ? undefined : () => onEdit(contact)} />

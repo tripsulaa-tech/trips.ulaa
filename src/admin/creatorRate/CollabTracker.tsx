@@ -83,7 +83,7 @@ const num = (v: string) => Math.max(0, Number(v) || 0);
 const dateOrDash = (iso?: string | null) => (iso ? formatDate(iso, { month: 'short' }) : '-');
 
 function Badge({ className, children }: { className: string; children: string }) {
-  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-2xs font-button font-bold ${className}`}>{children}</span>;
+  return <span className={`inline-block rounded-md px-2.5 py-0.5 text-2xs font-button font-bold ${className}`}>{children}</span>;
 }
 
 function Field({ label, htmlFor, className = '', children }: { label: string; htmlFor?: string; className?: string; children: React.ReactNode }) {
@@ -167,7 +167,7 @@ function Stat({ label, value, strong, warn }: { label: string; value: string; st
 /** Small "Barter" / "Hybrid" tag shown beside a brand name. Paid deals show nothing. */
 function DealTypeBadge({ c }: { c: CreatorCollaboration }) {
   const t = dealType(c);
-  return t === 'Paid' ? null : <span className={`ml-1.5 align-middle inline-block rounded-full px-2 py-0.5 text-2xs font-button font-bold ${DEAL_TYPE_BADGE[t]}`}>{t}</span>;
+  return t === 'Paid' ? null : <span className={`ml-1.5 align-middle inline-block rounded-md px-2 py-0.5 text-2xs font-button font-bold ${DEAL_TYPE_BADGE[t]}`}>{t}</span>;
 }
 
 /** "Barter: 2-night stay · Pending", or '' for a Paid deal. */

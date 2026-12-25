@@ -52,9 +52,9 @@ export default function NotFoundScene({ label = 'Off the map', title, message, p
     <section className="min-h-screen flex items-center px-4 sm:px-6 lg:px-8 pt-28 sm:pt-32 pb-14 sm:pb-20">
       <div className="mx-auto w-full max-w-6xl grid items-center gap-10 lg:gap-16 lg:grid-cols-[1.05fr_1fr]">
         <div>
-          <p className="font-script font-normal text-3xl md:text-4xl text-primary">{label}</p>
-          <h1 className="mt-3 font-display font-bold text-dark leading-tight text-balance text-3xl sm:text-4xl lg:text-5xl">{title}</h1>
-          <p className="mt-4 max-w-xl text-dark-muted leading-relaxed sm:text-lg">{message}</p>
+          <p className="font-script font-normal text-primary">{label}</p>
+          <h1 className="mt-3 script-title font-display font-bold text-dark text-balance ">{title}</h1>
+          <p className="mt-4 max-w-xl text-dark-muted leading-relaxed text-base">{message}</p>
 
           <div className="mt-7 flex flex-col sm:flex-row gap-3">
             <Link to={primary.to} onClick={primary.onClick} className={LINK_PRIMARY}>{primary.label}</Link>

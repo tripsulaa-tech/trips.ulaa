@@ -125,7 +125,7 @@ function Links({ hub }: { hub: Hub }) {
                 Copy link
               </Button>
               <Button
-                variant="outline"
+                variant="whatsapp"
                 size="sm"
                 className="whitespace-nowrap"
                 onClick={() => window.open('https://wa.me/?text=' + encodeURIComponent(link), '_blank', 'noopener,noreferrer')}
@@ -256,7 +256,7 @@ function RecordRow({
   const askNow = canAsk && r.fully_paid;
   const waitingForPayment = canAsk && !r.fully_paid;
   const label = r.state === 'Uncredited' ? 'No credit yet' : r.state;
-  const pill = 'inline-flex items-center gap-1 rounded-full bg-background-warm px-2.5 py-1 text-xs text-dark-muted';
+  const pill = 'inline-flex items-center gap-1 rounded-md bg-background-warm px-2.5 py-1 text-xs text-dark-muted';
   const pills = (
   <div className="flex flex-wrap gap-1.5">
     {manage ? null : (

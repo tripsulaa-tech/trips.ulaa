@@ -68,8 +68,8 @@ export default function OurStorySection({
       <div>
         <p className={previewLabelClass}>Live preview</p>
         <div className={previewBoxClass}>
-          <span className="font-script text-2xl text-primary">{content.sub_heading || 'How It Began'}</span>
-          <span className="font-display text-2xl sm:text-3xl font-bold text-dark leading-tight">{content.heading || 'Our Story'}</span>
+          <span className="font-script text-primary">{content.sub_heading || 'How It Began'}</span>
+          <span className="script-title font-display font-bold text-dark ">{content.heading || 'Our Story'}</span>
         </div>
       </div>
 

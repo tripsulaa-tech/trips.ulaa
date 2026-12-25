@@ -430,7 +430,7 @@ function ProfileTab(p: ViewProps) {
                     type="button"
                     aria-pressed={on}
                     onClick={() => setPicked((cur) => { const n = new Set(cur); if (n.has(b.id)) n.delete(b.id); else n.add(b.id); return n; })}
-                    className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 max-w-full truncate rounded-full border-2 px-3 py-1.5 text-xs font-button font-semibold transition-colors ${on ? 'border-primary bg-primary text-white' : 'border-background-warm bg-white text-dark'}`}
+                    className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 max-w-full truncate rounded-md border-2 px-3 py-1.5 text-xs font-button font-semibold transition-colors ${on ? 'border-primary bg-primary text-white' : 'border-background-warm bg-white text-dark'}`}
                   >
                     {b.trip_title ?? 'Ulaa trip'}{b.booking_id ? ` · ${b.booking_id}` : ''}
                   </button>

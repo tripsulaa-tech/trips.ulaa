@@ -144,6 +144,8 @@
   --color-neutral-700: #4A3728;
   --color-neutral-800: #2D2118;
   --color-neutral-900: #1B130E;
+  --color-badge-urgent: #DC3B30;
+  --color-badge-good: #23884A;
   --color-success-fg: #1F6F3A;
   --color-success-bg: #E6F4EA;
   --color-success-border: #9CD3AC;
@@ -225,12 +227,12 @@
 
 /* Border-radius scale — pick the tier that matches the component's role,
    rather than an arbitrary size, so similar elements always match:
-     rounded-md   — buttons, text inputs, select/picker triggers
+     rounded-md   — buttons, text inputs, select/picker triggers, chips, pills, status badges
      rounded-lg   — dropdown/popover panels, small utility panels
      rounded-xl   — compact list cards (album/testimonial cards)
      rounded-2xl  — primary/featured cards (trip cards, contact cards)
      rounded-3xl  — hero/large feature panels
-     rounded-full — pills, avatars, icon buttons */
+     rounded-full — avatars, icon buttons, dots, count bubbles, progress bars */
 
 /* Terracotta text on the warm beige sections (bg-background-warm) is 4.26:1, just
    under WCAG AA. Inside those sections text-primary uses primary-650, a 4% darker
@@ -817,11 +819,6 @@ html.xmas :is(.bg-dark, .bg-footer, .from-dark)
     font-weight: 500;
   }
 
-  /* Script accent lines: 20px. */
-  html:not(.admin-ui) :is(p, span).font-script.text-3xl {
-    font-size: 1.25rem;
-  }
-
   /* Card headings: 16px / 500. */
   html:not(.admin-ui) h3.font-display.font-bold:is(.text-base, .text-lg, .text-xl, .text-2xl) {
     font-size: 1rem;
@@ -858,6 +855,51 @@ html.xmas :is(.bg-dark, .bg-footer, .from-dark)
    raise or lower 0.014em to make it heavier or lighter. */
 .font-script {
   -webkit-text-stroke: 0.014em currentColor;
+}
+
+/* One size for every cursive line: 22px on phones, 30px from 640px, 36px from 768px.
+   Change it here only. `script-inline` marks a cursive word inside a larger
+   headline, which follows that headline's size instead. SVG text is not matched. */
+:is(p, span).font-script:not(.script-inline) {
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+@media (min-width: 640px) {
+  :is(p, span).font-script:not(.script-inline) {
+    font-size: 1.875rem;
+  }
+}
+
+@media (min-width: 768px) {
+  :is(p, span).font-script:not(.script-inline) {
+    font-size: 2.25rem;
+  }
+}
+
+/* One size for every heading under a cursive line: 20px on phones, 36px from
+   640px, 48px from 768px. The doubled class outranks component stylesheets. */
+.script-title.script-title {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+@media (max-width: 639px) {
+  html:not(.admin-ui) .script-title.script-title {
+    font-weight: 500;
+  }
+}
+
+@media (min-width: 640px) {
+  .script-title.script-title {
+    font-size: 2.25rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .script-title.script-title {
+    font-size: 3rem;
+  }
 }
 
 /* SVG text takes its outline from `stroke`, matched to its fill colour. */

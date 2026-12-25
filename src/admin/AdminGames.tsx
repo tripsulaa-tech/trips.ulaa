@@ -1061,7 +1061,7 @@ function TwinEditor({ onDirty }: { onDirty: OnDirty }) {
       <Card>
         <div className="flex items-center gap-2">
           <h3 className="font-semibold text-dark mr-auto">Questions players answer</h3>
-          <span className="inline-flex items-center text-xs font-semibold text-dark-muted bg-background-warm rounded-full px-2.5 py-1 tabular-nums">{draft.questions.length} questions</span>
+          <span className="inline-flex items-center text-xs font-semibold text-dark-muted bg-background-warm rounded-md px-2.5 py-1 tabular-nums">{draft.questions.length} questions</span>
         </div>
         <Hint>Each question is a this-or-that with two options. Players answer every question, and the more answers two players share, the higher their match %. Tap a question to edit it. <strong>Importance</strong> sets how much a question counts compared with the others. Keep between {TWIN_MIN_QUESTIONS} and {TWIN_MAX_QUESTIONS} questions. <strong>Change questions between games</strong>: a game that is already running keeps working, but players who answered earlier answered the old list.</Hint>
         <ol className="divide-y divide-background-warm/80 border border-background-warm rounded-lg lg:grid lg:grid-cols-2 lg:gap-2 lg:divide-y-0 lg:border-0 lg:rounded-md">
@@ -1090,7 +1090,7 @@ function TwinEditor({ onDirty }: { onDirty: OnDirty }) {
                     <span className={`min-w-0 flex-1 truncate text-sm font-medium ${showErr ? 'text-danger-fg' : 'text-dark'}`}>
                       {qn.left.label || '…'} <span className="font-normal text-dark-muted text-xs">or</span> {qn.right.label || '…'}
                     </span>
-                    <span className={`hidden min-[400px]:inline shrink-0 text-xs font-semibold rounded-full px-2 py-0.5 ${imp === 'high' ? 'bg-primary/15 text-primary' : imp === 'low' ? 'bg-background-warm text-dark-muted' : 'bg-background-warm text-dark'}`}>
+                    <span className={`hidden min-[400px]:inline shrink-0 text-xs font-semibold rounded-md px-2 py-0.5 ${imp === 'high' ? 'bg-primary/15 text-primary' : imp === 'low' ? 'bg-background-warm text-dark-muted' : 'bg-background-warm text-dark'}`}>
                       {IMPORTANCE.find(x => x.id === imp)?.label}
                     </span>
                     <CaretDown size={14} className={`shrink-0 text-dark-muted transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -1164,7 +1164,7 @@ function TwinEditor({ onDirty }: { onDirty: OnDirty }) {
       <Card>
         <div className="flex items-center gap-2">
           <h3 className="font-semibold text-dark mr-auto">Rounds and conversation starters</h3>
-          <span className="inline-flex items-center text-xs font-semibold text-dark-muted bg-background-warm rounded-full px-2.5 py-1 tabular-nums">{draft.prompts.length} {draft.prompts.length === 1 ? 'round' : 'rounds'}</span>
+          <span className="inline-flex items-center text-xs font-semibold text-dark-muted bg-background-warm rounded-md px-2.5 py-1 tabular-nums">{draft.prompts.length} {draft.prompts.length === 1 ? 'round' : 'rounds'}</span>
         </div>
         <Hint>Each row below is <strong>one round</strong>, so the number of rows is the number of rounds (up to {TWIN_MAX_ROUNDS}). In every round, each player is paired with a new twin and has to find them in the room. When the two meet, that round's conversation starter unlocks for them, and once every pair has talked the next round begins. The game also stops early when nobody new is left to meet, so a small group plays fewer rounds than a big one (4 players can have at most 3 rounds).</Hint>
         <StringListEditor

@@ -9,9 +9,6 @@ import {
   WarningCircle as AlertCircle,
   PaperPlaneTilt as Send,
   ArrowRight,
-  User,
-  Phone,
-  ChatCircleDots,
   LockSimple,
   Leaf,
   Heart,
@@ -26,6 +23,10 @@ import { WhatsAppIcon } from '../components/icons/WhatsAppIcon';
 import { submitContactEnquiry } from '../services/api';
 import { useBotTrap } from '../utils/botProtection';
 import HoneypotField from '../components/ui/HoneypotField';
+import { inputClass, errorClass, labelClass } from '../components/ui/formStyles';
+import KeyboardNavSuggestionDropdown from '../components/ui/KeyboardNavSuggestionDropdown';
+import { handleSuggestionKeyDown } from '../components/ui/suggestionKeyNav';
+import { getEmailDomainSuggestions } from '../constants/emailDomains';
 import { getWhatsAppLink } from '../utils/utils-index';
 import { useScrollRestoration } from '../hooks/useScrollRestoration';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -45,6 +46,7 @@ interface ContactForm {
 }
 
 const EMAIL = CONTACT_EMAIL;
+const MAX_SUGGESTIONS = 6;
 const MESSAGE_SOFT_LIMIT = CONTACT_MESSAGE_MAX_LENGTH;
 
 // Three reassurance chips under the hero copy.
@@ -81,17 +83,6 @@ const WHY_ULAA = [
   },
 ] as const;
 
-// Shared input chrome for the message form. The leading icon sits inside the
-// field (absolutely positioned), so every control reserves the same `pl-11`
-// gutter whether or not it currently shows an error.
-const fieldClass = (hasError: boolean) => `
-  block w-full rounded-md border bg-white pl-11 pr-4 py-3.5 font-body text-dark text-[15px]
-  placeholder-dark-muted/75 outline-none transition-colors duration-200
-  ${hasError ? 'border-danger-border focus:border-danger-fg' : 'border-background-warm focus:border-primary'}
-`;
-
-const iconClass = 'pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-dark-muted/50';
-
 export default function ContactPage() {
   // Remember and restore scroll position when leaving/returning via the
   // bottom nav, same as the trips pages. The form is static, so there's no
@@ -106,10 +97,26 @@ export default function ContactPage() {
 
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
-  const { register, handleSubmit, control, formState: { errors }, reset } = useForm<ContactForm>();
+  const { register, handleSubmit, control, formState: { errors }, reset, setValue } = useForm<ContactForm>();
   // Best-effort bot mitigation (honeypot field + minimum fill time) — see
   // src/utils/botProtection.ts.
   const { honeypotRef, isLikelyBot } = useBotTrap();
+
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [activeSuggestion, setActiveSuggestion] = useState(-1);
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+  const emailReg = register('email', { required: 'Enter your email', validate: validateEmail });
+  const handleEmailInput = (value: string) => {
+    const matches = getEmailDomainSuggestions(value, MAX_SUGGESTIONS);
+    setSuggestions(matches);
+    setActiveSuggestion(-1);
+    setSuggestionsOpen(matches.length > 0);
+  };
+  const selectSuggestion = (email: string) => {
+    setValue('email', email, { shouldValidate: true, shouldDirty: true });
+    setSuggestionsOpen(false);
+    setActiveSuggestion(-1);
+  };
 
   const messageLength = useWatch({ control, name: 'message', defaultValue: '' })?.length ?? 0;
 
@@ -151,7 +158,7 @@ export default function ContactPage() {
           blob-masked photo collage on the right (script note, rotating
           "explore more together" seal, torn sticky note).
          --------------------------------------------------------------- */}
-      <div className="pt-20">
+      <div className="pt-16 lg:pt-20">
 <section className="relative overflow-hidden bg-gradient-to-br from-background-warm via-background to-cream px-4 sm:px-6 lg:px-8 py-8 sm:py-16 lg:py-8">
         <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-primary/10 blur-3xl" aria-hidden="true" />
         <div className="max-w-[84rem] mx-auto">
@@ -163,7 +170,7 @@ export default function ContactPage() {
 
               <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-bold text-dark leading-[1.1] mt-4">
                 Let's plan your<br className="hidden sm:block" /> next adventure{' '}
-                <span className="font-script font-normal text-primary text-5xl sm:text-6xl lg:text-[4rem] leading-none inline-block -rotate-3 ml-1">
+                <span className="font-script script-inline font-normal text-primary text-5xl sm:text-6xl lg:text-[4rem] leading-none inline-block -rotate-3 ml-1">
                   together.
                 </span>
               </h1>
@@ -176,13 +183,13 @@ export default function ContactPage() {
               {/* Phones: reach us in one tap, without scrolling to the form. */}
               <div className="mt-5 grid grid-cols-4 gap-2 sm:hidden">
                 {[
-                  { label: 'Call', href: `tel:${CONTACT_PHONE_E164}`, Icon: CallIcon },
-                  { label: 'WhatsApp', href: getWhatsAppLink(WHATSAPP_NUMBER), Icon: WhatsAppIcon },
-                  { label: 'Email', href: `mailto:${EMAIL}`, Icon: MailIcon },
-                  { label: 'Instagram', href: INSTAGRAM_URL, Icon: InstaIcon },
-                ].map(({ label, href, Icon }) => (
+                  { label: 'Call', href: `tel:${CONTACT_PHONE_E164}`, Icon: CallIcon, color: 'text-primary' },
+                  { label: 'WhatsApp', href: getWhatsAppLink(WHATSAPP_NUMBER), Icon: WhatsAppIcon, color: 'text-primary' },
+                  { label: 'Email', href: `mailto:${EMAIL}`, Icon: MailIcon, color: 'text-primary' },
+                  { label: 'Instagram', href: INSTAGRAM_URL, Icon: InstaIcon, color: 'text-primary' },
+                ].map(({ label, href, Icon, color }) => (
                   <a key={label} href={href} className="flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-background-warm bg-white text-xs font-semibold text-dark shadow-card">
-                    <Icon className={`h-6 w-6 ${label === 'WhatsApp' ? 'text-[#25D366]' : 'text-primary'}`} />
+                    <Icon className={`h-6 w-6 ${color}`} />
                     {label}
                   </a>
                 ))}
@@ -290,7 +297,7 @@ export default function ContactPage() {
                   rel="noopener noreferrer"
                   className="group flex flex-col rounded-md border border-background-warm bg-white p-5 lg:p-4 shadow-card hover:shadow-card-hover transition-shadow"
                 >
-                  <span className="flex h-7 items-center text-[#25D366]">
+                  <span className="flex h-7 items-center text-primary">
                     <WhatsAppIcon className="h-7 w-7" />
                   </span>
                   <p className="font-display font-bold text-dark mt-4 lg:mt-3">WhatsApp (Fastest)</p>
@@ -376,24 +383,6 @@ export default function ContactPage() {
             {/* Message form */}
             <motion.div {...fadeUp(0.1)}>
               <div className="relative overflow-hidden rounded-md bg-white border border-background-warm shadow-warm-lg p-6 sm:p-8 md:p-10">
-                {/* Decorative ripples, top-right */}
-                <svg
-                  viewBox="0 0 120 60"
-                  className="pointer-events-none absolute -top-1 -right-2 w-40 h-20 text-primary/30"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  {[0, 12, 24, 36].map(offset => (
-                    <path
-                      key={offset}
-                      d={`M0 ${12 + offset} q15 -10 30 0 t30 0 t30 0 t30 0`}
-                      stroke="currentColor"
-                      strokeWidth="1.4"
-                      strokeLinecap="round"
-                    />
-                  ))}
-                </svg>
-
                 {status === 'success' ? (
                   <motion.div
                     initial={{ opacity: 0, y: 10 }}
@@ -427,7 +416,7 @@ export default function ContactPage() {
                         href={getWhatsAppLink(WHATSAPP_NUMBER)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md font-button font-semibold text-sm text-[#0b2e1a] bg-[#25D366] hover:bg-[#1EBE5D] transition-colors min-h-[44px]"
+                        className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md font-button font-semibold text-sm text-white bg-primary hover:bg-primary-dark transition-colors min-h-[44px]"
                       >
                         <WhatsAppIcon className="w-4 h-4" />
                         Chat on WhatsApp instead
@@ -444,76 +433,77 @@ export default function ContactPage() {
                       label="Drop us a line"
                       title="Send us a message"
                       subtitle={`Fill this in and we'll get back to you ${RESPONSE_TIME}.`}
-                      rule
-                      rulePosition="before"
                     />
 
                     <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
                       <HoneypotField inputRef={honeypotRef} />
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
+                          <label htmlFor="contact-name" className={labelClass}>Full name *</label>
                           <div className="relative">
-                            <User size={18} className={iconClass} />
                             <input
                               id="contact-name"
-                              placeholder="Your name *"
-                              className={fieldClass(!!errors.name)}
+                              placeholder="Your full name"
+                              aria-invalid={!!errors.name}
+                              className={inputClass}
                               {...register('name', { required: 'Enter your full name', validate: validateFullName })}
                             />
                           </div>
                           {errors.name && (
-                            <p className="mt-1.5 flex items-center gap-1 text-xs text-danger-fg">
-                              <AlertCircle size={13} /> {errors.name.message}
-                            </p>
+                            <p role="alert" className={errorClass}>{errors.name.message}</p>
                           )}
                         </div>
 
                         <div>
+                          <label htmlFor="contact-phone" className={labelClass}>Phone number <span className="text-xs font-normal text-dark-muted/75">Optional</span></label>
                           <div className="relative">
-                            <Phone size={18} className={iconClass} />
                             <input
                               id="contact-phone"
                               type="tel"
-                              placeholder="Phone (optional)"
-                              className={fieldClass(!!errors.phone)}
+                              placeholder={CONTACT_PHONE_DISPLAY}
+                              aria-invalid={!!errors.phone}
+                              className={inputClass}
                               {...register('phone', { validate: (value) => validateOptionalPhone(value ?? '') })}
                             />
                           </div>
                           {errors.phone && (
-                            <p className="mt-1.5 flex items-center gap-1 text-xs text-danger-fg">
-                              <AlertCircle size={13} /> {errors.phone.message}
-                            </p>
+                            <p role="alert" className={errorClass}>{errors.phone.message}</p>
                           )}
                         </div>
                       </div>
 
                       <div>
+                        <label htmlFor="contact-email" className={labelClass}>Email *</label>
                         <div className="relative">
-                          <EnvelopeSimple size={18} className={iconClass} />
                           <input
                             id="contact-email"
                             type="email"
-                            placeholder="Email address *"
-                            className={fieldClass(!!errors.email)}
-                            {...register('email', { required: 'Enter your email', validate: validateEmail })}
+                            placeholder="you@example.com"
+                            aria-invalid={!!errors.email}
+                            className={inputClass}
+                            {...emailReg}
+                            onChange={e => { emailReg.onChange(e); handleEmailInput(e.target.value); }}
+                            onBlur={e => { emailReg.onBlur(e); setSuggestionsOpen(false); }}
+                            onKeyDown={e => handleSuggestionKeyDown(e, suggestions, suggestionsOpen, activeSuggestion, setActiveSuggestion, selectSuggestion, setSuggestionsOpen, true)}
+                            autoComplete="email"
                           />
+                          {suggestionsOpen && <KeyboardNavSuggestionDropdown items={suggestions} activeIndex={activeSuggestion} onSelect={selectSuggestion} />}
                         </div>
                         {errors.email && (
-                          <p className="mt-1.5 flex items-center gap-1 text-xs text-danger-fg">
-                            <AlertCircle size={13} /> {errors.email.message}
-                          </p>
+                          <p role="alert" className={errorClass}>{errors.email.message}</p>
                         )}
                       </div>
 
                       <div>
+                        <label htmlFor="contact-message" className={labelClass}>Message *</label>
                         <div className="relative">
-                          <ChatCircleDots size={18} className={`${iconClass} !top-4 !translate-y-0`} />
                           <textarea
                             id="contact-message"
                             rows={5}
                             placeholder="Tell us about your travel dreams..."
                             maxLength={MESSAGE_SOFT_LIMIT}
-                            className={`${fieldClass(!!errors.message)} resize-none`}
+                            aria-invalid={!!errors.message}
+                            className={`${inputClass} resize-none`}
                             {...register('message', {
                               required: 'Tell us a little about what you need',
                               minLength: { value: 10, message: 'A few more words would help us help you' },
@@ -523,9 +513,7 @@ export default function ContactPage() {
                         <div className="flex items-center justify-between gap-3 mt-1.5">
                           <span>
                             {errors.message && (
-                              <p className="flex items-center gap-1 text-xs text-danger-fg">
-                                <AlertCircle size={13} /> {errors.message.message}
-                              </p>
+                              <p role="alert" className={errorClass}>{errors.message.message}</p>
                             )}
                           </span>
                           <span className="text-xs text-dark-muted/75 shrink-0">
@@ -554,8 +542,8 @@ export default function ContactPage() {
                         <ArrowRight size={18} className="absolute right-5" />
                       </Button>
 
-                      <p className="flex items-center justify-center gap-1.5 text-xs text-dark-muted/75 pt-1">
-                        <LockSimple size={13} />
+                      <p className="flex items-center justify-center gap-1 whitespace-nowrap max-sm:-mx-4 text-[length:min(0.75rem,2.75vw)] sm:gap-1.5 sm:text-xs text-dark-muted/75 pt-1">
+                        <LockSimple size={13} className="shrink-0" />
                         We respect your privacy. Your information is safe with us.
                       </p>
                     </form>

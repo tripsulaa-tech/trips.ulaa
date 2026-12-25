@@ -59,7 +59,7 @@ export function Countdown({ b }: { b: MyBooking }) {
   const days = daysUntil(b.start_date);
   if (days === null || days < 0) return null;
   const tone = days <= 3 ? 'border-warning-border bg-warning-bg text-warning-fg' : 'border-info-border bg-info-bg text-info-fg';
-  return <span className={`inline-block whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold ${tone}`}>{countdownLabel(days)}</span>;
+  return <span className={`inline-block whitespace-nowrap rounded-md border px-2.5 py-0.5 text-xs font-semibold ${tone}`}>{countdownLabel(days)}</span>;
 }
 
 /* ---------- documents checklist ---------- */

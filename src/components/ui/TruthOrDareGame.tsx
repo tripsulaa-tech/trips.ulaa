@@ -384,7 +384,7 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                 >
                   <img src={todBottle} alt="" className="w-12 h-12 object-contain" draggable={false} />
                 </motion.div>
-                <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">Group game · {MIN_PLAYERS} to {maxPlayers} players</span>
+                <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-md px-3 py-1 mb-2">Group game · {MIN_PLAYERS} to {maxPlayers} players</span>
                 <h2 className="font-display text-4xl font-bold text-white leading-tight">Truth or Dare</h2>
                 <p className="text-body text-cream/60 mt-1 mb-4 px-4">Spin to pick who is next. Flip a mystery card. Earn points, build streaks, and watch the heat rise.</p>
 
@@ -611,7 +611,7 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                         {isDare && (
                           <div className="mt-4 h-14 flex items-center justify-center">
                             {dareLeft === null ? (
-                              <button type="button" onClick={startDareTimer} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1.5 text-xs font-semibold rounded-full bg-white/10 border border-white/15 px-3.5 py-2 text-cream/80 hover:text-white hover:bg-white/15 transition">
+                              <button type="button" onClick={startDareTimer} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1.5 text-xs font-semibold rounded-md bg-white/10 border border-white/15 px-3.5 py-2 text-cream/80 hover:text-white hover:bg-white/15 transition">
                                 <Timer size={15} weight="duotone" /> Start {DARE_SECONDS}s timer
                               </button>
                             ) : (

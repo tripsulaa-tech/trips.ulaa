@@ -159,7 +159,7 @@ export default function DesktopView(p: ViewProps) {
                 {TAB_ICON[t]}
                 <span className="flex-1">{TAB_LABEL[t]}</span>
                 {COUNTED_TABS.includes(t) && (
-                  <span className={`inline-flex h-5 min-w-[22px] items-center justify-center rounded-full px-1.5 text-xs font-semibold ${tab === t ? 'bg-white/25 text-white' : 'bg-background-warm text-dark-muted'}`}>{p.counts[t]}</span>
+                  <span className={`inline-flex h-5 min-w-[22px] items-center justify-center rounded-md px-1.5 text-xs font-semibold ${tab === t ? 'bg-white/25 text-white' : 'bg-background-warm text-dark-muted'}`}>{p.counts[t]}</span>
                 )}
               </button>
             ))}

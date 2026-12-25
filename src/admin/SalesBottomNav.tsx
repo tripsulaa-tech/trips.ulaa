@@ -151,7 +151,7 @@ export default function SalesBottomNav({ guardNavigate, role = 'sales', onMenu }
                 : <Icon size={24} weight="regular" className="text-dark-muted transition-colors duration-150" />}
               {/* Count badge pinned to the icon's top-right corner; never changes the tab's size. Earnings is money
                   waiting to be paid to you (good news), the others are work waiting (urgent). */}
-              <NavBadge count={count} tone={tone ?? 'urgent'} className="absolute -right-1.5 -top-0.5 z-20 ring-2 ring-white" />
+              <NavBadge count={count} tone={tone ?? 'urgent'} className="absolute -right-1.5 -top-0.5 z-20 ring-1 ring-white" />
             </div>
             <span aria-hidden="true" className={`max-w-full truncate text-xs leading-tight ${active ? 'font-semibold text-primary' : 'font-medium text-dark-muted'}`}>{short ?? label}</span>
             </>

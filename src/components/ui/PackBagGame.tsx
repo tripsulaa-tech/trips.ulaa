@@ -496,7 +496,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
               >
                 <Backpack size={46} weight="duotone" />
               </motion.div>
-              <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">30-second challenge</span>
+              <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-md px-3 py-1 mb-2">30-second challenge</span>
               <h2 className="font-display text-4xl md:text-5xl font-bold text-white leading-tight">Pack the bag</h2>
               <p className="text-sm text-cream/60 mt-1 mb-5 px-6 line-clamp-2">{themed ? `Packing for ${tripTitle}` : 'Pack what you would really take on a trip'}</p>
               </div>
@@ -618,7 +618,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
                       initial={{ scale: 0.4, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       exit={{ scale: 0.4, opacity: 0 }}
-                      className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-secondary to-primary text-white font-extrabold text-xs px-2.5 py-1 shadow-[0_0_14px_rgba(217,138,58,0.6)]"
+                      className="inline-flex items-center gap-1 rounded-md bg-gradient-to-r from-secondary to-primary text-white font-extrabold text-xs px-2.5 py-1 shadow-[0_0_14px_rgba(217,138,58,0.6)]"
                     >
                       <Hourglass size={12} weight="fill" /> Slow-mo
                     </motion.span>
@@ -699,7 +699,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
                 {/* The bag dock */}
                 <motion.div
                   animate={bag}
-                  className="absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 backdrop-blur-md pl-2 pr-3.5 py-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.4)] pointer-events-none"
+                  className="absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-2 rounded-md bg-white/10 border border-white/20 backdrop-blur-md pl-2 pr-3.5 py-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.4)] pointer-events-none"
                   aria-hidden="true"
                 >
                   <span className="w-9 h-9 rounded-full bg-gradient-to-br from-gold-300 to-gold text-dark flex items-center justify-center">
@@ -719,7 +719,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
-                      className="absolute top-3 inset-x-3 flex items-center justify-center gap-2 rounded-full bg-cream text-dark text-xs font-bold px-3 py-2 shadow-warm-lg pointer-events-none"
+                      className="absolute top-3 inset-x-3 flex items-center justify-center gap-2 rounded-md bg-cream text-dark text-xs font-bold px-3 py-2 shadow-warm-lg pointer-events-none"
                     >
                       <HandTap size={16} weight="fill" className="text-primary" /> Tap what you&apos;d really pack. Skip the rest!
                     </motion.div>
@@ -750,7 +750,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
           {phase === 'done' && (
             <div className="relative text-center pt-1">
               {!reduce && (r.stars >= 2 || isNewBest) && <Confetti />}
-              <span className={`inline-block text-xs font-bold uppercase tracking-[0.18em] rounded-full px-3 py-1 mb-3 ${isNewBest ? 'bg-gradient-to-r from-gold-300 to-gold text-dark' : 'bg-white/10 text-cream/70 border border-white/15'}`}>
+              <span className={`inline-block text-xs font-bold uppercase tracking-[0.18em] rounded-md px-3 py-1 mb-3 ${isNewBest ? 'bg-gradient-to-r from-gold-300 to-gold text-dark' : 'bg-white/10 text-cream/70 border border-white/15'}`}>
                 {isNewBest ? 'New best!' : "Time's up"}
               </span>
 
@@ -817,7 +817,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
                 <p className={`${eyebrow} mb-2`}>Your real packing list</p>
                 <div className="flex flex-wrap gap-1.5">
                   {profile.good.map(g => (
-                    <span key={g.label} className="inline-flex items-center gap-1 text-xs text-cream/85 bg-white/[0.07] border border-white/10 rounded-full px-2.5 py-1">
+                    <span key={g.label} className="inline-flex items-center gap-1 text-xs text-cream/85 bg-white/[0.07] border border-white/10 rounded-md px-2.5 py-1">
                       <g.Icon size={14} weight="duotone" className="text-gold-300" /> {g.label}
                     </span>
                   ))}

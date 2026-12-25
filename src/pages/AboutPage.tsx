@@ -245,7 +245,7 @@ export default function AboutPage() {
                 initial="hidden"
                 animate="visible"
                 variants={heroTextVariants}
-                className="text-base sm:text-lg text-white/85 leading-relaxed mb-3 sm:mb-8 max-w-xl whitespace-pre-line"
+                className="text-base text-white/85 leading-relaxed mb-3 sm:mb-8 max-w-xl whitespace-pre-line"
               >
                 {hero.subheading}
               </motion.p>
@@ -316,13 +316,13 @@ export default function AboutPage() {
             )}
           </motion.div>
           <motion.div {...fadeUp(0.15)}>
-            <p className="font-script font-normal text-3xl md:text-4xl text-primary mb-2 whitespace-pre-line">
+            <p className="font-script font-normal text-primary mb-2 whitespace-pre-line">
               {our_story.sub_heading}
             </p>
-            <h2 className="font-display text-4xl md:text-5xl font-bold text-dark leading-tight mb-4 whitespace-pre-line">
+            <h2 className="script-title font-display font-bold text-dark mb-4 whitespace-pre-line">
               {our_story.heading}
             </h2>
-            <p className="text-dark-muted text-lg leading-relaxed whitespace-pre-line">
+            <p className="text-dark-muted leading-relaxed whitespace-pre-line text-base">
               {our_story.description}
             </p>
           </motion.div>
@@ -349,15 +349,15 @@ export default function AboutPage() {
         <div className="max-w-[84rem] mx-auto">
           <motion.div {...fadeUp()} className="text-center mb-6 sm:mb-12">
             {why_different.sub_heading && (
-              <p className="font-script font-normal text-3xl md:text-4xl text-primary mb-2 whitespace-pre-line">
+              <p className="font-script font-normal text-primary mb-2 whitespace-pre-line">
                 {why_different.sub_heading}
               </p>
             )}
-            <h2 className="font-display text-4xl md:text-5xl font-bold text-dark mb-4 whitespace-pre-line">
+            <h2 className="script-title font-display font-bold text-dark mb-4 whitespace-pre-line">
               {why_different.heading}
             </h2>
             {why_different.subheading && (
-              <p className="text-dark-muted text-lg max-w-2xl mx-auto whitespace-pre-line">
+              <p className="text-dark-muted max-w-2xl mx-auto whitespace-pre-line text-base">
                 {why_different.subheading}
               </p>
             )}
@@ -415,12 +415,12 @@ export default function AboutPage() {
                     className="flex-shrink-0 bg-gradient-to-br from-background-warm to-primary/10 rounded-2xl p-6"
                   >
                     {community.sub_heading && (
-                      <p className="font-script font-normal text-xl text-primary mb-1 whitespace-pre-line">
+                      <p className="font-script font-normal text-primary mb-1 whitespace-pre-line">
                         {community.sub_heading}
                       </p>
                     )}
                     <div className="flex items-center gap-2 mb-2">
-                      <h2 className="font-display text-4xl font-bold text-dark whitespace-nowrap">
+                      <h2 className="script-title font-display font-bold text-dark whitespace-nowrap">
                         {community.heading}
                       </h2>
                       <Heart size={26} className="text-primary flex-shrink-0" fill="currentColor" strokeWidth={0} />
@@ -470,7 +470,7 @@ export default function AboutPage() {
                               to="/completed-trips"
                               className="absolute inset-0 bg-gradient-to-t from-dark/50 via-transparent to-transparent hover:from-dark/60 transition-colors flex items-end justify-end p-4"
                             >
-                              <span className="inline-flex items-center gap-2 bg-primary text-white font-button font-semibold text-sm px-4 py-2.5 rounded-full shadow-warm whitespace-nowrap">
+                              <span className="inline-flex items-center gap-2 bg-primary text-white font-button font-semibold text-sm px-4 py-2.5 rounded-md shadow-warm whitespace-nowrap">
                                 See More Memories
                                 <ImageIcon size={16} />
                               </span>
@@ -486,15 +486,15 @@ export default function AboutPage() {
               <>
                 <motion.div {...fadeUp()} className="text-center mb-12">
                   {community.sub_heading && (
-                    <p className="font-script font-normal text-3xl md:text-4xl text-primary mb-2 whitespace-pre-line">
+                    <p className="font-script font-normal text-primary mb-2 whitespace-pre-line">
                       {community.sub_heading}
                     </p>
                   )}
-                  <h2 className="font-display text-4xl md:text-5xl font-bold text-dark mb-4 whitespace-pre-line">
+                  <h2 className="script-title font-display font-bold text-dark mb-4 whitespace-pre-line">
                     {community.heading}
                   </h2>
                   {community.subheading && (
-                    <p className="text-dark-muted text-lg max-w-2xl mx-auto whitespace-pre-line">
+                    <p className="text-dark-muted max-w-2xl mx-auto whitespace-pre-line text-base">
                       {community.subheading}
                     </p>
                   )}
@@ -540,15 +540,15 @@ export default function AboutPage() {
           <div className="max-w-[84rem] mx-auto">
             <motion.div {...fadeUp()} className="text-center mb-6">
               {testimonialsContent.sub_heading && (
-                <p className="font-script font-normal text-3xl md:text-4xl text-primary mb-2 whitespace-pre-line">
+                <p className="font-script font-normal text-primary mb-2 whitespace-pre-line">
                   {testimonialsContent.sub_heading}
                 </p>
               )}
-              <h2 className="font-display text-4xl md:text-5xl font-bold text-dark whitespace-pre-line">
+              <h2 className="script-title font-display font-bold text-dark whitespace-pre-line">
                 {testimonialsContent.heading}
               </h2>
               {testimonialsContent.subheading && (
-                <p className="text-dark-muted text-lg mt-4 whitespace-pre-line">
+                <p className="text-dark-muted mt-4 whitespace-pre-line text-base">
                   {testimonialsContent.subheading}
                 </p>
               )}
@@ -596,15 +596,15 @@ export default function AboutPage() {
         <div className="max-w-5xl mx-auto">
           <motion.div {...fadeUp()} className="text-center mb-16">
             {journey.sub_heading && (
-              <p className="font-script font-normal text-3xl md:text-4xl text-primary mb-2 whitespace-pre-line">
+              <p className="font-script font-normal text-primary mb-2 whitespace-pre-line">
                 {journey.sub_heading}
               </p>
             )}
-            <h2 className="font-display text-4xl md:text-5xl font-bold text-dark mb-4 whitespace-pre-line">
+            <h2 className="script-title font-display font-bold text-dark mb-4 whitespace-pre-line">
               {journey.heading}
             </h2>
             {journey.subheading && (
-              <p className="text-dark-muted text-lg whitespace-pre-line">{journey.subheading}</p>
+              <p className="text-dark-muted whitespace-pre-line text-base">{journey.subheading}</p>
             )}
           </motion.div>
           {/* Desktop / tablet — horizontal row with a straight connector line */}
@@ -664,7 +664,7 @@ export default function AboutPage() {
                       </div>
 
                       {/* Center column: icon bubble + connecting line segment down to the next step */}
-                      <div className="relative flex flex-col items-center">
+                      <div className="relative flex flex-col items-center self-stretch">
                         <div className="flex-shrink-0 w-14 h-14 rounded-full bg-white border-2 border-primary flex items-center justify-center shadow-card z-10">
                           <Icon size={22} className="text-primary" strokeWidth={1.75} />
                         </div>

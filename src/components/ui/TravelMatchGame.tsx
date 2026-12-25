@@ -390,7 +390,7 @@ export default function TravelMatchGame({ tripId, tripSlug, tripTitle, className
               >
                 <Compass size={46} weight="duotone" />
               </motion.div>
-              <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">Memory challenge</span>
+              <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-md px-3 py-1 mb-2">Memory challenge</span>
               <h2 className="font-display text-4xl md:text-5xl font-bold text-white leading-tight">Travel match</h2>
               <p className="text-sm text-cream/60 mt-1 mb-4 px-6 line-clamp-2">{themed ? `A memory game while ${tripTitle} gets ready` : 'Flip, match and vanish every pair'}</p>
               </div>
@@ -449,7 +449,7 @@ export default function TravelMatchGame({ tripId, tripSlug, tripTitle, className
               {/* Level + streak */}
               <div className="flex items-center justify-between mb-2.5 h-7">
                 <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-gold/15 border border-gold/30 text-gold-300 text-xs font-bold uppercase tracking-wider px-2.5 py-1">Level {level + 1}/{LEVELS.length}</span>
+                  <span className="rounded-md bg-gold/15 border border-gold/30 text-gold-300 text-xs font-bold uppercase tracking-wider px-2.5 py-1">Level {level + 1}/{LEVELS.length}</span>
                   <span className="text-xs font-bold text-cream/60 tabular-nums">{found}/{def.pairs} pairs</span>
                 </div>
                 <AnimatePresence>
@@ -459,7 +459,7 @@ export default function TravelMatchGame({ tripId, tripSlug, tripTitle, className
                       initial={{ scale: 0.4, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       exit={{ scale: 0.4, opacity: 0 }}
-                      className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-secondary to-primary text-white font-extrabold text-xs px-2.5 py-1 shadow-[0_0_14px_rgba(217,138,58,0.6)]"
+                      className="inline-flex items-center gap-1 rounded-md bg-gradient-to-r from-secondary to-primary text-white font-extrabold text-xs px-2.5 py-1 shadow-[0_0_14px_rgba(217,138,58,0.6)]"
                     >
                       <Fire size={12} weight="fill" /> Streak ×{streak}
                     </motion.span>
@@ -553,7 +553,7 @@ export default function TravelMatchGame({ tripId, tripSlug, tripTitle, className
               >
                 <Star size={44} weight="fill" />
               </motion.div>
-              <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">Level {level + 1} cleared</span>
+              <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-md px-3 py-1 mb-2">Level {level + 1} cleared</span>
               <p className={`font-display text-5xl font-extrabold tabular-nums ${GOLD_GRAD_TEXT}`}>{score}</p>
               <p className={`${eyebrow} mt-1 mb-4`}>Total points</p>
 
@@ -582,7 +582,7 @@ export default function TravelMatchGame({ tripId, tripSlug, tripTitle, className
           {phase === 'done' && (
             <div className="relative text-center pt-1">
               {!reduce && (r.stars >= 2 || isNewBest) && <Confetti />}
-              <span className={`inline-block text-xs font-bold uppercase tracking-[0.18em] rounded-full px-3 py-1 mb-3 ${isNewBest ? 'bg-gradient-to-r from-gold-300 to-gold text-dark' : 'bg-white/10 text-cream/70 border border-white/15'}`}>
+              <span className={`inline-block text-xs font-bold uppercase tracking-[0.18em] rounded-md px-3 py-1 mb-3 ${isNewBest ? 'bg-gradient-to-r from-gold-300 to-gold text-dark' : 'bg-white/10 text-cream/70 border border-white/15'}`}>
                 {isNewBest ? 'New best!' : allCleared ? 'All levels cleared' : timeLeft > 0 ? 'Score banked' : "Time's up"}
               </span>
 

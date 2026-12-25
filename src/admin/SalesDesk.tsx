@@ -258,7 +258,7 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
                 <Button variant="outline" size="sm" className={actionBtn} onClick={() => navigate('/admin/waitlist?trip=' + entry.trip_id + '&entry=' + entry.id)}>Review offer</Button>
                 {entry.phone && <>
                   <IconButton aria-label={'Call ' + entry.full_name} title="Call" onClick={() => { window.location.href = 'tel:' + entry.phone; }}><Phone size={16} /></IconButton>
-                  <IconButton aria-label={'WhatsApp ' + entry.full_name} title="WhatsApp" onClick={() => openLink(getWhatsAppLink(entry.phone, 'Hi ' + entry.full_name + ', are you still interested in ' + (entry.trip_title || 'your waitlisted trip') + ' with Ulaa?'))}><WhatsAppIcon size={16} /></IconButton>
+                  <IconButton aria-label={'WhatsApp ' + entry.full_name} title="WhatsApp" className="!bg-primary/10 !border-primary/10 !text-primary" onClick={() => openLink(getWhatsAppLink(entry.phone, 'Hi ' + entry.full_name + ', are you still interested in ' + (entry.trip_title || 'your waitlisted trip') + ' with Ulaa?'))}><WhatsAppIcon size={16} /></IconButton>
                 </>}
               </div>
             </li>
@@ -318,7 +318,7 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
                   <Button variant={log ? 'primary' : 'outline'} size="sm" className={actionBtn} onClick={main.run}>{main.label}</Button>
                   {e.phone && <>
                     <IconButton aria-label={'Call ' + e.full_name} title="Call" onClick={() => { window.location.href = 'tel:' + e.phone; }}><Phone size={16} /></IconButton>
-                    <IconButton aria-label={'WhatsApp ' + e.full_name} title="WhatsApp" onClick={() => openLink(getWhatsAppLink(e.phone, message))}><WhatsAppIcon size={16} /></IconButton>
+                    <IconButton aria-label={'WhatsApp ' + e.full_name} title="WhatsApp" className="!bg-primary/10 !border-primary/10 !text-primary" onClick={() => openLink(getWhatsAppLink(e.phone, message))}><WhatsAppIcon size={16} /></IconButton>
                   </>}
                   <ActionsMenu variant="plain" size="lg" label={'More actions for ' + e.full_name} disabled={!!updating} items={[
                     { label: 'View details', icon: Eye, onClick: () => open(e) },

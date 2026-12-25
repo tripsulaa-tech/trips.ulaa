@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import type { HTMLMotionProps } from 'framer-motion';
 
 interface ButtonProps extends HTMLMotionProps<'button'> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'dark' | 'outlineDanger';
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'dark' | 'outlineDanger' | 'whatsapp';
   size?: 'sm' | 'md' | 'lg' | 'xl';
   loading?: boolean;
   fullWidth?: boolean;
@@ -18,6 +18,8 @@ const variants = {
   // the routine amber "secondary" fill non-overdue follow-ups get.
   outlineDanger: 'bg-transparent text-danger-fg border-2 border-danger-fg hover:bg-danger-fg hover:text-white active:bg-danger-fg active:text-white',
   ghost: 'bg-transparent text-dark border-2 border-transparent hover:bg-background-warm active:bg-background-warm',
+  // WhatsApp's own green in every theme; dark text stays readable on it.
+  whatsapp: 'bg-primary text-white hover:bg-primary-dark active:bg-primary-dark border-2 border-primary',
   dark: 'bg-dark text-white hover:bg-dark-muted active:bg-dark-muted border-2 border-dark',
 };
 

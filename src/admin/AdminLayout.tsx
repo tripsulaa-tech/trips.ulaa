@@ -494,7 +494,7 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
           <Icon size={roomy ? 20 : 16} className="shrink-0" aria-hidden="true" />
           {!collapsed && <span className="truncate">{label}</span>}
           {/* Expanded: pill at the right end of the row. Icon rail: pill on the icon's corner. */}
-          <NavBadge count={count} className={`ring-2 ring-white ${collapsed ? 'absolute right-1 top-0.5' : 'ml-auto shrink-0'}`} />
+          <NavBadge count={count} className={`ring-1 ring-white ${collapsed ? 'absolute right-1 top-0.5' : 'ml-auto shrink-0'}`} />
         </NavLink>
       </div>
     );
@@ -555,7 +555,7 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
                     onClick={e => { guardNavigate?.(e, onNavigate); if (!e.defaultPrevented) onNavigate(); }}
                     className={({ isActive }) => `relative flex items-center rounded-md font-medium gap-3 ${roomy ? 'py-2 text-[15px]' : 'py-2'} ${collapsed ? 'justify-center' : 'px-3 ml-5'} ${isActive ? 'bg-primary text-white' : 'text-dark hover:bg-background-warm'}`}>
                     <Icon size={20} />{!collapsed && label}
-                    <NavBadge count={count} tone={tone} className={`ring-2 ring-white ${collapsed ? 'absolute right-1 top-0.5' : 'ml-auto shrink-0'}`} />
+                    <NavBadge count={count} tone={tone} className={`ring-1 ring-white ${collapsed ? 'absolute right-1 top-0.5' : 'ml-auto shrink-0'}`} />
                   </NavLink>
                 ))}
               </div>

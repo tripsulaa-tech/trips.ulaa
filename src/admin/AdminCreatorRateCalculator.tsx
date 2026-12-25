@@ -1218,7 +1218,7 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
                                 <button
                                   type="button"
                                   onClick={() => handleCopyCalculation(h)}
-                                  className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-button font-semibold transition-colors bg-primary/10 border-primary/20 text-primary hover:bg-primary/20 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                                  className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-button font-semibold transition-colors border-primary text-primary hover:bg-primary hover:text-white min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                                 >
                                   <Copy size={14} weight="bold" aria-hidden="true" />
                                   Copy
@@ -1226,7 +1226,7 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
                                 <button
                                   type="button"
                                   onClick={() => handleShareCalculation(h)}
-                                  className="inline-flex items-center gap-1.5 rounded-md border bg-secondary/10 border-secondary/25 text-secondary hover:bg-secondary/20 hover:border-secondary/40 px-3 py-1.5 text-xs font-button font-semibold transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                                  className="inline-flex items-center gap-1.5 rounded-md border bg-primary border-primary text-white hover:bg-primary-dark px-3 py-1.5 text-xs font-button font-semibold transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                                   title={h.phone ? `Share via WhatsApp to ${h.phone}` : 'Share'}
                                 >
                                   <WhatsappLogo size={14} weight="fill" aria-hidden="true" /> Share

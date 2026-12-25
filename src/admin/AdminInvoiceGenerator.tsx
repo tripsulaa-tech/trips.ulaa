@@ -837,7 +837,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
                               onClick={() => handleReuse(record)}
                               aria-label="Reuse this invoice"
                               title="Reuse"
-                              className="inline-flex items-center justify-center gap-1 max-sm:w-7 max-sm:h-7 max-sm:rounded-full max-sm:hover:bg-white text-2xs font-button font-semibold text-primary sm:hover:underline sm:px-1.5 sm:py-1 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                              className="inline-flex items-center justify-center gap-1 max-sm:w-7 max-sm:h-7 max-sm:rounded-md max-sm:hover:bg-white text-2xs font-button font-semibold text-primary sm:hover:underline sm:px-1.5 sm:py-1 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                             >
                               <Reuse size={14} className="sm:hidden" aria-hidden="true" />
                               <span className="hidden sm:inline">Reuse</span>

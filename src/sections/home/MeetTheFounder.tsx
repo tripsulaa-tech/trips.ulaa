@@ -75,14 +75,14 @@ export default function MeetTheFounder({ showAboutLink = true }: MeetTheFounderP
         </motion.div>
 
         <motion.div {...fadeUp(0.1)} className="flex flex-col items-center md:items-start text-center md:text-left">
-          <span className="font-script font-normal text-3xl md:text-4xl text-secondary">
+          <span className="font-script font-normal text-secondary">
             Meet the Founder
           </span>
-          <h2 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight text-white mt-3">
+          <h2 className="script-title font-display font-bold text-white mt-3">
             {founder.name}
           </h2>
           {founder.designation && (
-            <p className="text-base sm:text-lg md:text-xl leading-relaxed text-white/80 mt-3">
+            <p className="text-base leading-relaxed text-white/80 mt-3">
               {founder.designation}
             </p>
           )}

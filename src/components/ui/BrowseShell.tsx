@@ -92,9 +92,9 @@ export default function BrowseShell<T>({
         <div className="absolute inset-0 bg-gradient-to-b from-dark/60 to-dark/80" />
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white px-4 sm:px-6 lg:px-8">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <span className="text-secondary font-script font-normal text-2xl sm:text-3xl md:text-4xl block">{hero.label}</span>
-            <h1 className="font-display text-4xl md:text-6xl font-bold mt-3">{hero.title}</h1>
-            <p className="text-white/80 mt-3 text-lg max-w-xl">{hero.subtitle}</p>
+            <span className="text-secondary font-script font-normal block">{hero.label}</span>
+            <h1 className="script-title font-display font-bold mt-3">{hero.title}</h1>
+            <p className="text-white/80 mt-3 max-w-xl text-base">{hero.subtitle}</p>
           </motion.div>
         </div>
       </div>
@@ -149,7 +149,7 @@ export default function BrowseShell<T>({
                 </div>
               ) : (
                 <>
-                  <p className="text-dark-muted text-base sm:text-lg mb-4 md:mb-5">
+                  <p className="text-dark-muted text-base mb-4 md:mb-5">
                     <span className="font-semibold text-primary">{countLabel}</span>{' '}
                     <span className="text-sm sm:text-base">
                       Showing <span className="font-semibold text-dark">{filteredItems.length}</span> {countNoun}

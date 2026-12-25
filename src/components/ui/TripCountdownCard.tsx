@@ -679,7 +679,7 @@ export default function TripCountdownCard({
             >
               {bigNumber}
             </motion.span>
-            <span className="font-script text-3xl sm:text-4xl lg:text-5xl text-[var(--x-tan,#F3E2BC)]">{bigWord}</span>
+            <span className="font-script script-inline text-3xl sm:text-4xl lg:text-5xl text-[var(--x-tan,#F3E2BC)]">{bigWord}</span>
           </h2>
 
           {/* Screen-reader summary, coarse so it doesn't re-announce every tick */}
@@ -694,7 +694,7 @@ export default function TripCountdownCard({
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm sm:text-base text-white/70 tabular-nums" aria-hidden="true">
               <span>and</span>
               {fine.map((f) => (
-                <span key={f.split(' ')[1]} className="rounded-full bg-white/10 px-3 py-1 font-semibold text-white">
+                <span key={f.split(' ')[1]} className="rounded-md bg-white/10 px-3 py-1 font-semibold text-white">
                   {f}
                 </span>
               ))}
@@ -757,8 +757,8 @@ export default function TripCountdownCard({
               transition={{ duration: 0.4, delay: 0.3, ease: 'easeOut' }}
             >
               {/* Script carries the feeling, sans carries the instruction */}
-              <p className="font-script text-2xl sm:text-3xl leading-tight text-gold-soft">{copy.heading}</p>
-              <p className="mt-1.5 max-w-xl text-base sm:text-lg leading-relaxed text-white/90">
+              <p className="font-script text-gold-soft">{copy.heading}</p>
+              <p className="mt-1.5 max-w-xl text-base leading-relaxed text-white/90">
                 Pack your bags and catch it with <strong className="font-semibold text-white">Ulaa</strong>. Book your
                 seats soon.
               </p>
@@ -796,7 +796,7 @@ export default function TripCountdownCard({
               {stops.length > 2 && (
                 <span
                   aria-hidden="true"
-                  className="md:hidden absolute left-1/2 top-[5px] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-white/15 bg-[var(--x-deep4,#3A2316)] px-2.5 py-0.5 text-xs text-white/75"
+                  className="md:hidden absolute left-1/2 top-[5px] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-md border border-white/15 bg-[var(--x-deep4,#3A2316)] px-2.5 py-0.5 text-xs text-white/75"
                 >
                   {stops.length - 2} stops between
                 </span>
@@ -941,7 +941,7 @@ export default function TripCountdownCard({
                     <span className="text-xs text-white/80 line-through">{earlyBird.regularPrice}</span>
                   )}
                   {earlyBird.saving && (
-                    <span className="rounded-full bg-white px-2 py-0.5 text-meta font-button font-bold text-danger-fg">
+                    <span className="rounded-md bg-white px-2 py-0.5 text-meta font-button font-bold text-danger-fg">
                       Save {earlyBird.saving}
                     </span>
                   )}

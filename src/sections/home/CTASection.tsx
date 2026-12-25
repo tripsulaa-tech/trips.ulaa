@@ -52,17 +52,17 @@ export default function CTASection() {
           animate={{ opacity: 1, y: 0 }}
           className="space-y-4 sm:space-y-6"
         >
-          <span className="inline-flex items-center gap-3 text-secondary font-script font-normal text-2xl sm:text-3xl md:text-4xl">
+          <span className="inline-flex items-center gap-3 text-secondary font-script font-normal">
             {eyebrow}
           </span>
 
-          <h2 className="font-display text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight">
+          <h2 className="script-title font-display font-bold ">
             {heading_line1}
             <br />
             <span className="text-secondary italic">{heading_highlight}</span>
           </h2>
 
-          <p className="text-white/80 text-base sm:text-lg md:text-xl max-w-xl mx-auto leading-relaxed">
+          <p className="text-white/80 text-base max-w-xl mx-auto leading-relaxed">
             {subheading}
           </p>
 

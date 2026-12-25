@@ -156,7 +156,7 @@ export default function AdminTripCheckInModal({ trip, onClose }: AdminTripCheckI
                 disabled={loading || error || booked.length === 0 || downloading}
                 title="Download traveller list as PDF (Name, Age, Phone, Food, Package)"
                 aria-label="Download traveller list as PDF"
-                className="shrink-0 inline-flex items-center gap-1.5 text-xs font-button font-semibold pl-2 pr-3 py-1.5 rounded-md bg-primary/10 text-primary hover:bg-primary hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary/10 disabled:hover:text-primary min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                className="shrink-0 inline-flex items-center gap-1.5 text-xs font-button font-semibold pl-2 pr-3 py-1.5 rounded-md border-2 border-primary text-primary hover:bg-primary hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary/10 disabled:hover:text-primary min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
               >
                 {downloading ? (
                   <CircleNotch size={18} weight="bold" className="animate-spin" aria-hidden="true" />

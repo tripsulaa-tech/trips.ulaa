@@ -96,14 +96,14 @@ export default function MobileMemoryWall({ intro, photos }: { intro: Intro; phot
   return <section className="ulaa-mobile-memories" aria-labelledby="mobile-memory-heading">
     <header className="ulaa-memory-intro">
       {intro.sub_heading && <p className="ulaa-memory-eyebrow font-script">{intro.sub_heading}</p>}
-      <h2 id="mobile-memory-heading">{intro.heading}</h2>
+      <h2 id="mobile-memory-heading" className="script-title">{intro.heading}</h2>
       {intro.description && <p className="ulaa-memory-description">{phraseIndex < 0 ? intro.description : <>
         {intro.description.slice(0, phraseIndex)}<span>{intro.description.slice(phraseIndex, phraseIndex + phrase.length)}</span>{intro.description.slice(phraseIndex + phrase.length)}
       </>}</p>}
     </header>
     <div className="ulaa-memory-section-heading"><h3>{worries.heading}</h3><span aria-hidden="true" /></div>
     {items.length > 0 && <>
-      <p className="ulaa-memory-hint">Tap + to discover · Drag the arrow handle to play.</p>
+      <p className="ulaa-memory-hint"><span className="md:hidden">Tap a photo to see our answer.</span><span className="hidden md:inline">Tap + to discover · Drag the arrow handle to play.</span></p>
       <div className="ulaa-memory-wall">
         {order.map(index => <MemoryCard key={`${index}:${items[index].text}`} item={items[index]} index={index}
           photo={photoAt(index)} onOpen={() => setSelected(index)} />)}

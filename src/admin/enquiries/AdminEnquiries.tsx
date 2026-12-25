@@ -1069,19 +1069,22 @@ export default function AdminEnquiries() {
             )}
           </div>
           {can('bulkEnquiries') && !loading && filtered.length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                if (mobileSelectMode) { setSelectedIds(new Set()); setMobileSelectMode(false); }
-                else { setMobileSelectMode(true); toggleSelectAllFiltered(paginatedEnquiries); }
-              }}
-              aria-pressed={mobileSelectMode}
-              className={`shrink-0 h-11 px-3.5 rounded-md border-2 text-sm font-button font-bold transition-colors ${
-                mobileSelectMode ? 'bg-primary border-primary text-white hover:bg-primary-dark' : 'border-primary text-primary bg-white hover:bg-primary hover:text-white'
-              } outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
-            >
-              {mobileSelectMode ? 'Done' : 'Select all'}
-            </button>
+            <label className="sm:hidden shrink-0 h-11 w-[6.5rem] px-2 inline-flex items-center justify-center gap-2 rounded-md border-2 border-background-warm bg-white text-sm font-button font-semibold text-dark cursor-pointer">
+              <input
+                type="checkbox"
+                aria-label="Select all enquiries on this page"
+                checked={mobileSelectMode && paginatedEnquiries.length > 0 && paginatedEnquiries.every(e => selectedIds.has(e.id))}
+                ref={box => {
+                  if (box) box.indeterminate = mobileSelectMode && paginatedEnquiries.some(e => selectedIds.has(e.id)) && !paginatedEnquiries.every(e => selectedIds.has(e.id));
+                }}
+                onChange={ev => {
+                  if (ev.target.checked) { setMobileSelectMode(true); toggleSelectAllFiltered(paginatedEnquiries); }
+                  else { setSelectedIds(new Set()); setMobileSelectMode(false); }
+                }}
+                className="w-5 h-5 accent-primary cursor-pointer"
+              />
+              All
+            </label>
           )}
         </div>
 
@@ -1152,7 +1155,7 @@ export default function AdminEnquiries() {
                   {bulkEditAllowed ? (
                     <button
                       onClick={openBulkEdit}
-                      className="inline-flex items-center gap-1 text-xs font-button font-semibold px-3 py-2 rounded-md border border-background-warm text-dark hover:border-primary/30 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                      className="inline-flex items-center justify-center gap-1 text-sm font-button font-semibold whitespace-nowrap h-11 sm:h-9 w-[6.5rem] sm:w-auto px-1 sm:px-3 rounded-md border-2 border-background-warm text-dark hover:border-primary/30 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                     >
                       <Pencil size={14} aria-hidden="true" /> Bulk Edit
                     </button>
@@ -1161,7 +1164,7 @@ export default function AdminEnquiries() {
                       <button
                         disabled
                         aria-label="Bulk Edit - disabled because the selection spans more than one trip"
-                        className="inline-flex items-center gap-1 text-xs font-button font-semibold px-3 py-2 rounded-md border border-background-warm text-dark-muted/75 cursor-default min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                        className="inline-flex items-center justify-center gap-1 text-sm font-button font-semibold whitespace-nowrap h-11 sm:h-9 w-[6.5rem] sm:w-auto px-1 sm:px-3 rounded-md border-2 border-background-warm text-dark-muted/75 cursor-default outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                       >
                         <Pencil size={14} aria-hidden="true" /> Bulk Edit
                       </button>
@@ -1170,13 +1173,13 @@ export default function AdminEnquiries() {
                   {can('cancelBookings') && <button
                     onClick={handleBulkDelete}
                     disabled={bulkDeleting}
-                    className="inline-flex items-center gap-1 text-xs font-button font-semibold px-3 py-2 rounded-md border border-primary/30 text-primary hover:bg-primary/5 transition-colors disabled:opacity-60 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                    className="inline-flex items-center justify-center gap-1 text-sm font-button font-semibold whitespace-nowrap h-11 sm:h-9 w-[6.5rem] sm:w-auto px-1 sm:px-3 rounded-md border-2 border-primary/30 text-primary hover:bg-primary/5 transition-colors disabled:opacity-60 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                   >
                     <Trash2 size={14} aria-hidden="true" /> {bulkDeleting ? 'Deleting…' : 'Delete'}
                   </button>}
                   <button
                     onClick={() => setSelectedIds(new Set())}
-                    className="inline-flex items-center gap-1 text-xs font-button font-semibold px-3 py-2 rounded-md border border-background-warm text-dark-muted hover:bg-background/50 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                    className="inline-flex items-center justify-center gap-1 text-sm font-button font-semibold whitespace-nowrap h-11 sm:h-9 w-[6.5rem] sm:w-auto px-1 sm:px-3 rounded-md border-2 border-background-warm text-dark-muted hover:bg-background/50 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                   >
                     <X size={14} aria-hidden="true" /> Clear
                   </button>

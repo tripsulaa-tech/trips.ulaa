@@ -91,8 +91,8 @@ export default function WhyUlaaSection({
 
         {/* Live preview of the heading block, matching SectionTitle on the live site */}
         <div className="rounded-lg bg-cream border border-background-warm px-5 py-6 flex flex-col items-center text-center gap-2">
-          <span className="font-script text-2xl text-primary">{content.sub_heading || 'Why Choose Us'}</span>
-          <span className="font-display text-2xl sm:text-3xl font-bold text-dark leading-tight">{content.heading || 'Travel differently.'}</span>
+          <span className="font-script text-primary">{content.sub_heading || 'Why Choose Us'}</span>
+          <span className="script-title font-display font-bold text-dark ">{content.heading || 'Travel differently.'}</span>
           {content.subheading && (
             <span className="text-sm text-dark-muted max-w-md leading-relaxed">{content.subheading}</span>
           )}

@@ -138,7 +138,7 @@ export default function TripHero({
         <span className="flex items-center gap-2"><Calendar size={16} className={icon} /> {formatDateRange(trip.start_date, trip.end_date)}</span>
         <span className="flex items-center gap-2"><Clock size={16} className={icon} /> {formatDuration(trip.duration)}</span>
         {isAlmostFull && !isFull ? (
-          <span className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full early-bird-badge-gradient-shift text-white font-button font-semibold text-xs sm:text-sm px-2.5 py-1 sm:px-3 sm:py-1 shadow-warm">
+          <span className="inline-flex items-center gap-1.5 sm:gap-2 rounded-md early-bird-badge-gradient-shift text-white font-button font-semibold text-xs sm:text-sm px-2.5 py-1 sm:px-3 sm:py-1 shadow-warm">
             <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-white animate-pulse motion-reduce:animate-none" aria-hidden="true" />
             Filling fast
           </span>
@@ -237,7 +237,7 @@ export default function TripHero({
               {destination}
               {trip.description && (
                 <div className="max-w-2xl">
-                  <p className={`text-white/85 text-base lg:text-lg leading-relaxed ${descriptionExpanded ? '' : 'line-clamp-3'}`}>
+                  <p className={`text-white/85 text-base leading-relaxed ${descriptionExpanded ? '' : 'line-clamp-3'}`}>
                     {trip.description}
                   </p>
                   {trip.description.length > 100 && (

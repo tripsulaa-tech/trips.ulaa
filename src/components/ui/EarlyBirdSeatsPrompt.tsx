@@ -34,7 +34,7 @@ export default function EarlyBirdSeatsPrompt({ isOpen, offer, tripTitle, advance
         {/* Hero band */}
         <div className="offer-gradient-shift relative overflow-hidden px-5 sm:px-6 pt-8 pb-6 text-white text-center">
           <span className="pointer-events-none absolute -bottom-16 left-1/2 -translate-x-1/2 w-72 h-40 rounded-full bg-white/10 blur-2xl" />
-          <span className="relative inline-flex items-center gap-1.5 rounded-full bg-white/20 ring-1 ring-inset ring-white/30 px-3 py-1 text-meta font-button font-bold uppercase tracking-widest">
+          <span className="relative inline-flex items-center gap-1.5 rounded-md bg-white/20 ring-1 ring-inset ring-white/30 px-3 py-1 text-meta font-button font-bold uppercase tracking-widest">
             <Fire size={13} weight="fill" className="text-gold-300" />
             Early bird · Limited seats
           </span>
@@ -61,7 +61,7 @@ export default function EarlyBirdSeatsPrompt({ isOpen, offer, tripTitle, advance
               <span className="text-xs text-dark-muted">per person</span>
             </div>
             {saving > 0 && (
-              <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-success-bg text-success-fg text-xs font-button font-bold px-2.5 py-1">
+              <span className="mt-2 inline-flex items-center gap-1 rounded-md bg-success-bg text-success-fg text-xs font-button font-bold px-2.5 py-1">
                 You save {formatPrice(saving)}
               </span>
             )}

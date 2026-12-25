@@ -200,7 +200,7 @@ export function BookingLifecycleStepper({ enquiry, compact = false }: { enquiry:
           style={{ left: `${barPercent}%` }}
           aria-hidden="true"
         >
-          <div className={`relative text-white text-xs font-button font-bold px-2.5 py-1 rounded-lg shadow-card whitespace-nowrap ${isNoShow ? 'bg-gold-700' : isCancelled ? 'bg-dark-muted' : 'bg-gradient-to-br from-primary-dark to-primary'}`}>
+          <div className={`relative text-white text-xs font-button font-bold px-2.5 py-1 rounded-md shadow-card whitespace-nowrap ${isNoShow ? 'bg-gold-700' : isCancelled ? 'bg-dark-muted' : 'bg-gradient-to-br from-primary-dark to-primary'}`}>
             {displayPercent}%
             <div className={`absolute left-1/2 -bottom-1 -translate-x-1/2 w-2 h-2 rotate-45 ${isNoShow ? 'bg-gold-700' : isCancelled ? 'bg-dark-muted' : 'bg-primary'}`} />
           </div>
@@ -283,7 +283,7 @@ export function JourneyLifecycleLegend() {
           const cfg = JOURNEY_STAGE_CONFIG[key];
           return (
             <div key={key} className="flex items-center gap-1.5 shrink-0">
-              <span className={`inline-flex items-center gap-1 text-2xs font-button font-semibold px-2 py-1 rounded-full whitespace-nowrap ${cfg.color}`}>
+              <span className={`inline-flex items-center gap-1 text-2xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${cfg.color}`}>
                 <cfg.icon size={11} className="shrink-0" aria-hidden="true" /> {cfg.label}
               </span>
               {i < LIFECYCLE_FLOW_STAGES.length - 1 && (
@@ -293,10 +293,10 @@ export function JourneyLifecycleLegend() {
           );
         })}
         <span className="text-dark-muted/75 text-2xs mx-1 shrink-0 whitespace-nowrap">or, at any point -</span>
-        <span className={`inline-flex items-center gap-1 text-2xs font-button font-semibold px-2 py-1 rounded-full whitespace-nowrap shrink-0 ${JOURNEY_STAGE_CONFIG.not_interested.color}`}>
+        <span className={`inline-flex items-center gap-1 text-2xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap shrink-0 ${JOURNEY_STAGE_CONFIG.not_interested.color}`}>
           <UserMinus size={11} className="shrink-0" aria-hidden="true" /> Not Interested
         </span>
-        <span className={`inline-flex items-center gap-1 text-2xs font-button font-semibold px-2 py-1 rounded-full whitespace-nowrap shrink-0 ${JOURNEY_STAGE_CONFIG.cancelled.color}`}>
+        <span className={`inline-flex items-center gap-1 text-2xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap shrink-0 ${JOURNEY_STAGE_CONFIG.cancelled.color}`}>
           <XCircle size={11} className="shrink-0" aria-hidden="true" /> Cancelled
         </span>
       </div>

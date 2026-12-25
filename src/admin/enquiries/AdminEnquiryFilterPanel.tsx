@@ -338,7 +338,7 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
             <SlidersHorizontal size={16} aria-hidden="true" />
             Filters
             {sheetActiveCount > 0 && (
-              <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1 rounded-full bg-primary text-white text-2xs">
+              <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1 rounded-md bg-primary text-white text-2xs">
                 {sheetActiveCount}
               </span>
             )}

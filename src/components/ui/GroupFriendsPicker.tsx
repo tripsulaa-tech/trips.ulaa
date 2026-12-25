@@ -67,7 +67,7 @@ export default function GroupFriendsPicker({ friends, selectedIds, onToggle }: P
               {open && (
                 <div className="flex flex-wrap gap-1.5 border-t border-[#D5C29A]/60 px-3 py-2">
                   {chips.map((c) => (
-                    <span key={c} className="max-w-full truncate rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary-dark">{c}</span>
+                    <span key={c} className="max-w-full truncate rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary-dark">{c}</span>
                   ))}
                 </div>
               )}

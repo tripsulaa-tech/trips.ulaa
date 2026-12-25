@@ -69,8 +69,8 @@ export default function CommunitySection({
       <div>
         <p className={previewLabelClass}>Live preview</p>
         <div className={previewBoxClass}>
-          <span className="font-script text-2xl text-primary">{content.sub_heading || 'Together We Thrive'}</span>
-          <span className="font-display text-2xl sm:text-3xl font-bold text-dark leading-tight">{content.heading || 'Our Community'}</span>
+          <span className="font-script text-primary">{content.sub_heading || 'Together We Thrive'}</span>
+          <span className="script-title font-display font-bold text-dark ">{content.heading || 'Our Community'}</span>
           {content.subheading && (
             <span className="text-sm text-dark-muted max-w-md leading-relaxed">{content.subheading}</span>
           )}

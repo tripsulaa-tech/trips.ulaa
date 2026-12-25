@@ -236,7 +236,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
             {CUSTOMER_LOGIN_ENABLED && (
               <Link to={customer ? '/me' : signInPath(location)} className={`text-sm lg:text-base xl:text-lg font-button font-semibold transition-colors ${dark ? 'text-white/90 hover:text-white' : 'text-dark hover:text-primary'}`}>
                 {customer ? 'My account' : 'Sign in'}
-                {customer && updates > 0 && <span aria-label={`${updates} new update${updates === 1 ? '' : 's'}`} className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-danger-fg px-1 text-xs font-bold leading-none text-white">{updates > 9 ? '9+' : updates}</span>}
+                {customer && updates > 0 && <span aria-label={`${updates} new update${updates === 1 ? '' : 's'}`} className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-md bg-danger-fg px-1 text-xs font-bold leading-none text-white">{updates > 9 ? '9+' : updates}</span>}
               </Link>
             )}
             <Link to="/trips">
@@ -319,7 +319,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
                       `}
                     >
                       {customer ? 'My account' : 'Sign in'}
-                      {customer && updates > 0 && <span aria-label={`${updates} new update${updates === 1 ? '' : 's'}`} className="ml-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-danger-fg px-1 text-xs font-bold leading-none text-white">{updates > 9 ? '9+' : updates}</span>}
+                      {customer && updates > 0 && <span aria-label={`${updates} new update${updates === 1 ? '' : 's'}`} className="ml-2 inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-danger-fg px-1 text-xs font-bold leading-none text-white">{updates > 9 ? '9+' : updates}</span>}
                     </NavLink>
                   )}
                   <div className="pt-2">

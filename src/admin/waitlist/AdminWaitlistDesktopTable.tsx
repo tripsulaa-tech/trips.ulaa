@@ -148,7 +148,7 @@ export default function AdminWaitlistDesktopTable({
                       </span>
                     </span>
                   ) : (
-                    <span className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-full whitespace-nowrap ${foodBadge(e).color}`}>
+                    <span className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${foodBadge(e).color}`}>
                       <FoodMark type={foodBadge(e).key} size={12} /> {foodBadge(e).label}
                     </span>
                   )}

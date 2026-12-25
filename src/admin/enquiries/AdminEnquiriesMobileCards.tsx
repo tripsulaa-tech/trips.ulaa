@@ -196,19 +196,19 @@ export default function AdminEnquiriesMobileCards({
                         <MessageCircle size={9}  aria-hidden="true" /> General
                       </span>
                     )}
-                    <span title={closedReasonLabel(e) ? `Booking Journey: ${jb.label} - ${closedReasonLabel(e)}` : `Booking Journey: ${jb.label}`} className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-full whitespace-nowrap ${jb.color}`}>
+                    <span title={closedReasonLabel(e) ? `Booking Journey: ${jb.label} - ${closedReasonLabel(e)}` : `Booking Journey: ${jb.label}`} className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${jb.color}`}>
                       <jb.icon size={12} className="shrink-0" aria-hidden="true" />
                       {jb.label}
                     </span>
                   </p>
                   <div className="flex items-center gap-2 shrink-0">
                     {followUpStatus(e)?.isDue && (
-                      <span title={followUpStatus(e)!.label} className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-full whitespace-nowrap ${followUpStatus(e)!.color}`}>
+                      <span title={followUpStatus(e)!.label} className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${followUpStatus(e)!.color}`}>
                         <CalendarClock size={12} className="shrink-0" aria-hidden="true" />
                       </span>
                     )}
                     {bookingFollowUpStatus(e)?.isDue && (
-                      <span title={bookingFollowUpStatus(e)!.label} className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-full whitespace-nowrap ${bookingFollowUpStatus(e)!.color}`}>
+                      <span title={bookingFollowUpStatus(e)!.label} className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${bookingFollowUpStatus(e)!.color}`}>
                         <CalendarClock size={12} className="shrink-0" aria-hidden="true" />
                       </span>
                     )}
@@ -222,11 +222,11 @@ export default function AdminEnquiriesMobileCards({
                       Due {formatPrice(paymentBalance(e)!)}
                     </span>
                   )}
-                  {!can('payments') && <span className={`text-xs rounded-full px-2 py-1 ${paymentStatus(e).color}`}>{paymentStatus(e).label}</span>}
+                  {!can('payments') && <span className={`text-xs rounded-md px-2 py-1 ${paymentStatus(e).color}`}>{paymentStatus(e).label}</span>}
                   {e.group_size && e.group_size > 1 ? (
                     <span
                       title={`${groupLabel(e)} - part of a group booking of ${e.group_size}`}
-                      className={`inline-flex items-center gap-0.5 text-2xs font-button font-semibold px-1.5 py-0.5 rounded-full shrink-0 whitespace-nowrap ${clr ? clr.badge : 'bg-background-warm text-dark-muted'}`}
+                      className={`inline-flex items-center gap-0.5 text-2xs font-button font-semibold px-1.5 py-0.5 rounded-md shrink-0 whitespace-nowrap ${clr ? clr.badge : 'bg-background-warm text-dark-muted'}`}
                     >
                       <Users size={9}  aria-hidden="true" /> {groupLabel(e).replace(/^Group /, '')} · {e.group_seq}/{e.group_size}
                     </span>
@@ -391,7 +391,7 @@ export default function AdminEnquiriesMobileCards({
                               {formatPrice(e.amount_paid || 0)}{e.total_amount ? ` / ${formatPrice(e.total_amount)}` : ''}
                             </p>)}
                           </div>
-                          <span className={`shrink-0 text-xs font-button font-semibold px-2 py-1 rounded-full whitespace-nowrap ${paymentStatus(e).color}`}>
+                          <span className={`shrink-0 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${paymentStatus(e).color}`}>
                             {paymentStatus(e).label}
                           </span>
                         </div>

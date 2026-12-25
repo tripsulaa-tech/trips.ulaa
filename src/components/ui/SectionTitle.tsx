@@ -85,7 +85,7 @@ export default function SectionTitle({
     const shouldAnimate = animate ?? false;
     const titleNode = (
       <Tag
-        className={`font-display font-bold leading-tight ${PLAIN_SIZE_CLASSES[size]} ${light ? 'text-white' : 'text-dark'} ${
+        className={`font-display font-bold leading-tight ${label ? 'script-title' : PLAIN_SIZE_CLASSES[size]} ${light ? 'text-white' : 'text-dark'} ${
           icon ? 'inline-flex items-center gap-2' : ''
         } ${titleClassName}`}
       >
@@ -99,7 +99,7 @@ export default function SectionTitle({
         {rule && rulePosition === 'before' && <RuleBar className={label ? 'mb-3' : 'mb-4'} />}
         {label && (
           <p
-            className={`font-script font-normal text-3xl md:text-4xl ${
+            className={`font-script font-normal ${
               light ? 'text-secondary' : 'text-primary'
             }`}
           >
@@ -133,7 +133,7 @@ export default function SectionTitle({
   const Label = label && (
     <span
       className={`
-        font-script font-normal text-3xl md:text-4xl
+        font-script font-normal 
         ${light ? 'text-secondary' : 'text-primary'}
       `}
     >
@@ -143,7 +143,7 @@ export default function SectionTitle({
   const Title = (
     <h2
       className={`
-        font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight
+        script-title font-display font-bold
         ${light ? 'text-white' : 'text-dark'} ${titleClassName}
       `}
     >
@@ -153,7 +153,7 @@ export default function SectionTitle({
   const Subtitle = subtitle && (
     <p
       className={`
-        text-base sm:text-lg md:text-xl max-w-2xl leading-relaxed
+        text-base max-w-2xl leading-relaxed
         ${light ? 'text-white/80' : 'text-dark-muted'}
       `}
     >

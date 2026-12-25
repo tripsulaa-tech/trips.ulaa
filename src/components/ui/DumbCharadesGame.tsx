@@ -76,7 +76,7 @@ const Chip = ({ active, onClick, children }: { active: boolean; onClick: () => v
     role="radio"
     aria-checked={active}
     onClick={onClick}
-    className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold border transition active:scale-95 ${active ? 'bg-gradient-to-b from-primary-light to-primary border-transparent text-white shadow-[0_4px_12px_rgba(168,90,42,0.45)]' : 'bg-white/[0.07] border-white/15 text-cream/75 hover:bg-white/10'}`}
+    className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold border transition active:scale-95 ${active ? 'bg-gradient-to-b from-primary-light to-primary border-transparent text-white shadow-[0_4px_12px_rgba(168,90,42,0.45)]' : 'bg-white/[0.07] border-white/15 text-cream/75 hover:bg-white/10'}`}
   >
     {children}
   </button>
@@ -270,7 +270,7 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                 >
                   <FilmSlate size={46} weight="duotone" />
                 </motion.div>
-                <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">Teams · {MIN_TEAMS} to {MAX_TEAMS}</span>
+                <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-md px-3 py-1 mb-2">Teams · {MIN_TEAMS} to {MAX_TEAMS}</span>
                 <h2 className="font-display text-4xl font-bold text-white leading-tight">Dumb Charades</h2>
                 <p className="text-body text-cream/60 mt-1 mb-4 px-4">Act out Tamil movies, dialogues and songs without a word. Your team guesses before the clock runs out.</p>
 
@@ -400,7 +400,7 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                   className="rounded-2xl p-6 min-h-[14rem] flex flex-col items-center justify-center border bg-gradient-to-br from-gold-300/20 to-gold/10 border-gold/40 mb-4"
                 >
                   <KindIcon size={34} weight="duotone" className="text-gold-300 mb-2" aria-hidden="true" />
-                  <span className="mb-3 inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1">{KIND_LABEL[movie.kind]}</span>
+                  <span className="mb-3 inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-md px-3 py-1">{KIND_LABEL[movie.kind]}</span>
                   <h2 className={`font-display font-extrabold leading-tight text-white break-words ${movie.kind === 'dialogue' ? 'text-2xl' : movie.kind === 'song' ? 'text-3xl' : 'text-4xl'}`} aria-live="polite">{movie.kind === 'dialogue' ? `“${movie.title}”` : movie.title}</h2>
                   {hint
                     ? <>

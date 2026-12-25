@@ -38,7 +38,7 @@ export default function OwnershipChip({ id }: { id: string }) {
       {isAdmin ? adminPicker : o.handler
         ? <span className={chip + (o.mine ? 'bg-primary/10 text-primary' : 'bg-background-warm text-dark-muted')}>{o.mine ? 'Yours' : `With ${o.handler}`}</span>
         : canTake && <span role="button" tabIndex={0} onClick={take} onKeyDown={ev => { if (ev.key === 'Enter') void take(ev); }}
-            className={chip + 'border-2 border-primary text-primary hover:bg-primary hover:text-white cursor-pointer'}>Take</span>}
+            className={chip + 'border border-primary text-primary hover:bg-primary hover:text-white cursor-pointer'}>Take</span>}
       {o.seller && <span className={chip + 'bg-success-bg text-success-fg'}>Referred · {o.seller}</span>}
       {!o.seller && o.pending && (!sales || o.claim_mine) && <span className={chip + 'bg-warning-bg text-warning-fg'}>Claim pending</span>}
     </>

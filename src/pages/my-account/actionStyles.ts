@@ -22,7 +22,7 @@ const TONE: Record<ActionTone, string> = {
   primary: 'bg-primary text-white hover:bg-primary-dark active:bg-primary-dark',
   tonal: 'border-2 border-primary bg-transparent text-primary hover:bg-primary hover:text-white active:bg-primary active:text-white',
   ghost: 'bg-transparent text-dark hover:bg-background-warm active:bg-background-warm',
-  whatsapp: 'bg-[#25D366] text-[#0b2e1a] hover:bg-[#1EBE5D] active:bg-[#1EBE5D]',
+  whatsapp: 'bg-primary text-white hover:bg-primary-dark active:bg-primary-dark',
   onDark: 'border border-white/30 bg-transparent text-white hover:bg-white/10 active:bg-white/10',
 };
 

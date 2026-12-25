@@ -27,7 +27,7 @@ export default function TripEndBanner({ endBanner, onBook }: TripEndBannerProps)
               </h2>
             )}
             {endBanner.description && (
-              <p className="text-white/70 text-sm sm:text-lg leading-relaxed mb-6">{endBanner.description}</p>
+              <p className="text-white/70 text-base leading-relaxed mb-6">{endBanner.description}</p>
             )}
             {endBanner.cta_label && (
               <div className="flex flex-row flex-wrap items-center gap-3">

@@ -249,7 +249,7 @@ export default function AdminSalespeople() {
                         </span>
                         <div className="min-w-0">
                           <p className="font-semibold text-dark truncate">{p.name}</p>
-                          <span className={`inline-block rounded-full px-2 text-xs font-medium ${STATUS_STYLE[status].pill}`}>{status}</span>
+                          <span className={`inline-block rounded-md px-2 text-xs font-medium ${STATUS_STYLE[status].pill}`}>{status}</span>
                           {p.referral_code && <span className="ml-1.5 inline-block rounded-md bg-background-warm px-1.5 text-2xs font-mono font-semibold text-dark-muted" title="Referral code">{p.referral_code}</span>}
                         </div>
                       </div>

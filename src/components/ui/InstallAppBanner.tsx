@@ -170,7 +170,7 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
   };
 
   return createPortal(
-    <div data-install-banner className={`fixed bottom-[calc(max(env(safe-area-inset-bottom),0.75rem)+4.75rem+var(--sticky-bar-lift,0px))] [body.nav-hidden_&]:max-lg:bottom-[calc(max(env(safe-area-inset-bottom),0.75rem)+0.5rem+var(--sticky-bar-lift,0px))] lg:bottom-24 inset-x-4 sm:inset-x-auto sm:left-auto sm:right-4 lg:right-6 sm:w-80 ${overlayZ.banner} flex items-start gap-3 border border-background-warm p-4 ${overlayPanel}`}>
+    <div data-install-banner className={`fixed bottom-[calc(max(env(safe-area-inset-bottom),0.75rem)+4.75rem+var(--sticky-bar-lift,0px))] [body.nav-hidden_&]:max-lg:bottom-[calc(max(env(safe-area-inset-bottom),0.75rem)+0.5rem+var(--sticky-bar-lift,0px))] lg:bottom-24 inset-x-4 sm:inset-x-auto sm:left-auto sm:right-4 lg:right-6 sm:w-80 ${overlayZ.banner} flex items-start gap-3 border border-background-warm p-4 bg-white rounded-lg shadow-warm-lg`}>
       <img
         src={copy.icon ?? brand.app_icon}
         onError={brandingImgFallback('app_icon')}
@@ -186,14 +186,14 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
           <div className="mt-3 flex gap-2">
             <button
               onClick={() => setShowIosSteps(true)}
-              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 font-button text-xs font-semibold text-white transition-colors hover:bg-primary-dark"
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[36px] flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 font-button text-xs font-semibold text-white transition-colors hover:bg-primary-dark"
             >
               <Download className="h-3.5 w-3.5" />
               Install
             </button>
             <button
               onClick={() => setDismissed(true)}
-              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] jini-outline rounded-md px-3 py-1.5 font-button text-xs text-dark-muted transition-colors hover:bg-background-warm"
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[36px] jini-outline rounded-md px-3 py-1.5 font-button text-xs text-dark-muted transition-colors hover:bg-background-warm"
             >
               Not now
             </button>
@@ -202,14 +202,14 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
           <div className="mt-3 flex gap-2">
             <button
               onClick={handleInstall}
-              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 font-button text-xs font-semibold text-white transition-colors hover:bg-primary-dark"
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[36px] flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 font-button text-xs font-semibold text-white transition-colors hover:bg-primary-dark"
             >
               <Download className="h-3.5 w-3.5" />
               Install
             </button>
             <button
               onClick={() => setDismissed(true)}
-              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] jini-outline rounded-md px-3 py-1.5 font-button text-xs text-dark-muted transition-colors hover:bg-background-warm"
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[36px] jini-outline rounded-md px-3 py-1.5 font-button text-xs text-dark-muted transition-colors hover:bg-background-warm"
             >
               Not now
             </button>

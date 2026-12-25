@@ -42,7 +42,7 @@ function MonthPills({
           <span
             className={
               size === 'desktop'
-                ? `inline-flex items-center justify-center min-w-[20px] h-5 px-1 rounded-full text-xs font-semibold ${
+                ? `inline-flex items-center justify-center min-w-[20px] h-5 px-1 rounded-md text-xs font-semibold ${
                     month === m ? 'bg-white/25 text-white' : 'bg-white text-primary'
                   }`
                 : `inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-meta font-semibold ${

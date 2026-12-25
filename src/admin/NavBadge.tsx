@@ -4,8 +4,8 @@
 type Tone = 'urgent' | 'good';
 
 const TONE: Record<Tone, string> = {
-  urgent: 'bg-danger-fg text-white',
-  good: 'bg-success-fg text-white',
+  urgent: 'bg-badge-urgent text-white',
+  good: 'bg-badge-good text-white',
 };
 
 export default function NavBadge({
@@ -30,5 +30,5 @@ export default function NavBadge({
 
 /** A plain dot for "something here needs attention" where there is no room for a number. */
 export function NavDot({ className = '' }: { className?: string }) {
-  return <span aria-hidden="true" className={`pointer-events-none block h-2.5 w-2.5 rounded-full bg-danger-fg ring-2 ring-white ${className}`} />;
+  return <span aria-hidden="true" className={`pointer-events-none block h-2.5 w-2.5 rounded-full bg-badge-urgent ring-1 ring-white ${className}`} />;
 }

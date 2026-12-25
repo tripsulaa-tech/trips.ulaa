@@ -99,7 +99,7 @@ export default function AdminTravellerCard({
           </div>
         </div>
         {badge && (
-          <span className={`shrink-0 text-2xs font-button font-semibold px-2 py-1 rounded-full whitespace-nowrap ${badge.color}`}>
+          <span className={`shrink-0 text-2xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${badge.color}`}>
             {badge.label}
           </span>
         )}
@@ -165,7 +165,7 @@ export default function AdminTravellerCard({
                     <span className="text-2xs text-dark-muted">{formatDate(trip.departureDate)}</span>
                   )}
                 </div>
-                <span className={`text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full shrink-0 ${tripBadge.color}`}>
+                <span className={`text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md shrink-0 ${tripBadge.color}`}>
                   {tripBadge.label}
                 </span>
               </div>

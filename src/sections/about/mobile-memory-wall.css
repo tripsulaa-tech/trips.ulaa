@@ -1,7 +1,7 @@
 /* Responsive About journey intro. All colours/fonts come from the app theme. */
   .ulaa-mobile-memories { display: block; padding: 40px 20px 36px; background: var(--color-background); color: var(--color-dark); font-family: var(--font-body); overflow: clip; }
   .ulaa-memory-intro { text-align: center; margin-bottom: 32px; }
-  .ulaa-memory-eyebrow { color: var(--color-primary); font-family: var(--font-script); font-size: 30px; font-weight: 400; line-height: 1.35; margin-bottom: 10px; }
+  .ulaa-memory-eyebrow { color: var(--color-primary); font-family: var(--font-script); font-weight: 400; margin-bottom: 10px; }
   .ulaa-memory-intro h2 { font-family: var(--font-display); font-size: clamp(28px, 7.4vw, 40px); font-weight: 700; line-height: 1.2; letter-spacing: -.035em; white-space: pre-line; }
   .ulaa-memory-description { font-size: 16px; line-height: 1.65; color: var(--color-dark-muted); margin: 16px auto 0; max-width: 34em; white-space: pre-line; }
   .ulaa-memory-description span { color: var(--color-primary); }
@@ -58,9 +58,8 @@
 @media (min-width: 768px) {
   .ulaa-mobile-memories { padding: 56px max(32px, calc((100% - 1200px) / 2)) 56px; }
   .ulaa-memory-intro { margin: 0 auto 40px; max-width: 900px; }
-  .ulaa-memory-eyebrow { font-size: 36px; }
   .ulaa-memory-intro h2 { font-size: clamp(36px, 4vw, 52px); }
-  .ulaa-memory-description { font-size: 18px; }
+  .ulaa-memory-description { font-size: 16px; }
   .ulaa-memory-section-heading h3 { font-size: 30px; }
   .ulaa-memory-hint { font-size: 14px; }
   .ulaa-memory-wall { gap: 32px 24px; padding: 16px 12px 24px; }
@@ -101,7 +100,7 @@
 @media (min-width: 1024px) {
   .ulaa-mobile-memories { padding-top: 20px; padding-bottom: 20px; scroll-margin-top: 96px; }
   .ulaa-memory-intro { margin-bottom: 14px; }
-  .ulaa-memory-eyebrow { font-size: 30px; line-height: 1.2; margin-bottom: 4px; }
+  .ulaa-memory-eyebrow { margin-bottom: 4px; }
   .ulaa-memory-intro h2 { font-size: clamp(32px, 2.7vw, 40px); line-height: 1.15; }
   .ulaa-memory-description { font-size: 16px; line-height: 1.5; margin-top: 8px; }
   .ulaa-memory-section-heading h3 { font-size: 24px; }
@@ -121,4 +120,29 @@
   .ulaa-memory-benefit p { font-size: 14px; }
   .ulaa-memory-footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 20px; margin-top: 14px; padding-top: 12px; }
   .ulaa-memory-footer > p { margin-bottom: 0; }
+}
+
+/* Phones: photo collage with the question on the photo, one row of "stamps", and a ticket-style call to action. */
+@media (max-width: 767px) {
+  .ulaa-memory-section-heading h3 { font-size: 21px; }
+  .ulaa-memory-section-heading > span { display: none; }
+  .ulaa-memory-hint { margin: 4px 0 12px; }
+  .ulaa-memory-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; gap: 10px; padding: 2px 2px 0; }
+  .ulaa-memory-print { padding: 5px; }
+  .ulaa-memory-photo { aspect-ratio: 1; }
+  .ulaa-memory-caption { position: absolute; left: 5px; right: 5px; bottom: 5px; padding: 28px 8px 8px; border-radius: 0 0 0.5rem 0.5rem; background: linear-gradient(transparent, rgb(0 0 0 / 0.82)); color: var(--color-white); font-size: 12.5px; line-height: 1.35; text-align: left; pointer-events: none; }
+  .ulaa-memory-open, .ulaa-memory-open:hover { inset: 0; width: 100%; height: 100%; place-items: start end; padding: 6px; border: 0; border-radius: 0.5rem; background: transparent; }
+  .ulaa-memory-open svg { box-sizing: content-box; width: 16px; height: 16px; padding: 6px; border-radius: 50%; background: var(--color-primary); }
+  .ulaa-mobile-memories .ulaa-memory-open:focus-visible { outline-offset: -3px; }
+  .ulaa-memory-drag, .ulaa-memory-shuffle { display: none; }
+  .ulaa-memory-welcome { margin-top: 22px; padding-top: 18px; }
+  .ulaa-memory-welcome .ulaa-memory-hint { margin-bottom: 0; }
+  .ulaa-memory-benefits { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 14px 0 18px; }
+  .ulaa-memory-benefit { gap: 6px; justify-content: flex-start; }
+  .ulaa-memory-benefit svg { box-sizing: content-box; width: 24px; height: 24px; padding: 13px; border: 1.5px dashed var(--color-primary); border-radius: 50%; rotate: -6deg; }
+  .ulaa-memory-benefit:nth-child(even) svg { rotate: 6deg; }
+  .ulaa-memory-benefit p { font-size: 12px; line-height: 1.3; }
+  .ulaa-memory-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1.5px dashed var(--color-primary); border-radius: 0.5rem; text-align: left; }
+  .ulaa-memory-footer > p { margin: 0; font-size: 14px; line-height: 1.4; }
+  .ulaa-memory-footer .ulaa-memory-cta { flex-shrink: 0; }
 }
