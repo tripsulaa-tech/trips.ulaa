@@ -17,6 +17,9 @@ export function SalesDeskGuide() {
         <GuideStep icon={UsersThree} title="Groups">
           Each traveller in a group has a separate record.
         </GuideStep>
+        <GuideStep icon={UsersThree} title="Family not sure?">
+          For Vietnam, open ⋯ on her lead, send “WhatsApp: Parents note”, then offer a short call with her family.
+        </GuideStep>
       </GuideSection>
       <GuideSection label="Getting alerts" tinted>
         <GuideStep icon={Bell} title="Inbox bell">
