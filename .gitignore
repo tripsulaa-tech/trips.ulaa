@@ -4,3 +4,4 @@ dist/
 .env.*
 !.env.example
 *.log
+n# Generated at build time by scripts/generate-sitemap.mjsnpublic/sitemap.xml
