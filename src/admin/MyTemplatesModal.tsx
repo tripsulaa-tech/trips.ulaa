@@ -45,7 +45,7 @@ export default function MyTemplatesModal({ isOpen, onClose, templates, reload }:
   const field = 'w-full rounded-md border border-background-warm bg-white px-3 py-2 text-sm text-dark';
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="My WhatsApp templates" size="lg">
+    <Modal isOpen={isOpen} onClose={onClose} title="Team WhatsApp templates" size="lg">
       <ul className="space-y-2">
         {templates.map(t => (
           <li key={t.id} className="flex items-center justify-between gap-2 rounded-lg bg-background-warm/60 px-3 py-2">
@@ -63,7 +63,7 @@ export default function MyTemplatesModal({ isOpen, onClose, templates, reload }:
       <div className="mt-4 space-y-2">
         <input className={field} value={title} maxLength={40} onChange={e => setTitle(e.target.value)} placeholder="Template name, e.g. Follow up" aria-label="Template name" />
         <textarea className={field} value={body} maxLength={2000} rows={7} onChange={e => setBody(e.target.value)} placeholder="Hi {name} ma'am, ..." aria-label="Message" />
-        <p className="text-xs text-dark-muted">Tap to add details that fill in by themselves. Please don’t mention how many seats are booked.</p>
+        <p className="text-xs text-dark-muted">Tap to add details that fill in by themselves. Everyone in the team sees these. Please don’t mention how many seats are booked.</p>
         <div className="flex flex-wrap gap-1.5">
           {TEMPLATE_FIELDS.map(f => (
             <button key={f} type="button" className="rounded-md border border-background-warm px-2 py-1 text-xs text-primary" onClick={() => setBody(b => `${b}{${f}}`)}>{`{${f}}`}</button>

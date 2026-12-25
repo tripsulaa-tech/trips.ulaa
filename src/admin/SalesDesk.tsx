@@ -302,7 +302,7 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
                   <ActionsMenu variant="plain" size="lg" label={'More actions for ' + e.full_name} disabled={!!updating} items={[
                     { label: 'View details', icon: Eye, onClick: () => open(e) },
                     ...(e.phone ? saved.templates.map(t => ({ label: 'WhatsApp: ' + t.title, icon: WhatsappLogo, onClick: () => openLink(getWhatsAppLink(e.phone, fillTemplate(t.body, trip, e.full_name, e.trip_title || 'your trip'))) })) : []),
-                    { label: 'My templates (add or edit)', icon: NotePencil, onClick: () => setTemplatesOpen(true) },
+                    { label: 'Team templates (add or edit)', icon: NotePencil, onClick: () => { void saved.reload(); setTemplatesOpen(true); } },
                     ...templates.map(t => ({ label: 'WhatsApp: ' + t.label, icon: WhatsappLogo, onClick: () => openLink(getWhatsAppLink(e.phone, t.text)) })),
                     { label: callbackLabel, icon: PhoneCall, hidden: !callback || !log, onClick: () => actions.openFollowUpModal(e) },
                     { label: reminderLabel, icon: NotePencil, hidden: !booking || (!log && !callback), onClick: () => actions.setBookingFollowUpTarget(e) },
