@@ -128,6 +128,8 @@ async function getEarlyBirdSeatsTaken(): Promise<Record<string, number>> {
 // the public page/PDF and Admin views all read a trip's leader live from
 // the directory instead of a per-trip copy: trip_leader_id is the only
 // thing stored on the trip row itself.
+// seats_booked is left out on purpose: the public only gets sold-out / early-bird-open flags
+// (see 5_trip_availability.sql and 6_hide_booked_counts.sql).
 // Columns the PUBLIC site may read from upcoming_trips. Deliberately every
 // column EXCEPT trip_finance (internal ad spend / agency / organiser costs):
 // the anon role has no SELECT on it (see restrict_trip_finance_public_read.sql),
@@ -135,7 +137,7 @@ async function getEarlyBirdSeatsTaken(): Promise<Record<string, number>> {
 // the public site needs, add it here AND re-run that migration's STEP 2/3.
 const PUBLIC_UPCOMING_TRIP_COLUMNS = [
   'id', 'title', 'destination', 'slug', 'start_date', 'end_date', 'duration', 'description',
-  'itinerary', 'not_included', 'meeting_point', 'faqs', 'total_seats', 'seats_booked', 'price',
+  'itinerary', 'not_included', 'meeting_point', 'faqs', 'total_seats', 'price',
   'cover_image', 'gallery_images', 'created_at', 'updated_at', 'early_bird_price',
   'early_bird_deadline', 'early_bird_seats', 'meeting_point_map_url', 'terms_and_conditions',
   'trip_type', 'cancellation_policy', 'strike_through_price', 'advance_amount',
@@ -156,13 +158,35 @@ const UPCOMING_TRIP_SELECT = '*, trip_leader:trip_leaders(*)';
 // public site uses, so internal trip finance (ad spend, agency and organiser
 // costs) never reaches its browser; admins still get every column.
 function adminTripSelect(): string {
-  return getSessionRole() === 'sales' ? PUBLIC_UPCOMING_TRIP_SELECT : UPCOMING_TRIP_SELECT;
+  return getSessionRole() === 'sales' ? `seats_booked, ${PUBLIC_UPCOMING_TRIP_SELECT}` : UPCOMING_TRIP_SELECT;
+}
+
+interface Availability { trip_id: string; sold_out: boolean; early_bird_open: boolean }
+
+/** Public: yes/no availability per trip, never a booked count. Empty on failure; the database
+ *  still refuses bookings that don't fit. */
+export async function getTripAvailability(): Promise<Record<string, Availability>> {
+  const { data, error } = await supabase.rpc('get_trip_availability');
+  if (error || !data) return {};
+  return Object.fromEntries((data as Availability[]).map(a => [a.trip_id, a]));
+}
+
+// The pages work out "sold out" and "early bird" from seat numbers, so give them stand-ins
+// that lead to the same answer without saying how many are booked.
+function withAvailability(row: Record<string, unknown> & { id: string }, map: Record<string, Availability>): UpcomingTrip {
+  const a = map[row.id];
+  return {
+    ...row,
+    seats_booked: a?.sold_out ? Number(row.total_seats) : 0,
+    waitlist_reserved: 0,
+    early_bird_seats_taken: a && !a.early_bird_open ? Number(row.early_bird_seats) || 0 : 0,
+  } as unknown as UpcomingTrip;
 }
 
 export async function getUpcomingTrips(): Promise<UpcomingTrip[]> {
   // India's calendar date (not UTC's), so a trip stays listed all through the day it leaves.
   const today = todayInIndia();
-  const [{ data, error }, reservedCounts, earlyTaken] = await Promise.all([
+  const [{ data, error }, availability] = await Promise.all([
     supabase
       .from('upcoming_trips')
       .select(PUBLIC_UPCOMING_TRIP_SELECT)
@@ -174,13 +198,12 @@ export async function getUpcomingTrips(): Promise<UpcomingTrip[]> {
       // tiebreaker for trips that somehow share a sort_order.
       .order('sort_order', { ascending: true, nullsFirst: false })
       .order('start_date', { ascending: true }),
-    getWaitlistReservedCounts(),
-    getEarlyBirdSeatsTaken(),
+    getTripAvailability(),
   ]);
   if (error) throw error;
   // The select string is built at runtime, so Supabase can't infer the row type; cast explicitly.
   const rows = (data || []) as unknown as (Record<string, unknown> & { id: string })[];
-  return rows.map(trip => ({ ...trip, waitlist_reserved: reservedCounts[trip.id] || 0, early_bird_seats_taken: earlyTaken[trip.id] || 0 })) as unknown as UpcomingTrip[];
+  return rows.map(trip => withAvailability(trip, availability));
 }
 
 /** Public: trips that have already left and are still running (after their start date, up to and
@@ -188,7 +211,7 @@ export async function getUpcomingTrips(): Promise<UpcomingTrip[]> {
  *  vanish from the site while the trip is on. */
 export async function getOngoingTrips(): Promise<UpcomingTrip[]> {
   const today = todayInIndia();
-  const [{ data, error }, reservedCounts, earlyTaken] = await Promise.all([
+  const [{ data, error }, availability] = await Promise.all([
     supabase
       .from('upcoming_trips')
       .select(PUBLIC_UPCOMING_TRIP_SELECT)
@@ -196,28 +219,26 @@ export async function getOngoingTrips(): Promise<UpcomingTrip[]> {
       .lt('start_date', today)
       .gte('end_date', today)
       .order('start_date', { ascending: true }),
-    getWaitlistReservedCounts(),
-    getEarlyBirdSeatsTaken(),
+    getTripAvailability(),
   ]);
   if (error) throw error;
   const rows = (data || []) as unknown as (Record<string, unknown> & { id: string })[];
-  return rows.map(trip => ({ ...trip, waitlist_reserved: reservedCounts[trip.id] || 0, early_bird_seats_taken: earlyTaken[trip.id] || 0 })) as unknown as UpcomingTrip[];
+  return rows.map(trip => withAvailability(trip, availability));
 }
 
 export async function getUpcomingTripBySlug(slug: string): Promise<UpcomingTrip | null> {
-  const [{ data, error }, reservedCounts, earlyTaken] = await Promise.all([
+  const [{ data, error }, availability] = await Promise.all([
     supabase
       .from('upcoming_trips')
       .select(PUBLIC_UPCOMING_TRIP_SELECT)
       .eq('slug', slug)
       .in('status', ['coming_soon', 'published'])
       .single(),
-    getWaitlistReservedCounts(),
-    getEarlyBirdSeatsTaken(),
+    getTripAvailability(),
   ]);
   if (error) return null;
   const row = data as unknown as Record<string, unknown> & { id: string };
-  return { ...row, waitlist_reserved: reservedCounts[row.id] || 0, early_bird_seats_taken: earlyTaken[row.id] || 0 } as unknown as UpcomingTrip;
+  return withAvailability(row, availability);
 }
 
 /** If a trip's link was changed (see add_trip_slug_rename.sql), returns the

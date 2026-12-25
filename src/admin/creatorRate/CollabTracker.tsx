@@ -307,8 +307,11 @@ export default function CollabTracker() {
     });
     if (result.status === 'none') return;
     const kept = { ...EMPTY_FORM, ...result.form };
-    if (result.status === 'stale') setHeldDraft({ recordId: result.recordId, form: kept, baseline: result.baseline });
-    else openWithForm(result.recordId, kept, result.baseline);
+    // Applied just after this effect, so it doesn't update state while the effect is still running.
+    queueMicrotask(() => {
+      if (result.status === 'stale') setHeldDraft({ recordId: result.recordId, form: kept, baseline: result.baseline });
+      else openWithForm(result.recordId, kept, result.baseline);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, loadFailed]);
 

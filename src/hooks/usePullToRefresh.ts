@@ -17,7 +17,7 @@ export function usePullToRefresh(onRefresh: () => Promise<unknown>, enabled: boo
   const [pull, setPull] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const refresh = useRef(onRefresh);
-  refresh.current = onRefresh;
+  useEffect(() => { refresh.current = onRefresh; });
 
   useEffect(() => {
     if (!enabled || !isStandalone()) return;

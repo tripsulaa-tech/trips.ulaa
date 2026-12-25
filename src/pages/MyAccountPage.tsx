@@ -124,7 +124,7 @@ export default function MyAccountPage() {
 
   // The tab actually shown (the first filled one until the customer picks one) is what we key scroll by.
   const shownKey = tab ?? '__first';
-  trackedKey.current = shownKey;
+  useEffect(() => { trackedKey.current = shownKey; }, [shownKey]);
 
   const setTab = useCallback((next: Tab) => {
     scrolls.current[trackedKey.current] = window.scrollY;

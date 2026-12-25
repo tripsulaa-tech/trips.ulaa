@@ -16,7 +16,8 @@ export default function HeroSection() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hero, setHero] = useState<HomeHeroContent>(DEFAULT_HOME_HERO);
   const [settingsReady, setSettingsReady] = useState(false);
-  const [mobile, setMobile] = useState(false);
+  // Chosen once per visit. Resizing never downloads a second film.
+  const [mobile] = useState(() => window.matchMedia('(max-width: 639px)').matches);
   const [posterFailed, setPosterFailed] = useState(false);
   const clips = useMemo(() => resolveHeroClips(hero), [hero]);
   const clipsKey = clips.map(c => `${c.desktopFilm}|${c.mobileFilm}`).join('~');
@@ -49,8 +50,6 @@ export default function HeroSection() {
   }, []);
 
   useEffect(() => {
-    // Choose one download per visit. Resizing never downloads a second film.
-    setMobile(window.matchMedia('(max-width: 639px)').matches);
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const connection = (navigator as Navigator & { connection?: Connection }).connection;
     const update = () => {
@@ -82,7 +81,10 @@ export default function HeroSection() {
   }, []);
 
   // The video list or the on/off switch changed: start again from video 1.
-  useEffect(() => {
+  const resetKey = `${clipsKey}|${hero.video_enabled}`;
+  const [seenResetKey, setSeenResetKey] = useState(resetKey);
+  if (seenResetKey !== resetKey) {
+    setSeenResetKey(resetKey);
     setClipIndex(0);
     setFailedClips([]);
     setHasFrame(false);
@@ -90,16 +92,23 @@ export default function HeroSection() {
     setFailed(false);
     setEnabled(false);
     setRequestedPlayback(null);
-  }, [clipsKey, hero.video_enabled]);
+  }
 
   // Moving to the next video fades it in over its still image. A pause or
   // play the visitor chose stays in force.
-  useEffect(() => {
+  const [seenFilm, setSeenFilm] = useState(film);
+  if (seenFilm !== film) {
+    setSeenFilm(film);
     setHasFrame(false);
     setPlaying(false);
-  }, [film]);
+  }
 
-  useEffect(() => { setPosterFailed(false); }, [media.desktopPoster, media.mobilePoster]);
+  const posterKey = `${media.desktopPoster}|${media.mobilePoster}`;
+  const [seenPosterKey, setSeenPosterKey] = useState(posterKey);
+  if (seenPosterKey !== posterKey) {
+    setSeenPosterKey(posterKey);
+    setPosterFailed(false);
+  }
 
   function goToClip(index: number) {
     setClipIndex(index);
@@ -151,8 +160,9 @@ export default function HeroSection() {
   const wantsPlayback = requestedPlayback ?? (allowAutomaticMotion && hero.autoplay);
   const shouldPlay = settingsReady && hero.video_enabled && wantsPlayback && inView && pageVisible && !failed;
 
+  if (shouldPlay && film && !enabled) setEnabled(true);
+
   useEffect(() => {
-    if (shouldPlay && film && !enabled) setEnabled(true);
     const video = videoRef.current;
     if (!video || !enabled) return;
     if (!shouldPlay) {

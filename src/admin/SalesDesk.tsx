@@ -20,7 +20,8 @@ import type { Enquiry, UpcomingTrip, WaitlistEntry } from '../types/types-index'
 import { salesQueues, localDay, localClock, daysAway, waitlistTasks, tabs, type Tab } from './salesQueues';
 import { whatsAppUrl } from '../utils/formatPhone';
 import { whatsAppTemplates, fillTemplate } from '../utils/whatsappTemplates';
-import TeamTemplatesPanel, { useSavedTemplates } from './MyTemplatesModal';
+import TeamTemplatesPanel from './MyTemplatesModal';
+import { useSavedTemplates } from '../hooks/useSavedTemplates';
 
 import { useConfirm } from '../components/ui/useConfirm';
 import { useEnquiryStatusActions } from './enquiries/useEnquiryStatusActions';

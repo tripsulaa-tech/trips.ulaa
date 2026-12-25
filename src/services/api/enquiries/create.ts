@@ -1,7 +1,7 @@
 import { supabase } from '../../supabase';
 import { passCaptcha } from '../../../utils/captcha';
 import type { Enquiry, BookingFormData } from '../../../types/types-index';
-import { getWaitlistReservedCounts } from '../trips';
+import { getTripAvailability } from '../trips';
 import { enquirySource, isRateLimitedError, isSeatsUnavailableError, computeAutoStatus, computeBookingStatus, computeJourneyStage, refreshJourneyStage } from './shared';
 
 // =============================================
@@ -155,15 +155,17 @@ export async function submitGroupEnquiry(
 export async function getTripSeatSnapshot(
   tripId: string
 ): Promise<{ totalSeats: number | null; seatsBooked: number; waitlistReserved: number } | null> {
-  const [{ data, error }, reservedCounts] = await Promise.all([
-    supabase.from('upcoming_trips').select('total_seats, seats_booked').eq('id', tripId).single(),
-    getWaitlistReservedCounts(),
+  const [{ data, error }, availability] = await Promise.all([
+    supabase.from('upcoming_trips').select('total_seats').eq('id', tripId).single(),
+    getTripAvailability(),
   ]);
   if (error || !data) return null;
   return {
     totalSeats: data.total_seats,
-    seatsBooked: data.seats_booked,
-    waitlistReserved: reservedCounts[tripId] || 0,
+    // Stand-in, not the real count: all seats if sold out, otherwise none. A group that
+    // doesn't fit is refused by the database and moved to the waitlist.
+    seatsBooked: availability[tripId]?.sold_out ? data.total_seats : 0,
+    waitlistReserved: 0,
   };
 }
 

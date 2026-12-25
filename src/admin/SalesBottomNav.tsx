@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Briefcase, CalendarCheck, ChatCircle, Coins, House, List, type Icon } from '@phosphor-icons/react';
 import { useNavBadges, badgeLabel, type NavBadges } from './useNavBadges';
 import NavBadge from './NavBadge';
-import { useHideOnScroll } from '../components/layout/BottomNav';
+import { useHideOnScroll } from '../hooks/useHideOnScroll';
 import { busyHorizontally } from '../hooks/useSwipeBetweenTabs';
 import { haptic } from '../components/ui/haptics';
 

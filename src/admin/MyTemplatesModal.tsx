@@ -1,24 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import Button from '../components/ui/Button';
 import Select from '../components/ui/Select';
 import { Chip } from './enquiries/AdminEnquiryFilterPanel';
 import { supabase } from '../services/supabase';
 import { TEMPLATE_FIELDS, fillTemplate, whatsAppTemplates } from '../utils/whatsappTemplates';
+import { TEMPLATES_TABLE, type SavedTemplate } from '../hooks/useSavedTemplates';
 import type { UpcomingTrip } from '../types/types-index';
-
-export interface SavedTemplate { id: string; title: string; body: string }
-
-const TABLE = 'sales_whatsapp_templates';
-
-export function useSavedTemplates() {
-  const [templates, setTemplates] = useState<SavedTemplate[]>([]);
-  const reload = async () => {
-    const { data } = await supabase.from(TABLE).select('id, title, body').order('created_at');
-    if (data) setTemplates(data);
-  };
-  useEffect(() => { void reload(); }, []);
-  return { templates, reload };
-}
 
 const SAMPLE_NAME = 'Priya';
 
@@ -67,7 +54,7 @@ export default function TeamTemplatesPanel({ templates, reload, trips }: {
   const save = () => {
     const row = { title: title.trim(), body: body.trim() };
     if (!row.title || !row.body) { setError('Add a name and a message.'); return; }
-    void run(editId ? supabase.from(TABLE).update(row).eq('id', editId) : supabase.from(TABLE).insert(row), clear);
+    void run(editId ? supabase.from(TEMPLATES_TABLE).update(row).eq('id', editId) : supabase.from(TEMPLATES_TABLE).insert(row), clear);
   };
   const field = 'w-full rounded-md border border-background-warm bg-background-warm/50 px-3 py-2 text-base sm:text-sm text-dark focus:outline-none focus:border-primary';
 
@@ -90,7 +77,7 @@ export default function TeamTemplatesPanel({ templates, reload, trips }: {
               <Button variant="ghost" size="sm" onClick={() => { setEditId(t.id); setTitle(t.title); setBody(t.body); setError(''); }}>Edit</Button>
               <Button variant="ghost" size="sm" disabled={busy} onClick={() => {
                 if (deleteId !== t.id) { setDeleteId(t.id); return; }
-                void run(supabase.from(TABLE).delete().eq('id', t.id), () => { setDeleteId(null); if (editId === t.id) clear(); });
+                void run(supabase.from(TEMPLATES_TABLE).delete().eq('id', t.id), () => { setDeleteId(null); if (editId === t.id) clear(); });
               }}>{deleteId === t.id ? 'Confirm delete' : 'Delete'}</Button>
             </span>
             {openId === t.id && <div className="w-full"><Preview text={fill(t.body)} /></div>}

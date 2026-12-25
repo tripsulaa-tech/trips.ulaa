@@ -4,7 +4,7 @@ import { SignOut as LogOut, Sparkle, Heart, type Icon } from '@phosphor-icons/re
 import { useAuth } from '../context/useAuth';
 import { useConfirm } from '../components/ui/useConfirm';
 import ScrollToTopButton from '../components/layout/ScrollToTopButton';
-import { useHideOnScroll } from '../components/layout/BottomNav';
+import { useHideOnScroll } from '../hooks/useHideOnScroll';
 import { busyHorizontally } from '../hooks/useSwipeBetweenTabs';
 import { haptic } from '../components/ui/haptics';
 import { useTabScrollMemory } from './useTabScrollMemory';

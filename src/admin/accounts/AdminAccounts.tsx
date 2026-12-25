@@ -64,8 +64,7 @@ export default function AdminAccounts() {
   const [sendTo, setSendTo] = useState<CustomerAccount | null>(null);
 
   const load = useCallback(() => {
-    setFailed(false);
-    fetchCustomerAccounts().then(setRows).catch(() => { setFailed(true); toast.error("Couldn't load customer accounts."); });
+    fetchCustomerAccounts().then((list) => { setFailed(false); setRows(list); }).catch(() => { setFailed(true); toast.error("Couldn't load customer accounts."); });
   }, [toast]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { if (rows) markAccountsSeen(rows); }, [rows]);
@@ -89,27 +88,28 @@ export default function AdminAccounts() {
     }
   };
 
+  // Fixed when the page opens, so rendering stays predictable.
+  const [cutoff] = useState(() => Date.now() - WEEK_MS);
+
   const stats = useMemo(() => {
     const all = rows ?? [];
-    const cutoff = Date.now() - WEEK_MS;
     return {
       total: all.length,
       week: all.filter((r) => new Date(r.created_at).getTime() >= cutoff).length,
       nobooking: all.filter((r) => r.booking_count === 0).length,
       booked: all.filter((r) => r.booking_count > 0).length,
     };
-  }, [rows]);
+  }, [rows, cutoff]);
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    const cutoff = Date.now() - WEEK_MS;
     return (rows ?? []).filter((r) => {
       if (filter === 'new' && new Date(r.created_at).getTime() < cutoff) return false;
       if (filter === 'nobooking' && r.booking_count > 0) return false;
       if (filter === 'booked' && r.booking_count === 0) return false;
       return !needle || r.email.toLowerCase().includes(needle) || displayName(r).toLowerCase().includes(needle) || (r.full_name ?? '').toLowerCase().includes(needle) || (r.trips ?? []).some((t) => (t.trip_title ?? '').toLowerCase().includes(needle) || (t.booking_id ?? '').toLowerCase().includes(needle));
     });
-  }, [rows, q, filter]);
+  }, [rows, q, filter, cutoff]);
 
   const cards = [
     { label: 'Accounts', value: stats.total, icon: UsersThree },
@@ -124,7 +124,7 @@ export default function AdminAccounts() {
         <KpiCards cards={cards} columns={4} />
         <KpiCarousel cards={cards} grid />
 
-        {failed ? <LoadErrorState what="customer accounts" onRetry={load} /> : (
+        {failed ? <LoadErrorState what="customer accounts" onRetry={() => { setFailed(false); load(); }} /> : (
           <>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <label className="relative block flex-1">

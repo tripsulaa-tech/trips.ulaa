@@ -34,7 +34,7 @@ do $$
 declare
   required text[] := array[
     'id','title','destination','slug','start_date','end_date','duration','description',
-    'itinerary','not_included','meeting_point','faqs','total_seats','seats_booked','price',
+    'itinerary','not_included','meeting_point','faqs','total_seats','price',
     'cover_image','gallery_images','created_at','updated_at','early_bird_price',
     'early_bird_deadline','early_bird_seats','meeting_point_map_url','terms_and_conditions',
     'trip_type','cancellation_policy','strike_through_price','advance_amount',
@@ -68,7 +68,7 @@ begin
   select string_agg(quote_ident(column_name), ', ' order by ordinal_position) into cols
   from information_schema.columns
   where table_schema = 'public' and table_name = 'upcoming_trips'
-    and column_name <> 'trip_finance';
+    and column_name not in ('trip_finance', 'seats_booked');
 
   revoke select on table public.upcoming_trips from anon;
   execute format('grant select (%s) on table public.upcoming_trips to anon', cols);
@@ -85,7 +85,7 @@ begin
   select string_agg(quote_ident(column_name), ', ' order by ordinal_position) into cols
   from information_schema.columns
   where table_schema = 'public' and table_name = 'upcoming_trips'
-    and column_name <> 'trip_finance';
+    and column_name not in ('trip_finance', 'seats_booked');
 
   if exists (
     select 1 from pg_publication_tables

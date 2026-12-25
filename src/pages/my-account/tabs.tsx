@@ -11,7 +11,8 @@ import { requestBookingChanges, requestProfileChanges, DEFAULT_NOTIFY, type Chan
 import type { MyBooking, MyPayment } from '../../services/api/myBookings';
 import { PAYMENT_LABEL, balanceOf, dateLine, isActiveUpcoming, isCancelled, isPast, money, statusOf, type ViewProps } from './helpers';
 import { ChangeDetailsNote, EmptyTab, MotivationCard, PersonCard, Pill, ProgressBar, Thumb } from './parts';
-import { CopyButton, ResponsiveSheet, inputClass } from './extras';
+import { CopyButton, ResponsiveSheet } from './extras';
+import { inputClass } from './extrasUtils';
 import { actionClass } from './actionStyles';
 import ContactFields from '../../components/ui/ContactFields';
 import { focusFirstContactError, validateContact, type ContactValues } from '../../utils/contactValidation';
