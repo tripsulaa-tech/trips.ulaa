@@ -298,6 +298,8 @@ export interface UpcomingTrip {
   // duration, destination count). See TripCardFeatureTag above
   // and add_trip_card_feature_tags.sql.
   card_feature_tags?: TripCardFeatureTag[] | null;
+  /** Admin-set "Filling fast" badge; off by default. */
+  filling_fast?: boolean;
   // Domestic vs. international, used by the DB's set_enquiry_trip_type()
   // trigger to auto-fill enquiries.trip_type on new bookings, which in turn
   // drives calculate_suggested_refund()'s domestic/international-specific

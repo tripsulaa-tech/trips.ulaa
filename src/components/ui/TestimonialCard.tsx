@@ -21,10 +21,6 @@ interface TestimonialCardProps {
   animateEntrance?: boolean;
 }
 
-// Reviews longer than this are truncated behind a "Read more" toggle so
-// cards stay a consistent, scannable height in the grid.
-const TRUNCATE_LENGTH = 180;
-
 // Round avatar: the reviewer's photo when there is one, otherwise (or if the
 // photo fails to load) a circle with their initial, so an icon is always visible.
 function TestimonialAvatar({ name, photo }: { name: string; photo?: string }) {
@@ -58,13 +54,6 @@ function TestimonialAvatar({ name, photo }: { name: string; photo?: string }) {
 }
 
 export default function TestimonialCard({ testimonial, index = 0, animateEntrance = true }: TestimonialCardProps) {
-  const [expanded, setExpanded] = useState(false);
-  const isLong = testimonial.review.length > TRUNCATE_LENGTH;
-  const displayedReview =
-    isLong && !expanded
-      ? `${testimonial.review.slice(0, TRUNCATE_LENGTH).trimEnd()}…`
-      : testimonial.review;
-
   const entranceProps = animateEntrance
     ? {
         initial: { opacity: 0, y: 30 },
@@ -92,19 +81,9 @@ export default function TestimonialCard({ testimonial, index = 0, animateEntranc
       </div>
 
       {/* Review */}
-      <blockquote className="text-dark-muted text-base leading-relaxed mb-2 italic font-display">
-        "{displayedReview}"
+      <blockquote className="text-dark-muted text-base leading-relaxed mb-6 italic font-display">
+        "{testimonial.review}"
       </blockquote>
-      {isLong && (
-        <button
-          type="button"
-          onClick={() => setExpanded(v => !v)}
-          className="text-primary text-sm font-semibold hover:text-primary-dark transition-colors mb-4"
-        >
-          {expanded ? 'Read less' : 'Read more'}
-        </button>
-      )}
-      {!isLong && <div className="mb-6" />}
 
       {/* Author */}
       <div className="flex items-center gap-4">

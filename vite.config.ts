@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 import fs from 'fs'
-import { SITE_ORIGIN, CONTACT_EMAIL, INSTAGRAM_URL, LOGO_URL, SHARE_IMAGE_URL, BRAND_TAGLINE, SITE_NAME, SITE_SHORT_NAME, BRAND_MOTTO, SITE_DESCRIPTION } from './src/constants/site.ts'
+import { SITE_ORIGIN, CONTACT_EMAIL, INSTAGRAM_URL, LOGO_URL, SHARE_IMAGE_URL, BRAND_TAGLINE, SITE_NAME, SITE_SHORT_NAME, BRAND_MOTTO, DEFAULT_SITE_DESCRIPTION } from './src/constants/site.ts'
 
 // public/sw.js is copied into dist/ byte-for-byte by Vite (files in public/
 // aren't processed/hashed) — so its content is otherwise identical build to
@@ -32,7 +32,9 @@ function stampServiceWorker() {
 function siteConstantsInHtml(): Plugin {
   const values: Record<string, string> = {
     SITE_ORIGIN, CONTACT_EMAIL, INSTAGRAM_URL, LOGO_URL, SHARE_IMAGE_URL, BRAND_TAGLINE,
-    SITE_NAME, SITE_SHORT_NAME, BRAND_MOTTO, SITE_DESCRIPTION,
+    SITE_NAME, SITE_SHORT_NAME, BRAND_MOTTO,
+    // Built into the static HTML, so never the dated sale text.
+    SITE_DESCRIPTION: DEFAULT_SITE_DESCRIPTION,
   }
   return {
     name: 'site-constants-in-html',

@@ -173,6 +173,9 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [referral, setReferral] = useState(getReferral);
   const [errorMsg, setErrorMsg] = useState('');
+  const [passportReady, setPassportReady] = useState('');
+  const [leavePossible, setLeavePossible] = useState('');
+  const askTripCheck = /vietnam/i.test(tripTitle ?? '');
   const [termsOpen, setTermsOpen] = useState(false);
   // Best-effort bot mitigation (honeypot field + minimum fill time) — see
   // src/utils/botProtection.ts. Checked first thing in onSubmit below.
@@ -469,6 +472,9 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
       const note = groupFriendsNote(savedFriends.filter(f => friendIds.includes(f.id)), d.message ?? '');
       if (note) d.message = d.message ? `${d.message}\n${note}` : note;
     }
+    // Optional answers lead the message, where the enquiry notification reads them from.
+    const tripCheck = [passportReady && `Passport: ${passportReady}`, leavePossible && `Leave 14–20 Mar: ${leavePossible}`].filter(Boolean).join(', ');
+    if (askTripCheck && tripCheck) d.message = [`[${tripCheck}]`, d.message].filter(Boolean).join(' ');
     if (bookingMode === 'group') {
       if (!Number.isInteger(groupSize) || groupSize < MIN_GROUP_SIZE || groupSize > MAX_GROUP_SIZE) {
         setGroupSizeError(`Enter a number of people between ${MIN_GROUP_SIZE} and ${MAX_GROUP_SIZE}.`);
@@ -578,6 +584,8 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
         setSuccessCount(1);
       }
       setStatus('success');
+      setPassportReady('');
+      setLeavePossible('');
       // Signed in with nothing saved yet: keep these details for next time. Saved details are never
       // overwritten here (this booking may be for someone else). A failure doesn't affect the booking.
       if (customer) {
@@ -739,6 +747,22 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
         </label>
         <ReferralInput id="booking-referral" className={inputClass} value={referral} onChange={setReferral} />
       </div>
+      {askTripCheck && ([
+        ['Passport ready?', ['Yes', 'Applying', 'Not yet'], passportReady, setPassportReady],
+        ['Leave for 14–20 Mar possible?', ['Yes', 'Not sure'], leavePossible, setLeavePossible],
+      ] as const).map(([label, options, value, set]) => (
+        <div key={label} role="group" aria-label={label}>
+          <p className={extraLabelClass}>{label} <span className="text-xs font-normal normal-case tracking-normal text-dark-muted/75">Optional</span></p>
+          <div className="flex gap-2">
+            {options.map(o => (
+              <button key={o} type="button" aria-pressed={value === o} onClick={() => set(value === o ? '' : o)}
+                className={`rounded-md border px-3 py-1.5 text-sm ${value === o ? 'border-primary bg-primary/10 text-primary font-semibold' : 'border-background-warm text-dark-muted'}`}>
+                {o}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
       <div>
         <label htmlFor={ids.message} className={extraLabelClass}>Message <span className="text-xs font-normal normal-case tracking-normal text-dark-muted/75">Optional</span></label>
         <textarea

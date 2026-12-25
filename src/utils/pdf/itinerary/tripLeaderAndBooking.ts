@@ -156,7 +156,7 @@ export async function renderTripLeaderAndBooking(ctx: PdfCtx, trip: PdfTrip, but
   const strikeThroughPrice = getStrikeThroughPrice(activePrice, priced.price, isEarlyBird, trip.strike_through_price, isSpecialOffer);
   const remaining = publicSeatsLeft(trip.total_seats, trip.seats_booked, trip.waitlist_reserved || 0);
   const isFull = remaining === 0;
-  const isAlmostFull = remaining > 0 && remaining <= 5;
+  const isAlmostFull = remaining > 0 && !!trip.filling_fast;
   const remainingAfterAdvance =
     activePrice != null && trip.advance_amount != null ? Math.max(0, activePrice - trip.advance_amount) : null;
 
@@ -240,7 +240,7 @@ export async function renderTripLeaderAndBooking(ctx: PdfCtx, trip: PdfTrip, but
     setText([180, 120, 20] as RGB);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10.5);
-    doc.text(`Only ${remaining} seats left - almost full!`, RX, ry);
+    doc.text('Filling fast', RX, ry);
     ry += 18;
   }
 

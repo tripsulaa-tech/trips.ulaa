@@ -52,6 +52,7 @@ export interface TripForm {
   // Card, e.g. "Girls-Only" / "Safe & fun". Empty array falls back to
   // TripCard's auto-generated tags — see add_trip_card_feature_tags.sql.
   card_feature_tags: TripCardFeatureTag[];
+  filling_fast?: boolean;
   // '' means "not set" (stored as null) — see UpcomingTrip.trip_type in
   // types-index.ts for why this matters to the DB's refund logic.
   trip_type: 'domestic' | 'international' | '';
@@ -107,7 +108,7 @@ export const emptyForm: TripForm = {
   price: '',
   early_bird_price: '', early_bird_deadline: '', early_bird_seats: '', strike_through_price: '', advance_amount: '',
   special_offer_name: '', special_offer_price: '', special_offer_date: '', special_offer_end_date: '',
-  card_feature_tags: [], trip_type: '', travel_mode: '',
+  card_feature_tags: [], filling_fast: false, trip_type: '', travel_mode: '',
   cover_image: '', cover_image_crop: null, hero_mobile_image: '', terms_and_conditions: DEFAULT_TERMS_AND_CONDITIONS,
   cancellation_policy: DEFAULT_CANCELLATION_POLICY, status: 'draft',
   // Extended

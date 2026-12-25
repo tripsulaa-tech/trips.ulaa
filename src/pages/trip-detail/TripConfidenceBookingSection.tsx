@@ -60,7 +60,6 @@ export default function TripConfidenceBookingSection({
   remainingAfterAdvance,
   isFull,
   isAlmostFull,
-  remaining,
   calendarMenuOpen,
   setCalendarMenuOpen,
   calendarMenuRef,
@@ -202,7 +201,7 @@ export default function TripConfidenceBookingSection({
               </span>
             ) : isAlmostFull ? (
               <span className="inline-block bg-warning-bg text-warning-fg text-sm font-button font-semibold px-4 py-2 rounded-md">
-                Only {remaining} seats left - almost full!
+                Filling fast
               </span>
             ) : trip.advance_amount != null ? (
               <div className="flex items-center gap-3 bg-success-bg border border-success-border rounded-lg px-4 py-3 justify-center">

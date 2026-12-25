@@ -447,7 +447,7 @@ export default function TripDetailPage() {
   const remaining = publicSeatsLeft(trip.total_seats, trip.seats_booked, trip.waitlist_reserved || 0);
   // Seat scarcity means nothing once booking is closed.
   const isFull = !bookingClosed && remaining === 0;
-  const isAlmostFull = !bookingClosed && remaining > 0 && remaining <= 5;
+  const isAlmostFull = !bookingClosed && remaining > 0 && !!trip.filling_fast;
   const shownLabels = bookingClosed ? { ...buttonLabels, primaryCta: 'See Upcoming Trips', waitlistCta: 'See Upcoming Trips' } : buttonLabels;
   // Headline price = the first package's (Basic) price when the trip has
   // packages; Premium etc. show in "Choose Your Package" and the booking form.

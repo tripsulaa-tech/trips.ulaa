@@ -15,6 +15,7 @@ export interface TripShareItem {
   price: string | null;
   was: string | null;
   seatsLeft: number;
+  fillingFast: boolean;
   comingSoon: boolean;
   url: string;
   image: string | null;
@@ -35,6 +36,7 @@ export function tripShareItem(t: UpcomingTrip): TripShareItem {
     duration: t.duration || '',
     price: activePrice != null ? formatPrice(activePrice) : null,
     was: was != null ? formatPrice(was) : null,
+    fillingFast: !!t.filling_fast,
     seatsLeft: publicSeatsLeft(t.total_seats, t.seats_booked, t.waitlist_reserved || 0),
     comingSoon: t.status === 'coming_soon',
     url: `${SITE_ORIGIN}/trips/${t.slug}`,
@@ -47,7 +49,7 @@ const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 const firstName = (name?: string | null) => (name ?? '').trim().split(/\s+/)[0] || '';
 
 const seatsText = (i: TripShareItem) =>
-  i.comingSoon ? 'Coming soon' : i.seatsLeft === 0 ? 'Fully booked: join the waitlist' : i.seatsLeft <= 5 ? `Only ${i.seatsLeft} seats left` : '';
+  i.comingSoon ? 'Coming soon' : i.seatsLeft === 0 ? 'Fully booked: join the waitlist' : i.fillingFast ? 'Filling fast' : '';
 
 export function tripsEmailSubject(items: TripShareItem[]): string {
   return items.length === 1 ? `${items[0].title}${items[0].dates ? ` · ${items[0].dates}` : ''}` : 'Upcoming Ulaa trips you might love';

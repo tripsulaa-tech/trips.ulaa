@@ -60,7 +60,7 @@ export default function UpcomingTripsPage() {
 
   usePageMeta({
     title: pageTitle('Upcoming Trips'),
-    description: "Handpicked, girls-only adventures to India's most beautiful hidden destinations. Browse upcoming trips and book your seat.",
+    description: 'Curated girls-only trips, in India and beyond. Browse upcoming trips and book your seat.',
     path: '/trips',
   });
 
@@ -100,7 +100,7 @@ export default function UpcomingTripsPage() {
           imageAlt: 'Upcoming Trips',
           label: 'Plan Your Journey',
           title: 'Upcoming Trips',
-          subtitle: "Handpicked adventures to India's most beautiful hidden destinations.",
+          subtitle: 'Curated girls-only trips, in India and beyond.',
         }}
         beforeFilters={<OngoingTripsStrip className="pt-6" />}
         filters={{

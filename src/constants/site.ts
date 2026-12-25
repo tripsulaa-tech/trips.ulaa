@@ -28,7 +28,11 @@ export const BRAND_TAGLINE = 'Girls-Only Travel Community';
 export const SITE_NAME = 'Ulaa Trips';
 export const SITE_SHORT_NAME = 'Ulaa';
 export const BRAND_MOTTO = 'Unseen. Local. Adventures. Activities.';
-export const SITE_DESCRIPTION = "Girls-only travel community organizing curated trips to India's hidden destinations.";
+export const DEFAULT_SITE_DESCRIPTION = 'Curated girls-only trips, in India and beyond.';
+/** Christmas sale meta text; drops back to the default by itself after 1 January 2027 (IST).
+ *  To revert sooner, export DEFAULT_SITE_DESCRIPTION alone. */
+const SALE_DESCRIPTION = 'Girls-only Vietnam trip, 14–20 March 2027. Christmas sale on until 1 January 2027.';
+export const SITE_DESCRIPTION = Date.now() < Date.parse('2027-01-02T00:00:00+05:30') ? SALE_DESCRIPTION : DEFAULT_SITE_DESCRIPTION;
 
 /** "About Us" -> "About Us | Ulaa Trips"; no argument -> "Ulaa Trips". */
 export const pageTitle = (name?: string): string => (name ? `${name} | ${SITE_NAME}` : SITE_NAME);
@@ -41,7 +45,7 @@ export const RESPONSE_TIME = 'within 24 hours';
 export const WHATSAPP_DEFAULT_MESSAGE = 'Hi! I am interested in Ulaa trips.';
 
 /** Footer copy (the mobile and desktop layouts show different blurbs on purpose). */
-export const FOOTER_BLURB = "A girls-only travel community for curated trips to India's most beautiful hidden destinations.";
+export const FOOTER_BLURB = 'Curated girls-only trips, in India and beyond.';
 export const FOOTER_REGION = 'India';
 export const FOOTER_REGION_LONG = 'India - Explore Everywhere';
 export const FOOTER_SIGNOFF = 'for the fearless women of India.';

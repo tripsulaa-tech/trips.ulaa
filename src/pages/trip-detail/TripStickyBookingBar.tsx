@@ -1,6 +1,8 @@
+import { WhatsAppIcon } from '../../components/icons/WhatsAppIcon';
+import { WHATSAPP_NUMBER } from '../../constants/site';
 import Button from '../../components/ui/Button';
 import type { UpcomingTrip, ButtonLabelsConfig } from '../../types/types-index';
-import { formatPrice } from '../../utils/utils-index';
+import { formatPrice, getWhatsAppLink } from '../../utils/utils-index';
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Sparkle, Fire } from '@phosphor-icons/react';
@@ -27,7 +29,6 @@ export default function TripStickyBookingBar({
   isSpecialOffer,
   isFull,
   isAlmostFull,
-  remaining,
   onBook,
 }: TripStickyBookingBarProps) {
   // The countdown card's plane flies along this button once and lands; after
@@ -77,17 +78,8 @@ export default function TripStickyBookingBar({
           {activePrice != null ? (
             <>
               <div className="flex items-baseline gap-1.5 whitespace-nowrap overflow-hidden">
-                {trip.advance_amount != null ? (
-                  <>
-                    <span className="font-display text-lg font-bold leading-none text-primary shrink-0">{formatPrice(trip.advance_amount)}</span>
-                    <span className="text-dark-muted text-2xs shrink-0">to reserve</span>
-                  </>
-                ) : (
-                  <>
-                    <span className="font-display text-lg font-bold leading-none text-dark">{formatPrice(activePrice)}</span>
-                    {strikeThroughPrice != null && <span className="text-dark-muted line-through text-2xs">{formatPrice(strikeThroughPrice)}</span>}
-                  </>
-                )}
+                <span className="font-display text-lg font-bold leading-none text-dark">{formatPrice(activePrice)}</span>
+                {strikeThroughPrice != null && <span className="text-dark-muted line-through text-2xs">{formatPrice(strikeThroughPrice)}</span>}
               </div>
               <div className="mt-1 flex min-w-0 items-center gap-1.5">
                 {isSpecialOffer ? (
@@ -113,7 +105,17 @@ export default function TripStickyBookingBar({
           )}
         </div>
 
-        {/* Right: CTA with seats-left inside */}
+        <a
+          href={getWhatsAppLink(WHATSAPP_NUMBER, `Hi Ulaa! I have a question about "${trip.title}".`)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat on WhatsApp"
+          className="shrink-0 rounded-lg border border-background-warm p-2 text-primary"
+        >
+          <WhatsAppIcon size={18} aria-hidden="true" />
+        </a>
+
+        {/* Right: booking CTA */}
         <Button
           variant="primary"
           size="sm"
@@ -141,11 +143,11 @@ export default function TripStickyBookingBar({
             </>
           )}
           <span className="relative text-sm font-bold whitespace-nowrap">
-            {isFull ? buttonLabels.waitlistCta : buttonLabels.primaryCta}
+            {isFull ? buttonLabels.waitlistCta : trip.advance_amount != null ? `Reserve ${formatPrice(trip.advance_amount)}` : buttonLabels.primaryCta}
           </span>
           {isAlmostFull && (
             <span className="relative text-2xs font-normal text-white/85 mt-0.5">
-              Only {remaining} left!
+              Filling fast
             </span>
           )}
         </Button>

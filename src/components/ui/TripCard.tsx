@@ -156,7 +156,7 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
   }
 
   const remaining = publicSeatsLeft(trip.total_seats, trip.seats_booked, trip.waitlist_reserved || 0);
-  const isAlmostFull = remaining <= 5 && remaining > 0;
+  const isAlmostFull = !!trip.filling_fast && remaining > 0;
   const isFull = remaining === 0;
   // A trip that has reached its start date ("Leaves today" / "Happening now") is no longer bookable:
   // the card shows its status instead of price, seats and offers.
@@ -200,7 +200,7 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
   // every trip's card useful even before an admin fills in custom copy.
   const destinationCount = trip.destination.split(',').map(s => s.trim()).filter(Boolean).length;
   const fallbackFeatureTags: TripCardFeatureTag[] = [
-    { icon: 'users', label: !closed && isFull ? 'Full' : !closed && isAlmostFull ? `${remaining} left` : `${trip.total_seats}`, sublabel: 'Travelers' },
+    { icon: 'users', label: !closed && isFull ? 'Full' : !closed && isAlmostFull ? 'Filling fast' : `${trip.total_seats}`, sublabel: 'Travelers' },
     { icon: 'clock', label: formatDuration(trip.duration), sublabel: 'Duration' },
     { icon: 'map-pin', label: String(destinationCount), sublabel: destinationCount === 1 ? 'Place' : 'Places' },
   ];
@@ -257,7 +257,7 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
             </span>
           ) : isAlmostFull ? (
             <span className="offer-gradient-shift text-white text-xs font-button font-semibold px-3 py-1 rounded-md shadow-warm-lg ring-1 ring-inset ring-white/15">
-              Only {remaining} left!
+              Filling fast
             </span>
           ) : null}
           {closed ? null : showSpecialOfferPromo && (trip.special_offer_name || trip.special_offer_date) ? (

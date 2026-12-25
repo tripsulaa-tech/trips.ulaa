@@ -49,7 +49,7 @@ function tripToForm(trip: UpcomingTrip): TripForm {
     meeting_point_map_url: trip.meeting_point_map_url || '',
     meeting_time: trip.meeting_time || '', meeting_terminal: trip.meeting_terminal || '',
     meeting_details: trip.meeting_details || '',
-    faqs: trip.faqs || [], total_seats: trip.total_seats, seats_booked: trip.seats_booked || 0,
+    faqs: trip.faqs || [], filling_fast: !!trip.filling_fast, total_seats: trip.total_seats, seats_booked: trip.seats_booked || 0,
     price: trip.price ?? '', early_bird_price: trip.early_bird_price ?? '',
     early_bird_deadline: trip.early_bird_deadline || '',
     early_bird_seats: trip.early_bird_seats ?? '',

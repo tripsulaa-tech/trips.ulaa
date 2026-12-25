@@ -486,6 +486,10 @@ export default function AdminTripFormModal({
                   </button>
                 )}
               </div>
+              <label className="flex items-center gap-2 text-sm text-dark">
+                <input type="checkbox" checked={!!form.filling_fast} onChange={e => setForm(f => ({ ...f, filling_fast: e.target.checked }))} />
+                Show "Filling fast" badge
+              </label>
               <p className="text-xs text-dark-muted -mt-1">
                 Up to 4 tags on the Trip Card (e.g. "Girls-Only"). Leave empty to show travelers, duration and destinations automatically.
               </p>
