@@ -1,5 +1,5 @@
 -- Run BEFORE deploying the code.
-alter table public.trips add column if not exists filling_fast boolean not null default false;
+alter table public.upcoming_trips add column if not exists filling_fast boolean not null default false;
 
 create or replace function public.notify_new_enquiry()
 returns trigger

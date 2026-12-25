@@ -177,6 +177,7 @@ export default function TripHero({
         {phone && (
           <img
             src={trip.hero_mobile_image || trip.cover_image || PLACEHOLDER_IMAGE}
+            fetchPriority="high"
             alt={trip.title}
             className={
               trip.hero_mobile_image
@@ -215,6 +216,7 @@ export default function TripHero({
         {!phone && (
           <img
             src={trip.cover_image || PLACEHOLDER_IMAGE}
+            fetchPriority="high"
             alt={trip.title}
             className="absolute inset-0 w-full h-full object-cover"
             style={getCoverImageStyle(trip.cover_image_crop)}

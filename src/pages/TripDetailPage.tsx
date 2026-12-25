@@ -32,6 +32,8 @@ import { withBasicPricing, hasPackageChoice } from '../utils/tripOptions';
 import TripGallerySection from './trip-detail/TripGallerySection';
 import TripFashionSection from './trip-detail/TripFashionSection';
 import TripConfidenceBookingSection from './trip-detail/TripConfidenceBookingSection';
+import TripParentsSection from './trip-detail/TripParentsSection';
+import { PARENTS_TRIP_ID } from '../utils/parentsInfo';
 import TripDetailsSection from './trip-detail/TripDetailsSection';
 import TripFaqCancellationSection from './trip-detail/TripFaqCancellationSection';
 import TripStickyBookingBar from './trip-detail/TripStickyBookingBar';
@@ -594,6 +596,8 @@ export default function TripDetailPage() {
               tripTitle={trip.title}
             />
           )}
+
+          {trip.id === PARENTS_TRIP_ID && <TripParentsSection trip={trip} />}
 
           <TripConfidenceBookingSection
             trip={pricedTrip}

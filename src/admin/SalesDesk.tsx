@@ -12,14 +12,14 @@ import { segBtn, segGroup } from './salesCredit';
 import OwnershipChip from './enquiries/OwnershipChip';
 import { supabase } from '../services/supabase';
 import {
-  Bell, CurrencyInr, Eye, ListChecks, NotePencil, Phone, PhoneCall, Sun, UserPlus, X,
-} from '@phosphor-icons/react';
+  Bell, CurrencyInr, Eye, ListChecks, NotePencil, Phone, PhoneCall, Sun, UserPlus, X, WhatsappLogo } from '@phosphor-icons/react';
 import ActionsMenu from '../components/ui/ActionsMenu';
 import { TableHeaderBar, TablePagination } from '../components/ui/DataTableChrome';
 import { WhatsAppIcon } from '../components/icons/WhatsAppIcon';
 import type { Enquiry, UpcomingTrip, WaitlistEntry } from '../types/types-index';
 import { salesQueues, localDay, localClock, daysAway, waitlistTasks, tabs, type Tab } from './salesQueues';
 import { whatsAppUrl } from '../utils/formatPhone';
+import { whatsAppTemplates } from '../utils/whatsappTemplates';
 
 import { useConfirm } from '../components/ui/useConfirm';
 import { useEnquiryStatusActions } from './enquiries/useEnquiryStatusActions';
@@ -254,6 +254,8 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
               e.booking_follow_up_at && !e.follow_up_at ? 'I’m checking in about your booking for ' + subject + '. Is there anything you need help with?' :
               'Is now a good time to discuss ' + subject + '?';
             const message = 'Hi ' + e.full_name.trim().split(/\s+/)[0] + ', this is Ulaa. ' + reason;
+            const trip = trips.find(t => t.id === e.trip_id);
+            const templates = trip && e.phone ? whatsAppTemplates(trip, e.full_name) : [];
             const callbackLabel = (e.follow_up_at ? 'Edit' : 'Set') + ' callback';
             const reminderLabel = (e.booking_follow_up_at ? 'Edit' : 'Set') + ' reminder';
             const main = log ? { label: 'Log contact', run: () => actions.setContactOutcomeTarget(e) }
@@ -296,6 +298,7 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
                   </>}
                   <ActionsMenu variant="plain" size="lg" label={'More actions for ' + e.full_name} disabled={!!updating} items={[
                     { label: 'View details', icon: Eye, onClick: () => open(e) },
+                    ...templates.map(t => ({ label: 'WhatsApp: ' + t.label, icon: WhatsappLogo, onClick: () => openLink(getWhatsAppLink(e.phone, t.text)) })),
                     { label: callbackLabel, icon: PhoneCall, hidden: !callback || !log, onClick: () => actions.openFollowUpModal(e) },
                     { label: reminderLabel, icon: NotePencil, hidden: !booking || (!log && !callback), onClick: () => actions.setBookingFollowUpTarget(e) },
                     { label: 'Clear callback', icon: X, danger: true, hidden: !e.follow_up_at, onClick: () => void clear(e, false) },

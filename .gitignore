@@ -1,50 +1,6 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
-.DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+node_modules/
+dist/
 .env
-Ulaa.zip
-Ulaa.zip
-*.psd
-PSD/
-
-# local backups and migration scratch - never commit
-*.dump
-/Ulaa.zip
-/ulaa-files.txt
-/ulaa-transfer-report.csv
-/ulaa-storage-transfer/
-/copy-ulaa-storage.ps1
-supabase/.temp/
-.vercel
-.env*
-
-# keys, certificates and Cloudflare local secrets - never commit
+.env.*
 !.env.example
-*.pem
-*.key
-*.p12
-.dev.vars*
-.wrangler/
-*.sql.gz
-*.zip
+*.log

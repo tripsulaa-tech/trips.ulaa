@@ -73,6 +73,8 @@ export default function TripBookingModal({
         tripId={trip.id}
         tripTitle={trip.title}
         tripDate={trip.start_date}
+        tripEndDate={trip.end_date}
+        tripType={trip.trip_type}
         terms={trip.terms_and_conditions}
         remainingSeats={remaining}
         initialDraft={bookingDraft}

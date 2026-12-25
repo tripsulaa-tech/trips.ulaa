@@ -996,6 +996,8 @@ export default function Referrals() {
   const ready = credited.filter((r) => r.state === 'Ready');
   const paid = credited.filter((r) => r.state === 'Paid');
   const estimates = credited.filter((r) => r.state === 'Estimate');
+  // Fully paid seats with no trip figures yet: counted for the salesperson, with no amount guessed.
+  const awaitingTrip = credited.filter((r) => r.state === 'Awaiting finance').length;
   const sum = (list: Credit[]) => money(list.reduce((a, r) => a + r.amount, 0));
   const customers = rows.filter((r) => !over.has(r.trip_id));
   // Admins start on what needs doing; a salesperson keeps the full set of tabs.
@@ -1179,6 +1181,11 @@ export default function Referrals() {
               />
             ) : (
               <>
+                {!admin && tab === 'Earnings' && awaitingTrip > 0 && (
+                  <p className="rounded-md bg-background-warm px-3 py-2 text-sm text-dark">
+                    <strong>{awaitingTrip} fully paid {awaitingTrip === 1 ? 'seat' : 'seats'}</strong> through you. Your commission is calculated after the trip.
+                  </p>
+                )}
                 {customer && (
                   <button className={action} onClick={() => setParams({})}>
                     Show all customers

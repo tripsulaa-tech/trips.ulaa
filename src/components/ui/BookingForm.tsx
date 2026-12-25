@@ -89,6 +89,8 @@ interface BookingFormProps {
   // Trip start date, shown on the boarding-pass stub. Optional — the date
   // row and the barcode caption simply drop it when it isn't passed.
   tripDate?: string | null;
+  tripEndDate?: string | null;
+  tripType?: string | null;
 }
 
 // Deterministic pseudo-barcode: the same trip always prints the same bars,
@@ -152,7 +154,7 @@ function Stepper({ id, value, min, max, current, onChange, onBlur, onStep, decLa
   );
 }
 
-export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remainingSeats, initialDraft, onDraftChange, tripOptions, packageBase, initialPackageId, tripDate }: BookingFormProps) {
+export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remainingSeats, initialDraft, onDraftChange, tripOptions, packageBase, initialPackageId, tripDate, tripEndDate, tripType }: BookingFormProps) {
   // Shared id prefix so every label/input pair below has a stable,
   // unique-per-instance id — needed for htmlFor/aria-describedby wiring,
   // and unique in case this form is ever mounted more than once at a time.
@@ -175,7 +177,11 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
   const [errorMsg, setErrorMsg] = useState('');
   const [passportReady, setPassportReady] = useState('');
   const [leavePossible, setLeavePossible] = useState('');
-  const askTripCheck = /vietnam/i.test(tripTitle ?? '');
+  // The title match keeps Vietnam working even if its trip type is not set.
+  const askTripCheck = tripType === 'international' || /vietnam/i.test(tripTitle ?? '');
+  const day = (d: string) => formatDate(d, { day: 'numeric', month: 'short', year: undefined });
+  const leaveDates = tripDate ? [day(tripDate), tripEndDate && day(tripEndDate)].filter(Boolean).join(' – ') : '';
+  const leaveFor = leaveDates ? `Leave ${leaveDates}` : 'Leave';
   const [termsOpen, setTermsOpen] = useState(false);
   // Best-effort bot mitigation (honeypot field + minimum fill time) — see
   // src/utils/botProtection.ts. Checked first thing in onSubmit below.
@@ -473,7 +479,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
       if (note) d.message = d.message ? `${d.message}\n${note}` : note;
     }
     // Optional answers lead the message, where the enquiry notification reads them from.
-    const tripCheck = [passportReady && `Passport: ${passportReady}`, leavePossible && `Leave 14–20 Mar: ${leavePossible}`].filter(Boolean).join(', ');
+    const tripCheck = [passportReady && `Passport: ${passportReady}`, leavePossible && `${leaveFor}: ${leavePossible}`].filter(Boolean).join(', ');
     if (askTripCheck && tripCheck) d.message = [`[${tripCheck}]`, d.message].filter(Boolean).join(' ');
     if (bookingMode === 'group') {
       if (!Number.isInteger(groupSize) || groupSize < MIN_GROUP_SIZE || groupSize > MAX_GROUP_SIZE) {
@@ -749,7 +755,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
       </div>
       {askTripCheck && ([
         ['Passport ready?', ['Yes', 'Applying', 'Not yet'], passportReady, setPassportReady],
-        ['Leave for 14–20 Mar possible?', ['Yes', 'Not sure'], leavePossible, setLeavePossible],
+        [leaveDates ? `Leave for ${leaveDates} possible?` : 'Leave possible for these dates?', ['Yes', 'Not sure'], leavePossible, setLeavePossible],
       ] as const).map(([label, options, value, set]) => (
         <div key={label} role="group" aria-label={label}>
           <p className={extraLabelClass}>{label} <span className="text-xs font-normal normal-case tracking-normal text-dark-muted/75">Optional</span></p>

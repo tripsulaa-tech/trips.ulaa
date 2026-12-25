@@ -101,7 +101,7 @@ export default function TripItinerarySection({
                   >
                     <div className="space-y-3 px-3 pb-4 sm:px-4">
                       {hasPhotos && (
-                        <ItineraryDayPhotos images={day.images || []} className="h-40 sm:h-48" />
+                        <ItineraryDayPhotos images={day.images || []} label={day.title} className="h-40 sm:h-48" />
                       )}
                       {day.description && (
                         <p className="text-sm leading-relaxed text-dark-muted">{day.description}</p>

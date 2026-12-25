@@ -1,9 +1,9 @@
 -- Run the first SELECT and keep a copy of the result as your backup.
-select id, title, faqs from public.trips where title ilike '%vietnam%';
+select id, title, faqs from public.upcoming_trips where title ilike '%vietnam%';
 
 begin;
 
-update public.trips t set faqs = (
+update public.upcoming_trips t set faqs = (
   select jsonb_agg(
     case
       when f->>'question' ilike '%payment schedule%' then jsonb_set(f, '{answer}', to_jsonb(
@@ -14,7 +14,7 @@ update public.trips t set faqs = (
   from jsonb_array_elements(t.faqs) with ordinality x(f, n)
 ) where t.title ilike '%vietnam%' and jsonb_array_length(t.faqs) > 0;
 
-update public.trips t set faqs = coalesce(t.faqs, '[]'::jsonb) || (
+update public.upcoming_trips t set faqs = coalesce(t.faqs, '[]'::jsonb) || (
   select coalesce(jsonb_agg(jsonb_build_object('question', q, 'answer', a) order by n), '[]'::jsonb)
   from (values
     (1, 'How much should I budget for flights, and which flights should I book?',
@@ -35,5 +35,5 @@ update public.site_content set content = regexp_replace(regexp_replace(content::
     'India''s (most (stunning|beautiful) )?hidden destinations', 'destinations in India and beyond', 'gi')::jsonb
 where content::text ~* 'Many of women|India''s (most (stunning|beautiful) )?hidden destinations';
 
-select id, title, faqs from public.trips where title ilike '%vietnam%';
+select id, title, faqs from public.upcoming_trips where title ilike '%vietnam%';
 commit;

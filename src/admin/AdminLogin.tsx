@@ -214,7 +214,7 @@ export default function AdminLogin({
                 onKeyDown={handleEmailKeyDown}
                 onBlur={() => setEmailSuggestionsOpen(false)}
                 required
-                placeholder="admin@ulaa.travel"
+                placeholder="you@example.com"
                 className={inputClass}
                 autoComplete="email"
                 aria-invalid={!!error}
