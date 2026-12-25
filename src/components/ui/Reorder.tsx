@@ -37,10 +37,10 @@ export function ReorderArrows({ drag, index, count, vertical = false, className 
   const btn = 'p-1 rounded-md text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed flex-shrink-0';
   return (
     <span className={`inline-flex items-center gap-0.5 ${className}`}>
-      <button type="button" onClick={() => drag.move(index, index - 1)} disabled={index === 0} title="Move earlier" aria-label={`Move item ${index + 1} earlier`} className={btn}>
+      <button type="button" onClick={() => drag.move(index, index - 1)} disabled={index === 0} title="Move earlier" aria-label={`Move item ${index + 1} earlier`} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${btn}`}>
         <Earlier size={13} aria-hidden="true" />
       </button>
-      <button type="button" onClick={() => drag.move(index, index + 1)} disabled={index === count - 1} title="Move later" aria-label={`Move item ${index + 1} later`} className={btn}>
+      <button type="button" onClick={() => drag.move(index, index + 1)} disabled={index === count - 1} title="Move later" aria-label={`Move item ${index + 1} later`} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${btn}`}>
         <Later size={13} aria-hidden="true" />
       </button>
     </span>

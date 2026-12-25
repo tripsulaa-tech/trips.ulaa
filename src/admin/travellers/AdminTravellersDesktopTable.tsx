@@ -109,7 +109,7 @@ export default function AdminTravellersDesktopTable({
                             type="button"
                             onClick={() => onOpenProfile(contact)}
                             title={`Open ${contact.fullName}'s profile`}
-                            className="font-medium text-dark truncate max-w-[160px] text-left hover:text-primary hover:underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-md"
+                            className="font-medium text-dark truncate max-w-[160px] text-left hover:text-primary hover:underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-md min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                           >
                             {contact.fullName}
                           </button>
@@ -128,7 +128,7 @@ export default function AdminTravellersDesktopTable({
                               type="button"
                               onClick={() => onMerge(contact)}
                               title="Another traveller uses this phone number - click to review and merge"
-                              className="inline-flex items-center gap-1 text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-warning-bg text-warning-fg shrink-0 hover:bg-amber-200 transition-colors"
+                              className="inline-flex items-center gap-1 text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-warning-bg text-warning-fg shrink-0 hover:bg-warning-bg transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                             >
                               <Warning size={9} aria-hidden="true" /> Shared number
                             </button>
@@ -192,7 +192,7 @@ export default function AdminTravellersDesktopTable({
                         onClick={() => toggleExpanded(contact.key)}
                         aria-expanded={isExpanded}
                         aria-label={isExpanded ? `Hide ${contact.fullName}'s other trips` : `Show ${contact.fullName}'s ${extraTrips.length} other trip${extraTrips.length === 1 ? '' : 's'}`}
-                        className="inline-flex items-center gap-0.5 text-xs text-primary hover:underline"
+                        className="inline-flex items-center gap-0.5 text-xs text-primary hover:underline min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                       >
                         {isExpanded ? 'Show less' : `+${extraTrips.length} more`}
                         {isExpanded ? <ChevronUp size={11} aria-hidden="true" /> : <ChevronDown size={11} aria-hidden="true" />}
@@ -240,7 +240,7 @@ export default function AdminTravellersDesktopTable({
                         type="button"
                         onClick={() => onEdit(contact)}
                         aria-label={`Edit ${contact.fullName}`}
-                        className="p-2 rounded-md hover:bg-background text-dark-muted hover:text-primary transition-colors"
+                        className="p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                       >
                         <Edit2 size={16} aria-hidden="true" />
                       </button>
@@ -249,7 +249,7 @@ export default function AdminTravellersDesktopTable({
                         onClick={() => onMerge(contact)}
                         title="Merge with another contact"
                         aria-label={`Merge ${contact.fullName} with another contact`}
-                        className="p-2 rounded-md hover:bg-background text-dark-muted hover:text-primary transition-colors"
+                        className="p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                       >
                         <ArrowsMerge size={16} aria-hidden="true" />
                       </button>
@@ -258,7 +258,7 @@ export default function AdminTravellersDesktopTable({
                         onClick={() => onDelete(contact)}
                         disabled={deletingKey === contact.key}
                         aria-label={`Delete ${contact.fullName}`}
-                        className="p-2 rounded-md hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors disabled:opacity-50"
+                        className="p-2 rounded-full hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                       >
                         <Trash2 size={16} aria-hidden="true" />
                       </button>

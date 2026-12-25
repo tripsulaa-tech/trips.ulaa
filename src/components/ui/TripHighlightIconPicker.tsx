@@ -52,7 +52,7 @@ export default function TripHighlightIconPicker({ value, onChange, hintText, id 
         onClick={() => setOpen(o => !o)}
         aria-haspopup="true"
         aria-expanded={open}
-        className="w-full flex items-center justify-between gap-2 border border-background-warm rounded-md px-2.5 py-1.5 text-sm bg-white hover:border-primary/40 transition-colors"
+        className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] w-full flex items-center justify-between gap-2 border border-background-warm rounded-md px-2.5 py-1.5 text-sm bg-white hover:border-primary/40 transition-colors"
       >
         <span className="flex items-center gap-2 min-w-0">
           <span className="w-6 h-6 rounded-full bg-background-warm flex items-center justify-center flex-shrink-0" aria-hidden="true">
@@ -82,7 +82,7 @@ export default function TripHighlightIconPicker({ value, onChange, hintText, id 
               <button
                 type="button"
                 onClick={() => setQuery('')}
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-dark-muted hover:text-dark hover:bg-background-warm transition-colors"
+                className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] absolute right-1.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-dark-muted hover:text-dark hover:bg-background-warm transition-colors"
                 aria-label="Clear search"
               >
                 <X size={14} />
@@ -104,7 +104,7 @@ export default function TripHighlightIconPicker({ value, onChange, hintText, id 
                     aria-pressed={value === meta.key}
                     title={meta.label}
                     onClick={() => pick(meta.key)}
-                    className={`w-9 h-9 rounded-md flex items-center justify-center transition-colors ${value === meta.key ? 'bg-primary/10 text-primary' : 'bg-background-warm text-dark-muted hover:bg-primary/10 hover:text-primary'}`}
+                    className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] w-9 h-9 rounded-md flex items-center justify-center transition-colors ${value === meta.key ? 'bg-primary/10 text-primary' : 'bg-background-warm text-dark-muted hover:bg-primary/10 hover:text-primary'}`}
                   >
                     <meta.Icon size={16} aria-hidden="true" />
                   </button>
@@ -126,7 +126,7 @@ export default function TripHighlightIconPicker({ value, onChange, hintText, id 
                   aria-pressed={value === meta.key}
                   title={meta.label}
                   onClick={() => pick(meta.key)}
-                  className={`w-9 h-9 rounded-md flex items-center justify-center transition-colors ${value === meta.key ? 'bg-primary/10 text-primary' : 'bg-background-warm text-dark-muted hover:bg-primary/10 hover:text-primary'}`}
+                  className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] w-9 h-9 rounded-md flex items-center justify-center transition-colors ${value === meta.key ? 'bg-primary/10 text-primary' : 'bg-background-warm text-dark-muted hover:bg-primary/10 hover:text-primary'}`}
                 >
                   <meta.Icon size={16} aria-hidden="true" />
                 </button>

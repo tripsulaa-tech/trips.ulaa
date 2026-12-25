@@ -79,7 +79,7 @@ export default function Select<T extends string | number = string>({
         role="combobox"
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        className={`w-full flex items-center justify-between gap-2 text-dark text-left outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${variantClasses} ${sizeClasses} ${className}`}
+        className={`min-h-[44px] sm:min-h-[36px] w-full flex items-center justify-between gap-2 text-dark text-left outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${variantClasses} ${sizeClasses} ${className}`}
       >
         <span className={`flex-1 min-w-0 truncate ${selected ? '' : 'text-dark-muted'}`}>
           {selected ? selected.label : placeholder}
@@ -95,7 +95,7 @@ export default function Select<T extends string | number = string>({
                 <button
                   type="button"
                   onClick={() => { onChange(opt.value); setIsOpen(false); }}
-                  className={`w-full flex items-center justify-between gap-3 px-3 min-h-[48px] rounded-lg text-sm text-left font-body transition-colors hover:bg-background-warm/60 ${opt.value === value ? 'bg-primary/10 text-primary font-semibold' : 'text-dark'}`}
+                  className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 w-full flex items-center justify-between gap-3 px-3 min-h-[48px] rounded-lg text-sm text-left font-body transition-colors hover:bg-background-warm/60 ${opt.value === value ? 'bg-primary/10 text-primary font-semibold' : 'text-dark'}`}
                 >
                   <span className="min-w-0 flex-1 break-words">{opt.label}</span>
                   {opt.value === value && <Check size={16} className="shrink-0" aria-hidden="true" />}
@@ -125,7 +125,7 @@ export default function Select<T extends string | number = string>({
               <button
                 type="button"
                 onClick={() => { onChange(opt.value); setIsOpen(false); }}
-                className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-sm text-left font-body transition-colors hover:bg-background-warm ${opt.value === value ? 'text-primary font-semibold' : 'text-dark'}`}
+                className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] w-full flex items-center justify-between gap-2 px-3 py-2 text-sm text-left font-body transition-colors hover:bg-background-warm ${opt.value === value ? 'text-primary font-semibold' : 'text-dark'}`}
               >
                 {opt.label}
                 {opt.value === value && <Check size={14} className="shrink-0" aria-hidden="true" />}

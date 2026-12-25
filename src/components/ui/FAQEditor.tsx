@@ -31,7 +31,7 @@ export default function FAQEditor({ value, onChange }: FAQEditorProps) {
         <button
           type="button"
           onClick={addFAQ}
-          className="flex items-center gap-1 text-xs font-button font-semibold text-primary hover:text-primary-dark transition-colors"
+          className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex items-center gap-1 text-xs font-button font-semibold text-primary hover:text-primary-dark transition-colors"
         >
           <Plus size={14} /> Add FAQ
         </button>
@@ -51,7 +51,7 @@ export default function FAQEditor({ value, onChange }: FAQEditorProps) {
                 </span>
                 <div className="flex items-center gap-0.5">
                   <ReorderArrows vertical drag={drag} index={index} count={value.length} />
-                  <button type="button" onClick={() => removeFAQ(index)} className="p-1 rounded-md hover:bg-danger-bg text-dark-muted hover:text-danger-fg transition-colors" title="Remove">
+                  <button type="button" onClick={() => removeFAQ(index)} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] p-1 rounded-md hover:bg-danger-bg text-dark-muted hover:text-danger-fg transition-colors" title="Remove">
                     <X size={14} />
                   </button>
                 </div>

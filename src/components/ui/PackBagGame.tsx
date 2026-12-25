@@ -542,8 +542,8 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
                 </p>
               )}
               <NameField value={name} onChange={setName} onEnter={begin} />
-              <button type="button" onClick={begin} className={primaryBtn}><Play size={18} weight="fill" /> Start packing</button>
-              <button type="button" onClick={toggleMute} className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
+              <button type="button" onClick={begin} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`}><Play size={18} weight="fill" /> Start packing</button>
+              <button type="button" onClick={toggleMute} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
                 {muted ? <SpeakerSlash size={14} /> : <SpeakerHigh size={14} />} Sound {muted ? 'off' : 'on'}
               </button>
               </div>
@@ -658,7 +658,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
                       data-nofx
                       onPointerDown={e => { e.preventDefault(); tap(i); }}
                       aria-label={i.label}
-                      className="absolute flex flex-col items-center justify-center gap-1 leading-none will-change-transform"
+                      className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] absolute flex flex-col items-center justify-center gap-1 leading-none will-change-transform"
                       style={{ width: ITEM, height: ITEM, left: `${i.x}%`, top: 0, transform: `translate3d(0, ${i.y}px, 0)` }}
                     >
                       <span className={`w-12 h-12 rounded-2xl flex items-center justify-center ${tile}`}>
@@ -730,16 +730,16 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
                 {paused && (
                   <div className="absolute inset-0 bg-footer/85 backdrop-blur-md flex flex-col items-center justify-center gap-3 p-6">
                     <p className="font-display text-2xl font-extrabold text-white">Paused</p>
-                    <button type="button" onClick={() => setPaused(false)} className={primaryBtn}><Play size={18} weight="fill" /> Resume</button>
-                    <button type="button" onClick={() => { void askFirst(quitPrompt, quitToMenu); }} className={ghostBtn}>Quit game</button>
+                    <button type="button" onClick={() => setPaused(false)} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`}><Play size={18} weight="fill" /> Resume</button>
+                    <button type="button" onClick={() => { void askFirst(quitPrompt, quitToMenu); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn}`}>Quit game</button>
                   </div>
                 )}
               </motion.div>
 
               <div className="flex items-center justify-between mt-3">
-                <button type="button" onClick={() => setPaused(true)} className={iconBtn} aria-label="Pause game"><Pause size={16} weight="fill" /></button>
+                <button type="button" onClick={() => setPaused(true)} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${iconBtn}`} aria-label="Pause game"><Pause size={16} weight="fill" /></button>
                 <p className="text-xs text-cream/50">Tap what you&apos;d pack · skip the rest</p>
-                <button type="button" onClick={toggleMute} className={iconBtn} aria-label={muted ? 'Turn sound on' : 'Turn sound off'}>
+                <button type="button" onClick={toggleMute} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${iconBtn}`} aria-label={muted ? 'Turn sound on' : 'Turn sound off'}>
                   {muted ? <SpeakerSlash size={16} /> : <SpeakerHigh size={16} />}
                 </button>
               </div>
@@ -795,7 +795,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
                 type="button"
                 onClick={() => void share()}
                 disabled={sharing}
-                className={`${glass} group w-full flex items-center gap-3 p-2.5 text-left hover:bg-white/10 transition-colors disabled:opacity-70 mb-3`}
+                className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${glass} group w-full flex items-center gap-3 p-2.5 text-left hover:bg-white/10 transition-colors disabled:opacity-70 mb-3`}
               >
                 <span className="relative w-14 shrink-0 aspect-[4/5] rounded-lg overflow-hidden bg-white/10 border border-white/15">
                   {previewUrl
@@ -811,7 +811,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
                 </span>
               </button>
 
-              <button type="button" onClick={begin} className={`${primaryBtn} mb-4`}><ArrowCounterClockwise size={18} weight="bold" /> Play again</button>
+              <button type="button" onClick={begin} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} mb-4`}><ArrowCounterClockwise size={18} weight="bold" /> Play again</button>
 
               <div className={`${glass} text-left p-3 mb-4`}>
                 <p className={`${eyebrow} mb-2`}>Your real packing list</p>

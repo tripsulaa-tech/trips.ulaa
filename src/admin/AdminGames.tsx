@@ -121,12 +121,12 @@ function EditorBar({ dirty, custom, saving, onSave, onDiscard, onReset }: {
   return (
     <div className={`sticky bottom-3 z-10 rounded-md border bg-white/95 backdrop-blur shadow-warm-lg px-3 sm:px-4 py-2 sm:py-2.5 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 transition-colors ${dirty ? 'border-primary/40' : 'border-background-warm'}`}>
       <div className="flex items-center gap-2 sm:mr-auto min-w-0">
-        <span className={`w-2 h-2 shrink-0 rounded-full ${dirty ? 'bg-warning-bg0' : custom ? 'bg-green-600' : 'bg-dark-muted/40'}`} aria-hidden="true" />
+        <span className={`w-2 h-2 shrink-0 rounded-full ${dirty ? 'bg-gold-500' : custom ? 'bg-success-fg' : 'bg-dark-muted/40'}`} aria-hidden="true" />
         <span className={`text-xs sm:text-sm ${dirty ? 'text-dark font-semibold' : 'text-dark-muted'}`} role="status">
           {dirty ? 'Unsaved changes' : custom ? 'Saved · the game uses your edits' : 'Showing the default content'}
         </span>
         {custom && (
-          <button type="button" onClick={onReset} disabled={saving} className="ml-auto sm:ml-2 inline-flex items-center gap-1.5 text-sm font-medium text-dark-muted hover:text-primary disabled:opacity-50 min-h-[44px] px-2">
+          <button type="button" onClick={onReset} disabled={saving} className="ml-auto sm:ml-2 inline-flex items-center gap-1.5 text-sm font-medium text-dark-muted hover:text-primary disabled:opacity-50 min-h-[44px] px-2 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
             <ArrowCounterClockwise size={16} aria-hidden="true" /> Restore built-in
           </button>
         )}
@@ -245,7 +245,7 @@ function ListToolbar({ count, noun, plural, filtering = false, matching = 0, sea
               className={`${inputClass} pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden`}
             />
             {search.value && (
-              <button type="button" onClick={() => search.onChange('')} aria-label="Clear search" className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-md text-dark-muted hover:text-dark flex items-center justify-center">
+              <button type="button" onClick={() => search.onChange('')} aria-label="Clear search" className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full text-dark-muted hover:text-dark flex items-center justify-center min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[36px]">
                 <X size={14} aria-hidden="true" />
               </button>
             )}
@@ -379,7 +379,7 @@ function StringListEditor({ items, onChange, max, addLabel, placeholder, minReco
                     type="button"
                     onClick={() => setEditIdx(i)}
                     aria-label={`${label}: ${t || 'empty'}. Edit`}
-                    className="w-full flex items-center gap-2 text-left cursor-pointer min-h-[48px] px-2 py-2.5 rounded-md text-sm leading-snug hover:bg-background-warm/60 focus-visible:bg-background-warm/60 transition-colors"
+                    className="w-full flex items-center gap-2 text-left cursor-pointer min-h-[48px] px-2 py-2.5 rounded-md text-sm leading-snug hover:bg-background-warm/60 focus-visible:bg-background-warm/60 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                   >
                     {t.trim()
                       ? <span className="line-clamp-2 text-dark flex-1 min-w-0">{t}</span>
@@ -393,7 +393,7 @@ function StringListEditor({ items, onChange, max, addLabel, placeholder, minReco
                 onMouseDown={e => e.preventDefault()}
                 onClick={() => removeAt(i)}
                 aria-label={`Delete ${label.toLowerCase()}`}
-                className="shrink-0 w-10 h-12 rounded-md text-dark-muted hover:text-danger-fg hover:bg-danger-bg flex items-center justify-center"
+                className="shrink-0 w-10 h-12 rounded-md text-dark-muted hover:text-danger-fg hover:bg-danger-bg flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
               >
                 <Trash2 size={18} aria-hidden="true" />
               </button>
@@ -479,7 +479,7 @@ function TruthOrDareEditor({ onDirty }: { onDirty: OnDirty }) {
                   <input aria-label={`Twist ${i + 1} title`} value={t.title} maxLength={60} placeholder="Title, e.g. Hot seat" onChange={e => setDraft(d => ({ ...d, twists: d.twists.map((x, idx) => (idx === i ? { ...x, title: e.target.value } : x)) }))} className={inputClass} />
                   <textarea aria-label={`Twist ${i + 1} text`} rows={2} value={t.text} maxLength={TOD_MAX_PROMPT} placeholder="What the group has to do…" onChange={e => setDraft(d => ({ ...d, twists: d.twists.map((x, idx) => (idx === i ? { ...x, text: e.target.value } : x)) }))} className={`${inputClass} resize-y`} />
                 </div>
-                <button type="button" aria-label={`Delete twist ${i + 1}`} onClick={() => setDraft(d => ({ ...d, twists: d.twists.filter((_, idx) => idx !== i) }))} className="shrink-0 w-10 h-10 rounded-md text-dark-muted hover:text-danger-fg hover:bg-danger-bg flex items-center justify-center"><Trash2 size={18} aria-hidden="true" /></button>
+                <button type="button" aria-label={`Delete twist ${i + 1}`} onClick={() => setDraft(d => ({ ...d, twists: d.twists.filter((_, idx) => idx !== i) }))} className="shrink-0 w-10 h-10 rounded-full text-dark-muted hover:text-danger-fg hover:bg-danger-bg flex items-center justify-center min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><Trash2 size={18} aria-hidden="true" /></button>
               </div>
             ))}
           </div>
@@ -601,8 +601,8 @@ function CharadesEditor({ onDirty }: { onDirty: OnDirty }) {
                 <p className="text-sm font-semibold text-dark truncate">{m.title} <span className="font-normal text-dark-muted">({m.year})</span></p>
                 <p className="text-xs text-dark-muted truncate">{[joinNames(m.heroes), m.director && `dir. ${m.director}`, m.heroines.length ? joinNames(m.heroines) : '', m.comedians.length ? `comedy: ${joinNames(m.comedians)}` : ''].filter(Boolean).join(' · ')}</p>
               </div>
-              <button type="button" onClick={() => openEdit(i)} aria-label={`Edit ${m.title}`} className="w-10 h-10 rounded-md text-dark-muted hover:text-primary hover:bg-background-warm flex items-center justify-center"><Edit2 size={18} aria-hidden="true" /></button>
-              <button type="button" onClick={() => void remove(i)} aria-label={`Delete ${m.title}`} className="w-10 h-10 rounded-md text-dark-muted hover:text-danger-fg hover:bg-danger-bg flex items-center justify-center"><Trash2 size={18} aria-hidden="true" /></button>
+              <button type="button" onClick={() => openEdit(i)} aria-label={`Edit ${m.title}`} className="w-10 h-10 rounded-full text-dark-muted hover:text-primary hover:bg-background-warm flex items-center justify-center min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><Edit2 size={18} aria-hidden="true" /></button>
+              <button type="button" onClick={() => void remove(i)} aria-label={`Delete ${m.title}`} className="w-10 h-10 rounded-full text-dark-muted hover:text-danger-fg hover:bg-danger-bg flex items-center justify-center min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><Trash2 size={18} aria-hidden="true" /></button>
             </li>
           ))}
           {rows.length === 0 && <li className="px-3 py-6 text-center text-sm text-dark-muted">No films match.</li>}
@@ -773,8 +773,8 @@ function CharadesExtrasEditor({ part, draft, setDraft }: {
               <p className="text-sm font-semibold text-dark truncate">{r.main}</p>
               <p className="text-xs text-dark-muted truncate">{[r.movie && `${r.movie} (${r.year})`, joinNames(r.people), r.music && `music: ${r.music}`].filter(Boolean).join(' · ')}</p>
             </div>
-            <button type="button" onClick={() => openEdit(i)} aria-label={`Edit ${r.main}`} className="w-10 h-10 rounded-md text-dark-muted hover:text-primary hover:bg-background-warm flex items-center justify-center"><Edit2 size={18} aria-hidden="true" /></button>
-            <button type="button" onClick={() => void remove(i)} aria-label={`Delete ${r.main}`} className="w-10 h-10 rounded-md text-dark-muted hover:text-danger-fg hover:bg-danger-bg flex items-center justify-center"><Trash2 size={18} aria-hidden="true" /></button>
+            <button type="button" onClick={() => openEdit(i)} aria-label={`Edit ${r.main}`} className="w-10 h-10 rounded-full text-dark-muted hover:text-primary hover:bg-background-warm flex items-center justify-center min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><Edit2 size={18} aria-hidden="true" /></button>
+            <button type="button" onClick={() => void remove(i)} aria-label={`Delete ${r.main}`} className="w-10 h-10 rounded-full text-dark-muted hover:text-danger-fg hover:bg-danger-bg flex items-center justify-center min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><Trash2 size={18} aria-hidden="true" /></button>
           </li>
         ))}
         {rows.length === 0 && <li className="px-3 py-6 text-center text-sm text-dark-muted">{list.length === 0 ? `No ${plural} yet. Add one, or paste several.` : `No ${plural} match.`}</li>}
@@ -887,7 +887,7 @@ function YaaruAvanEditor({ onDirty }: { onDirty: OnDirty }) {
                   <div className="hidden sm:block" aria-label={`Pair ${i + 1} level`}>
                     <Select<string> size="sm" value={p.level} onChange={v => setPair(i, { level: v as typeof p.level })} options={YAARU_AVAN_LEVELS.map(l => ({ value: l, label: LEVELS.find(x => x.id === l)?.label ?? l }))} />
                   </div>
-                  <button type="button" aria-label={`Delete pair ${p.a} and ${p.b}`} onClick={() => setDraft(d => ({ ...d, pairs: d.pairs.filter((_, idx) => idx !== i) }))} className="w-10 h-10 rounded-md text-dark-muted hover:text-danger-fg hover:bg-danger-bg flex items-center justify-center"><Trash2 size={18} aria-hidden="true" /></button>
+                  <button type="button" aria-label={`Delete pair ${p.a} and ${p.b}`} onClick={() => setDraft(d => ({ ...d, pairs: d.pairs.filter((_, idx) => idx !== i) }))} className="w-10 h-10 rounded-full text-dark-muted hover:text-danger-fg hover:bg-danger-bg flex items-center justify-center min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><Trash2 size={18} aria-hidden="true" /></button>
                 </li>
               ))}
               {rows.length === 0 && <li className="text-sm text-dark-muted py-4 text-center">No pairs match.</li>}
@@ -921,7 +921,7 @@ function TwinIconPicker({ value, onChange, label, small = false }: { value: stri
         aria-haspopup="true"
         aria-expanded={open}
         aria-label={`${label}: choose icon`}
-        className={`${small ? 'w-9 h-9' : 'w-11 h-11'} rounded-md border-2 border-background-warm bg-white flex items-center justify-center text-primary hover:border-primary/50 transition-colors`}
+        className={`${small ? 'w-9 h-9' : 'w-11 h-11'} rounded-full border-2 border-background-warm bg-white flex items-center justify-center text-primary hover:border-primary/50 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]`}
       >
         <Current size={22} weight="duotone" aria-hidden="true" />
       </button>
@@ -937,7 +937,7 @@ function TwinIconPicker({ value, onChange, label, small = false }: { value: stri
                 aria-label={TWIN_ICONS[k].label}
                 aria-pressed={k === value}
                 onClick={() => { onChange(k); setOpen(false); }}
-                className={`h-10 rounded-md flex items-center justify-center transition-colors ${k === value ? 'bg-primary text-white' : 'text-dark hover:bg-background-warm'}`}
+                className={`h-10 rounded-md flex items-center justify-center transition-colors ${k === value ? 'bg-primary text-white' : 'text-dark hover:bg-background-warm'} min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
               >
                 <I size={20} weight="duotone" aria-hidden="true" />
               </button>
@@ -1080,7 +1080,7 @@ function TwinEditor({ onDirty }: { onDirty: OnDirty }) {
                     onClick={() => setOpenIdx(open ? null : i)}
                     aria-expanded={open}
                     aria-label={`Question ${i + 1}: ${qn.left.label || 'empty'} or ${qn.right.label || 'empty'}. ${open ? 'Close' : 'Edit'}`}
-                    className="flex-1 min-w-0 flex items-center gap-2.5 text-left cursor-pointer min-h-[52px] px-3 rounded-lg hover:bg-background-warm/60 transition-colors"
+                    className="flex-1 min-w-0 flex items-center gap-2.5 text-left cursor-pointer min-h-[52px] px-3 rounded-md hover:bg-background-warm/60 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                   >
                     <span className="w-5 shrink-0 text-right text-xs text-dark-muted tabular-nums">{i + 1}</span>
                     <span className="flex items-center -space-x-1.5 shrink-0 text-primary" aria-hidden="true">
@@ -1101,7 +1101,7 @@ function TwinEditor({ onDirty }: { onDirty: OnDirty }) {
                     disabled={!canRemove}
                     aria-label={`Delete question ${i + 1}`}
                     title={canRemove ? 'Delete this question' : `Keep at least ${TWIN_MIN_QUESTIONS} questions`}
-                    className="shrink-0 w-10 h-11 rounded-md text-dark-muted hover:text-danger-fg hover:bg-danger-bg disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-dark-muted flex items-center justify-center"
+                    className="shrink-0 w-10 h-11 rounded-md text-dark-muted hover:text-danger-fg hover:bg-danger-bg disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-dark-muted flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                   >
                     <Trash2 size={18} aria-hidden="true" />
                   </button>
@@ -1124,7 +1124,7 @@ function TwinEditor({ onDirty }: { onDirty: OnDirty }) {
                             role="radio"
                             aria-checked={imp === o.id}
                             onClick={() => setQuestion(i, { weight: o.weight })}
-                            className={`min-h-[40px] rounded-md text-sm font-button font-semibold transition-colors ${imp === o.id ? 'bg-primary text-white' : 'text-dark hover:bg-background-warm'}`}
+                            className={`min-h-[40px] rounded-md text-sm font-button font-semibold transition-colors ${imp === o.id ? 'bg-primary text-white' : 'text-dark hover:bg-background-warm'} min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
                           >
                             {o.label}
                           </button>
@@ -1248,7 +1248,7 @@ function GamePicker({ value, onChange, dirty }: { value: EditGame; onChange: (g:
             role="tab"
             aria-selected={on}
             onClick={() => onChange(g.id)}
-            className={`relative flex items-center gap-2.5 min-h-[56px] px-3 py-2 rounded-md border-2 text-left transition-colors ${on ? 'bg-primary border-primary text-white shadow-card' : 'bg-white border-transparent shadow-card text-dark hover:border-primary/30'}`}
+            className={`relative flex items-center gap-2.5 min-h-[56px] px-3 py-2 rounded-md border-2 text-left transition-colors ${on ? 'bg-primary border-primary text-white shadow-card' : 'bg-white border-transparent shadow-card text-dark hover:border-primary/30'} outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
           >
             <span className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center ${on ? 'bg-white/20 text-white' : 'bg-primary/10 text-primary'}`} aria-hidden="true">
               <g.Icon size={20} weight="duotone" />
@@ -1257,7 +1257,7 @@ function GamePicker({ value, onChange, dirty }: { value: EditGame; onChange: (g:
               <span className="block text-sm font-button font-semibold leading-tight truncate">{g.label}</span>
               <span className={`block text-xs leading-tight truncate mt-0.5 ${on ? 'text-white/80' : 'text-dark-muted'}`}>{g.blurb}</span>
             </span>
-            {dirty[g.id] && <span className="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-white" title="Unsaved changes" aria-label="Unsaved changes" />}
+            {dirty[g.id] && <span className="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-gold-400 ring-2 ring-white" title="Unsaved changes" aria-label="Unsaved changes" />}
           </button>
         );
       })}

@@ -57,7 +57,7 @@ export default function YaaruAvanOnlineSwitch() {
               : 'Closed: players can\'t host. Only you can, from here.'}
           </p>
           <div className="mt-2">
-            <button type="button" onClick={() => void flip()} disabled={busy} className={open ? smallBtn : primaryBtn}>
+            <button type="button" onClick={() => void flip()} disabled={busy} className={`${(open ? smallBtn : primaryBtn)} min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}>
               {busy ? 'Saving…' : open ? 'Close online play' : 'Open online play'}
             </button>
           </div>

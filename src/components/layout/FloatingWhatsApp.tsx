@@ -52,7 +52,7 @@ export default function FloatingWhatsApp() {
         whileTap={{ scale: 0.95 }}
         onHoverStart={() => setHovered(true)}
         onHoverEnd={() => setHovered(false)}
-        className="w-12 h-12 lg:w-14 lg:h-14 rounded-full bg-success-bg0 hover:bg-green-600 flex items-center justify-center shadow-warm-lg text-white transition-colors"
+        className="w-12 h-12 lg:w-14 lg:h-14 rounded-full bg-success-fg hover:bg-success-fg/90 flex items-center justify-center shadow-warm-lg text-white transition-colors"
       >
         <WhatsAppIcon className="w-6 h-6 lg:w-7 lg:h-7" />
       </motion.a>

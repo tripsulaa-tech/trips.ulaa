@@ -88,11 +88,11 @@ export function Chip({
       onClick={onClick}
       aria-pressed={selected}
       title={title}
-      className={`inline-flex shrink-0 items-center gap-1.5 h-9 ${tall ? 'sm:h-10' : 'sm:h-8'} px-3 rounded-lg border-2 text-xs font-button font-semibold whitespace-nowrap transition-colors ${
+      className={`inline-flex shrink-0 items-center gap-1.5 h-9 ${tall ? 'sm:h-10' : 'sm:h-8'} px-3 rounded-md border-2 text-xs font-button font-semibold whitespace-nowrap transition-colors ${
         selected
           ? 'bg-primary text-white border-primary'
           : `bg-white border-background-warm hover:border-primary/40 ${className || 'text-dark'} ${dim ? 'opacity-50' : ''}`
-      }`}
+      } min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
     >
       {children}
       {count !== undefined && (
@@ -175,7 +175,7 @@ export function DeskField({
         onClick={onToggle}
         className={`max-w-full flex items-center gap-1.5 h-[38px] rounded-md border-2 px-2.5 transition-colors ${
           open ? 'border-primary/50 bg-white' : value !== 'all' ? 'border-primary/40 bg-primary/5' : 'border-background-warm bg-white hover:border-primary/30'
-        }`}
+        } min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
       >
         <span className="text-xs text-dark-muted whitespace-nowrap">{label}</span>
         <span className="text-sm font-button font-medium text-primary truncate">{display}</span>
@@ -271,9 +271,9 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen(o => !o)}
-        className={`w-full flex items-center justify-between gap-2 rounded-lg border-2 px-3 h-10 bg-white transition-colors ${
+        className={`w-full flex items-center justify-between gap-2 rounded-md border-2 px-3 h-10 bg-white transition-colors ${
           open ? 'border-primary/50' : 'border-background-warm hover:border-primary/30'
-        }`}
+        } min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
       >
         <span className="text-sm font-button font-medium text-primary truncate">{p.trip.selectedLabel ?? 'All trips'}</span>
         <ChevronDown size={14} className={`text-dark-muted shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -331,9 +331,9 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
             type="button"
             onClick={() => setSheetOpen(true)}
             aria-haspopup="dialog"
-            className={`shrink-0 inline-flex items-center gap-1.5 h-10 px-3.5 rounded-lg border-2 text-sm font-button font-bold transition-colors ${
+            className={`shrink-0 inline-flex items-center gap-1.5 h-10 px-3.5 rounded-md border-2 text-sm font-button font-bold transition-colors ${
               sheetActiveCount > 0 ? 'border-primary text-primary bg-primary/5' : 'border-background-warm text-dark'
-            }`}
+            } min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
           >
             <SlidersHorizontal size={16} aria-hidden="true" />
             Filters
@@ -375,7 +375,7 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
                   type="button"
                   onClick={c.clear}
                   aria-label={`Remove filter ${c.label}`}
-                  className="inline-flex items-center gap-1 h-7 pl-2.5 pr-1.5 rounded-lg bg-primary/10 text-primary text-xs font-button font-semibold max-w-full"
+                  className="inline-flex items-center gap-1 h-7 pl-2.5 pr-1.5 rounded-md bg-primary/10 text-primary text-xs font-button font-semibold max-w-full min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                 >
                   <span className="truncate">{c.label}</span>
                   <X size={12} weight="bold" className="shrink-0" aria-hidden="true" />
@@ -384,7 +384,7 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
               <button
                 type="button"
                 onClick={p.onClearAll}
-                className="inline-flex items-center gap-1 h-7 px-2 text-xs font-button font-semibold text-dark-muted hover:text-dark"
+                className="inline-flex items-center gap-1 h-7 px-2 text-xs font-button font-semibold text-dark-muted hover:text-dark min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
               >
                 <RefreshCw size={12} aria-hidden="true" /> Clear all
               </button>
@@ -421,7 +421,7 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
                   type="button"
                   onClick={() => setSheetOpen(false)}
                   aria-label="Close filters"
-                  className="p-1.5 -mr-1.5 rounded-md text-dark-muted hover:bg-background-warm"
+                  className="p-1.5 -mr-1.5 rounded-full text-dark-muted hover:bg-background-warm min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                 >
                   <X size={18} aria-hidden="true" />
                 </button>
@@ -451,16 +451,16 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
                   type="button"
                   onClick={clearSheetFilters}
                   disabled={sheetActiveCount === 0}
-                  className={`shrink-0 h-11 px-4 rounded-lg border-2 text-sm font-button font-semibold transition-colors ${
+                  className={`shrink-0 h-11 px-4 rounded-md border-2 text-sm font-button font-semibold transition-colors ${
                     sheetActiveCount === 0 ? 'border-background-warm text-dark-muted/40' : 'border-background-warm text-dark hover:border-primary/30'
-                  }`}
+                  } outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
                 >
                   Clear
                 </button>
                 <button
                   type="button"
                   onClick={() => setSheetOpen(false)}
-                  className="flex-1 h-11 rounded-lg bg-primary text-white text-sm font-button font-bold hover:opacity-90 transition-opacity"
+                  className="flex-1 h-11 rounded-md bg-primary text-white text-sm font-button font-bold hover:opacity-90 transition-opacity outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                   aria-live="polite"
                 >
                   {p.shownCount === 0 ? 'No results' : `Show ${p.shownCount} result${p.shownCount === 1 ? '' : 's'}`}
@@ -519,7 +519,7 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
                   p.trip.selectedKey === p.trip.generalKey
                     ? 'bg-primary text-white border-primary'
                     : 'border-background-warm text-dark hover:border-primary/30'
-                }`}
+                } min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
               >
                 <MessageCircle size={13} className="shrink-0" aria-hidden="true" />
                 General Enquiries
@@ -565,7 +565,7 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
                   p.followUp.active
                     ? 'bg-primary text-white border-primary'
                     : 'border-background-warm text-dark hover:border-primary/30'
-                }`}
+                } min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
               >
                 <CalendarClock size={13} className="shrink-0" aria-hidden="true" />
                 Follow-ups Due
@@ -617,7 +617,7 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
                 aria-expanded={moreOpen}
                 className={`shrink-0 inline-flex items-center gap-1.5 text-xs font-button font-semibold rounded-md border-2 px-3 h-[38px] transition-colors whitespace-nowrap ${
                   moreActiveCount > 0 ? 'border-primary/40 bg-primary/5 text-primary' : 'border-background-warm text-dark hover:border-primary/30'
-                }`}
+                } min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
               >
                 <SlidersHorizontal size={13} className="shrink-0" aria-hidden="true" />
                 More filters
@@ -637,7 +637,7 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
               p.activeCount === 0
                 ? 'border-background-warm text-dark-muted/75 cursor-default'
                 : 'border-background-warm text-dark hover:border-primary/30'
-            }`}
+            } min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
           >
             <RefreshCw size={13} aria-hidden="true" /> Clear{p.activeCount > 0 ? ` (${p.activeCount})` : ''}
           </button>

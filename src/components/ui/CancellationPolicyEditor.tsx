@@ -86,7 +86,7 @@ export default function CancellationPolicyEditor({ value, onChange }: Cancellati
         <button
           type="button"
           onClick={addTier}
-          className="flex items-center gap-1 text-xs font-button font-semibold text-primary hover:text-primary-dark transition-colors"
+          className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex items-center gap-1 text-xs font-button font-semibold text-primary hover:text-primary-dark transition-colors"
         >
           <Plus size={14} aria-hidden="true" /> Add Tier
         </button>
@@ -101,13 +101,13 @@ export default function CancellationPolicyEditor({ value, onChange }: Cancellati
               <div className="flex items-center justify-between">
                 <span className="text-xs font-button font-bold text-primary">{tierLabel(tier, 'Set the day range below')}</span>
                 <div className="flex items-center gap-1">
-                  <button type="button" onClick={() => moveTier(index, -1)} disabled={index === 0} className="p-1 rounded-md hover:bg-white disabled:opacity-30 text-dark-muted transition-colors" title="Move up" aria-label={`Move tier "${tierLabel(tier, 'Set the day range below')}" up`}>
+                  <button type="button" onClick={() => moveTier(index, -1)} disabled={index === 0} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1 rounded-md hover:bg-white disabled:opacity-30 text-dark-muted transition-colors" title="Move up" aria-label={`Move tier "${tierLabel(tier, 'Set the day range below')}" up`}>
                     <ChevronUp size={14} aria-hidden="true" />
                   </button>
-                  <button type="button" onClick={() => moveTier(index, 1)} disabled={index === value.tiers.length - 1} className="p-1 rounded-md hover:bg-white disabled:opacity-30 text-dark-muted transition-colors" title="Move down" aria-label={`Move tier "${tierLabel(tier, 'Set the day range below')}" down`}>
+                  <button type="button" onClick={() => moveTier(index, 1)} disabled={index === value.tiers.length - 1} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1 rounded-md hover:bg-white disabled:opacity-30 text-dark-muted transition-colors" title="Move down" aria-label={`Move tier "${tierLabel(tier, 'Set the day range below')}" down`}>
                     <ChevronDown size={14} aria-hidden="true" />
                   </button>
-                  <button type="button" onClick={() => removeTier(index)} className="p-1 rounded-md hover:bg-danger-bg text-dark-muted hover:text-danger-fg transition-colors" title="Remove tier" aria-label={`Remove tier "${tierLabel(tier, 'Set the day range below')}"`}>
+                  <button type="button" onClick={() => removeTier(index)} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1 rounded-md hover:bg-danger-bg text-dark-muted hover:text-danger-fg transition-colors" title="Remove tier" aria-label={`Remove tier "${tierLabel(tier, 'Set the day range below')}"`}>
                     <X size={14} aria-hidden="true" />
                   </button>
                 </div>

@@ -217,7 +217,7 @@ export default function DatePicker({
                 <button
                   type="button"
                   onClick={() => goToMonth(new Date(year - 1, month, 1))}
-                  className="p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
+                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
                   aria-label="Previous year"
                 >
                   <ChevronsLeft size={14} />
@@ -225,7 +225,7 @@ export default function DatePicker({
                 <button
                   type="button"
                   onClick={() => goToMonth(new Date(year, month - 1, 1))}
-                  className="p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
+                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
                   aria-label="Previous month"
                 >
                   <ChevronLeft size={16} />
@@ -233,14 +233,14 @@ export default function DatePicker({
                 <button
                   type="button"
                   onClick={() => setViewMode('months')}
-                  className="font-body text-sm font-semibold text-dark px-2 py-0.5 rounded-md hover:bg-background-warm transition-colors"
+                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] font-body text-sm font-semibold text-dark px-2 py-0.5 rounded-md hover:bg-background-warm transition-colors"
                 >
                   {viewDate.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
                 </button>
                 <button
                   type="button"
                   onClick={() => goToMonth(new Date(year, month + 1, 1))}
-                  className="p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
+                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
                   aria-label="Next month"
                 >
                   <ChevronRight size={16} />
@@ -248,7 +248,7 @@ export default function DatePicker({
                 <button
                   type="button"
                   onClick={() => goToMonth(new Date(year + 1, month, 1))}
-                  className="p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
+                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
                   aria-label="Next year"
                 >
                   <ChevronsRight size={14} />
@@ -282,7 +282,7 @@ export default function DatePicker({
                       disabled={disabledDay}
                       onClick={() => selectDate(date)}
                       onFocus={() => setFocusedDate(date)}
-                      className={`h-8 w-8 rounded-md text-xs font-body transition-colors flex items-center justify-center
+                      className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 h-8 w-8 rounded-md text-xs font-body transition-colors flex items-center justify-center
                         ${active ? 'bg-primary text-white font-semibold' : 'text-dark hover:bg-background-warm'}
                         ${disabledDay ? 'opacity-30 cursor-not-allowed hover:bg-transparent' : ''}
                         ${!active && isToday ? 'ring-1 ring-primary/50' : ''}
@@ -301,7 +301,7 @@ export default function DatePicker({
                     type="button"
                     disabled={isPresetDisabled(p.date)}
                     onClick={() => selectDate(p.date)}
-                    className="text-2xs font-body px-2 py-1 rounded-md bg-background-warm/60 text-dark-muted hover:text-dark hover:bg-background-warm transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] text-2xs font-body px-2 py-1 rounded-md bg-background-warm/60 text-dark-muted hover:text-dark hover:bg-background-warm transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                   >
                     {p.label}
                   </button>
@@ -316,7 +316,7 @@ export default function DatePicker({
                 <button
                   type="button"
                   onClick={() => setViewDate(new Date(year - 1, month, 1))}
-                  className="p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
+                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
                   aria-label="Previous year"
                 >
                   <ChevronLeft size={16} />
@@ -324,14 +324,14 @@ export default function DatePicker({
                 <button
                   type="button"
                   onClick={() => setViewMode('years')}
-                  className="font-body text-sm font-semibold text-dark px-2 py-0.5 rounded-md hover:bg-background-warm transition-colors"
+                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] font-body text-sm font-semibold text-dark px-2 py-0.5 rounded-md hover:bg-background-warm transition-colors"
                 >
                   {year}
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewDate(new Date(year + 1, month, 1))}
-                  className="p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
+                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
                   aria-label="Next year"
                 >
                   <ChevronRight size={16} />
@@ -349,7 +349,7 @@ export default function DatePicker({
                       type="button"
                       disabled={!!monthDisabled}
                       onClick={() => { goToMonth(new Date(year, i, 1)); setViewMode('days'); }}
-                      className={`py-2 rounded-md text-xs font-body transition-colors
+                      className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] py-2 rounded-md text-xs font-body transition-colors
                         ${isCurrent ? 'bg-primary text-white font-semibold' : 'text-dark hover:bg-background-warm'}
                         ${monthDisabled ? 'opacity-30 cursor-not-allowed hover:bg-transparent' : ''}`}
                     >
@@ -367,7 +367,7 @@ export default function DatePicker({
                 <button
                   type="button"
                   onClick={() => setYearRangeStart(y => y - 12)}
-                  className="p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
+                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
                   aria-label="Previous years"
                 >
                   <ChevronLeft size={16} />
@@ -378,7 +378,7 @@ export default function DatePicker({
                 <button
                   type="button"
                   onClick={() => setYearRangeStart(y => y + 12)}
-                  className="p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
+                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
                   aria-label="Next years"
                 >
                   <ChevronRight size={16} />
@@ -396,7 +396,7 @@ export default function DatePicker({
                       type="button"
                       disabled={!!yearDisabled}
                       onClick={() => { setViewDate(new Date(y, month, 1)); setViewMode('months'); }}
-                      className={`py-2 rounded-md text-xs font-body transition-colors
+                      className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] py-2 rounded-md text-xs font-body transition-colors
                         ${isCurrent ? 'bg-primary text-white font-semibold' : 'text-dark hover:bg-background-warm'}
                         ${yearDisabled ? 'opacity-30 cursor-not-allowed hover:bg-transparent' : ''}`}
                     >

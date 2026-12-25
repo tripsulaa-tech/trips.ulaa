@@ -45,7 +45,7 @@ export default function GroupFriendsPicker({ friends, selectedIds, onToggle }: P
                   type="button"
                   onClick={() => onToggle(f.id)}
                   aria-pressed={on}
-                  className="flex min-w-0 flex-1 items-center gap-2.5 px-3 py-2 text-left"
+                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex min-w-0 flex-1 items-center gap-2.5 px-3 py-2 text-left"
                 >
                   <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${on ? 'border-primary bg-primary text-white' : 'border-dark-muted/40 bg-white'}`} aria-hidden="true">
                     {on && <Check size={12} weight="bold" />}
@@ -58,7 +58,7 @@ export default function GroupFriendsPicker({ friends, selectedIds, onToggle }: P
                     onClick={() => setOpenId(open ? null : f.id)}
                     aria-expanded={open}
                     aria-label={`${open ? 'Hide' : 'Show'} details for ${f.full_name}`}
-                    className="flex w-10 shrink-0 items-center justify-center text-dark-muted hover:text-primary"
+                    className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] flex w-10 shrink-0 items-center justify-center text-dark-muted hover:text-primary"
                   >
                     {open ? <CaretUp size={16} aria-hidden="true" /> : <CaretDown size={16} aria-hidden="true" />}
                   </button>

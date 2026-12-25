@@ -192,8 +192,8 @@ export default function AdminEditTravellerModal({
           <span id="tc-edit-food-label" className="block text-sm font-medium text-dark mb-1">Food preference</span>
           <div role="radiogroup" aria-labelledby="tc-edit-food-label" className="grid grid-cols-3 gap-2">
             {([
-              { value: 'veg', label: 'Veg', active: 'border-green-600 bg-success-bg text-success-fg' },
-              { value: 'non_veg', label: 'Non-veg', active: 'border-red-600 bg-danger-bg text-danger-fg' },
+              { value: 'veg', label: 'Veg', active: 'border-success-fg bg-success-bg text-success-fg' },
+              { value: 'non_veg', label: 'Non-veg', active: 'border-danger-fg bg-danger-bg text-danger-fg' },
               { value: '', label: 'Not set', active: 'border-dark-muted bg-background-warm text-dark' },
             ] as const).map(opt => {
               const selected = form.food_preference === opt.value;
@@ -206,7 +206,7 @@ export default function AdminEditTravellerModal({
                   onClick={() => { setForm(f => ({ ...f, food_preference: opt.value })); setTouched(true); }}
                   className={`inline-flex items-center justify-center gap-1.5 px-2 py-2 rounded-md border-2 text-sm font-button font-semibold transition-colors ${
                     selected ? opt.active : 'border-background-warm bg-white text-dark-muted hover:border-primary/40'
-                  }`}
+                  } min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
                 >
                   <FoodMark type={opt.value === '' ? 'not_set' : opt.value} size={12} />
                   {opt.label}

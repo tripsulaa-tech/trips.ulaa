@@ -202,7 +202,7 @@ function ToastItem({
           <button
             type="button"
             onClick={() => { toast.action?.onClick(); onDismiss(toast.id); }}
-            className="shrink-0 rounded-md bg-primary px-3 py-1.5 text-xs font-button font-semibold text-white hover:bg-primary-dark active:scale-95 transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="min-h-[44px] sm:min-h-[36px] shrink-0 rounded-md bg-primary px-3 py-1.5 text-xs font-button font-semibold text-white hover:bg-primary-dark active:scale-95 transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {toast.action.label}
           </button>
@@ -212,7 +212,7 @@ function ToastItem({
           type="button"
           onClick={() => onDismiss(toast.id)}
           aria-label="Dismiss notification"
-          className="group shrink-0 -my-2 -mr-1.5 w-11 h-11 flex items-center justify-center cursor-pointer outline-none"
+          className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] group shrink-0 -my-2 -mr-1.5 w-11 h-11 flex items-center justify-center cursor-pointer outline-none"
         >
           <span className="w-7 h-7 rounded-md flex items-center justify-center text-dark-muted/75 group-hover:text-dark group-hover:bg-background-warm group-active:scale-90 group-focus-visible:ring-2 group-focus-visible:ring-primary transition-all">
             <X size={14} aria-hidden="true" />

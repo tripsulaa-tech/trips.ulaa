@@ -121,7 +121,7 @@ function GuessBoxes({ answer, onSubmit }: { answer: string; onSubmit: (correct: 
             className="w-full rounded-lg bg-white/10 border border-white/20 px-4 py-3 text-center text-lg font-bold text-white placeholder:text-cream/60 focus:outline-none focus:border-gold-300" />
         ))}
       </div>
-      <button type="submit" disabled={!filled} className={`${primaryBtn} disabled:opacity-50 disabled:pointer-events-none`}>Submit guess</button>
+      <button type="submit" disabled={!filled} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} disabled:opacity-50 disabled:pointer-events-none`}>Submit guess</button>
     </form>
   );
 }
@@ -880,18 +880,18 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
               </ul>
               <div className="space-y-2.5">
                 {savedRoom && (
-                  <button type="button" onClick={() => { ensure(); setPhase('online'); }} className={primaryBtn}><Play size={18} weight="fill" /> Rejoin room {savedRoom}</button>
+                  <button type="button" onClick={() => { ensure(); setPhase('online'); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`}><Play size={18} weight="fill" /> Rejoin room {savedRoom}</button>
                 )}
-                <button type="button" onClick={() => { ensure(); setPhase('online'); }} className={savedRoom ? ghostBtn : primaryBtn}><DeviceMobile size={18} weight="duotone" /> Play online with friends</button>
-                <button type="button" onClick={() => { ensure(); setPhase('setup'); }} className={ghostBtn}><Play size={18} weight="fill" /> Play on this phone</button>
+                <button type="button" onClick={() => { ensure(); setPhase('online'); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${savedRoom ? ghostBtn : primaryBtn}`}><DeviceMobile size={18} weight="duotone" /> Play online with friends</button>
+                <button type="button" onClick={() => { ensure(); setPhase('setup'); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn}`}><Play size={18} weight="fill" /> Play on this phone</button>
               </div>
-              <button type="button" onClick={toggleMute} className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
+              <button type="button" onClick={toggleMute} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
                 {muted ? <SpeakerSlash size={14} /> : <SpeakerHigh size={14} />} Sound {muted ? 'off' : 'on'}
               </button>
-              <button type="button" onClick={toggleHaptics} aria-pressed={hapticsOn} className="mt-3 ml-4 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
+              <button type="button" onClick={toggleHaptics} aria-pressed={hapticsOn} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-3 ml-4 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
                 <Vibrate size={14} weight={hapticsOn ? 'fill' : 'regular'} /> Haptics {hapticsOn ? 'on' : 'off'}
               </button>
-              <button type="button" onClick={() => { ensure(); setPhase('rules'); }} className="mt-3 ml-4 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
+              <button type="button" onClick={() => { ensure(); setPhase('rules'); }} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-3 ml-4 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
                 <Question size={14} /> How to play
               </button>
               </div>
@@ -928,14 +928,14 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                       onBlur={onNameBlur}
                       className="flex-1 min-w-0 rounded-lg bg-white/[0.07] border border-white/15 focus:border-gold-300/70 focus:bg-white/10 px-3 py-2.5 text-[15px] font-semibold text-white placeholder:text-cream/55 outline-none transition-colors"
                     />
-                    <button type="button" onClick={() => removePlayer(i)} className="w-8 h-8 shrink-0 rounded-md text-cream/60 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors" aria-label={`Remove traveller ${i + 1}`}>
+                    <button type="button" onClick={() => removePlayer(i)} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] w-8 h-8 shrink-0 rounded-md text-cream/60 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors" aria-label={`Remove traveller ${i + 1}`}>
                       <X size={14} weight="bold" />
                     </button>
                   </div>
                 ))}
               </div>
               <div className="flex items-center justify-between mb-4">
-                <button type="button" onClick={addPlayer} disabled={names.length >= MAX_PLAYERS} className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-300 hover:text-white disabled:opacity-40 transition-colors">
+                <button type="button" onClick={addPlayer} disabled={names.length >= MAX_PLAYERS} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1.5 text-sm font-semibold text-gold-300 hover:text-white disabled:opacity-40 transition-colors">
                   <Plus size={14} weight="bold" /> Add traveller
                 </button>
                 <span className="text-xs text-cream/50 tabular-nums">{playerCount} of {MIN_PLAYERS}–{MAX_PLAYERS}</span>
@@ -944,7 +944,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
               <p className={eyebrow}>Step 2</p>
               <div className="flex items-center justify-between mb-2">
                 <h3 className="font-display text-lg font-extrabold text-white">Pick the roles</h3>
-                <button type="button" onClick={useRecommended} disabled={playerCount < MIN_PLAYERS} className="inline-flex items-center gap-1 rounded-md bg-gold/15 border border-gold/30 text-gold-300 text-xs font-bold px-2.5 py-1 hover:bg-gold/25 disabled:opacity-40 transition-colors">
+                <button type="button" onClick={useRecommended} disabled={playerCount < MIN_PLAYERS} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1 rounded-md bg-gold/15 border border-gold/30 text-gold-300 text-xs font-bold px-2.5 py-1 hover:bg-gold/25 disabled:opacity-40 transition-colors">
                   <MagicWand size={12} weight="fill" /> Recommended
                 </button>
               </div>
@@ -963,9 +963,9 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                     <p className="text-sm font-bold text-white leading-tight">Strangers</p>
                     <p className="text-xs text-cream/50">A similar but different word.</p>
                   </div>
-                  <button type="button" className={stepBtn} aria-label="Fewer Strangers" disabled={playerCount < MIN_PLAYERS || strangers <= (pickpockets > 0 ? 0 : 1)} onClick={() => setStrangers(s => s - 1)}><Minus size={14} weight="bold" /></button>
+                  <button type="button" className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${stepBtn}`} aria-label="Fewer Strangers" disabled={playerCount < MIN_PLAYERS || strangers <= (pickpockets > 0 ? 0 : 1)} onClick={() => setStrangers(s => s - 1)}><Minus size={14} weight="bold" /></button>
                   <span className="font-display text-xl font-extrabold text-white tabular-nums w-6 text-center">{strangers}</span>
-                  <button type="button" className={stepBtn} aria-label="More Strangers" disabled={playerCount < MIN_PLAYERS || !rolesValid(playerCount, strangers + 1, pickpockets)} onClick={() => setStrangers(s => s + 1)}><Plus size={14} weight="bold" /></button>
+                  <button type="button" className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${stepBtn}`} aria-label="More Strangers" disabled={playerCount < MIN_PLAYERS || !rolesValid(playerCount, strangers + 1, pickpockets)} onClick={() => setStrangers(s => s + 1)}><Plus size={14} weight="bold" /></button>
                 </div>
                 <div className="flex items-center gap-3 px-3 py-2.5">
                   <span className="w-8 h-8 rounded-lg bg-rose-400/20 text-rose-300 flex items-center justify-center"><Question size={16} weight="duotone" /></span>
@@ -973,9 +973,9 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                     <p className="text-sm font-bold text-white leading-tight">Pickpocket</p>
                     <p className="text-xs text-cream/50">No word at all. Blends in.</p>
                   </div>
-                  <button type="button" className={stepBtn} aria-label="Fewer Pickpockets" disabled={playerCount < MIN_PLAYERS || pickpockets <= (strangers > 0 ? 0 : 1)} onClick={() => setPickpockets(l => l - 1)}><Minus size={14} weight="bold" /></button>
+                  <button type="button" className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${stepBtn}`} aria-label="Fewer Pickpockets" disabled={playerCount < MIN_PLAYERS || pickpockets <= (strangers > 0 ? 0 : 1)} onClick={() => setPickpockets(l => l - 1)}><Minus size={14} weight="bold" /></button>
                   <span className="font-display text-xl font-extrabold text-white tabular-nums w-6 text-center">{pickpockets}</span>
-                  <button type="button" className={stepBtn} aria-label="More Pickpockets" disabled={playerCount < MIN_PLAYERS || pickpockets >= maxPickpockets(playerCount) || !rolesValid(playerCount, strangers, pickpockets + 1)} onClick={() => setPickpockets(l => l + 1)}><Plus size={14} weight="bold" /></button>
+                  <button type="button" className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${stepBtn}`} aria-label="More Pickpockets" disabled={playerCount < MIN_PLAYERS || pickpockets >= maxPickpockets(playerCount) || !rolesValid(playerCount, strangers, pickpockets + 1)} onClick={() => setPickpockets(l => l + 1)}><Plus size={14} weight="bold" /></button>
                 </div>
               </div>
               {playerCount < MIN_PLAYERS && <p className="text-xs text-gold-300 mb-2">Add at least {MIN_PLAYERS} travellers to pick roles.</p>}
@@ -990,7 +990,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                     role="radio"
                     aria-checked={level === l.id}
                     onClick={() => setLevel(l.id)}
-                    className={`rounded-md border py-2 text-sm font-bold transition-colors ${level === l.id ? 'bg-gradient-to-b from-primary-light to-primary border-transparent text-white' : 'bg-white/[0.06] border-white/10 text-cream/70 hover:bg-white/10'}`}
+                    className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] rounded-md border py-2 text-sm font-bold transition-colors ${level === l.id ? 'bg-gradient-to-b from-primary-light to-primary border-transparent text-white' : 'bg-white/[0.06] border-white/10 text-cream/70 hover:bg-white/10'}`}
                   >{l.label}</button>
                 ))}
               </div>
@@ -1003,7 +1003,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                   { k: 'special', on: useSpecials, set: setUseSpecials, t: 'Special roles', d: 'The Joy Fool, Boomerang, Revenger, Lovers and more. Every role you tick is dealt, if there is room (up to half the players).' },
                   { k: 'first', on: pickpocketCanStart, set: setPickpocketCanStart, t: 'Pickpocket can speak first', d: 'On: a Pickpocket may randomly start the description round. Off: a Pickpocket never starts first.' },
                 ].map(o => (
-                  <button key={o.k} type="button" role="switch" aria-checked={o.on} onClick={() => o.set(!o.on)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left">
+                  <button key={o.k} type="button" role="switch" aria-checked={o.on} onClick={() => o.set(!o.on)} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] w-full flex items-center gap-3 px-3 py-2.5 text-left">
                     <span className="flex-1 min-w-0">
                       <span className="block text-sm font-bold text-white leading-tight">{o.t}</span>
                       <span className="block text-xs text-cream/50">{o.d}</span>
@@ -1027,10 +1027,10 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                 />
               )}
 
-              <button type="button" onClick={phase === 'tweak' ? continueSession : startSession} disabled={!valid} className={`${primaryBtn} disabled:opacity-50 disabled:pointer-events-none`}>
+              <button type="button" onClick={phase === 'tweak' ? continueSession : startSession} disabled={!valid} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} disabled:opacity-50 disabled:pointer-events-none`}>
                 <Play size={18} weight="fill" /> {phase === 'tweak' ? `Deal round ${roundNo + 1}` : 'Deal boarding passes'}
               </button>
-              <button type="button" onClick={() => setPhase(phase === 'tweak' ? 'roundEnd' : 'idle')} className="mt-3 w-full text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Back</button>
+              <button type="button" onClick={() => setPhase(phase === 'tweak' ? 'roundEnd' : 'idle')} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-3 w-full text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Back</button>
             </div>
           )}
 
@@ -1051,10 +1051,10 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                 <p className={`font-display text-4xl font-extrabold leading-tight ${GOLD_GRAD_TEXT}`}>{passSeat.name}</p>
                 <p className="text-xs text-cream/50 mt-2 px-8">Everyone else, look away. Only {passSeat.name} should see the next screen.</p>
               </motion.div>
-              <button type="button" onClick={showTicket} className={primaryBtn}>I am {passSeat.name}. Show my pass</button>
+              <button type="button" onClick={showTicket} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`}>I am {passSeat.name}. Show my pass</button>
               {/* On every "Pass the phone to…" screen, before the next player has looked at their
                   pass (no question asked: nothing has been seen). The pass itself asks first. */}
-              <button type="button" onClick={repickWord} className="mt-4 inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-cream/60 hover:text-cream transition-colors">
+              <button type="button" onClick={repickWord} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-4 inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-cream/60 hover:text-cream transition-colors">
                 <ArrowCounterClockwise size={14} weight="bold" /> Pick a new word
               </button>
             </div>
@@ -1119,15 +1119,15 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                 onContextMenu={e => e.preventDefault()}
                 onKeyDown={e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) holdStart(); }}
                 onKeyUp={e => { if (e.key === ' ' || e.key === 'Enter') holdEnd(); }}
-                className={`${ghostBtn} mt-5 touch-none select-none ${holding ? '!bg-white/25' : ''}`}
+                className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn} mt-5 touch-none select-none ${holding ? '!bg-white/25' : ''}`}
               >
                 <Eye size={18} weight="duotone" /> {holding ? 'Release to hide' : 'Hold to reveal'}
               </button>
-              <button type="button" onClick={passOn} disabled={!seen || holding} className={`${primaryBtn} mt-3 disabled:opacity-40 disabled:pointer-events-none`}>
+              <button type="button" onClick={passOn} disabled={!seen || holding} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} mt-3 disabled:opacity-40 disabled:pointer-events-none`}>
                 {passIdx + 1 >= seats.length ? 'Everyone has boarded. Start' : 'Hidden. Pass it on'} <ArrowRight size={16} weight="bold" />
               </button>
               <p className="mt-2 text-center text-xs text-cream/55">Remember it. You cannot look again.</p>
-              <button type="button" disabled={holding} onClick={() => void repickFromPass()} className="mt-3 mx-auto flex items-center justify-center gap-1.5 text-xs font-semibold text-cream/60 hover:text-cream transition-colors disabled:opacity-40">
+              <button type="button" disabled={holding} onClick={() => void repickFromPass()} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-3 mx-auto flex items-center justify-center gap-1.5 text-xs font-semibold text-cream/60 hover:text-cream transition-colors disabled:opacity-40">
                 <ArrowCounterClockwise size={14} weight="bold" /> Pick a new word
               </button>
             </div>
@@ -1166,7 +1166,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                   </li>
                 ))}
               </ol>
-              <button type="button" onClick={describeNext} className={`${primaryBtn} mt-5`}>
+              <button type="button" onClick={describeNext} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} mt-5`}>
                 {descPos + 1 >= descOrder.length ? 'Done. Start the discussion' : 'Done. Next speaker'} <ArrowRight size={16} weight="bold" />
               </button>
             </div>
@@ -1191,7 +1191,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                     type="button"
                     onClick={() => { setSelected(i); setVoters(v => v.filter(x => x !== i)); play('flip'); }}
                     aria-pressed={selected === i}
-                    className={`rounded-md border px-3 py-3 text-left transition ${selected === i ? 'bg-gradient-to-br from-primary-light to-primary border-transparent text-white shadow-[0_8px_20px_rgba(168,90,42,0.5)]' : 'bg-white/[0.06] border-white/10 text-cream hover:bg-white/10'}`}
+                    className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] rounded-md border px-3 py-3 text-left transition ${selected === i ? 'bg-gradient-to-br from-primary-light to-primary border-transparent text-white shadow-[0_8px_20px_rgba(168,90,42,0.5)]' : 'bg-white/[0.06] border-white/10 text-cream hover:bg-white/10'}`}
                   >
                     <span className="block font-display text-base font-extrabold leading-tight truncate">{seats[i].name}</span>
                     <span className="block text-xs uppercase tracking-wider opacity-60">Seat {seats[i].seat}</span>
@@ -1205,7 +1205,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                   <div className="flex flex-wrap gap-1.5">
                     {voterIdx.filter(i => i !== selected && !(tiedIdx && !bounce && tiedIdx.includes(i))).map(i => (
                       <button key={i} type="button" onClick={() => toggleVoter(i)} aria-pressed={voters.includes(i)}
-                        className={`rounded-md px-2.5 py-1 text-xs font-bold border transition-colors ${voters.includes(i) ? 'bg-gold/25 border-gold/60 text-gold-300' : 'bg-white/[0.06] border-white/15 text-cream/70'}`}>
+                        className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] rounded-md px-2.5 py-1 text-xs font-bold border transition-colors ${voters.includes(i) ? 'bg-gold/25 border-gold/60 text-gold-300' : 'bg-white/[0.06] border-white/15 text-cream/70'}`}>
                         {seats[i].name}
                       </button>
                     ))}
@@ -1216,14 +1216,14 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
               {useSpecials && specialIds.includes('sniper') && !tiedIdx && !bounce && (
                 <div className="mb-3">
                   <button type="button" onClick={() => { setSniperShooter(null); setSniperErr(null); setPhase('sniper'); play('flip'); }}
-                    className="text-xs font-bold text-gold-300 underline underline-offset-2">
+                    className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] text-xs font-bold text-gold-300 underline underline-offset-2">
                     Sniper taking a shot?
                   </button>
                 </div>
               )}
               <div className="mb-4">
                 <button type="button" onClick={() => setTieOpen(o => !o)} aria-expanded={tieOpen}
-                  className="text-xs font-bold text-gold-300 underline underline-offset-2">
+                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] text-xs font-bold text-gold-300 underline underline-offset-2">
                   {tieOpen ? 'Hide tie-break' : 'Vote tied?'}
                 </button>
                 {tieOpen && (
@@ -1239,13 +1239,13 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                           {candidateIdx.map(i => (
                             <button key={i} type="button" aria-pressed={tickTied.includes(i)}
                               onClick={() => setTickTied(t => (t.includes(i) ? t.filter(x => x !== i) : [...t, i]))}
-                              className={`rounded-md px-2.5 py-1 text-xs font-bold border transition-colors ${tickTied.includes(i) ? 'bg-gold/25 border-gold/60 text-gold-300' : 'bg-white/[0.06] border-white/15 text-cream/70'}`}>
+                              className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] rounded-md px-2.5 py-1 text-xs font-bold border transition-colors ${tickTied.includes(i) ? 'bg-gold/25 border-gold/60 text-gold-300' : 'bg-white/[0.06] border-white/15 text-cream/70'}`}>
                               {seats[i].name}
                             </button>
                           ))}
                         </div>
                         <button type="button" onClick={startTieBreak} disabled={tickTied.length < 2}
-                          className={`${ghostBtn} mt-2 disabled:opacity-40 disabled:pointer-events-none`}>
+                          className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn} mt-2 disabled:opacity-40 disabled:pointer-events-none`}>
                           Tied players describe once more <ArrowRight size={14} weight="bold" />
                         </button>
                       </>
@@ -1259,7 +1259,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                   {seats[selected as number].name} is the Boomerang. Tick everyone who voted for them above, so their votes can bounce back.
                 </p>
               )}
-              <button type="button" onClick={confirmOffboard} disabled={selected === null} className={`${primaryBtn} disabled:opacity-40 disabled:pointer-events-none`}>
+              <button type="button" onClick={confirmOffboard} disabled={selected === null} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} disabled:opacity-40 disabled:pointer-events-none`}>
                 <Airplane size={18} weight="fill" /> {selected === null ? 'Pick someone' : `Offboard ${seats[selected].name}`}
               </button>
             </div>
@@ -1279,13 +1279,13 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
               <div className="grid grid-cols-2 gap-2 mb-4">
                 {aliveIdx.filter(i => sniperShooter === null || i !== sniperShooter).map(i => (
                   <button key={i} type="button" onClick={() => (sniperShooter === null ? pickShooter(i) : confirmShot(i))}
-                    className="rounded-md border px-3 py-3 text-left transition bg-white/[0.06] border-white/10 text-cream hover:bg-white/10 active:scale-[0.98]">
+                    className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] rounded-md border px-3 py-3 text-left transition bg-white/[0.06] border-white/10 text-cream hover:bg-white/10 active:scale-[0.98]">
                     <span className="block font-display text-base font-extrabold leading-tight truncate">{seats[i].name}</span>
                     <span className="block text-xs uppercase tracking-wider opacity-60">Seat {seats[i].seat}</span>
                   </button>
                 ))}
               </div>
-              <button type="button" onClick={() => { setSniperShooter(null); setSniperErr(null); setPhase('vote'); }} className={ghostBtn}>Back to the vote</button>
+              <button type="button" onClick={() => { setSniperShooter(null); setSniperErr(null); setPhase('vote'); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn}`}>Back to the vote</button>
             </div>
           )}
 
@@ -1326,15 +1326,15 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
               {!retrieveOpen ? <>
                 <h2 className="font-display text-2xl font-extrabold text-white mt-2">Pass to {seats[aliveIdx[retrievePos]]?.name}</h2>
                 <p className="text-sm text-cream/65 my-4">Everyone still aboard gets a private check. Keep the screen to yourself.</p>
-                <button type="button" className={primaryBtn} onClick={() => { retrievalLock.current = false; setRetrieveOpen(true); }}>I have the phone</button>
+                <button type="button" className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`} onClick={() => { retrievalLock.current = false; setRetrieveOpen(true); }}>I have the phone</button>
               </> : aliveIdx[retrievePos] === eligibleRetriever(seats, lastOut) ? <>
                 <h2 className="font-display text-2xl font-extrabold text-white mt-2">Bring {out.name} back?</h2>
                 <p className="text-sm text-cream/65 my-4">You are the Retriever. Use your one return this round, or save it for a later vote.</p>
-                <button type="button" className={`${primaryBtn} mb-3`} onClick={() => retrievalNext(true)}>Retrieve {out.name}</button>
-                <button type="button" className={ghostBtn} onClick={() => retrievalNext(false)}>Skip this vote</button>
+                <button type="button" className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} mb-3`} onClick={() => retrievalNext(true)}>Retrieve {out.name}</button>
+                <button type="button" className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn}`} onClick={() => retrievalNext(false)}>Skip this vote</button>
               </> : <>
                 <p className="text-sm text-cream/65 my-4">No action for you this time. Hide the screen before passing it on.</p>
-                <button type="button" className={primaryBtn} onClick={() => retrievalNext(false)}>Hide and continue</button>
+                <button type="button" className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`} onClick={() => retrievalNext(false)}>Hide and continue</button>
               </>}
             </div>
           )}
@@ -1344,7 +1344,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
               <h2 className="font-display text-3xl font-extrabold text-white mt-2">{out.name} is back!</h2>
               <p className="text-sm text-cream/65 my-4">Same word, back in the vote.</p>
               <p className="text-sm font-bold text-gold-300 mb-4">{seats.find(x => activeSpecial(x) === 'retriever' && x.retrievalUsed)?.name ?? 'Someone'} was the Retriever. The power is now used.</p>
-              <button type="button" className={primaryBtn} onClick={() => { if (lastOut !== null) afterGuess(seats, lastOut, true); }}>Continue</button>
+              <button type="button" className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`} onClick={() => { if (lastOut !== null) afterGuess(seats, lastOut, true); }}>Continue</button>
             </div>
           )}
 
@@ -1367,8 +1367,8 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
               <GuessBoxes key={`${out.name}-${lastOut}`} answer={round?.touristWord ?? ''} onSubmit={judgeGuess} />
               <p className="text-xs text-cream/55 mb-3 px-4">Prefer to say it out loud? Let the group decide:</p>
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" onClick={() => judgeGuess(false)} className={`${ghostBtn} !py-4`}><XCircle size={20} weight="fill" className="text-rose-300" /> Wrong</button>
-                <button type="button" onClick={() => judgeGuess(true)} className={`${primaryBtn} !py-4`}><CheckCircle size={20} weight="fill" /> Correct</button>
+                <button type="button" onClick={() => judgeGuess(false)} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn} !py-4`}><XCircle size={20} weight="fill" className="text-rose-300" /> Wrong</button>
+                <button type="button" onClick={() => judgeGuess(true)} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} !py-4`}><CheckCircle size={20} weight="fill" /> Correct</button>
               </div>
             </div>
           )}
@@ -1402,7 +1402,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
               <div className="grid grid-cols-2 gap-2">
                 {aliveIdx.map(i => (
                   <button key={i} type="button" onClick={() => confirmRevenge(i)}
-                    className="rounded-md border px-3 py-3 text-left transition bg-white/[0.06] border-white/10 text-cream hover:bg-white/10 active:scale-[0.98]">
+                    className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] rounded-md border px-3 py-3 text-left transition bg-white/[0.06] border-white/10 text-cream hover:bg-white/10 active:scale-[0.98]">
                     <span className="block font-display text-base font-extrabold leading-tight truncate">{seats[i].name}</span>
                     <span className="block text-xs uppercase tracking-wider opacity-60">Seat {seats[i].seat}</span>
                   </button>
@@ -1458,9 +1458,9 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
 
               <p className="text-xs text-cream/55 mb-3">Points: Tourists +{POINTS.touristWin}, a winning Stranger +{POINTS.strangerSurvive}, a winning Pickpocket +{POINTS.pickpocketSurvive} (lasting to the end or guessing the Tourists' word).{seats.some(s => s.special) ? ' Special-role bonuses are added on top.' : ''}</p>
 
-              <button type="button" onClick={nextRound} className={`${primaryBtn} mb-2.5`}><Play size={18} weight="fill" /> Play next round</button>
-              <button type="button" onClick={openTweak} className={`${ghostBtn} mb-2.5`}><Sliders size={16} weight="bold" /> Change players or settings</button>
-              <button type="button" onClick={() => void requestEndSession()} className={ghostBtn}><Trophy size={16} weight="fill" /> End game and see awards</button>
+              <button type="button" onClick={nextRound} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} mb-2.5`}><Play size={18} weight="fill" /> Play next round</button>
+              <button type="button" onClick={openTweak} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn} mb-2.5`}><Sliders size={16} weight="bold" /> Change players or settings</button>
+              <button type="button" onClick={() => void requestEndSession()} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn}`}><Trophy size={16} weight="fill" /> End game and see awards</button>
             </div>
           )}
 
@@ -1502,7 +1502,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                 type="button"
                 onClick={() => void share()}
                 disabled={sharing}
-                className={`${glass} group w-full flex items-center gap-3 p-2.5 text-left hover:bg-white/10 transition-colors disabled:opacity-70 mb-3`}
+                className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${glass} group w-full flex items-center gap-3 p-2.5 text-left hover:bg-white/10 transition-colors disabled:opacity-70 mb-3`}
               >
                 <span className="relative w-14 shrink-0 aspect-[4/5] rounded-lg overflow-hidden bg-white/10 border border-white/15">
                   {previewUrl
@@ -1518,10 +1518,10 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                 </span>
               </button>
 
-              <button type="button" onClick={() => { const list = shuffle(players); setStats(Object.fromEntries(list.map(n => [n, emptyStats()]))); setPreviewUrl(null); cardBlobRef.current = null; beginRound(list, 1); }} className={`${primaryBtn} mb-2.5`}>
+              <button type="button" onClick={() => { const list = shuffle(players); setStats(Object.fromEntries(list.map(n => [n, emptyStats()]))); setPreviewUrl(null); cardBlobRef.current = null; beginRound(list, 1); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} mb-2.5`}>
                 <ArrowCounterClockwise size={18} weight="bold" /> Play again, same group
               </button>
-              <button type="button" onClick={() => setPhase('setup')} className={ghostBtn}>Change players or roles</button>
+              <button type="button" onClick={() => setPhase('setup')} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn}`}>Change players or roles</button>
             </div>
           )}
           </div>

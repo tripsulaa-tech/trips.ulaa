@@ -29,7 +29,7 @@ export default function SlidePager({
     <div className="flex items-center justify-center gap-3">
       <div className="flex gap-1.5" aria-hidden={onSelect ? undefined : true}>
         {dots.map(i => onSelect ? (
-          <button key={i} type="button" onClick={() => onSelect(i)} aria-label={`Go to ${i + 1} of ${count}`} aria-current={i === index ? 'true' : undefined} className={dotClass(i)} />
+          <button key={i} type="button" onClick={() => onSelect(i)} aria-label={`Go to ${i + 1} of ${count}`} aria-current={i === index ? 'true' : undefined} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${dotClass(i)}`} />
         ) : (
           <span key={i} className={dotClass(i)} />
         ))}

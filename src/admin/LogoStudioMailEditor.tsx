@@ -348,7 +348,7 @@ export default function LogoStudioMailEditor({ onDirtyChange, fit = false }: { o
                         <button
                           type="button"
                           onClick={() => set(f.key, DEFAULT_BOOKING_EMAIL_TEMPLATE[f.key])}
-                          className="inline-flex items-center gap-1 text-2xs font-medium text-primary hover:underline"
+                          className="inline-flex items-center gap-1 text-2xs font-medium text-primary hover:underline min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                         >
                           <ArrowCounterClockwise size={12} aria-hidden="true" /> Original
                         </button>
@@ -385,12 +385,12 @@ export default function LogoStudioMailEditor({ onDirtyChange, fit = false }: { o
                   <img src={draft.logoUrl || '/ULAA-logo.png'} alt="Email logo" style={{ width: Math.min(draft.logoWidth, 110) }} className="max-h-full max-w-full h-auto object-contain" />
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  <button type="button" onClick={() => logoInput.current?.click()} disabled={!!uploading} className="inline-flex items-center gap-1 px-2 min-h-[30px] rounded-md border-2 border-background-warm text-dark text-xs font-medium hover:bg-background-warm transition-colors disabled:opacity-60">
+                  <button type="button" onClick={() => logoInput.current?.click()} disabled={!!uploading} className="inline-flex items-center gap-1 px-2 min-h-[30px] rounded-md border-2 border-background-warm text-dark text-xs font-medium hover:bg-background-warm transition-colors disabled:opacity-60 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
                     <UploadSimple size={12} aria-hidden="true" />
                     {uploading ? 'Uploading…' : draft.logoUrl ? 'Replace' : 'Upload'}
                   </button>
                   {draft.logoUrl && (
-                    <button type="button" onClick={() => set('logoUrl', '')} title="Use Ulaa logo" className="inline-flex items-center gap-1 px-2 min-h-[30px] rounded-md border-2 border-background-warm text-dark text-xs font-medium hover:bg-background-warm transition-colors">
+                    <button type="button" onClick={() => set('logoUrl', '')} title="Use Ulaa logo" className="inline-flex items-center gap-1 px-2 min-h-[30px] rounded-md border-2 border-background-warm text-dark text-xs font-medium hover:bg-background-warm transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
                       <ArrowCounterClockwise size={12} aria-hidden="true" />
                       Default
                     </button>
@@ -419,7 +419,7 @@ export default function LogoStudioMailEditor({ onDirtyChange, fit = false }: { o
                 onClick={() => setFullyPaid(value)}
                 className={`min-h-[30px] px-2.5 rounded-md border-2 text-xs font-medium transition-colors ${
                   fullyPaid === value ? 'border-primary bg-primary/5 text-primary' : 'border-background-warm text-dark hover:border-primary/50'
-                }`}
+                } min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
               >
                 {label}
               </button>

@@ -110,7 +110,7 @@ export default function SalesOnboardingStep() {
         <Button type="submit" variant="primary" size="lg" fullWidth loading={saving}>Finish setup</Button>
         <p className="text-center">
           <button type="button" onClick={() => void signOut()}
-            className="text-sm text-primary underline underline-offset-2 hover:text-primary-dark">
+            className="text-sm text-primary underline underline-offset-2 hover:text-primary-dark min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
             Sign out
           </button>
         </p>

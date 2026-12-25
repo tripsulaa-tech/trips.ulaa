@@ -99,7 +99,7 @@ export default function AdminEnquiryHeaderCard({
                   onClick={onOpenTraveller}
                   title="Traveller & Trip details"
                   aria-label="Open Traveller & Trip details"
-                  className="shrink-0 w-7 h-7 rounded-full bg-primary/10 inline-flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors"
+                  className="shrink-0 w-7 h-7 rounded-full bg-primary/10 inline-flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                 >
                   <Pencil size={13} aria-hidden="true" />
                 </button>
@@ -163,7 +163,7 @@ export default function AdminEnquiryHeaderCard({
                 onClick={onOpenFollowUp}
                 disabled={busyFollowUp}
                 title="Click to change the follow-up date"
-                className={`inline-flex items-center gap-1 text-xs max-sm:text-2xs font-button font-semibold px-2 py-1 max-sm:py-0.5 rounded-md whitespace-nowrap hover:opacity-80 transition-opacity disabled:opacity-50 ${followUpStatus(enquiry)!.color}`}
+                className={`inline-flex items-center gap-1 text-xs max-sm:text-2xs font-button font-semibold px-2 py-1 max-sm:py-0.5 rounded-md whitespace-nowrap hover:opacity-80 transition-opacity disabled:opacity-50 ${followUpStatus(enquiry)!.color} min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
               >
                 <CalendarClock size={12} className="shrink-0" aria-hidden="true" /> {followUpStatus(enquiry)!.label}
               </button>
@@ -197,7 +197,7 @@ export default function AdminEnquiryHeaderCard({
                   const finished = !cancelled && (enquiry.booking_status === 'completed' || enquiry.journey_stage === 'completed');
                   const noShow = cancelled && enquiry.is_no_show;
                   const tone = noShow ? 'text-warning-fg' : cancelled ? 'text-danger-fg' : finished ? 'text-dark-muted' : 'text-success-fg';
-                  const dot = noShow ? 'bg-orange-600' : cancelled ? 'bg-red-600' : finished ? 'bg-dark-muted' : 'bg-green-600';
+                  const dot = noShow ? 'bg-gold-700' : cancelled ? 'bg-danger-fg' : finished ? 'bg-dark-muted' : 'bg-success-fg';
                   return (
                     <p className={`inline-flex items-center gap-1.5 text-xs font-button font-semibold ${tone}`}>
                       <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dot}`} aria-hidden="true" />
@@ -259,7 +259,7 @@ export default function AdminEnquiryHeaderCard({
                 onClick={onCopyBookingId}
                 aria-label="Copy Booking ID"
                 title="Copy Booking ID"
-                className="shrink-0 p-1 rounded-md text-dark-muted hover:text-primary hover:bg-background-warm transition-colors"
+                className="shrink-0 p-1 rounded-full text-dark-muted hover:text-primary hover:bg-background-warm transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
               >
                 <Copy size={13} aria-hidden="true" />
               </button>
@@ -278,7 +278,7 @@ export default function AdminEnquiryHeaderCard({
                 disabled={invoiceBusyAction === 'download'}
                 title="Download Invoice"
                 aria-label="Download Invoice"
-                className="w-9 h-9 min-h-[36px] flex items-center justify-center rounded-md border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary disabled:opacity-50 transition-colors shrink-0"
+                className="w-9 h-9 min-h-[36px] flex items-center justify-center rounded-full border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary disabled:opacity-50 transition-colors shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
               >
                 <FileText size={15} aria-hidden="true" />
               </button>
@@ -290,7 +290,7 @@ export default function AdminEnquiryHeaderCard({
                 disabled={invoiceBusyAction === 'share'}
                 title="Share Invoice"
                 aria-label="Share Invoice"
-                className="w-9 h-9 min-h-[36px] flex items-center justify-center rounded-md border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary disabled:opacity-50 transition-colors shrink-0"
+                className="w-9 h-9 min-h-[36px] flex items-center justify-center rounded-full border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary disabled:opacity-50 transition-colors shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
               >
                 <Share2 size={15} aria-hidden="true" />
               </button>
@@ -301,7 +301,7 @@ export default function AdminEnquiryHeaderCard({
                 onClick={onPreviewEmail}
                 title="Preview Booking Confirmation Email"
                 aria-label="Preview Booking Confirmation Email"
-                className="w-9 h-9 min-h-[36px] flex items-center justify-center rounded-md border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary disabled:opacity-50 transition-colors shrink-0"
+                className="w-9 h-9 min-h-[36px] flex items-center justify-center rounded-full border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary disabled:opacity-50 transition-colors shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
               >
                 <Eye size={15} aria-hidden="true" />
               </button>
@@ -315,7 +315,7 @@ export default function AdminEnquiryHeaderCard({
                   ? `Email Booking Confirmation - emailed ${emailStat.count} time${emailStat.count === 1 ? '' : 's'}, last sent ${formatDate(emailStat.lastSentAt, { day: 'numeric', month: 'short', year: 'numeric' })}`
                   : 'Email Booking Confirmation - not emailed yet'}
                 aria-label={emailStat ? `Email Booking Confirmation, emailed ${emailStat.count} time${emailStat.count === 1 ? '' : 's'}` : 'Email Booking Confirmation, not emailed yet'}
-                className="relative w-9 h-9 min-h-[36px] flex items-center justify-center rounded-md border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary disabled:opacity-50 transition-colors shrink-0"
+                className="relative w-9 h-9 min-h-[36px] flex items-center justify-center rounded-full border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary disabled:opacity-50 transition-colors shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
               >
                 <EnvelopeSimple size={15} aria-hidden="true" />
                 {/* Count of booking emails sent so far; grey 0 until the first one goes out. */}

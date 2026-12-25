@@ -8,7 +8,7 @@ export default function Disclosure({ title, children, className = '' }: { title:
   return (
     <div className={className}>
       <button type="button" aria-expanded={open} onClick={() => setOpen(v => !v)}
-        className="flex w-full items-center justify-between gap-2 rounded-md bg-background-warm px-3 py-2 font-button font-semibold text-sm text-dark hover:bg-stone-200">
+        className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex w-full items-center justify-between gap-2 rounded-md bg-background-warm px-3 py-2 font-button font-semibold text-sm text-dark hover:bg-primary/10">
         {title}
         <CaretDown size={16} className={open ? 'rotate-180' : ''} />
       </button>

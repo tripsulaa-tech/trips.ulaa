@@ -150,10 +150,10 @@ export default function YaaruAvanOnline({ tripTitle, initialCode, onExit }: Yaar
         <>
           <p className="text-sm text-cream/60 mt-1 mb-4 px-4">Everyone uses their own phone. Talk it out aloud, in person or on a call. Your word stays private on your screen.</p>
           <div className="space-y-2.5">
-            <button type="button" onClick={() => { ensure(); setView('host'); }} className={primaryBtn}><Crown size={18} weight="fill" /> Host a room</button>
-            <button type="button" onClick={() => { ensure(); setView('join'); }} className={ghostBtn}><Hash size={18} weight="bold" /> Join with a code</button>
+            <button type="button" onClick={() => { ensure(); setView('host'); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`}><Crown size={18} weight="fill" /> Host a room</button>
+            <button type="button" onClick={() => { ensure(); setView('join'); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn}`}><Hash size={18} weight="bold" /> Join with a code</button>
           </div>
-          <button type="button" onClick={onExit} className="mt-4 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Back</button>
+          <button type="button" onClick={onExit} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-4 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Back</button>
         </>
       )}
 
@@ -189,10 +189,10 @@ export default function YaaruAvanOnline({ tripTitle, initialCode, onExit }: Yaar
             className={`${inputCls} mb-3`}
           />
           {error && <p role="alert" className="text-xs font-semibold text-rose-300 mb-2">{error}</p>}
-          <button type="button" disabled={busy} onClick={() => void enter(view)} className={`${primaryBtn} disabled:opacity-60`}>
+          <button type="button" disabled={busy} onClick={() => void enter(view)} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} disabled:opacity-60`}>
             {busy ? 'Connecting…' : view === 'host' ? <><Crown size={18} weight="fill" /> Create room</> : <><Play size={18} weight="fill" /> Join the game</>}
           </button>
-          <button type="button" onClick={() => { setView('menu'); setError(''); }} className="mt-3 w-full text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Back</button>
+          <button type="button" onClick={() => { setView('menu'); setError(''); }} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-3 w-full text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Back</button>
         </div>
       )}
     </div>
@@ -266,7 +266,7 @@ function HoldButton({ holding, onChange, label = 'Hold to reveal', className = '
       onContextMenu={e => e.preventDefault()}
       onKeyDown={e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) onChange(true); }}
       onKeyUp={e => { if (e.key === ' ' || e.key === 'Enter') onChange(false); }}
-      className={`${ghostBtn} touch-none select-none ${holding ? '!bg-white/25' : ''} ${className}`}
+      className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn} touch-none select-none ${holding ? '!bg-white/25' : ''} ${className}`}
     >
       <Eye size={18} weight="duotone" /> {holding ? 'Release to hide' : label}
     </button>
@@ -277,7 +277,7 @@ function Toggle({ on, onChange, title, desc, disabled }: {
   on: boolean; onChange: (v: boolean) => void; title: string; desc: string; disabled?: boolean;
 }) {
   return (
-    <button type="button" role="switch" aria-checked={on} disabled={disabled} onClick={() => onChange(!on)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left disabled:opacity-70">
+    <button type="button" role="switch" aria-checked={on} disabled={disabled} onClick={() => onChange(!on)} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] w-full flex items-center gap-3 px-3 py-2.5 text-left disabled:opacity-70">
       <span className="flex-1 min-w-0">
         <span className="block text-sm font-bold text-white leading-tight">{title}</span>
         <span className="block text-xs text-cream/50">{desc}</span>
@@ -310,7 +310,7 @@ function SpecialPicker({ initial, players, strangers, busy, onSave, onCancel }: 
 
   return (
     <div className="text-left">
-      <button type="button" onClick={onCancel} className="inline-flex items-center gap-1 text-xs font-semibold text-cream/60 hover:text-white mb-2 transition-colors">
+      <button type="button" onClick={onCancel} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1 text-xs font-semibold text-cream/60 hover:text-white mb-2 transition-colors">
         <ArrowLeft size={14} weight="bold" /> Back
       </button>
       <h3 className="font-display text-2xl font-extrabold text-white leading-tight">Special roles</h3>
@@ -321,7 +321,7 @@ function SpecialPicker({ initial, players, strangers, busy, onSave, onCancel }: 
 
       <SpecialList on={on} onToggle={toggle} onSetAll={ids => setDraft(ALL_SPECIAL_IDS.filter(x => ids.includes(x)))} players={players} strangers={strangers} />
 
-      <button type="button" disabled={busy} onClick={() => onSave(draft)} className={`${primaryBtn} disabled:opacity-60`}>
+      <button type="button" disabled={busy} onClick={() => onSave(draft)} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} disabled:opacity-60`}>
         <Check size={18} weight="bold" /> {readyCount === 0 ? 'Done (no special roles)' : `Done (${readyCount} ticked)`}
       </button>
     </div>
@@ -346,7 +346,7 @@ function WordBoxes({ count, busy, onSend }: { count: number; busy: boolean; onSe
             className={`${inputCls} text-center`} />
         ))}
       </div>
-      <button type="submit" disabled={!filled || busy} className={`${primaryBtn} disabled:opacity-40 disabled:pointer-events-none`}>Send my guess</button>
+      <button type="submit" disabled={!filled || busy} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} disabled:opacity-40 disabled:pointer-events-none`}>Send my guess</button>
     </form>
   );
 }
@@ -509,8 +509,8 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
         <div className="w-16 h-16 mx-auto mb-3 rounded-[22px] bg-white/10 border border-white/15 text-cream/70 flex items-center justify-center" aria-hidden="true"><Question size={34} weight="bold" /></div>
         <h2 className="font-display text-2xl font-extrabold text-white">This room has ended</h2>
         <p className="text-sm text-cream/60 mt-1 mb-5 px-4">Rooms close a few hours after they open. If the host removed you, join again with the same name to get your points back.</p>
-        <button type="button" onClick={onLeft} className={primaryBtn}>Start or join another</button>
-        <button type="button" onClick={onExit} className="mt-3 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Back</button>
+        <button type="button" onClick={onLeft} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`}>Start or join another</button>
+        <button type="button" onClick={onExit} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-3 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Back</button>
       </div>
     );
   }
@@ -518,7 +518,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
     return (
       <div className="relative text-center pt-16 pb-10" role="status">
         <p className="text-sm text-cream/60">{offline ? 'Cannot reach the game. Retrying…' : 'Joining room…'}</p>
-        {offline && <button type="button" onClick={onLeft} className="mt-4 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Leave</button>}
+        {offline && <button type="button" onClick={onLeft} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-4 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Leave</button>}
       </div>
     );
   }
@@ -607,7 +607,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
   const hostBanner = !isHost && state.host_away && (
     <div className="rounded-lg bg-rose-400/10 border border-danger-border/30 px-3 py-2.5 mb-3 text-left">
       <p className="text-xs text-rose-100"><WifiSlash size={13} weight="bold" className="inline -mt-0.5 mr-1" />{hostName} seems to be away, so the game is paused.</p>
-      <button type="button" onClick={() => void act(() => online.claimHost(room.code))} className="mt-1.5 text-xs font-bold text-gold-300 hover:text-white transition-colors">Take over as host</button>
+      <button type="button" onClick={() => void act(() => online.claimHost(room.code))} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-1.5 text-xs font-bold text-gold-300 hover:text-white transition-colors">Take over as host</button>
     </div>
   );
 
@@ -625,10 +625,10 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
         </span>
         {offline && <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-300"><WifiSlash size={13} weight="bold" /> Reconnecting…</span>}
         <span className="flex-1" />
-        <button type="button" onClick={toggleMute} className={`${iconBtn} !w-8 !h-8`} aria-label={muted ? 'Turn sound on' : 'Turn sound off'}>
+        <button type="button" onClick={toggleMute} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${iconBtn} !w-8 !h-8`} aria-label={muted ? 'Turn sound on' : 'Turn sound off'}>
           {muted ? <SpeakerSlash size={14} /> : <SpeakerHigh size={14} />}
         </button>
-        <button type="button" onClick={toggleHaptics} className={`${iconBtn} !w-8 !h-8`} aria-pressed={hapticsOn} aria-label={hapticsOn ? 'Turn haptics off' : 'Turn haptics on'}>
+        <button type="button" onClick={toggleHaptics} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${iconBtn} !w-8 !h-8`} aria-pressed={hapticsOn} aria-label={hapticsOn ? 'Turn haptics off' : 'Turn haptics on'}>
           <Vibrate size={14} weight={hapticsOn ? 'fill' : 'regular'} />
         </button>
       </div>
@@ -666,13 +666,13 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
               <a href={getWhatsAppLink('', shareText)} target="_blank" rel="noopener noreferrer" className={`${primaryBtn} !py-2.5 !text-sm`}>
                 <WhatsAppIcon size={16} /> WhatsApp
               </a>
-              <button type="button" onClick={() => void copyLink()} className={`${ghostBtn} !py-2.5 !text-sm`}>
+              <button type="button" onClick={() => void copyLink()} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn} !py-2.5 !text-sm`}>
                 <Copy size={16} weight="bold" /> {copied ? 'Copied' : 'Copy link'}
               </button>
             </div>
           </div>
 
-          <button type="button" onClick={() => setShowRules(true)} className="mb-3 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/60 hover:text-cream transition-colors">
+          <button type="button" onClick={() => setShowRules(true)} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mb-3 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/60 hover:text-cream transition-colors">
             <Question size={14} /> How to play
           </button>
 
@@ -687,7 +687,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                 <span className="flex-1 min-w-0 text-sm font-bold text-white truncate">{p.name}{p.id === me.id && <span className="ml-1.5 text-xs font-semibold text-cream/55">you</span>}</span>
                 {p.id === room.host_id && <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-gold-300"><Crown size={12} weight="fill" /> Host</span>}
                 {isHost && p.id !== me.id && (
-                  <button type="button" onClick={() => void act(() => online.kick(room.code, p.id))} className="w-7 h-7 rounded-md text-cream/60 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors" aria-label={`Remove ${p.name}`} title={room.round_no > 0 ? 'Remove (keeps their points)' : 'Remove'}>
+                  <button type="button" onClick={() => void act(() => online.kick(room.code, p.id))} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] w-7 h-7 rounded-md text-cream/60 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors" aria-label={`Remove ${p.name}`} title={room.round_no > 0 ? 'Remove (keeps their points)' : 'Remove'}>
                     <X size={13} weight="bold" />
                   </button>
                 )}
@@ -715,13 +715,13 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
 
           {isHost ? (
             <>
-              <button type="button" onClick={() => void act(() => online.setLocked(room.code, !room.locked))} className={`${ghostBtn} !py-2.5 !text-sm mb-4`} aria-pressed={room.locked}>
+              <button type="button" onClick={() => void act(() => online.setLocked(room.code, !room.locked))} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn} !py-2.5 !text-sm mb-4`} aria-pressed={room.locked}>
                 {room.locked ? <><LockSimple size={16} weight="fill" /> Room locked. Tap to unlock</> : <><LockSimpleOpen size={16} weight="bold" /> Lock the room when everyone is in</>}
               </button>
 
               <div className="flex items-center justify-between mb-2">
                 <h3 className="font-display text-lg font-extrabold text-white">Pick the roles</h3>
-                <button type="button" disabled={n < MIN_PLAYERS} onClick={() => { const r = recommendedRoles(n); void saveSettings({ strangers: r.strangers, pickpockets: r.pickpockets }); }} className="inline-flex items-center gap-1 rounded-md bg-gold/15 border border-gold/30 text-gold-300 text-xs font-bold px-2.5 py-1 hover:bg-gold/25 disabled:opacity-40 transition-colors">
+                <button type="button" disabled={n < MIN_PLAYERS} onClick={() => { const r = recommendedRoles(n); void saveSettings({ strangers: r.strangers, pickpockets: r.pickpockets }); }} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1 rounded-md bg-gold/15 border border-gold/30 text-gold-300 text-xs font-bold px-2.5 py-1 hover:bg-gold/25 disabled:opacity-40 transition-colors">
                   <MagicWand size={12} weight="fill" /> Recommended
                 </button>
               </div>
@@ -740,9 +740,9 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                     <p className="text-sm font-bold text-white leading-tight">Strangers</p>
                     <p className="text-xs text-cream/50">A similar but different word.</p>
                   </div>
-                  <button type="button" className={stepBtn} aria-label="Fewer Strangers" disabled={busy || n < MIN_PLAYERS || eff.strangers <= (eff.pickpockets > 0 ? 0 : 1)} onClick={() => void saveSettings({ strangers: eff.strangers - 1 })}><Minus size={14} weight="bold" /></button>
+                  <button type="button" className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${stepBtn}`} aria-label="Fewer Strangers" disabled={busy || n < MIN_PLAYERS || eff.strangers <= (eff.pickpockets > 0 ? 0 : 1)} onClick={() => void saveSettings({ strangers: eff.strangers - 1 })}><Minus size={14} weight="bold" /></button>
                   <span className="font-display text-xl font-extrabold text-white tabular-nums w-6 text-center">{eff.strangers}</span>
-                  <button type="button" className={stepBtn} aria-label="More Strangers" disabled={busy || n < MIN_PLAYERS || !rolesValid(n, eff.strangers + 1, eff.pickpockets)} onClick={() => void saveSettings({ strangers: eff.strangers + 1 })}><Plus size={14} weight="bold" /></button>
+                  <button type="button" className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${stepBtn}`} aria-label="More Strangers" disabled={busy || n < MIN_PLAYERS || !rolesValid(n, eff.strangers + 1, eff.pickpockets)} onClick={() => void saveSettings({ strangers: eff.strangers + 1 })}><Plus size={14} weight="bold" /></button>
                 </div>
                 <div className="flex items-center gap-3 px-3 py-2.5">
                   <span className="w-8 h-8 rounded-lg bg-rose-400/20 text-rose-300 flex items-center justify-center"><Question size={16} weight="duotone" /></span>
@@ -750,9 +750,9 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                     <p className="text-sm font-bold text-white leading-tight">Pickpocket</p>
                     <p className="text-xs text-cream/50">No word at all. Blends in.</p>
                   </div>
-                  <button type="button" className={stepBtn} aria-label="Fewer Pickpockets" disabled={busy || n < MIN_PLAYERS || eff.pickpockets <= (eff.strangers > 0 ? 0 : 1)} onClick={() => void saveSettings({ pickpockets: eff.pickpockets - 1 })}><Minus size={14} weight="bold" /></button>
+                  <button type="button" className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${stepBtn}`} aria-label="Fewer Pickpockets" disabled={busy || n < MIN_PLAYERS || eff.pickpockets <= (eff.strangers > 0 ? 0 : 1)} onClick={() => void saveSettings({ pickpockets: eff.pickpockets - 1 })}><Minus size={14} weight="bold" /></button>
                   <span className="font-display text-xl font-extrabold text-white tabular-nums w-6 text-center">{eff.pickpockets}</span>
-                  <button type="button" className={stepBtn} aria-label="More Pickpockets" disabled={busy || n < MIN_PLAYERS || eff.pickpockets >= maxPickpockets(n) || !rolesValid(n, eff.strangers, eff.pickpockets + 1)} onClick={() => void saveSettings({ pickpockets: eff.pickpockets + 1 })}><Plus size={14} weight="bold" /></button>
+                  <button type="button" className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${stepBtn}`} aria-label="More Pickpockets" disabled={busy || n < MIN_PLAYERS || eff.pickpockets >= maxPickpockets(n) || !rolesValid(n, eff.strangers, eff.pickpockets + 1)} onClick={() => void saveSettings({ pickpockets: eff.pickpockets + 1 })}><Plus size={14} weight="bold" /></button>
                 </div>
               </div>
               {n < MIN_PLAYERS && <p className="text-xs text-gold-300 mb-2">Waiting for at least {MIN_PLAYERS} travellers.</p>}
@@ -761,7 +761,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
               <div className="grid grid-cols-3 gap-1.5 mb-1" role="radiogroup" aria-label="Difficulty">
                 {LEVELS.map(l => (
                   <button key={l.id} type="button" role="radio" aria-checked={room.level === l.id} disabled={busy} onClick={() => void saveSettings({ level: l.id })}
-                    className={`rounded-md border py-2 text-sm font-bold transition-colors ${room.level === l.id ? 'bg-gradient-to-b from-primary-light to-primary border-transparent text-white' : 'bg-white/[0.06] border-white/10 text-cream/70 hover:bg-white/10'}`}>{l.label}</button>
+                    className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] rounded-md border py-2 text-sm font-bold transition-colors ${room.level === l.id ? 'bg-gradient-to-b from-primary-light to-primary border-transparent text-white' : 'bg-white/[0.06] border-white/10 text-cream/70 hover:bg-white/10'}`}>{l.label}</button>
                 ))}
               </div>
               <p className="text-xs text-cream/50 mb-4">{LEVELS.find(l => l.id === room.level)?.hint}.</p>
@@ -770,7 +770,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                 <Toggle on={room.hide_counts} onChange={v => void saveSettings({ hideCounts: v })} disabled={busy} title="Hide the counts" desc="Only you can see the role split. Nobody else knows if a Pickpocket exists." />
                 <Toggle on={room.dares} onChange={v => void saveSettings({ dares: v })} disabled={busy} title="Trip dares" desc="The losing side gets a silly dare." />
                 <Toggle on={!!room.pickpocket_can_start} onChange={v => void act(() => online.setPickpocketFirst(room.code, v))} disabled={busy} title="Pickpocket can speak first" desc="On: a Pickpocket may randomly open the description round. Off: a Pickpocket never speaks first." />
-                <button type="button" onClick={() => { ensure(); setPickingSpecials(true); }} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-white/[0.04] transition-colors">
+                <button type="button" onClick={() => { ensure(); setPickingSpecials(true); }} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-white/[0.04] transition-colors">
                   <span className="flex-1 min-w-0">
                     <span className="block text-sm font-bold text-white leading-tight">Special roles</span>
                     <span className="block text-xs text-cream/50">
@@ -785,7 +785,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                 </button>
               </div>
 
-              <button type="button" disabled={busy || !validRoles} onClick={() => { void act(() => online.startRound(room.code, nextDare(), false)); }} className={`${primaryBtn} disabled:opacity-50 disabled:pointer-events-none`}>
+              <button type="button" disabled={busy || !validRoles} onClick={() => { void act(() => online.startRound(room.code, nextDare(), false)); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} disabled:opacity-50 disabled:pointer-events-none`}>
                 <Play size={18} weight="fill" /> Deal boarding passes
               </button>
             </>
@@ -798,7 +798,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
             </div>
           )}
           {!isHost && waiting(`Waiting for ${hostName} to start…`)}
-          <button type="button" onClick={() => void leave()} className="mt-2 w-full text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Leave room</button>
+          <button type="button" onClick={() => void leave()} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-2 w-full text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Leave room</button>
         </div>
       )}
 
@@ -814,7 +814,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
             className="mt-5"
           />
           {!meP?.ready ? (
-            <button type="button" disabled={!seen || holding || busy} onClick={() => void act(() => online.ready(room.code))} className={`${primaryBtn} mt-3 disabled:opacity-40 disabled:pointer-events-none`}>
+            <button type="button" disabled={!seen || holding || busy} onClick={() => void act(() => online.ready(room.code))} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} mt-3 disabled:opacity-40 disabled:pointer-events-none`}>
               Hidden. I am ready <ArrowRight size={16} weight="bold" />
             </button>
           ) : (
@@ -833,7 +833,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
             <p key={p.id} className="text-xs text-gold-300 leading-snug mt-3">{goddessLine(p)}</p>
           ))}
           {isHost
-            ? <button type="button" disabled={busy} onClick={() => void act(() => online.beginVote(room.code))} className={`${players.every(p => p.ready) ? primaryBtn : ghostBtn} mt-4`}>
+            ? <button type="button" disabled={busy} onClick={() => void act(() => online.beginVote(room.code))} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${players.every(p => p.ready) ? primaryBtn : ghostBtn} mt-4`}>
                 {players.every(p => p.ready) ? 'Everyone has boarded. Start the round' : `Start anyway (${players.filter(p => p.ready).length} of ${n} ready)`} <ArrowRight size={16} weight="bold" />
               </button>
             : <div className="mt-3">{waiting(players.every(p => p.ready) ? `Waiting for ${hostName} to start…` : 'Waiting for everyone to get ready…')}</div>}
@@ -853,7 +853,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                   if (ok) await act(() => online.repickWord(room.code));
                 })();
               }}
-              className="mt-3 inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-cream/60 hover:text-cream transition-colors disabled:opacity-40"
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-3 inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-cream/60 hover:text-cream transition-colors disabled:opacity-40"
             >
               <ArrowCounterClockwise size={14} weight="bold" /> Pick a new word
             </button>
@@ -911,12 +911,12 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
               </div>
             )}
             {(myTurn || isHost) ? (
-              <button type="button" disabled={busy} onClick={() => void act(() => online.describeDone(room.code, room.describe_pos))} className={`${primaryBtn} mt-4 disabled:opacity-50`}>
+              <button type="button" disabled={busy} onClick={() => void act(() => online.describeDone(room.code, room.describe_pos))} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} mt-4 disabled:opacity-50`}>
                 {myTurn ? (lastSpeaker ? 'Done. Start the discussion' : 'Done. Next speaker') : (lastSpeaker ? 'Host: start the discussion' : 'Host: next speaker')} <ArrowRight size={16} weight="bold" />
               </button>
             ) : <div className="mt-4">{waiting(`Waiting for ${speaker?.name ?? 'the speaker'} to finish…`)}</div>}
             {isHost && !myTurn && (
-              <button type="button" disabled={busy} onClick={() => void act(() => online.beginVote(room.code))} className="mt-3 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Skip to the discussion and vote</button>
+              <button type="button" disabled={busy} onClick={() => void act(() => online.beginVote(room.code))} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-3 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Skip to the discussion and vote</button>
             )}
           </div>
       )}
@@ -967,7 +967,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
             <div className="mb-3">
               {!sniperOpen ? (
                 <button type="button" onClick={() => { setSniperOpen(true); setSniperPick(null); play('flip'); }}
-                  className="text-xs font-bold text-gold-300 underline underline-offset-2">
+                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] text-xs font-bold text-gold-300 underline underline-offset-2">
                   🎯 Take my Sniper shot
                 </button>
               ) : (
@@ -979,17 +979,17 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                   <div className="grid grid-cols-2 gap-2 mb-3">
                     {alivePlayers.filter(p => p.id !== me.id).map(p => (
                       <button key={p.id} type="button" aria-pressed={sniperPick === p.id} onClick={() => { setSniperPick(p.id); play('flip'); }}
-                        className={`rounded-lg border px-3 py-3 text-left transition ${sniperPick === p.id ? 'bg-gradient-to-br from-red-400 to-rose-600 border-transparent text-white' : 'bg-white/[0.06] border-white/10 text-cream hover:bg-white/10'}`}>
+                        className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] rounded-lg border px-3 py-3 text-left transition ${sniperPick === p.id ? 'bg-gradient-to-br from-red-400 to-rose-600 border-transparent text-white' : 'bg-white/[0.06] border-white/10 text-cream hover:bg-white/10'}`}>
                         <span className="block font-display text-base font-extrabold leading-tight truncate">{p.name}</span>
                         <span className="block text-xs uppercase tracking-wider opacity-60">Seat {p.seat}</span>
                       </button>
                     ))}
                   </div>
-                  <button type="button" disabled={!sniperPick || busy} className={`${primaryBtn} mb-2 disabled:opacity-40 disabled:pointer-events-none`}
+                  <button type="button" disabled={!sniperPick || busy} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} mb-2 disabled:opacity-40 disabled:pointer-events-none`}
                     onClick={() => { const target = sniperPick; if (!target) return; setSniperOpen(false); setSniperPick(null); void act(() => online.snipe(room.code, target)); }}>
                     {sniperPick ? `Fire at ${byId.get(sniperPick)?.name ?? ''}` : 'Pick a target'}
                   </button>
-                  <button type="button" onClick={() => { setSniperOpen(false); setSniperPick(null); }} className={ghostBtn}>Not now</button>
+                  <button type="button" onClick={() => { setSniperOpen(false); setSniperPick(null); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn}`}>Not now</button>
                 </div>
               )}
             </div>
@@ -1000,13 +1000,13 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
               <div className="grid grid-cols-2 gap-2 mb-4">
                 {alivePlayers.filter(p => p.id !== me.id && (!room.bounce || room.bounce.includes(p.id))).map(p => (
                   <button key={p.id} type="button" aria-pressed={pickId === p.id} onClick={() => { setPick({ key: voteKey, id: p.id }); play('flip'); }}
-                    className={`rounded-lg border px-3 py-3 text-left transition ${pickId === p.id ? 'bg-gradient-to-br from-primary-light to-primary border-transparent text-white shadow-[0_8px_20px_rgba(var(--x-glow,168,90,42),0.5)]' : 'bg-white/[0.06] border-white/10 text-cream hover:bg-white/10'}`}>
+                    className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] rounded-lg border px-3 py-3 text-left transition ${pickId === p.id ? 'bg-gradient-to-br from-primary-light to-primary border-transparent text-white shadow-[0_8px_20px_rgba(var(--x-glow,168,90,42),0.5)]' : 'bg-white/[0.06] border-white/10 text-cream hover:bg-white/10'}`}>
                     <span className="block font-display text-base font-extrabold leading-tight truncate">{p.name}</span>
                     <span className="block text-xs uppercase tracking-wider opacity-60">Seat {p.seat}</span>
                   </button>
                 ))}
               </div>
-              <button type="button" disabled={!pickId || busy} onClick={() => { if (pickId) void act(() => online.vote(room.code, pickId)); }} className={`${primaryBtn} disabled:opacity-40 disabled:pointer-events-none`}>
+              <button type="button" disabled={!pickId || busy} onClick={() => { if (pickId) void act(() => online.vote(room.code, pickId)); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} disabled:opacity-40 disabled:pointer-events-none`}>
                 <Airplane size={18} weight="fill" /> {meP?.voted ? 'Change my vote' : pickId ? `Lock vote for ${byId.get(pickId)?.name ?? ''}` : 'Pick someone'}
               </button>
               {meP?.voted && <p className="mt-2 text-center text-xs font-bold text-emerald-300"><CheckCircle size={14} weight="fill" className="inline -mt-0.5 mr-1" />Your vote is in</p>}
@@ -1023,7 +1023,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
             ))}
           </ul>
           {isHost && voters.some(p => p.voted) && (
-            <button type="button" disabled={busy} onClick={() => void act(() => online.resolveNow(room.code))} className={`${ghostBtn} mt-4`}>Reveal now with the votes so far</button>
+            <button type="button" disabled={busy} onClick={() => void act(() => online.resolveNow(room.code))} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn} mt-4`}>Reveal now with the votes so far</button>
           )}
         </div>
       )}
@@ -1049,7 +1049,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
             <div className="grid grid-cols-2 gap-2">
               {tiedPlayers.map(p => (
                 <button key={p.id} type="button" disabled={busy} onClick={() => void act(() => online.tiebreak(room.code, p.id))}
-                  className="rounded-lg border px-3 py-3 text-left transition bg-white/[0.06] border-white/10 text-cream hover:bg-white/10 active:scale-[0.98] disabled:opacity-50">
+                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] rounded-lg border px-3 py-3 text-left transition bg-white/[0.06] border-white/10 text-cream hover:bg-white/10 active:scale-[0.98] disabled:opacity-50">
                   <span className="block font-display text-base font-extrabold leading-tight truncate">{p.name}</span>
                   <span className="block text-xs uppercase tracking-wider opacity-60">Seat {p.seat}</span>
                 </button>
@@ -1066,9 +1066,9 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
           {me.can_retrieve ? <>
             <h2 className="font-display text-2xl font-extrabold text-white mt-2">Bring {out.name} back?</h2>
             <p className="text-sm text-cream/65 my-4">You are the Retriever. You have 30 seconds to use your one return this round. Skipping or timing out keeps it for a later vote.</p>
-            <button type="button" disabled={busy} className={`${primaryBtn} mb-3 disabled:opacity-60`}
+            <button type="button" disabled={busy} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} mb-3 disabled:opacity-60`}
               onClick={() => void act(() => online.retrieve(code, true, room.round_no, room.stop_no, out.id))}>Retrieve {out.name}</button>
-            <button type="button" disabled={busy} className={`${ghostBtn} disabled:opacity-60`}
+            <button type="button" disabled={busy} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn} disabled:opacity-60`}
               onClick={() => void act(() => online.retrieve(code, false, room.round_no, room.stop_no, out.id))}>Skip this vote</button>
           </> : waiting('A private role decision is in progress. The game will continue shortly.')}
         </div>
@@ -1153,8 +1153,8 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
               {room.guess_match && <p className="text-xs font-bold text-emerald-300 mt-1">That is an exact match with the {guessWordOwner} word.</p>}
               <p className="text-xs text-cream/55 my-3 px-4">Close enough counts. Spelling does not matter.</p>
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" disabled={busy} onClick={() => void act(() => online.judgeGuess(room.code, false))} className={`${ghostBtn} !py-4`}><XCircle size={20} weight="fill" className="text-rose-300" /> Wrong</button>
-                <button type="button" disabled={busy} onClick={() => void act(() => online.judgeGuess(room.code, true))} className={`${primaryBtn} !py-4`}><CheckCircle size={20} weight="fill" /> Correct</button>
+                <button type="button" disabled={busy} onClick={() => void act(() => online.judgeGuess(room.code, false))} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn} !py-4`}><XCircle size={20} weight="fill" className="text-rose-300" /> Wrong</button>
+                <button type="button" disabled={busy} onClick={() => void act(() => online.judgeGuess(room.code, true))} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} !py-4`}><CheckCircle size={20} weight="fill" /> Correct</button>
               </div>
             </>
           ) : waiting(`Waiting for ${out.name} to type their guess…`)}
@@ -1173,7 +1173,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
             <div className="grid grid-cols-2 gap-2">
               {alivePlayers.map(p => (
                 <button key={p.id} type="button" disabled={busy} onClick={() => void act(() => online.revenge(room.code, p.id))}
-                  className="rounded-lg border px-3 py-3 text-left transition bg-white/[0.06] border-white/10 text-cream hover:bg-white/10 active:scale-[0.98] disabled:opacity-50">
+                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] rounded-lg border px-3 py-3 text-left transition bg-white/[0.06] border-white/10 text-cream hover:bg-white/10 active:scale-[0.98] disabled:opacity-50">
                   <span className="block font-display text-base font-extrabold leading-tight truncate">{p.name}</span>
                   <span className="block text-xs uppercase tracking-wider opacity-60">Seat {p.seat}</span>
                 </button>
@@ -1231,9 +1231,9 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
 
           {isHost ? (
             <>
-              <button type="button" disabled={busy} onClick={() => { void act(() => online.startRound(room.code, nextDare(), false)); }} className={`${primaryBtn} mb-2.5`}><Play size={18} weight="fill" /> Play next round</button>
-              <button type="button" disabled={busy} onClick={() => void act(() => online.endGame(room.code))} className={ghostBtn}><Trophy size={16} weight="fill" /> End game and see awards</button>
-              <button type="button" disabled={busy} onClick={() => void act(() => online.toLobby(room.code))} className="mt-3 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Change players or roles</button>
+              <button type="button" disabled={busy} onClick={() => { void act(() => online.startRound(room.code, nextDare(), false)); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} mb-2.5`}><Play size={18} weight="fill" /> Play next round</button>
+              <button type="button" disabled={busy} onClick={() => void act(() => online.endGame(room.code))} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn}`}><Trophy size={16} weight="fill" /> End game and see awards</button>
+              <button type="button" disabled={busy} onClick={() => void act(() => online.toLobby(room.code))} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-3 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Change players or roles</button>
             </>
           ) : waiting(`Waiting for ${hostName} to start the next round…`)}
         </div>
@@ -1271,7 +1271,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
             </div>
           )}
 
-          <button type="button" disabled={sharing} className={`${ghostBtn} mb-2.5`} onClick={() => {
+          <button type="button" disabled={sharing} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn} mb-2.5`} onClick={() => {
             const top = ranking[0];
             const bluffer = awards.find(a => a.id === 'bluffer');
             const short = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
@@ -1302,8 +1302,8 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
 
           {isHost ? (
             <>
-              <button type="button" disabled={busy} onClick={() => { void act(() => online.startRound(room.code, nextDare(), true)); }} className={`${primaryBtn} mb-2.5`}><ArrowCounterClockwise size={18} weight="bold" /> Play again, same group</button>
-              <button type="button" disabled={busy} onClick={() => void act(() => online.toLobby(room.code))} className={ghostBtn}><UsersThree size={16} weight="bold" /> Back to the lobby</button>
+              <button type="button" disabled={busy} onClick={() => { void act(() => online.startRound(room.code, nextDare(), true)); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} mb-2.5`}><ArrowCounterClockwise size={18} weight="bold" /> Play again, same group</button>
+              <button type="button" disabled={busy} onClick={() => void act(() => online.toLobby(room.code))} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn}`}><UsersThree size={16} weight="bold" /> Back to the lobby</button>
             </>
           ) : waiting(`Waiting for ${hostName} to pick what is next…`)}
         </div>
@@ -1311,7 +1311,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
 
       {isHost && phase !== 'lobby' && phase !== 'roundEnd' && phase !== 'final' && players.length > 1 && (
         <div className="mt-4">
-          <button type="button" onClick={() => setManaging(v => !v)} aria-expanded={managing} className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-cream/70 hover:text-cream transition-colors">
+          <button type="button" onClick={() => setManaging(v => !v)} aria-expanded={managing} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] w-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-cream/70 hover:text-cream transition-colors">
             <UserMinus size={14} weight="bold" /> {managing ? 'Close player list' : 'Someone leaving? Remove a player'}
           </button>
           {managing && (
@@ -1320,7 +1320,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                 <li key={p.id} className="flex items-center gap-2.5 px-3 py-2">
                   <span className={`w-2 h-2 rounded-full shrink-0 ${p.away ? 'bg-cream/25' : 'bg-emerald-400'}`} aria-hidden="true" />
                   <span className="flex-1 min-w-0 text-sm font-bold text-white truncate">{p.name}{p.away && <span className="ml-1.5 text-xs font-semibold text-cream/55">away</span>}</span>
-                  <button type="button" disabled={busy} onClick={() => void removeMidGame(p)} className="rounded-md px-2.5 py-1 text-xs font-bold text-rose-200 border border-danger-border/30 hover:bg-rose-400/15 transition-colors disabled:opacity-40">Remove</button>
+                  <button type="button" disabled={busy} onClick={() => void removeMidGame(p)} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] rounded-md px-2.5 py-1 text-xs font-bold text-rose-200 border border-danger-border/30 hover:bg-rose-400/15 transition-colors disabled:opacity-40">Remove</button>
                 </li>
               ))}
             </ul>
@@ -1329,7 +1329,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
       )}
 
       {phase !== 'lobby' && (
-        <button type="button" onClick={() => void leave()} className="mt-4 w-full text-xs font-semibold text-cream/55 hover:text-cream transition-colors">Leave game</button>
+        <button type="button" onClick={() => void leave()} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-4 w-full text-xs font-semibold text-cream/55 hover:text-cream transition-colors">Leave game</button>
       )}
     </div>
   );

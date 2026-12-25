@@ -137,10 +137,10 @@ export default function FindMyTwinOnline({ tripTitle, initialCode, onExit }: Fin
         <>
           <p className="text-sm text-cream/60 mt-1 mb-4 px-4">Everyone uses their own phone and sits in the same room. Answer {QUESTIONS.length} quick travel questions, then go and find your travel twin.</p>
           <div className="space-y-2.5">
-            <button type="button" onClick={() => { ensure(); setView('host'); }} className={primaryBtn}><Crown size={18} weight="fill" /> Host a room</button>
-            <button type="button" onClick={() => { ensure(); setView('join'); }} className={ghostBtn}><Hash size={18} weight="bold" /> Join with a code</button>
+            <button type="button" onClick={() => { ensure(); setView('host'); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`}><Crown size={18} weight="fill" /> Host a room</button>
+            <button type="button" onClick={() => { ensure(); setView('join'); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn}`}><Hash size={18} weight="bold" /> Join with a code</button>
           </div>
-          <button type="button" onClick={onExit} className="mt-4 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Back</button>
+          <button type="button" onClick={onExit} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-4 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Back</button>
         </>
       )}
 
@@ -179,7 +179,7 @@ export default function FindMyTwinOnline({ tripTitle, initialCode, onExit }: Fin
                       aria-checked={on}
                       disabled={taken}
                       onClick={() => { setName(n); setError(''); }}
-                      className={`min-h-[44px] rounded-lg border px-2.5 py-2 text-sm font-semibold text-left leading-tight transition-colors ${on ? 'bg-gold-300 border-gold-300 text-dark' : taken ? 'bg-white/[0.03] border-white/10 text-cream/60 line-through cursor-not-allowed' : 'bg-white/[0.07] border-white/15 text-white hover:border-gold-300/60'}`}
+                      className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] rounded-lg border px-2.5 py-2 text-sm font-semibold text-left leading-tight transition-colors ${on ? 'bg-gold-300 border-gold-300 text-dark' : taken ? 'bg-white/[0.03] border-white/10 text-cream/60 line-through cursor-not-allowed' : 'bg-white/[0.07] border-white/15 text-white hover:border-gold-300/60'}`}
                     >
                       <span className="block truncate">{n}</span>
                       {taken && <span className="block text-xs font-bold uppercase tracking-wider no-underline">Joined</span>}
@@ -206,10 +206,10 @@ export default function FindMyTwinOnline({ tripTitle, initialCode, onExit }: Fin
             </>
           )}
           {error && <p role="alert" className="text-xs font-semibold text-rose-300 mb-2">{error}</p>}
-          <button type="button" disabled={busy || (picking && !picked)} onClick={() => void enter(view)} className={`${primaryBtn} disabled:opacity-60`}>
+          <button type="button" disabled={busy || (picking && !picked)} onClick={() => void enter(view)} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} disabled:opacity-60`}>
             {busy ? 'Connecting…' : view === 'host' ? <><Crown size={18} weight="fill" /> Create room</> : <><Play size={18} weight="fill" /> Join the game</>}
           </button>
-          <button type="button" onClick={() => { setView('menu'); setError(''); }} className="mt-3 w-full text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Back</button>
+          <button type="button" onClick={() => { setView('menu'); setError(''); }} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-3 w-full text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Back</button>
         </div>
       )}
     </div>
@@ -276,7 +276,7 @@ function PlayerChips({ players, hostId, meId, canKick, onKick }: {
           {p.answered && <CheckCircle size={11} weight="fill" aria-label="Answered" />}
           <span className="max-w-[7rem] truncate">{p.name}{p.id === meId ? ' (you)' : ''}</span>
           {canKick && p.id !== meId && (
-            <button type="button" onClick={() => onKick(p.id)} aria-label={`Remove ${p.name}`} className="w-5 h-5 rounded-full flex items-center justify-center text-cream/50 hover:text-white hover:bg-white/15 transition-colors">
+            <button type="button" onClick={() => onKick(p.id)} aria-label={`Remove ${p.name}`} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] w-5 h-5 rounded-full flex items-center justify-center text-cream/50 hover:text-white hover:bg-white/15 transition-colors">
               <X size={11} weight="bold" />
             </button>
           )}
@@ -340,7 +340,7 @@ function Quiz({ onSubmit, busy, play }: { onSubmit: (answers: string) => void; b
                     type="button"
                     aria-pressed={on}
                     onClick={() => choose(i as 0 | 1)}
-                    className={`touch-manipulation rounded-2xl border px-4 py-5 flex items-center gap-4 text-left transition active:scale-[0.97] ${on ? 'bg-gradient-to-br from-primary-light to-primary border-transparent text-white shadow-[0_10px_26px_rgba(var(--x-glow,168,90,42),0.5)]' : 'bg-white/[0.06] border-white/10 text-cream hover:bg-white/10'}`}
+                    className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] touch-manipulation rounded-2xl border px-4 py-5 flex items-center gap-4 text-left transition active:scale-[0.97] ${on ? 'bg-gradient-to-br from-primary-light to-primary border-transparent text-white shadow-[0_10px_26px_rgba(var(--x-glow,168,90,42),0.5)]' : 'bg-white/[0.06] border-white/10 text-cream hover:bg-white/10'}`}
                   >
                     <span className={`w-14 h-14 shrink-0 rounded-2xl flex items-center justify-center border ${on ? 'bg-white/20 border-white/30 text-white' : 'bg-gradient-to-br from-gold-300 to-gold border-white/25 text-dark shadow-[0_6px_16px_rgba(200,150,42,0.4)]'}`} aria-hidden="true"><o.Icon size={30} weight="duotone" /></span>
                     <span className="font-display text-2xl font-extrabold leading-tight">{o.label}</span>
@@ -349,7 +349,7 @@ function Quiz({ onSubmit, busy, play }: { onSubmit: (answers: string) => void; b
               })}
             </div>
             {idx > 0 && (
-              <button type="button" onClick={() => setIdx(i => i - 1)} className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
+              <button type="button" onClick={() => setIdx(i => i - 1)} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-4 inline-flex items-center gap-1 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
                 <ArrowLeft size={12} weight="bold" /> Previous question
               </button>
             )}
@@ -363,17 +363,17 @@ function Quiz({ onSubmit, busy, play }: { onSubmit: (answers: string) => void; b
                 const o = picks[i] === 1 ? qq.right : qq.left;
                 return (
                   <li key={qq.id}>
-                    <button type="button" onClick={() => setIdx(i)} className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] border border-white/15 px-3 py-1.5 text-sm font-bold text-white hover:bg-white/15 transition-colors" aria-label={`${o.label}. Change answer`}>
+                    <button type="button" onClick={() => setIdx(i)} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] border border-white/15 px-3 py-1.5 text-sm font-bold text-white hover:bg-white/15 transition-colors" aria-label={`${o.label}. Change answer`}>
                       <o.Icon size={16} weight="duotone" className="text-gold-300" aria-hidden="true" /> {o.label}
                     </button>
                   </li>
                 );
               })}
             </ul>
-            <button type="button" disabled={busy} onClick={finish} className={`${primaryBtn} disabled:opacity-60`}>
+            <button type="button" disabled={busy} onClick={finish} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} disabled:opacity-60`}>
               <LockKey size={18} weight="fill" /> {busy ? 'Locking in…' : 'Lock in my answers'}
             </button>
-            <button type="button" onClick={() => setIdx(0)} className="mt-3 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Change an answer</button>
+            <button type="button" onClick={() => setIdx(0)} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-3 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Change an answer</button>
           </motion.div>
         )}
       </AnimatePresence>
@@ -430,7 +430,7 @@ function TwinCard({ edge, round, reduce, busy, onFound, onDone }: {
           </motion.div>
 
           {!edge.me_found ? (
-            <button type="button" disabled={busy} onClick={onFound} className={`${primaryBtn} disabled:opacity-60`}>
+            <button type="button" disabled={busy} onClick={onFound} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} disabled:opacity-60`}>
               <HandWaving size={18} weight="fill" /> I found {first}!
             </button>
           ) : (
@@ -456,7 +456,7 @@ function TwinCard({ edge, round, reduce, busy, onFound, onDone }: {
           </div>
 
           {!edge.me_done ? (
-            <button type="button" disabled={busy} onClick={onDone} className={`${primaryBtn} disabled:opacity-60`}>
+            <button type="button" disabled={busy} onClick={onDone} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} disabled:opacity-60`}>
               <CheckCircle size={18} weight="fill" /> We talked
             </button>
           ) : (
@@ -595,8 +595,8 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
         <div className="w-16 h-16 mx-auto mb-3 rounded-[22px] bg-white/10 border border-white/15 text-cream/70 flex items-center justify-center" aria-hidden="true"><Question size={34} weight="bold" /></div>
         <h2 className="font-display text-2xl font-extrabold text-white">This room has ended</h2>
         <p className="text-sm text-cream/60 mt-1 mb-5 px-4">Rooms close a few hours after they open, or when the host removes you.</p>
-        <button type="button" onClick={onLeft} className={primaryBtn}>Start or join another</button>
-        <button type="button" onClick={onExit} className="mt-3 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Back</button>
+        <button type="button" onClick={onLeft} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`}>Start or join another</button>
+        <button type="button" onClick={onExit} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-3 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Back</button>
       </div>
     );
   }
@@ -604,7 +604,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
     return (
       <div className="relative text-center pt-16 pb-10" role="status">
         <p className="text-sm text-cream/60">{offline ? 'Cannot reach the game. Retrying…' : 'Joining room…'}</p>
-        {offline && <button type="button" onClick={onLeft} className="mt-4 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Leave</button>}
+        {offline && <button type="button" onClick={onLeft} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-4 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Leave</button>}
       </div>
     );
   }
@@ -626,7 +626,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
   const hostBanner = !isHost && state.host_away && (
     <div className="rounded-2xl bg-rose-400/10 border border-danger-border/30 px-3 py-2.5 mb-3 text-left">
       <p className="text-xs text-rose-100"><WifiSlash size={13} weight="bold" className="inline -mt-0.5 mr-1" />{hostName} seems to be away.</p>
-      <button type="button" onClick={() => void act(() => twin.claimHost(room.code))} className="mt-1.5 text-xs font-bold text-gold-300 hover:text-white transition-colors">Take over as host</button>
+      <button type="button" onClick={() => void act(() => twin.claimHost(room.code))} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-1.5 text-xs font-bold text-gold-300 hover:text-white transition-colors">Take over as host</button>
     </div>
   );
 
@@ -644,7 +644,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
         </span>
         {offline && <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-300"><WifiSlash size={13} weight="bold" /> Reconnecting…</span>}
         <span className="flex-1" />
-        <button type="button" onClick={toggleMute} className={`${iconBtn} !w-8 !h-8`} aria-label={muted ? 'Turn sound on' : 'Turn sound off'}>
+        <button type="button" onClick={toggleMute} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${iconBtn} !w-8 !h-8`} aria-label={muted ? 'Turn sound on' : 'Turn sound off'}>
           {muted ? <SpeakerSlash size={14} /> : <SpeakerHigh size={14} />}
         </button>
       </div>
@@ -675,7 +675,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
               <a href={getWhatsAppLink('', shareText)} target="_blank" rel="noopener noreferrer" className={`${primaryBtn} !py-2.5 !text-sm`}>
                 <WhatsAppIcon size={16} /> WhatsApp
               </a>
-              <button type="button" onClick={() => void copyLink()} className={`${ghostBtn} !py-2.5 !text-sm`}>
+              <button type="button" onClick={() => void copyLink()} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn} !py-2.5 !text-sm`}>
                 {copied ? <><CheckCircle size={16} weight="fill" /> Copied</> : <><Copy size={16} weight="bold" /> Copy link</>}
               </button>
             </div>
@@ -685,7 +685,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
             <div className="flex items-center justify-between mb-2">
               <p className={eyebrow}>In the room · {answeredCount}/{players.length} answered</p>
               {isHost && (
-                <button type="button" onClick={() => void act(() => twin.setLocked(room.code, !room.locked))} className="inline-flex items-center gap-1 text-xs font-bold text-cream/60 hover:text-white transition-colors" aria-pressed={room.locked}>
+                <button type="button" onClick={() => void act(() => twin.setLocked(room.code, !room.locked))} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1 text-xs font-bold text-cream/60 hover:text-white transition-colors" aria-pressed={room.locked}>
                   {room.locked ? <><LockSimple size={12} weight="fill" /> Locked</> : <><LockSimpleOpen size={12} weight="bold" /> Lock room</>}
                 </button>
               )}
@@ -699,7 +699,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                 type="button"
                 disabled={!allAnswered || busy}
                 onClick={() => void act(() => twin.start(room.code))}
-                className={`${primaryBtn} disabled:opacity-40 disabled:pointer-events-none`}
+                className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} disabled:opacity-40 disabled:pointer-events-none`}
               >
                 <Sparkle size={18} weight="fill" /> Reveal the twins
               </button>
@@ -708,14 +708,14 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
           ) : waiting(`Waiting for ${hostName} to reveal the twins…`)}
 
           <div className="flex items-center justify-between mt-2">
-            <button type="button" onClick={() => void act(() => twin.retake(room.code))} className="text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Change my answers</button>
-            <button type="button" onClick={() => void leave()} className="text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Leave room</button>
+            <button type="button" onClick={() => void act(() => twin.retake(room.code))} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Change my answers</button>
+            <button type="button" onClick={() => void leave()} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Leave room</button>
           </div>
         </div>
       )}
 
       {phase === 'lobby' && !meP?.answered && (
-        <button type="button" onClick={() => void leave()} className="mt-5 w-full text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Leave room</button>
+        <button type="button" onClick={() => void leave()} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-5 w-full text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Leave room</button>
       )}
 
       {/* ── The hunt ── */}
@@ -766,12 +766,12 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                   if (await confirm({ message: 'Nobody looks offline. Skip every pair that is still looking for each other?', confirmLabel: 'Skip pairs', variant: 'default' })) await twin.skipPending(room.code, true);
                 }
               })}
-              className="mt-4 w-full text-xs font-semibold text-cream/50 hover:text-cream transition-colors"
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-4 w-full text-xs font-semibold text-cream/50 hover:text-cream transition-colors"
             >
               Someone missing? Skip unfinished pairs
             </button>
           )}
-          <button type="button" onClick={() => void leave()} className="mt-2 w-full text-xs font-semibold text-cream/55 hover:text-cream transition-colors">Leave game</button>
+          <button type="button" onClick={() => void leave()} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-2 w-full text-xs font-semibold text-cream/55 hover:text-cream transition-colors">Leave game</button>
         </div>
       )}
 
@@ -800,11 +800,11 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
             <p className="text-sm font-bold text-white mt-0.5">{isLast ? 'The wrap-up: your whole twin story.' : `Round ${room.round_no + 1}: a new twin and a new question.`}</p>
           </div>
 
-          <button type="button" disabled={busy} onClick={() => void act(() => twin.nextRound(room.code, room.round_no))} className={`${primaryBtn} mb-2.5 disabled:opacity-60`}>
+          <button type="button" disabled={busy} onClick={() => void act(() => twin.nextRound(room.code, room.round_no))} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} mb-2.5 disabled:opacity-60`}>
             <Play size={18} weight="fill" /> {isLast ? 'See the wrap-up' : `Unlock round ${room.round_no + 1}`}
           </button>
           {isHost && !isLast && (
-            <button type="button" onClick={() => void act(() => twin.endGame(room.code))} className={ghostBtn}><Trophy size={16} weight="fill" /> End game here</button>
+            <button type="button" onClick={() => void act(() => twin.endGame(room.code))} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn}`}><Trophy size={16} weight="fill" /> End game here</button>
           )}
         </div>
       )}
@@ -863,7 +863,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                 setSharing(false);
               }}
               disabled={sharing}
-              className={`${glass} group w-full flex items-center gap-3 p-2.5 text-left hover:bg-white/10 transition-colors disabled:opacity-70 mb-3`}
+              className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${glass} group w-full flex items-center gap-3 p-2.5 text-left hover:bg-white/10 transition-colors disabled:opacity-70 mb-3`}
             >
               <span className="relative w-14 shrink-0 aspect-[4/5] rounded-lg overflow-hidden bg-white/10 border border-white/15">
                 {previewUrl
@@ -881,11 +881,11 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
           )}
 
           {isHost ? (
-            <button type="button" onClick={() => void act(() => twin.toLobby(room.code))} className={`${primaryBtn} mb-2.5`}>
+            <button type="button" onClick={() => void act(() => twin.toLobby(room.code))} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} mb-2.5`}>
               <ArrowCounterClockwise size={18} weight="bold" /> Play again, same room
             </button>
           ) : waiting(`${hostName} can start another game.`)}
-          <button type="button" onClick={onLeft} className={ghostBtn}>Leave room</button>
+          <button type="button" onClick={onLeft} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn}`}>Leave room</button>
         </div>
       )}
     </div>

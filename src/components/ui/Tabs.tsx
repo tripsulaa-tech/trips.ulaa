@@ -193,7 +193,7 @@ export default function Tabs({ children, defaultIndex = 0, scrollContainerRef }:
               onClick={() => handleSelect(Math.max(0, active - 1))}
               disabled={active === 0}
               aria-label="Previous section"
-              className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-background text-dark-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors active:bg-background-warm"
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-background text-dark-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors active:bg-background-warm"
             >
               <CaretLeft size={16} weight="bold" />
             </button>
@@ -208,7 +208,7 @@ export default function Tabs({ children, defaultIndex = 0, scrollContainerRef }:
               onClick={() => handleSelect(Math.min(panels.length - 1, active + 1))}
               disabled={active === panels.length - 1}
               aria-label="Next section"
-              className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-background text-dark-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors active:bg-background-warm"
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-background text-dark-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors active:bg-background-warm"
             >
               <CaretRight size={16} weight="bold" />
             </button>
@@ -240,7 +240,7 @@ export default function Tabs({ children, defaultIndex = 0, scrollContainerRef }:
                 type="button"
                 onClick={() => handleSelect(i)}
                 aria-current={active === i ? 'true' : undefined}
-                className={`shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-sm font-semibold whitespace-nowrap transition-colors ${
+                className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-sm font-semibold whitespace-nowrap transition-colors ${
                   active === i
                     ? 'bg-primary text-white'
                     : 'bg-background text-dark-muted hover:text-dark'

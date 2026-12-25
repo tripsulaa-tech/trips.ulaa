@@ -92,12 +92,12 @@ export default function TestimonialsDesktopSlider({ items, theme }: { items: Tes
       </div>
       <div className="flex items-center justify-center gap-4 mt-8">
         <button type="button" onClick={() => slideTo(pos - 1)} aria-label="Previous testimonial"
-          className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${btn}`}>
+          className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] w-10 h-10 rounded-full flex items-center justify-center transition-colors ${btn}`}>
           <ChevronLeft size={20} />
         </button>
         <SlidePager count={items.length} index={current} onSelect={slideTo} activeClass={dotOn} idleClass={dotOff} textClass="opacity-70" />
         <button type="button" onClick={() => slideTo(pos + 1)} aria-label="Next testimonial"
-          className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${btn}`}>
+          className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] w-10 h-10 rounded-full flex items-center justify-center transition-colors ${btn}`}>
           <ChevronRight size={20} />
         </button>
       </div>

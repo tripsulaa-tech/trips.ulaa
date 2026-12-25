@@ -135,7 +135,7 @@ export default function HeroBannerSection({ content, setContent, sectionRef }: {
 
       <section className="space-y-4" aria-labelledby="hero-copy-title">
         <h2 id="hero-copy-title" className="font-display text-lg font-bold text-dark pb-3 border-b border-background-warm">Hero text</h2>
-        <button type="button" className="text-sm font-medium text-primary underline underline-offset-4" onClick={() => setContent(current => ({
+        <button type="button" className="text-sm font-medium text-primary underline underline-offset-4 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1" onClick={() => setContent(current => ({
           ...current,
           eyebrow: DEFAULT_HOME_HERO.eyebrow,
           heading_line1: DEFAULT_HOME_HERO.heading_line1,
@@ -173,7 +173,7 @@ export default function HeroBannerSection({ content, setContent, sectionRef }: {
             {[false, true].map(mobile => (
               <button key={String(mobile)} type="button" aria-pressed={mobilePreview === mobile}
                 onClick={() => { setMobilePreview(mobile); setPreviewError(false); }}
-                className={`px-3 py-2 text-sm rounded-md border ${mobilePreview === mobile ? 'bg-primary text-white border-primary' : 'border-background-warm text-dark'}`}>
+                className={`px-3 py-2 text-sm rounded-md border ${mobilePreview === mobile ? 'bg-primary text-white border-primary' : 'border-background-warm text-dark'} min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}>
                 {mobile ? 'Mobile' : 'Desktop'}
               </button>
             ))}
@@ -184,7 +184,7 @@ export default function HeroBannerSection({ content, setContent, sectionRef }: {
             {clips.map((_, index) => (
               <button key={index} type="button" aria-pressed={previewIndex === index}
                 onClick={() => { setPreviewIndex(index); setPreviewError(false); }}
-                className={`px-3 py-2 text-sm rounded-md border ${previewIndex === index ? 'bg-primary text-white border-primary' : 'border-background-warm text-dark'}`}>
+                className={`px-3 py-2 text-sm rounded-md border ${previewIndex === index ? 'bg-primary text-white border-primary' : 'border-background-warm text-dark'} min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}>
                 Video {index + 1}
               </button>
             ))}
@@ -212,7 +212,7 @@ export default function HeroBannerSection({ content, setContent, sectionRef }: {
                 if (video.paused) void video.play().catch(() => setPreviewError(true));
                 else video.pause();
               }}
-              className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full border border-white/60 bg-black/50 text-white hover:bg-black/70">
+              className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full border border-white/60 bg-black/50 text-white hover:bg-black/70 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
               {playingFilm === film ? <Pause size={18} weight="fill" /> : <Play size={18} weight="fill" />}
             </button>
           )}

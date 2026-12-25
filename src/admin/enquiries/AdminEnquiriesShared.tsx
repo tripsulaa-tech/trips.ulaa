@@ -87,14 +87,14 @@ export function emailSignature(email: string | null | undefined): string | null 
 // rows are one group" apart from "these rows just happen to be next to each
 // other".
 export const GROUP_COLOR_PALETTE = [
-  { row: 'bg-info-bg/60 hover:bg-info-bg', accent: 'border-blue-400', badge: 'bg-info-bg text-info-fg' },
-  { row: 'bg-gold-50/60 hover:bg-gold-50', accent: 'border-purple-400', badge: 'bg-gold-50 text-gold-700' },
+  { row: 'bg-info-bg/60 hover:bg-info-bg', accent: 'border-info-border', badge: 'bg-info-bg text-info-fg' },
+  { row: 'bg-gold-50/60 hover:bg-gold-50', accent: 'border-gold-300', badge: 'bg-gold-50 text-gold-700' },
   { row: 'bg-teal-50/60 hover:bg-teal-50', accent: 'border-teal-400', badge: 'bg-teal-100 text-teal-700' },
-  { row: 'bg-warning-bg/60 hover:bg-warning-bg', accent: 'border-amber-400', badge: 'bg-warning-bg text-warning-fg' },
-  { row: 'bg-danger-bg/60 hover:bg-danger-bg', accent: 'border-pink-400', badge: 'bg-pink-100 text-danger-fg' },
+  { row: 'bg-warning-bg/60 hover:bg-warning-bg', accent: 'border-warning-border', badge: 'bg-warning-bg text-warning-fg' },
+  { row: 'bg-danger-bg/60 hover:bg-danger-bg', accent: 'border-danger-border', badge: 'bg-danger-bg text-danger-fg' },
   { row: 'bg-lime-50/60 hover:bg-lime-50', accent: 'border-lime-400', badge: 'bg-lime-100 text-lime-700' },
   { row: 'bg-cyan-50/60 hover:bg-cyan-50', accent: 'border-cyan-400', badge: 'bg-cyan-100 text-cyan-700' },
-  { row: 'bg-danger-bg/60 hover:bg-danger-bg', accent: 'border-rose-400', badge: 'bg-danger-bg text-danger-fg' },
+  { row: 'bg-danger-bg/60 hover:bg-danger-bg', accent: 'border-danger-border', badge: 'bg-danger-bg text-danger-fg' },
 ] as const;
 
 const STATUS_OPTIONS = [

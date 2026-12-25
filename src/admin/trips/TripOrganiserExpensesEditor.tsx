@@ -88,7 +88,7 @@ export default function TripOrganiserExpensesEditor({ items, onChange }: TripOrg
                   <button
                     type="button"
                     onClick={() => remove(it.id)}
-                    className="p-2 rounded-md text-primary hover:text-primary-dark hover:bg-white transition-colors flex-shrink-0"
+                    className="p-2 rounded-full text-primary hover:text-primary-dark hover:bg-white transition-colors flex-shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                     aria-label={`Remove ${it.name || 'expense line'}`}
                   >
                     <Trash2 size={16} aria-hidden="true" />
@@ -113,7 +113,7 @@ export default function TripOrganiserExpensesEditor({ items, onChange }: TripOrg
               key={name}
               type="button"
               onClick={() => add(name)}
-              className="text-xs font-medium px-3 py-1.5 rounded-md border-2 border-background-warm bg-background text-dark hover:border-primary/50 hover:bg-primary/5 transition-colors"
+              className="text-xs font-medium px-3 py-1.5 rounded-md border-2 border-background-warm bg-background text-dark hover:border-primary/50 hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             >
               + {name}
             </button>
@@ -121,7 +121,7 @@ export default function TripOrganiserExpensesEditor({ items, onChange }: TripOrg
           <button
             type="button"
             onClick={() => add()}
-            className="flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-3 py-1.5 hover:bg-primary/5 transition-colors"
+            className="flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-3 py-1.5 hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
           >
             <Plus size={13} aria-hidden="true" /> Custom line
           </button>

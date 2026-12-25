@@ -368,7 +368,7 @@ function BulkBar({
           <button
             type="button"
             onClick={clear}
-            className="inline-flex items-center gap-1 text-xs font-button font-semibold px-3 py-2 rounded-md border border-background-warm text-dark-muted hover:bg-background/50 transition-colors"
+            className="inline-flex items-center gap-1 text-xs font-button font-semibold px-3 py-2 rounded-md border border-background-warm text-dark-muted hover:bg-background/50 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
           >
             <X size={14} aria-hidden="true" /> Clear
           </button>
@@ -597,7 +597,7 @@ export default function ReferralCustomers({
         onClick={() => setOpenDesk(filtersOpen ? null : 'filters')}
         className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border-2 text-sm font-button font-semibold transition-colors ${
           dropdownCount > 0 ? 'border-primary/40 bg-primary/5 text-primary' : 'border-background-warm text-dark hover:border-primary/40'
-        }`}
+        } min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
       >
         <SlidersHorizontal size={14} aria-hidden="true" />
         Filters
@@ -613,7 +613,7 @@ export default function ReferralCustomers({
           onClose={() => setOpenDesk(null)}
           title="Filters"
           footer={
-            <button type="button" onClick={() => setOpenDesk(null)} className="w-full h-11 rounded-lg bg-primary text-white text-sm font-button font-bold hover:bg-primary-dark">
+            <button type="button" onClick={() => setOpenDesk(null)} className="w-full h-11 rounded-md bg-primary text-white text-sm font-button font-bold hover:bg-primary-dark outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
               Done
             </button>
           }
@@ -661,7 +661,7 @@ export default function ReferralCustomers({
             </AppSelect>
           </label>
           <div className="flex justify-end pt-1">
-            <button type="button" onClick={() => setOpenDesk(null)} className="text-xs font-button font-semibold px-3 py-1.5 rounded-md bg-primary text-white hover:bg-primary-dark">
+            <button type="button" onClick={() => setOpenDesk(null)} className="text-xs font-button font-semibold px-3 py-1.5 rounded-md bg-primary text-white hover:bg-primary-dark min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
               Done
             </button>
           </div>
@@ -743,12 +743,12 @@ export default function ReferralCustomers({
             {tags.map((t) => (
               <span key={t.key} className="inline-flex items-center gap-1 rounded-md bg-primary/10 text-primary text-xs font-button font-semibold pl-2 pr-1 py-1">
                 {t.text}
-                <button type="button" onClick={t.clear} aria-label={`Remove ${t.text}`} className="rounded-md p-0.5 hover:bg-primary/15">
+                <button type="button" onClick={t.clear} aria-label={`Remove ${t.text}`} className="rounded-md p-0.5 hover:bg-primary/15 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
                   <X size={12} aria-hidden="true" />
                 </button>
               </span>
             ))}
-            <button type="button" onClick={clearAll} className="text-xs font-button font-semibold text-dark-muted hover:text-dark underline underline-offset-2">
+            <button type="button" onClick={clearAll} className="text-xs font-button font-semibold text-dark-muted hover:text-dark underline underline-offset-2 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
               Clear all
             </button>
           </div>
@@ -800,7 +800,7 @@ export default function ReferralCustomers({
               {activeCount > 0 && (
                 <>
                   {' '}
-                  <button type="button" onClick={clearAll} className="text-primary font-semibold hover:underline">
+                  <button type="button" onClick={clearAll} className="text-primary font-semibold hover:underline min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
                     Clear filters
                   </button>
                 </>
@@ -837,7 +837,7 @@ export default function ReferralCustomers({
             </AppSelect>
           </div>
           {activeCount > 0 && (
-            <button type="button" onClick={clearAll} className="text-xs font-button font-semibold text-primary">
+            <button type="button" onClick={clearAll} className="text-xs font-button font-semibold text-primary min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
               Clear filters ({activeCount})
             </button>
           )}

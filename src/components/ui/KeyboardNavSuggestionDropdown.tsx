@@ -28,7 +28,7 @@ export default function KeyboardNavSuggestionDropdown({ items, activeIndex, onSe
             // picking a suggestion never races with the dropdown closing
             // itself out from under the click.
             onMouseDown={e => { e.preventDefault(); onSelect(item); }}
-            className={`w-full px-4 py-2 text-sm text-left font-body text-dark transition-colors ${idx === activeIndex ? 'bg-background-warm' : 'hover:bg-background-warm'}`}
+            className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] w-full px-4 py-2 text-sm text-left font-body text-dark transition-colors ${idx === activeIndex ? 'bg-background-warm' : 'hover:bg-background-warm'}`}
           >
             {item}
           </button>

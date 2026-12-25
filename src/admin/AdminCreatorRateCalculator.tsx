@@ -620,7 +620,7 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 text-xs font-button font-semibold text-dark-muted hover:text-primary transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-button font-semibold text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             >
               <RotateCcw size={13} aria-hidden="true" /> Reset
             </button>
@@ -700,7 +700,7 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
             <button
               type="button"
               onClick={handlePasteAllViews}
-              className="inline-flex items-center gap-1.5 text-xs font-button font-semibold text-primary hover:text-primary-dark transition-colors shrink-0"
+              className="inline-flex items-center gap-1.5 text-xs font-button font-semibold text-primary hover:text-primary-dark transition-colors shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             >
               <ClipboardText size={14} aria-hidden="true" /> Paste all 10
             </button>
@@ -876,11 +876,11 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
                   aria-pressed={templateEditing}
                   title={templateEditing ? 'Done editing' : 'Edit variants'}
                   aria-label={templateEditing ? 'Done editing' : 'Edit variants'}
-                  className={`inline-flex items-center justify-center w-8 h-8 rounded-md border transition-colors ${
+                  className={`inline-flex items-center justify-center w-8 h-8 rounded-full border transition-colors ${
                     templateEditing
                       ? 'bg-primary/10 border-primary/30 text-primary'
                       : 'border-transparent text-dark-muted hover:text-primary hover:bg-primary/5'
-                  }`}
+                  } min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]`}
                 >
                   <EditIcon size={15} aria-hidden="true" />
                 </button>
@@ -909,14 +909,14 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
                             setTemplateVariants(DEFAULT_MESSAGE_TEMPLATE_VARIANTS);
                             setDefaultVariantId(DEFAULT_VARIANT_ID);
                           }}
-                          className="inline-flex items-center gap-1.5 text-xs font-button font-semibold text-dark-muted hover:text-primary transition-colors"
+                          className="inline-flex items-center gap-1.5 text-xs font-button font-semibold text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                         >
                           <RotateCcw size={13} aria-hidden="true" /> Reset to original wording
                         </button>
                         <button
                           type="button"
                           onClick={addVariant}
-                          className="inline-flex items-center gap-1 text-xs font-button font-semibold text-primary hover:text-primary-dark transition-colors"
+                          className="inline-flex items-center gap-1 text-xs font-button font-semibold text-primary hover:text-primary-dark transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                         >
                           <Plus size={14} aria-hidden="true" /> Add Variant
                         </button>
@@ -943,7 +943,7 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
                                 onClick={() => setDefaultVariantId(variant.id)}
                                 title="Set as default"
                                 aria-label={`Set "${variant.name}" as the default variant`}
-                                className="inline-flex items-center justify-center text-dark-muted hover:text-primary transition-colors shrink-0"
+                                className="inline-flex items-center justify-center text-dark-muted hover:text-primary transition-colors shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                               >
                                 <Star size={13} aria-hidden="true" />
                               </button>
@@ -963,19 +963,19 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
                               onClick={() => { setPreviewVariantId(variant.id); setPreviewOpen(true); }}
                               title="Preview"
                               aria-label={`Preview "${variant.name}"`}
-                              className="p-1 rounded-md hover:bg-white text-dark-muted hover:text-primary transition-colors"
+                              className="p-1 rounded-full hover:bg-white text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                             >
                               <Eye size={14} aria-hidden="true" />
                             </button>
                             {templateEditing && (
                               <>
-                                <button type="button" onClick={() => moveVariant(index, -1)} disabled={index === 0} className="p-1 rounded-md hover:bg-white disabled:opacity-30 text-dark-muted transition-colors" title="Move up" aria-label={`Move "${variant.name}" up`}>
+                                <button type="button" onClick={() => moveVariant(index, -1)} disabled={index === 0} className="p-1 rounded-full hover:bg-white disabled:opacity-30 text-dark-muted transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]" title="Move up" aria-label={`Move "${variant.name}" up`}>
                                   <ChevronUp size={14} aria-hidden="true" />
                                 </button>
-                                <button type="button" onClick={() => moveVariant(index, 1)} disabled={index === templateVariants.length - 1} className="p-1 rounded-md hover:bg-white disabled:opacity-30 text-dark-muted transition-colors" title="Move down" aria-label={`Move "${variant.name}" down`}>
+                                <button type="button" onClick={() => moveVariant(index, 1)} disabled={index === templateVariants.length - 1} className="p-1 rounded-full hover:bg-white disabled:opacity-30 text-dark-muted transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]" title="Move down" aria-label={`Move "${variant.name}" down`}>
                                   <ChevronDown size={14} aria-hidden="true" />
                                 </button>
-                                <button type="button" onClick={() => removeVariant(variant.id)} disabled={templateVariants.length <= 1} className="p-1 rounded-md hover:bg-danger-bg disabled:opacity-30 disabled:hover:bg-transparent text-dark-muted hover:text-danger-fg transition-colors" title="Remove variant" aria-label={`Remove "${variant.name}"`}>
+                                <button type="button" onClick={() => removeVariant(variant.id)} disabled={templateVariants.length <= 1} className="p-1 rounded-full hover:bg-danger-bg disabled:opacity-30 disabled:hover:bg-transparent text-dark-muted hover:text-danger-fg transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]" title="Remove variant" aria-label={`Remove "${variant.name}"`}>
                                   <X size={14} aria-hidden="true" />
                                 </button>
                               </>
@@ -989,7 +989,7 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
                               onClick={() => applyTemplateFormat(variant.id, '*')}
                               title="Bold"
                               aria-label="Bold"
-                              className="inline-flex items-center justify-center w-8 h-8 rounded-md border border-background-warm bg-white text-dark-muted hover:text-primary hover:border-primary/40 hover:bg-primary/5 transition-colors"
+                              className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-background-warm bg-white text-dark-muted hover:text-primary hover:border-primary/40 hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                             >
                               <BoldIcon size={15} weight="bold" aria-hidden="true" />
                             </button>
@@ -998,7 +998,7 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
                               onClick={() => applyTemplateFormat(variant.id, '_')}
                               title="Italic"
                               aria-label="Italic"
-                              className="inline-flex items-center justify-center w-8 h-8 rounded-md border border-background-warm bg-white text-dark-muted hover:text-primary hover:border-primary/40 hover:bg-primary/5 transition-colors"
+                              className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-background-warm bg-white text-dark-muted hover:text-primary hover:border-primary/40 hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                             >
                               <ItalicIcon size={15} aria-hidden="true" />
                             </button>
@@ -1007,7 +1007,7 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
                               onClick={() => applyTemplateFormat(variant.id, '~')}
                               title="Strikethrough"
                               aria-label="Strikethrough"
-                              className="inline-flex items-center justify-center w-8 h-8 rounded-md border border-background-warm bg-white text-dark-muted hover:text-primary hover:border-primary/40 hover:bg-primary/5 transition-colors"
+                              className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-background-warm bg-white text-dark-muted hover:text-primary hover:border-primary/40 hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                             >
                               <StrikethroughIcon size={15} aria-hidden="true" />
                             </button>
@@ -1016,7 +1016,7 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
                               onClick={() => applyTemplateFormat(variant.id, '```')}
                               title="Monospace"
                               aria-label="Monospace"
-                              className="inline-flex items-center justify-center w-8 h-8 rounded-md border border-background-warm bg-white text-dark-muted hover:text-primary hover:border-primary/40 hover:bg-primary/5 transition-colors"
+                              className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-background-warm bg-white text-dark-muted hover:text-primary hover:border-primary/40 hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                             >
                               <MonospaceIcon size={15} aria-hidden="true" />
                             </button>
@@ -1140,7 +1140,7 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
                       ref={el => { historyRowRefs.current[h.id] = el; }}
                       onClick={() => { rowUserToggledRef.current = true; setExpandedId(isOpen ? null : h.id); }}
                       aria-expanded={isOpen}
-                      className="w-full flex items-center justify-between gap-3 p-4 text-left hover:bg-white/60 transition-colors"
+                      className="w-full flex items-center justify-between gap-3 p-4 text-left hover:bg-white/60 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                     >
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-dark truncate">
@@ -1218,7 +1218,7 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
                                 <button
                                   type="button"
                                   onClick={() => handleCopyCalculation(h)}
-                                  className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-button font-semibold transition-colors bg-primary/10 border-primary/20 text-primary hover:bg-primary/20"
+                                  className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-button font-semibold transition-colors bg-primary/10 border-primary/20 text-primary hover:bg-primary/20 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                                 >
                                   <Copy size={14} weight="bold" aria-hidden="true" />
                                   Copy
@@ -1226,7 +1226,7 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
                                 <button
                                   type="button"
                                   onClick={() => handleShareCalculation(h)}
-                                  className="inline-flex items-center gap-1.5 rounded-lg border bg-secondary/10 border-secondary/25 text-secondary hover:bg-secondary/20 hover:border-secondary/40 px-3 py-1.5 text-xs font-button font-semibold transition-colors"
+                                  className="inline-flex items-center gap-1.5 rounded-md border bg-secondary/10 border-secondary/25 text-secondary hover:bg-secondary/20 hover:border-secondary/40 px-3 py-1.5 text-xs font-button font-semibold transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                                   title={h.phone ? `Share via WhatsApp to ${h.phone}` : 'Share'}
                                 >
                                   <WhatsappLogo size={14} weight="fill" aria-hidden="true" /> Share
@@ -1236,7 +1236,7 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
                                 type="button"
                                 onClick={() => handleDelete(h.id)}
                                 disabled={deletingId === h.id}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-transparent hover:border-danger-border hover:bg-danger-bg px-3 py-1.5 text-xs font-button font-semibold text-dark-muted hover:text-danger-fg transition-colors disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 rounded-md border border-transparent hover:border-danger-border hover:bg-danger-bg px-3 py-1.5 text-xs font-button font-semibold text-dark-muted hover:text-danger-fg transition-colors disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                               >
                                 <Trash2 size={14} aria-hidden="true" /> Delete
                               </button>

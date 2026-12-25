@@ -59,7 +59,7 @@ export default function AdminTravellerCard({
             type="button"
             onClick={onOpenProfile}
             aria-label={`Open ${contact.fullName}'s profile`}
-            className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-display font-bold text-sm flex-shrink-0"
+            className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-display font-bold text-sm flex-shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
           >
             {getInitials(contact.fullName, '?')}
           </button>
@@ -68,7 +68,7 @@ export default function AdminTravellerCard({
               <button
                 type="button"
                 onClick={onOpenProfile}
-                className="text-sm font-medium text-dark truncate text-left hover:text-primary hover:underline underline-offset-2"
+                className="text-sm font-medium text-dark truncate text-left hover:text-primary hover:underline underline-offset-2 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
               >
                 {contact.fullName}
               </button>
@@ -87,7 +87,7 @@ export default function AdminTravellerCard({
                   type="button"
                   onClick={onMerge}
                   title="Another traveller uses this phone number - tap to review and merge"
-                  className="inline-flex items-center gap-1 text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-warning-bg text-warning-fg shrink-0"
+                  className="inline-flex items-center gap-1 text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-warning-bg text-warning-fg shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                 >
                   <Warning size={9} aria-hidden="true" /> Shared number
                 </button>
@@ -181,7 +181,7 @@ export default function AdminTravellerCard({
             onClick={() => setExpanded(v => !v)}
             aria-expanded={expanded}
             aria-label={expanded ? `Hide ${contact.fullName}'s trips` : `Show all of ${contact.fullName}'s trips`}
-            className="inline-flex items-center gap-1 p-2 rounded-md text-dark-muted hover:bg-background transition-colors"
+            className="inline-flex items-center gap-1 p-2 rounded-full text-dark-muted hover:bg-background transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
           >
             {expanded ? <ChevronUp size={15} aria-hidden="true" /> : <ChevronDown size={15} aria-hidden="true" />}
           </button>
@@ -196,7 +196,7 @@ export default function AdminTravellerCard({
             type="button"
             onClick={onEdit}
             aria-label={`Edit ${contact.fullName}`}
-            className="p-2 rounded-md hover:bg-background text-dark-muted hover:text-primary transition-colors"
+            className="p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
           >
             <Edit2 size={16} aria-hidden="true" />
           </button>
@@ -205,7 +205,7 @@ export default function AdminTravellerCard({
             onClick={onMerge}
             title="Merge with another contact"
             aria-label={`Merge ${contact.fullName} with another contact`}
-            className="p-2 rounded-md hover:bg-background text-dark-muted hover:text-primary transition-colors"
+            className="p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
           >
             <ArrowsMerge size={16} aria-hidden="true" />
           </button>
@@ -214,7 +214,7 @@ export default function AdminTravellerCard({
             onClick={onDelete}
             disabled={deleting}
             aria-label={`Delete ${contact.fullName}`}
-            className="p-2 rounded-md hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors disabled:opacity-50"
+            className="p-2 rounded-full hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
           >
             <Trash2 size={16} aria-hidden="true" />
           </button>

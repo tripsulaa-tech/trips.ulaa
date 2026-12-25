@@ -53,10 +53,10 @@ function DayBullets({ bullets, onChange }: { bullets: string[]; onChange: (next:
           />
           {bullets.length > 1 && (
             <>
-              <button type="button" onClick={() => drag.move(bi, bi - 1)} disabled={bi === 0} className="p-0.5 rounded-md hover:bg-white disabled:opacity-30 text-dark-muted transition-colors shrink-0" title="Move up" aria-label={`Move bullet ${bi + 1} up`}>
+              <button type="button" onClick={() => drag.move(bi, bi - 1)} disabled={bi === 0} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-0.5 rounded-md hover:bg-white disabled:opacity-30 text-dark-muted transition-colors shrink-0" title="Move up" aria-label={`Move bullet ${bi + 1} up`}>
                 <ChevronUp size={13} aria-hidden="true" />
               </button>
-              <button type="button" onClick={() => drag.move(bi, bi + 1)} disabled={bi === bullets.length - 1} className="p-0.5 rounded-md hover:bg-white disabled:opacity-30 text-dark-muted transition-colors shrink-0" title="Move down" aria-label={`Move bullet ${bi + 1} down`}>
+              <button type="button" onClick={() => drag.move(bi, bi + 1)} disabled={bi === bullets.length - 1} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-0.5 rounded-md hover:bg-white disabled:opacity-30 text-dark-muted transition-colors shrink-0" title="Move down" aria-label={`Move bullet ${bi + 1} down`}>
                 <ChevronDown size={13} aria-hidden="true" />
               </button>
             </>
@@ -64,7 +64,7 @@ function DayBullets({ bullets, onChange }: { bullets: string[]; onChange: (next:
           <button
             type="button"
             onClick={() => onChange(bullets.filter((_, i) => i !== bi))}
-            className="text-dark-muted hover:text-danger-fg transition-colors shrink-0"
+            className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] text-dark-muted hover:text-danger-fg transition-colors shrink-0"
             title="Remove"
             aria-label={`Remove bullet: ${bullet}`}
           >
@@ -109,7 +109,7 @@ export default function ItineraryEditor({ value, onChange, tripSlug }: Itinerary
         <button
           type="button"
           onClick={addDay}
-          className="flex items-center gap-1 text-xs font-button font-semibold text-primary hover:text-primary-dark transition-colors"
+          className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex items-center gap-1 text-xs font-button font-semibold text-primary hover:text-primary-dark transition-colors"
         >
           <Plus size={14} aria-hidden="true" /> Add Day
         </button>
@@ -128,13 +128,13 @@ export default function ItineraryEditor({ value, onChange, tripSlug }: Itinerary
                   Day {day.day}
                 </span>
                 <div className="flex items-center gap-1">
-                  <button type="button" onClick={() => move(index, -1)} disabled={index === 0} className="p-1 rounded-md hover:bg-background-warm disabled:opacity-30 text-dark-muted transition-colors" title="Move up" aria-label={`Move Day ${day.day} up`}>
+                  <button type="button" onClick={() => move(index, -1)} disabled={index === 0} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1 rounded-md hover:bg-background-warm disabled:opacity-30 text-dark-muted transition-colors" title="Move up" aria-label={`Move Day ${day.day} up`}>
                     <ChevronUp size={14} aria-hidden="true" />
                   </button>
-                  <button type="button" onClick={() => move(index, 1)} disabled={index === value.length - 1} className="p-1 rounded-md hover:bg-background-warm disabled:opacity-30 text-dark-muted transition-colors" title="Move down" aria-label={`Move Day ${day.day} down`}>
+                  <button type="button" onClick={() => move(index, 1)} disabled={index === value.length - 1} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1 rounded-md hover:bg-background-warm disabled:opacity-30 text-dark-muted transition-colors" title="Move down" aria-label={`Move Day ${day.day} down`}>
                     <ChevronDown size={14} aria-hidden="true" />
                   </button>
-                  <button type="button" onClick={() => removeDay(index)} className="p-1 rounded-md hover:bg-danger-bg text-dark-muted hover:text-danger-fg transition-colors" title="Remove day" aria-label={`Remove Day ${day.day}${day.title ? `: ${day.title}` : ''}`}>
+                  <button type="button" onClick={() => removeDay(index)} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1 rounded-md hover:bg-danger-bg text-dark-muted hover:text-danger-fg transition-colors" title="Remove day" aria-label={`Remove Day ${day.day}${day.title ? `: ${day.title}` : ''}`}>
                     <X size={14} aria-hidden="true" />
                   </button>
                 </div>

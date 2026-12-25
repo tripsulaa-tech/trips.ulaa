@@ -111,14 +111,14 @@ export default function PdfDownloadMenu({ trip, variant, className = '' }: PdfDo
       <button
         type="button"
         onClick={handleDownload}
-        className="w-full flex items-center gap-2 px-4 py-2 text-sm text-dark text-left hover:bg-background-warm transition-colors"
+        className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] w-full flex items-center gap-2 px-4 py-2 text-sm text-dark text-left hover:bg-background-warm transition-colors"
       >
         <Download size={14} className="shrink-0" /> Download
       </button>
       <button
         type="button"
         onClick={handleShare}
-        className="w-full flex items-center gap-2 px-4 py-2 text-sm text-dark text-left hover:bg-background-warm transition-colors"
+        className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] w-full flex items-center gap-2 px-4 py-2 text-sm text-dark text-left hover:bg-background-warm transition-colors"
       >
         <Share2 size={14} className="shrink-0" /> Share PDF
       </button>
@@ -157,7 +157,7 @@ export default function PdfDownloadMenu({ trip, variant, className = '' }: PdfDo
           title="Get itinerary PDF"
           aria-haspopup={canShare ? 'menu' : undefined}
           aria-expanded={canShare ? open : undefined}
-          className={`h-11 w-11 sm:h-9 sm:w-9 flex items-center justify-center rounded-full text-dark-muted hover:text-primary hover:bg-background-warm transition-colors disabled:opacity-50 ${className}`}
+          className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] h-11 w-11 sm:h-9 sm:w-9 flex items-center justify-center rounded-full text-dark-muted hover:text-primary hover:bg-background-warm transition-colors disabled:opacity-50 ${className}`}
         >
           {loading ? <Loader2 size={16} className="animate-spin" /> : <><FileDown size={15} className="sm:hidden" /><FileDown size={16} className="hidden sm:block" /></>}
         </button>
@@ -175,7 +175,7 @@ export default function PdfDownloadMenu({ trip, variant, className = '' }: PdfDo
         disabled={loading}
         aria-haspopup={canShare ? 'menu' : undefined}
         aria-expanded={canShare ? open : undefined}
-        className={`flex items-center gap-1.5 whitespace-nowrap text-sm text-dark-muted hover:text-primary transition-colors disabled:opacity-50 ${className}`}
+        className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex items-center gap-1.5 whitespace-nowrap text-sm text-dark-muted hover:text-primary transition-colors disabled:opacity-50 ${className}`}
       >
         {loading ? <Loader2 size={14} className="animate-spin" /> : <FileDown size={14} />}
         {loading ? 'Preparing PDF…' : 'Download itinerary'}

@@ -525,9 +525,9 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
             onClick={onToggleCollapse}
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className={`shrink-0 flex items-center justify-center w-7 h-7 rounded-lg border border-background-warm bg-background-warm/60 text-dark-muted hover:bg-background-warm hover:text-primary transition-colors ${
+            className={`shrink-0 flex items-center justify-center w-7 h-7 rounded-full border border-background-warm bg-background-warm/60 text-dark-muted hover:bg-background-warm hover:text-primary transition-colors ${
               collapsed ? '' : 'absolute right-4 top-1/2 -translate-y-1/2'
-            }`}
+            } min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]`}
           >
             {collapsed ? <ChevronsRight size={16} aria-hidden="true" /> : <ChevronsLeft size={16} aria-hidden="true" />}
           </button>
@@ -595,7 +595,7 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
                   aria-expanded={expanded}
                   aria-controls={`admin-nav-items-${group.id}`}
                   onClick={() => toggleSection(group.id)}
-                  className={`w-full flex items-center justify-between gap-2 rounded-md ${roomy ? 'px-3 py-2 text-xs' : 'px-2.5 py-1.5 text-xs'} font-semibold uppercase tracking-[0.14em] transition-colors hover:bg-background-warm hover:text-primary ${expanded ? 'text-dark' : 'text-dark-muted'}`}
+                  className={`w-full flex items-center justify-between gap-2 rounded-md ${roomy ? 'px-3 py-2 text-xs' : 'px-2.5 py-1.5 text-xs'} font-semibold uppercase tracking-[0.14em] transition-colors hover:bg-background-warm hover:text-primary ${expanded ? 'text-dark' : 'text-dark-muted'} min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
                 >
                   <span>{group.label}</span>
                   <span className="flex items-center gap-1.5">
@@ -631,7 +631,7 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
               type="button"
               onClick={() => setReorder(r => !r)}
               aria-pressed={reorder}
-              className="min-h-[40px] rounded-md px-3 text-sm font-semibold text-primary hover:bg-background-warm transition-colors"
+              className="min-h-[40px] rounded-md px-3 text-sm font-semibold text-primary hover:bg-background-warm transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             >
               {reorder ? 'Done' : 'Reorder menu'}
             </button>
@@ -659,7 +659,7 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
               onClick={onChangePassword}
               title="Change password"
               aria-label="Change password"
-              className="shrink-0 flex items-center justify-center w-11 h-11 rounded-md text-dark-muted hover:bg-background-warm hover:text-primary transition-colors"
+              className="shrink-0 flex items-center justify-center w-11 h-11 rounded-full text-dark-muted hover:bg-background-warm hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
             >
               <Key size={22} aria-hidden="true" />
             </button>
@@ -669,7 +669,7 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
             onClick={onSignOut}
             title="Sign Out"
             aria-label="Sign Out"
-            className={`shrink-0 flex items-center justify-center ${roomy ? 'w-11 h-11' : 'w-8 h-8'} rounded-md text-dark-muted hover:bg-background-warm hover:text-primary transition-colors`}
+            className={`shrink-0 flex items-center justify-center ${roomy ? 'w-11 h-11' : 'w-8 h-8'} rounded-full text-dark-muted hover:bg-background-warm hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]`}
           >
             <LogOut size={roomy ? 22 : 18} aria-hidden="true" />
           </button>
@@ -899,7 +899,7 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
                   ref={mobileCloseBtnRef}
                   onClick={() => setSidebarOpen(false)}
                   aria-label="Close navigation menu"
-                  className="absolute top-[10px] right-3 z-10 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-dark hover:bg-background"
+                  className="absolute top-[10px] right-3 z-10 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-dark hover:bg-background outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                 >
                   <X size={24} aria-hidden="true" />
                 </button>
@@ -945,7 +945,7 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
                 onClick={() => setProfileOpen(o => !o)}
                 aria-haspopup="menu"
                 aria-expanded={profileOpen}
-                className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-background-warm transition-colors"
+                className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-background-warm transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
               >
                 <div className="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center text-sm font-display font-semibold flex-shrink-0">
                   {initial}
@@ -962,7 +962,7 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
                     <button
                       role="menuitem"
                       onClick={() => { setProfileOpen(false); setPwFromEmail(false); setPwOpen(true); }}
-                      className="flex items-center gap-2 px-4 py-2 text-sm text-dark hover:bg-primary/5 hover:text-primary w-full transition-colors"
+                      className="flex items-center gap-2 px-4 py-2 text-sm text-dark hover:bg-primary/5 hover:text-primary w-full transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                     >
                       <Key size={16} aria-hidden="true" />
                       Change password
@@ -970,7 +970,7 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
                     <button
                       role="menuitem"
                       onClick={handleSignOut}
-                      className="flex items-center gap-2 px-4 py-2 text-sm text-dark hover:bg-primary/5 hover:text-primary w-full transition-colors"
+                      className="flex items-center gap-2 px-4 py-2 text-sm text-dark hover:bg-primary/5 hover:text-primary w-full transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                     >
                       <LogOut size={16} aria-hidden="true" />
                       Sign Out
@@ -983,7 +983,7 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
             <button
               onClick={() => setSidebarOpen(true)}
               aria-label={menuNeedsAttention ? 'Open navigation menu, something needs attention' : 'Open navigation menu'}
-              className="relative lg:hidden flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-dark hover:bg-background flex-shrink-0"
+              className="relative lg:hidden flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-dark hover:bg-background flex-shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             >
               <Menu size={24} aria-hidden="true" />
               {menuNeedsAttention && <NavDot className="absolute right-2 top-2" />}

@@ -23,12 +23,12 @@ interface GameCardProps {
   footer?: ReactNode;
 }
 
-export const smallBtn = 'inline-flex items-center justify-center gap-1.5 text-xs font-button font-semibold px-3 h-10 sm:h-9 rounded-lg border-2 border-background-warm text-dark hover:border-primary/40 active:bg-background-warm/60 transition-colors disabled:opacity-50';
-export const primaryBtn = 'inline-flex items-center justify-center gap-1.5 text-xs font-button font-semibold px-3 h-10 sm:h-9 rounded-lg bg-primary text-white hover:opacity-90 active:opacity-80 transition-opacity disabled:opacity-50';
+export const smallBtn = 'inline-flex items-center justify-center gap-1.5 text-xs font-button font-semibold px-3 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded-md border-2 border-background-warm text-dark hover:border-primary/40 active:bg-background-warm/60 transition-colors disabled:opacity-50';
+export const primaryBtn = 'inline-flex items-center justify-center gap-1.5 text-xs font-button font-semibold px-3 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded-md bg-primary text-white hover:opacity-90 active:opacity-80 transition-opacity disabled:opacity-50';
 
 const TONE: Record<NonNullable<GameCardProps['status']>['tone'], { chip: string; dot: string }> = {
-  ok: { chip: 'bg-success-bg text-success-fg', dot: 'bg-green-600' },
-  warn: { chip: 'bg-warning-bg text-warning-fg', dot: 'bg-warning-bg0' },
+  ok: { chip: 'bg-success-bg text-success-fg', dot: 'bg-success-fg' },
+  warn: { chip: 'bg-warning-bg text-warning-fg', dot: 'bg-gold-500' },
   idle: { chip: 'bg-background-warm/70 text-dark-muted', dot: 'bg-dark-muted/50' },
 };
 

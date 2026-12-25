@@ -55,7 +55,7 @@ export function ConfirmDialogProvider({ children }: { children: ReactNode }) {
                 onClick={() => settle(true)}
                 className={
                   variant === 'danger'
-                    ? '!bg-red-600 !border-red-600 hover:!bg-red-700 active:!bg-red-700 !text-white'
+                    ? '!bg-danger-fg !border-danger-fg hover:!bg-danger-fg active:!bg-danger-fg !text-white'
                     : ''
                 }
               >

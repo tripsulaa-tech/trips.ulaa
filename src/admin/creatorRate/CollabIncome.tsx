@@ -11,9 +11,9 @@ export type IncomeRow = IncomeTotals & { key: string };
 
 function Tile({ label, value, warn, onClick }: { label: string; value: string; warn?: boolean; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="rounded-2xl bg-background-warm/60 px-4 py-3 min-w-0 text-left hover:bg-primary-50 active:scale-[0.98] transition">
+    <button type="button" onClick={onClick} className="rounded-2xl bg-background-warm/60 px-4 py-3 min-w-0 text-left hover:bg-primary-50 active:scale-[0.98] transition min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
       <span className="block text-2xs font-semibold uppercase tracking-wider text-dark-muted">{label}</span>
-      <span className={`mt-1 block font-display text-xl font-bold truncate ${warn ? 'text-amber-800' : 'text-dark'}`}>{value}</span>
+      <span className={`mt-1 block font-display text-xl font-bold truncate ${warn ? 'text-warning-fg' : 'text-dark'}`}>{value}</span>
     </button>
   );
 }
@@ -23,7 +23,7 @@ function SplitBar({ total, outstanding, scale }: { total: number; outstanding: n
   return (
     <div className="flex h-2 overflow-hidden rounded-full bg-background-warm" aria-hidden="true">
       <div className="bg-primary" style={{ width: `${((total - outstanding) / scale) * 100}%` }} />
-      <div className="bg-amber-400" style={{ width: `${(outstanding / scale) * 100}%` }} />
+      <div className="bg-gold-400" style={{ width: `${(outstanding / scale) * 100}%` }} />
     </div>
   );
 }
@@ -59,11 +59,11 @@ export default function CollabIncome({ rows, totals, year, onGo }: {
               {rows.map(r => {
                 const label = `${monthLabel(r.key)}: ${formatPrice(r.total)}, ${formatPrice(r.outstanding)} to collect`;
                 return (
-                  <button key={r.key} type="button" disabled={!r.count} onClick={() => onGo(r.key)} className="min-w-0 rounded-md text-center enabled:hover:bg-primary-50 transition-colors" title={label} aria-label={label}>
+                  <button key={r.key} type="button" disabled={!r.count} onClick={() => onGo(r.key)} className="min-w-0 rounded-md text-center enabled:hover:bg-primary-50 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1" title={label} aria-label={label}>
                     <div className="h-28 flex items-end justify-center">
                       {r.total > 0 ? (
                         <div className="w-full max-w-7 flex flex-col overflow-hidden rounded-t-md" style={{ height: `${Math.max(4, (r.total / peak) * 100)}%` }}>
-                          <div className="bg-amber-400" style={{ height: `${(r.outstanding / r.total) * 100}%` }} />
+                          <div className="bg-gold-400" style={{ height: `${(r.outstanding / r.total) * 100}%` }} />
                           <div className="flex-1 bg-primary" />
                         </div>
                       ) : (
@@ -80,7 +80,7 @@ export default function CollabIncome({ rows, totals, year, onGo }: {
             </div>
             <div className="mt-2 flex gap-4 text-xs text-dark-muted">
               <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-primary" />Received</span>
-              <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-amber-400" />To collect</span>
+              <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-gold-400" />To collect</span>
             </div>
           </section>
 
@@ -94,7 +94,7 @@ export default function CollabIncome({ rows, totals, year, onGo }: {
               ].filter(Boolean).join(' · ');
               return (
                 <li key={r.key}>
-                  <button type="button" onClick={() => onGo(r.key)} className="block w-full p-3 sm:px-4 text-left hover:bg-primary-50 transition-colors">
+                  <button type="button" onClick={() => onGo(r.key)} className="block w-full p-3 sm:px-4 text-left hover:bg-primary-50 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
                   <div className="flex items-baseline justify-between gap-3">
                     <p className="min-w-0 truncate text-sm font-medium text-dark">
                       {monthLabel(r.key)}
@@ -103,7 +103,7 @@ export default function CollabIncome({ rows, totals, year, onGo }: {
                     <p className="shrink-0 text-sm font-bold text-dark">{formatPrice(r.total)}</p>
                   </div>
                   <div className="mt-1.5"><SplitBar total={r.total} outstanding={r.outstanding} scale={peak} /></div>
-                  <p className={`mt-1 text-xs ${r.outstanding > 0 ? 'text-amber-800' : 'text-dark-muted'}`}>
+                  <p className={`mt-1 text-xs ${r.outstanding > 0 ? 'text-warning-fg' : 'text-dark-muted'}`}>
                     {r.outstanding > 0 ? `${formatPrice(r.outstanding)} to collect` : r.total > 0 ? 'Fully received' : 'No cash in this month'}
                   </p>
                   {extras && <p className="text-xs text-dark-muted">{extras}</p>}

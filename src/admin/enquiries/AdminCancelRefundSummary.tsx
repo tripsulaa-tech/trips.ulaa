@@ -60,7 +60,7 @@ export default function AdminCancelRefundSummary({
           <p className="text-2xs text-dark-muted">{rule}</p>
         </>
       ) : (
-        <p className="text-2xs text-orange-800">No advance amount is set for this trip, so the refund can't be estimated. Add it under the trip's pricing.</p>
+        <p className="text-2xs text-warning-fg">No advance amount is set for this trip, so the refund can't be estimated. Add it under the trip's pricing.</p>
       )}
     </div>
   );

@@ -59,7 +59,7 @@ export default function SignInPrompt({ open, onClose }: { open: boolean; onClose
             exit={reduce ? { opacity: 0 } : { y: 40, opacity: 0 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
           >
-            <button type="button" onClick={onClose} aria-label="Close" className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-dark-muted hover:bg-background-warm">
+            <button type="button" onClick={onClose} aria-label="Close" className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-dark-muted hover:bg-background-warm">
               <X size={18} aria-hidden="true" />
             </button>
 

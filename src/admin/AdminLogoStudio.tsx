@@ -742,7 +742,7 @@ export default function AdminLogoStudio() {
   };
 
   const chip = (on: boolean) =>
-    `min-h-[30px] rounded-md border-2 px-2 text-xs font-medium transition-colors ${
+    `min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded-md border-2 px-2 text-xs font-medium transition-colors ${
       on ? 'border-primary bg-primary/5 text-primary' : 'border-background-warm text-dark hover:border-primary/50'
     }`;
 
@@ -830,7 +830,7 @@ export default function AdminLogoStudio() {
                       title={p.name}
                       className={`rounded-md border-2 p-1 text-center transition-colors ${
                         active ? 'border-primary bg-primary/5' : 'border-background-warm hover:border-primary/50'
-                      }`}
+                      } min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
                     >
                       <span
                         className="flex h-10 items-center justify-center overflow-hidden rounded-md border border-black/5 p-1"
@@ -852,7 +852,7 @@ export default function AdminLogoStudio() {
                   <button
                     type="button"
                     onClick={() => setColors({ ...pre.colors })}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                   >
                     <ArrowCounterClockwise size={14} aria-hidden="true" />
                     Reset
@@ -886,7 +886,7 @@ export default function AdminLogoStudio() {
                           onClick={() => copyColor(f.key)}
                           aria-label={`Copy ${f.label} colour code`}
                           title="Copy colour code"
-                          className="inline-flex h-5 w-5 items-center justify-center rounded-md border border-background-warm text-dark hover:bg-background-warm transition-colors"
+                          className="inline-flex h-5 w-5 items-center justify-center rounded-md border border-background-warm text-dark hover:bg-background-warm transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                         >
                           <Copy size={11} aria-hidden="true" />
                         </button>
@@ -896,7 +896,7 @@ export default function AdminLogoStudio() {
                           disabled={!canPaste}
                           aria-label={`Paste copied colour into ${f.label}`}
                           title={copiedColor ? `Paste ${copiedColor.toUpperCase()}` : 'Copy a colour first'}
-                          className="inline-flex h-5 w-5 items-center justify-center rounded-md border border-background-warm text-dark hover:bg-background-warm transition-colors disabled:opacity-30 disabled:hover:bg-transparent"
+                          className="inline-flex h-5 w-5 items-center justify-center rounded-md border border-background-warm text-dark hover:bg-background-warm transition-colors disabled:opacity-30 disabled:hover:bg-transparent min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                         >
                           <ClipboardText size={11} aria-hidden="true" />
                         </button>
@@ -914,7 +914,7 @@ export default function AdminLogoStudio() {
                   <button
                     type="button"
                     onClick={resetDownload}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                   >
                     <ArrowCounterClockwise size={14} aria-hidden="true" />
                     Reset
@@ -948,7 +948,7 @@ export default function AdminLogoStudio() {
                 <span id="logo-size-label" className="w-14 shrink-0 text-xs font-medium text-dark">Size px</span>
                 <div role="group" aria-labelledby="logo-size-label" className="grid flex-1 grid-cols-6 gap-1.5">
                   {SIZES.map(o => (
-                    <button key={o.value} type="button" onClick={() => setSize(o.value)} aria-pressed={size === o.value} className={`${chip(size === o.value)} !px-0 ${o.value === 0 ? 'col-span-2' : ''}`}>
+                    <button key={o.value} type="button" onClick={() => setSize(o.value)} aria-pressed={size === o.value} className={`${chip(size === o.value)} !px-0 ${o.value === 0 ? 'col-span-2' : ''} min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}>
                       {o.label}
                     </button>
                   ))}
@@ -969,7 +969,7 @@ export default function AdminLogoStudio() {
                         type="button"
                         title={`${w} × ${h}`}
                         onClick={() => { setCustomW(String(w)); setCustomH(String(h)); }}
-                        className="px-2 py-0.5 rounded-md border border-background-warm text-2xs font-medium text-dark hover:border-primary/50 transition-colors"
+                        className="px-2 py-0.5 rounded-md border border-background-warm text-2xs font-medium text-dark hover:border-primary/50 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                       >
                         {label}
                       </button>
@@ -979,7 +979,7 @@ export default function AdminLogoStudio() {
                     <label htmlFor="logo-zoom" className="w-14 shrink-0 text-xs font-medium text-dark">Zoom</label>
                     <input id="logo-zoom" type="range" min={50} max={300} step={5} value={Math.round(view.zoom * 100)} onChange={e => setView(v => ({ ...v, zoom: Number(e.target.value) / 100 }))} className="flex-1 min-w-0 accent-primary" />
                     <span className="w-9 text-right font-mono text-2xs text-dark-muted">{Math.round(view.zoom * 100)}%</span>
-                    <button type="button" onClick={() => setView(DEFAULT_VIEW)} disabled={view.zoom === 1 && view.x === 0 && view.y === 0} title="Reset zoom and position" aria-label="Reset zoom and position" className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-background-warm text-dark hover:bg-background-warm disabled:opacity-30">
+                    <button type="button" onClick={() => setView(DEFAULT_VIEW)} disabled={view.zoom === 1 && view.x === 0 && view.y === 0} title="Reset zoom and position" aria-label="Reset zoom and position" className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-background-warm text-dark hover:bg-background-warm disabled:opacity-30 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
                       <ArrowCounterClockwise size={12} aria-hidden="true" />
                     </button>
                   </div>
@@ -1020,7 +1020,7 @@ export default function AdminLogoStudio() {
                 type="button"
                 onClick={handleDownload}
                 disabled={!ld || (isCustom && !customValid)}
-                className="inline-flex w-full items-center justify-center gap-2 px-4 py-2 min-h-[40px] rounded-md bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center gap-2 px-4 py-2 min-h-[40px] rounded-md bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors disabled:opacity-60 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
               >
                 <DownloadSimple size={16} aria-hidden="true" />
                 Download logo

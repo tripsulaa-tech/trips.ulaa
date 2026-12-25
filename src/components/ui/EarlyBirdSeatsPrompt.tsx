@@ -132,7 +132,7 @@ export default function EarlyBirdSeatsPrompt({ isOpen, offer, tripTitle, advance
           <button
             type="button"
             onClick={onContinue}
-            className="group/cta mt-5 w-full flex items-center justify-center gap-2 rounded-lg bg-primary hover:bg-primary-dark active:bg-primary-dark text-white font-button font-bold text-base min-h-[52px] px-5 shadow-warm-lg transition-colors"
+            className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 group/cta mt-5 w-full flex items-center justify-center gap-2 rounded-lg bg-primary hover:bg-primary-dark active:bg-primary-dark text-white font-button font-bold text-base min-h-[52px] px-5 shadow-warm-lg transition-colors"
           >
             Grab my early-bird seat
             <ArrowRight size={18} weight="bold" className="transition-transform group-hover/cta:translate-x-1" />
@@ -140,7 +140,7 @@ export default function EarlyBirdSeatsPrompt({ isOpen, offer, tripTitle, advance
           <button
             type="button"
             onClick={onClose}
-            className="mt-2 w-full text-center text-xs font-button font-semibold text-dark-muted hover:text-dark py-2 transition-colors"
+            className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-2 w-full text-center text-xs font-button font-semibold text-dark-muted hover:text-dark py-2 transition-colors"
           >
             Not now
           </button>

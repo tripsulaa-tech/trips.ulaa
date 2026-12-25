@@ -26,7 +26,7 @@ function MonthPills({
           key={m}
           onClick={() => onMonthChange(m)}
           aria-pressed={month === m}
-          className={
+          className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${
             size === 'desktop'
               ? `flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-button font-medium transition-all whitespace-nowrap ${
                   month === m
@@ -36,7 +36,7 @@ function MonthPills({
               : `flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-button font-medium transition-all ${
                   month === m ? 'bg-primary text-white' : 'bg-background-warm text-dark'
                 }`
-          }
+          }`}
         >
           {m}
           <span
@@ -100,7 +100,7 @@ export function TripSearchFilterBar({
             <button
               type="button"
               onClick={() => { onSearchChange(''); document.getElementById('trip-search')?.focus(); }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-dark-muted hover:text-dark hover:bg-background-warm transition-colors"
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-dark-muted hover:text-dark hover:bg-background-warm transition-colors"
               aria-label="Clear search"
             >
               <X size={14} />
@@ -118,7 +118,7 @@ export function TripSearchFilterBar({
           aria-controls="mobile-month-filters"
           aria-label="Filter by month"
           title="Filter"
-          className={`md:hidden flex items-center justify-center w-11 h-11 rounded-md border-2 text-dark shrink-0 transition-colors ${
+          className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] md:hidden flex items-center justify-center w-11 h-11 rounded-md border-2 text-dark shrink-0 transition-colors ${
             showFilters ? 'border-primary text-primary bg-background' : 'border-background-warm'
           }`}
         >

@@ -67,7 +67,7 @@ export default function AssignPicker({ handler, team, onAssign, currentId, wordi
     if (id !== current) onAssign(id);
   };
 
-  const base = 'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-2xs font-button font-semibold whitespace-nowrap max-w-[8.5rem] transition-colors ';
+  const base = 'inline-flex items-center gap-1 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded-md px-1.5 py-0.5 text-2xs font-button font-semibold whitespace-nowrap max-w-[8.5rem] transition-colors ';
   const tone = disabled
     ? 'border-2 border-background-warm bg-background-warm/40 text-dark-muted cursor-not-allowed opacity-70'
     : handler
@@ -106,7 +106,7 @@ export default function AssignPicker({ handler, team, onAssign, currentId, wordi
                 role="menuitem"
                 type="button"
                 onClick={ev => { ev.stopPropagation(); setOpen(false); onTakeMe(); }}
-                className="w-full flex items-center gap-2 px-3 py-1.5 text-xs font-button font-semibold text-left text-primary hover:bg-primary/5 transition-colors"
+                className="w-full flex items-center gap-2 px-3 py-1.5 text-xs font-button font-semibold text-left text-primary hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
               >
                 <UserPlus size={12} weight="bold" className="shrink-0" aria-hidden="true" /> Assign to me
               </button>
@@ -120,7 +120,7 @@ export default function AssignPicker({ handler, team, onAssign, currentId, wordi
               role="menuitem"
               type="button"
               onClick={ev => pick(ev, t.user_id)}
-              className="w-full flex items-center gap-2 px-3 py-1.5 text-xs font-button font-medium text-left text-dark hover:bg-background-warm/60 transition-colors"
+              className="w-full flex items-center gap-2 px-3 py-1.5 text-xs font-button font-medium text-left text-dark hover:bg-background-warm/60 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             >
               <span className="w-5 h-5 shrink-0 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center" aria-hidden="true">
                 {t.name.charAt(0).toUpperCase()}
@@ -136,7 +136,7 @@ export default function AssignPicker({ handler, team, onAssign, currentId, wordi
                 role="menuitem"
                 type="button"
                 onClick={ev => pick(ev, null)}
-                className="w-full flex items-center gap-2 px-3 py-1.5 text-xs font-button font-medium text-left text-danger-fg hover:bg-danger-bg transition-colors"
+                className="w-full flex items-center gap-2 px-3 py-1.5 text-xs font-button font-medium text-left text-danger-fg hover:bg-danger-bg transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
               >
                 <X size={12} className="shrink-0" aria-hidden="true" /> {wording.remove}
               </button>

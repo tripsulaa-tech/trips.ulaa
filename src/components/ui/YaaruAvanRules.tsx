@@ -150,7 +150,7 @@ export default function YaaruAvanRules({ onBack }: { onBack: () => void }) {
         </p>
       </Section>
 
-      <button type="button" onClick={onBack} className={ghostBtn}><ArrowLeft size={16} weight="bold" /> Back</button>
+      <button type="button" onClick={onBack} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn}`}><ArrowLeft size={16} weight="bold" /> Back</button>
     </div>
   );
 }

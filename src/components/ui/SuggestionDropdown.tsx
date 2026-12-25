@@ -17,7 +17,7 @@ export default function SuggestionDropdown({ items, onSelect }: { items: string[
             // a suggestion never races with the dropdown closing itself out
             // from under the click.
             onMouseDown={e => { e.preventDefault(); onSelect(item); }}
-            className="w-full px-3 py-1.5 text-sm text-left text-dark hover:bg-background-warm transition-colors"
+            className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] w-full px-3 py-1.5 text-sm text-left text-dark hover:bg-background-warm transition-colors"
           >
             {item}
           </button>

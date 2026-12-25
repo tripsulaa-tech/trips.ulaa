@@ -22,11 +22,11 @@ function RepeatToggle({ active, onToggle }: { active: boolean; onToggle: () => v
     <button
       onClick={onToggle}
       aria-pressed={active}
-      className={`inline-flex items-center gap-1.5 text-xs font-button font-semibold px-3 py-1.5 rounded-lg border-2 transition-colors ${
+      className={`inline-flex items-center gap-1.5 text-xs font-button font-semibold px-3 py-1.5 rounded-md border-2 transition-colors ${
         active
           ? 'bg-primary border-primary text-white'
           : 'border-background-warm text-dark-muted hover:border-primary/30'
-      }`}
+      } min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
     >
       <Repeat size={12} aria-hidden="true" /> Repeat travellers only
     </button>
@@ -151,7 +151,7 @@ export default function AdminTravellers() {
                 <button
                   type="button"
                   onClick={() => { setSearchQuery(''); setRepeatOnly(false); }}
-                  className="text-sm font-button font-semibold text-primary hover:underline"
+                  className="text-sm font-button font-semibold text-primary hover:underline min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                 >
                   Clear search and filters
                 </button>

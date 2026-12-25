@@ -168,7 +168,7 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
   };
 
   return (
-    <div className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:left-auto sm:right-4 sm:w-80 z-[60] flex items-start gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-warm-lg">
+    <div className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:left-auto sm:right-4 sm:w-80 z-[60] flex items-start gap-3 rounded-2xl border border-background-warm bg-white p-4 shadow-warm-lg">
       <img
         src={copy.icon ?? brand.app_icon}
         onError={brandingImgFallback('app_icon')}
@@ -184,14 +184,14 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
           <div className="mt-3 flex gap-2">
             <button
               onClick={() => setShowIosSteps(true)}
-              className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 font-button text-xs font-semibold text-white transition-colors hover:bg-primary-dark"
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 font-button text-xs font-semibold text-white transition-colors hover:bg-primary-dark"
             >
               <Download className="h-3.5 w-3.5" />
               Install
             </button>
             <button
               onClick={() => setDismissed(true)}
-              className="jini-outline rounded-lg px-3 py-1.5 font-button text-xs text-dark-muted transition-colors hover:bg-background-warm"
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] jini-outline rounded-lg px-3 py-1.5 font-button text-xs text-dark-muted transition-colors hover:bg-background-warm"
             >
               Not now
             </button>
@@ -200,14 +200,14 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
           <div className="mt-3 flex gap-2">
             <button
               onClick={handleInstall}
-              className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 font-button text-xs font-semibold text-white transition-colors hover:bg-primary-dark"
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 font-button text-xs font-semibold text-white transition-colors hover:bg-primary-dark"
             >
               <Download className="h-3.5 w-3.5" />
               Install
             </button>
             <button
               onClick={() => setDismissed(true)}
-              className="jini-outline rounded-lg px-3 py-1.5 font-button text-xs text-dark-muted transition-colors hover:bg-background-warm"
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] jini-outline rounded-lg px-3 py-1.5 font-button text-xs text-dark-muted transition-colors hover:bg-background-warm"
             >
               Not now
             </button>
@@ -221,7 +221,7 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
       <button
         onClick={() => setDismissed(true)}
         aria-label="Dismiss"
-        className="shrink-0 text-dark-muted hover:text-dark"
+        className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] shrink-0 text-dark-muted hover:text-dark"
       >
         <X className="h-4 w-4" />
       </button>
@@ -267,7 +267,7 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
                     setShowIosSteps(false);
                     setDismissed(true);
                   }}
-                  className="mt-4 w-full rounded-lg bg-primary px-3 py-2 font-button text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
+                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-4 w-full rounded-lg bg-primary px-3 py-2 font-button text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
                 >
                   Got it
                 </button>

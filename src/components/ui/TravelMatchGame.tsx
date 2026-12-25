@@ -426,8 +426,8 @@ export default function TravelMatchGame({ tripId, tripSlug, tripTitle, className
                 </p>
               )}
               <NameField value={name} onChange={setName} onEnter={begin} />
-              <button type="button" onClick={begin} className={primaryBtn}><Play size={18} weight="fill" /> Start matching</button>
-              <button type="button" onClick={toggleMute} className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
+              <button type="button" onClick={begin} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`}><Play size={18} weight="fill" /> Start matching</button>
+              <button type="button" onClick={toggleMute} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
                 {muted ? <SpeakerSlash size={14} /> : <SpeakerHigh size={14} />} Sound {muted ? 'off' : 'on'}
               </button>
               </div>
@@ -480,7 +480,7 @@ export default function TravelMatchGame({ tripId, tripSlug, tripTitle, className
                         onClick={() => flip(i)}
                         disabled={c.state === 'gone'}
                         aria-label={faceUp ? c.label : `Card ${i + 1}, face down`}
-                        className={`relative aspect-square active:scale-[0.94] transition-transform duration-100 ${c.state === 'gone' ? 'pointer-events-none' : ''}`}
+                        className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] relative aspect-square active:scale-[0.94] transition-transform duration-100 ${c.state === 'gone' ? 'pointer-events-none' : ''}`}
                         style={{ perspective: 700 }}
                       >
                         <AnimatePresence>
@@ -533,7 +533,7 @@ export default function TravelMatchGame({ tripId, tripSlug, tripTitle, className
 
               <div className="flex items-center justify-between mt-3">
                 <p className="text-xs text-cream/50">{started ? 'Find every pair before time runs out.' : 'Tap any card to start the clock.'}</p>
-                <button type="button" onClick={toggleMute} className={iconBtn} aria-label={muted ? 'Turn sound on' : 'Turn sound off'}>
+                <button type="button" onClick={toggleMute} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${iconBtn}`} aria-label={muted ? 'Turn sound on' : 'Turn sound off'}>
                   {muted ? <SpeakerSlash size={16} /> : <SpeakerHigh size={16} />}
                 </button>
               </div>
@@ -573,8 +573,8 @@ export default function TravelMatchGame({ tripId, tripSlug, tripTitle, className
               <p className="text-sm text-cream/70 mb-4">
                 Next: <strong className="text-white">Level {level + 2}</strong> with <strong className="text-gold-300">{cardCount(LEVELS[level + 1])} cards</strong> and {LEVELS[level + 1].seconds} seconds.
               </p>
-              <button type="button" onClick={() => startLevel(level + 1)} className={primaryBtn}><Play size={18} weight="fill" /> Start level {level + 2}</button>
-              <button type="button" onClick={() => endRun(false)} className="mt-3 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Bank my score and stop</button>
+              <button type="button" onClick={() => startLevel(level + 1)} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`}><Play size={18} weight="fill" /> Start level {level + 2}</button>
+              <button type="button" onClick={() => endRun(false)} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-3 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Bank my score and stop</button>
             </div>
           )}
 
@@ -627,7 +627,7 @@ export default function TravelMatchGame({ tripId, tripSlug, tripTitle, className
                 type="button"
                 onClick={() => void share()}
                 disabled={sharing}
-                className={`${glass} group w-full flex items-center gap-3 p-2.5 text-left hover:bg-white/10 transition-colors disabled:opacity-70 mb-3`}
+                className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${glass} group w-full flex items-center gap-3 p-2.5 text-left hover:bg-white/10 transition-colors disabled:opacity-70 mb-3`}
               >
                 <span className="relative w-14 shrink-0 aspect-[4/5] rounded-lg overflow-hidden bg-white/10 border border-white/15">
                   {previewUrl
@@ -643,8 +643,8 @@ export default function TravelMatchGame({ tripId, tripSlug, tripTitle, className
                 </span>
               </button>
 
-              <button type="button" onClick={begin} className={`${primaryBtn} mb-3`}><ArrowCounterClockwise size={18} weight="bold" /> Play again</button>
-              <button type="button" onClick={() => { clearTimers(); setPhase('idle'); }} className={`${ghostBtn} mb-4`}>Back to menu</button>
+              <button type="button" onClick={begin} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} mb-3`}><ArrowCounterClockwise size={18} weight="bold" /> Play again</button>
+              <button type="button" onClick={() => { clearTimers(); setPhase('idle'); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn} mb-4`}>Back to menu</button>
 
               {themed && (
                 <a

@@ -459,7 +459,7 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
                           role="radio"
                           aria-checked={on}
                           onClick={() => chooseDeck(d)}
-                          className={`rounded-full px-3 py-1.5 text-xs font-bold border transition active:scale-95 ${on ? 'bg-gradient-to-b from-gold-300 to-gold text-dark border-gold-300' : 'bg-white/[0.06] border-white/15 text-cream/75 hover:bg-white/10'}`}
+                          className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] rounded-full px-3 py-1.5 text-xs font-bold border transition active:scale-95 ${on ? 'bg-gradient-to-b from-gold-300 to-gold text-dark border-gold-300' : 'bg-white/[0.06] border-white/15 text-cream/75 hover:bg-white/10'}`}
                         >
                           {WHO_AM_I_DECK_LABEL[d]}
                         </button>
@@ -478,7 +478,7 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
                           role="radio"
                           aria-checked={on}
                           onClick={() => chooseSeconds(s)}
-                          className={`rounded-lg py-2 text-sm font-extrabold tabular-nums border transition active:scale-95 ${on ? 'bg-gradient-to-b from-gold-300 to-gold text-dark border-gold-300' : 'bg-white/[0.06] border-white/15 text-cream/75 hover:bg-white/10'}`}
+                          className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] rounded-lg py-2 text-sm font-extrabold tabular-nums border transition active:scale-95 ${on ? 'bg-gradient-to-b from-gold-300 to-gold text-dark border-gold-300' : 'bg-white/[0.06] border-white/15 text-cream/75 hover:bg-white/10'}`}
                         >
                           {s}s
                         </button>
@@ -507,8 +507,8 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
                     </p>
                   )}
                   <NameField value={name} onChange={setName} onEnter={begin} />
-                  <button type="button" onClick={begin} className={primaryBtn}><Play size={18} weight="fill" /> Start playing</button>
-                  <button type="button" onClick={toggleMute} className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
+                  <button type="button" onClick={begin} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`}><Play size={18} weight="fill" /> Start playing</button>
+                  <button type="button" onClick={toggleMute} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
                     {muted ? <SpeakerSlash size={14} /> : <SpeakerHigh size={14} />} Sound {muted ? 'off' : 'on'}
                   </button>
                 </div>
@@ -583,7 +583,7 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
                   type="button"
                   onClick={() => void share()}
                   disabled={sharing}
-                  className={`${glass} group w-full flex items-center gap-3 p-2.5 text-left hover:bg-white/10 transition-colors disabled:opacity-70 mb-3`}
+                  className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${glass} group w-full flex items-center gap-3 p-2.5 text-left hover:bg-white/10 transition-colors disabled:opacity-70 mb-3`}
                 >
                   <span className="relative w-14 shrink-0 aspect-[4/5] rounded-lg overflow-hidden bg-white/10 border border-white/15">
                     {previewUrl
@@ -599,8 +599,8 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
                   </span>
                 </button>
 
-                <button type="button" onClick={begin} className={`${primaryBtn} mb-3`}><ArrowCounterClockwise size={18} weight="bold" /> Play again</button>
-                <button type="button" onClick={backToMenu} className={ghostBtn}>Back to menu</button>
+                <button type="button" onClick={begin} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} mb-3`}><ArrowCounterClockwise size={18} weight="bold" /> Play again</button>
+                <button type="button" onClick={backToMenu} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn}`}>Back to menu</button>
               </div>
             )}
           </div>
@@ -640,14 +640,14 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
               </div>
               <div className="flex items-center gap-1.5">
                 {phase === 'playing' && (
-                  <button type="button" data-nofx onClick={() => setPaused(true)} className={iconBtnSm} aria-label="Pause">
+                  <button type="button" data-nofx onClick={() => setPaused(true)} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${iconBtnSm}`} aria-label="Pause">
                     <Pause size={16} weight="fill" />
                   </button>
                 )}
-                <button type="button" onClick={toggleMute} className={iconBtnSm} aria-label={muted ? 'Turn sound on' : 'Turn sound off'}>
+                <button type="button" onClick={toggleMute} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${iconBtnSm}`} aria-label={muted ? 'Turn sound on' : 'Turn sound off'}>
                   {muted ? <SpeakerSlash size={16} /> : <SpeakerHigh size={16} />}
                 </button>
-                <button type="button" onClick={requestClose} className={iconBtnSm} aria-label="Quit round">
+                <button type="button" onClick={requestClose} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${iconBtnSm}`} aria-label="Quit round">
                   <X size={16} />
                 </button>
               </div>
@@ -662,7 +662,7 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
                   Screen facing your friends, turned sideways. They tap the <strong className="text-white">right</strong> side for Correct and the <strong className="text-white">left</strong> side to Pass.
                 </p>
                 {portrait && <p className="text-xs text-gold-300">Tip: turn your phone sideways so the word fills the screen.</p>}
-                <button type="button" onClick={startCountdown} className={`${primaryBtn} !w-auto px-8 mt-1`}>
+                <button type="button" onClick={startCountdown} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} !w-auto px-8 mt-1`}>
                   <Play size={18} weight="fill" /> I'm ready
                 </button>
               </div>
@@ -694,7 +694,7 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
                   data-nofx
                   onPointerDown={e => { e.preventDefault(); mark(false); }}
                   onKeyDown={e => { if (e.key === 'Enter') mark(false); }}
-                  className="flex-1 relative bg-danger-bg0/[0.07] active:bg-danger-bg0/25 transition-colors flex items-end justify-start p-4 outline-none focus-visible:ring-2 focus-visible:ring-red-300/70 focus-visible:ring-inset"
+                  className="min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] flex-1 relative bg-danger-bg0/[0.07] active:bg-danger-bg0/25 transition-colors flex items-end justify-start p-4 outline-none focus-visible:ring-2 focus-visible:ring-red-300/70 focus-visible:ring-inset"
                   aria-label="Pass this word"
                 >
                   <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.16em] text-red-200/70"><ArrowLeft size={14} weight="bold" /> Pass</span>
@@ -704,7 +704,7 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
                   data-nofx
                   onPointerDown={e => { e.preventDefault(); mark(true); }}
                   onKeyDown={e => { if (e.key === 'Enter') mark(true); }}
-                  className="flex-1 relative border-l border-white/10 bg-emerald-400/[0.08] active:bg-emerald-400/25 transition-colors flex items-end justify-end p-4 outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-inset"
+                  className="min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] flex-1 relative border-l border-white/10 bg-emerald-400/[0.08] active:bg-emerald-400/25 transition-colors flex items-end justify-end p-4 outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-inset"
                   aria-label="Mark this word correct"
                 >
                   <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.16em] text-emerald-200/80">Correct <ArrowRight size={14} weight="bold" /></span>
@@ -736,7 +736,7 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
               <div className="absolute inset-0 z-20 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center text-center gap-3 px-6" role="dialog" aria-label="Paused">
                 <p className={`font-display text-4xl font-extrabold ${GOLD_GRAD_TEXT}`}>Paused</p>
                 <p className="text-sm text-cream/60">The word is hidden while the clock is stopped.</p>
-                <button type="button" onClick={() => setPaused(false)} className={`${primaryBtn} !w-auto px-8`}><Play size={18} weight="fill" /> Resume</button>
+                <button type="button" onClick={() => setPaused(false)} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} !w-auto px-8`}><Play size={18} weight="fill" /> Resume</button>
               </div>
             )}
           </div>

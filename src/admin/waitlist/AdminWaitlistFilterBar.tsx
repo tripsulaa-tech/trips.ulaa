@@ -60,7 +60,7 @@ export default function AdminWaitlistFilterBar({
         {searchQuery && (
           <button
             onClick={() => setSearchQuery('')}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-dark-muted hover:text-dark p-1"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-dark-muted hover:text-dark p-1 min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[36px]"
             aria-label="Clear search"
           >
             <X size={16} aria-hidden="true" />
@@ -79,7 +79,7 @@ export default function AdminWaitlistFilterBar({
           onClick={() => setMobileFiltersOpen(o => !o)}
           aria-expanded={mobileFiltersOpen}
           aria-controls="waitlist-mobile-filters-panel"
-          className="w-full flex items-center gap-2 sm:pointer-events-none sm:cursor-default"
+          className="w-full flex items-center gap-2 sm:pointer-events-none sm:cursor-default min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
         >
           <SlidersHorizontal size={16} className="text-dark shrink-0" aria-hidden="true" />
           <span className="font-button font-bold text-dark text-base whitespace-nowrap flex-1 text-left">Filters</span>
@@ -105,7 +105,7 @@ export default function AdminWaitlistFilterBar({
                 onClick={() => setOpenFilterPanel(openFilterPanel === 'status' ? null : 'status')}
                 className={`w-full flex items-center justify-between gap-2 rounded-md border-2 px-3 py-2 bg-white transition-colors ${
                   openFilterPanel === 'status' ? 'border-primary/50' : 'border-background-warm hover:border-primary/30'
-                }`}
+                } min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
               >
                 <span className="text-sm font-button font-medium text-primary truncate">{statusFilter === 'all' ? 'All' : STATUS_CONFIG[statusFilter].label}</span>
                 <ChevronDown size={14} className={`text-dark-muted shrink-0 transition-transform ${openFilterPanel === 'status' ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -134,7 +134,7 @@ export default function AdminWaitlistFilterBar({
                   onClick={() => setOpenFilterPanel(openFilterPanel === 'trip' ? null : 'trip')}
                   className={`w-full flex items-center justify-between gap-2 rounded-md border-2 px-3 py-2 bg-white transition-colors ${
                     openFilterPanel === 'trip' ? 'border-primary/50' : 'border-background-warm hover:border-primary/30'
-                  }`}
+                  } min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
                 >
                   <span className="text-sm font-button font-medium text-primary truncate">
                     {tripFilter === 'all' ? 'All' : trips.find(t => t.value === tripFilter)?.label || 'All'}
@@ -166,7 +166,7 @@ export default function AdminWaitlistFilterBar({
               activeFilterCount === 0
                 ? 'border-background-warm text-dark-muted/75 cursor-default'
                 : 'border-background-warm text-dark hover:border-primary/30'
-            }`}
+            } min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
           >
             <RefreshCw size={13} aria-hidden="true" /> Clear All
           </button>

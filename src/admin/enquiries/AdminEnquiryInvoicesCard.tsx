@@ -48,7 +48,7 @@ function RowInvoiceActions({ invoice, busy, working, onShare, onDownload }: {
   invoice: Payment; busy: boolean; working: boolean; onShare: (id: string) => void; onDownload: (id: string) => void;
 }) {
   const name = invoice.invoice_number || 'this payment';
-  const style = 'inline-flex items-center justify-center w-9 h-9 rounded-md border border-background-warm text-primary hover:bg-background-warm disabled:opacity-50 disabled:cursor-not-allowed transition-colors';
+  const style = 'inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded-full border border-background-warm text-primary hover:bg-background-warm disabled:opacity-50 disabled:cursor-not-allowed transition-colors';
   return (
     <span className={`inline-flex items-center gap-1 ${working ? 'animate-pulse' : ''}`}>
       <button type="button" className={style} disabled={busy} onClick={() => onShare(invoice.id)} title="Share this invoice" aria-label={`Share invoice for ${name}`}>
@@ -158,7 +158,7 @@ export default function AdminEnquiryInvoicesCard({
                             type="button"
                             onClick={() => onMarkPaid(inv)}
                             disabled={markPaidBusyId === inv.id}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-primary text-primary text-xs font-button font-semibold hover:bg-primary hover:text-white active:bg-primary active:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-primary text-primary text-xs font-button font-semibold hover:bg-primary hover:text-white active:bg-primary active:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                           >
                             {markPaidBusyId === inv.id ? 'Marking…' : 'Mark Paid'}
                           </button>
@@ -211,7 +211,7 @@ export default function AdminEnquiryInvoicesCard({
                         type="button"
                         onClick={() => onMarkPaid(inv)}
                         disabled={markPaidBusyId === inv.id}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-primary text-primary text-xs font-button font-semibold hover:bg-primary hover:text-white active:bg-primary active:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-primary text-primary text-xs font-button font-semibold hover:bg-primary hover:text-white active:bg-primary active:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                       >
                         {markPaidBusyId === inv.id ? 'Marking…' : 'Mark Paid'}
                       </button>
@@ -228,7 +228,7 @@ export default function AdminEnquiryInvoicesCard({
           {!showAllInvoices && payments.length > 3 && (
             <button
               onClick={() => setShowAllInvoices(true)}
-              className="w-full text-center text-primary text-xs font-button font-semibold px-4 sm:px-5 py-2.5 border-t border-background-warm hover:bg-background-warm transition-colors"
+              className="w-full text-center text-primary text-xs font-button font-semibold px-4 sm:px-5 py-2.5 border-t border-background-warm hover:bg-background-warm transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             >
               View All Invoices ({payments.length}) &gt;
             </button>

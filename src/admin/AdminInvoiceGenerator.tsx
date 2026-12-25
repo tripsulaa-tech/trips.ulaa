@@ -533,7 +533,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex items-center gap-1.5 text-xs font-button font-semibold text-dark-muted hover:text-primary transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-button font-semibold text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
               >
                 <RotateCcw size={13} aria-hidden="true" /> Reset
               </button>
@@ -596,7 +596,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
                     disabled={numberLoading}
                     title="Refresh - check the next number in the series"
                     aria-label="Refresh invoice number preview"
-                    className="shrink-0 inline-flex items-center justify-center w-8 sm:w-9 rounded-md border-2 border-background-warm text-dark-muted hover:text-primary hover:border-primary/40 transition-colors disabled:opacity-40"
+                    className="shrink-0 inline-flex items-center justify-center w-8 sm:w-9 rounded-md border-2 border-background-warm text-dark-muted hover:text-primary hover:border-primary/40 transition-colors disabled:opacity-40 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                   >
                     <NextNumber size={16} aria-hidden="true" className={numberLoading ? 'animate-spin' : undefined} />
                   </button>
@@ -662,7 +662,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
                       type="button"
                       onClick={() => removeItem(item.id)}
                       disabled={data.items.length <= 1}
-                      className="inline-flex items-center gap-1 text-2xs font-button font-semibold text-dark-muted hover:text-danger-fg disabled:opacity-30 disabled:hover:text-dark-muted transition-colors"
+                      className="inline-flex items-center gap-1 text-2xs font-button font-semibold text-dark-muted hover:text-danger-fg disabled:opacity-30 disabled:hover:text-dark-muted transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                     >
                       <Trash2 size={12} aria-hidden="true" /> Remove
                     </button>
@@ -722,7 +722,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
                 disabled={bankIsEmpty(data.bank)}
                 title="Clear bank details"
                 aria-label="Clear bank details"
-                className="p-1.5 rounded-md text-dark-muted hover:text-primary hover:bg-background-warm transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                className="p-1.5 rounded-md text-dark-muted hover:text-primary hover:bg-background-warm transition-colors disabled:opacity-40 disabled:pointer-events-none min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
               >
                 <Eraser size={18} aria-hidden="true" />
               </button>
@@ -784,7 +784,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
             <button
               type="button"
               onClick={() => setHistoryExpanded(v => !v)}
-              className="w-full flex items-center justify-between gap-3 p-3 sm:p-4"
+              className="w-full flex items-center justify-between gap-3 p-3 sm:p-4 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             >
               <h3 className="font-display text-base sm:text-lg font-bold text-dark flex items-center gap-2">
                 <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-primary/10 shrink-0">
@@ -828,7 +828,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
                               onClick={() => handleDownloadSaved(record)}
                               disabled={downloadingSavedId === record.id}
                               aria-label="Download saved invoice"
-                              className="inline-flex items-center justify-center w-7 h-7 rounded-md text-primary hover:bg-white disabled:opacity-40 transition-colors"
+                              className="inline-flex items-center justify-center w-7 h-7 rounded-full text-primary hover:bg-white disabled:opacity-40 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                             >
                               <Download size={14} aria-hidden="true" />
                             </button>
@@ -837,7 +837,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
                               onClick={() => handleReuse(record)}
                               aria-label="Reuse this invoice"
                               title="Reuse"
-                              className="inline-flex items-center justify-center gap-1 max-sm:w-7 max-sm:h-7 max-sm:rounded-md max-sm:hover:bg-white text-2xs font-button font-semibold text-primary sm:hover:underline sm:px-1.5 sm:py-1"
+                              className="inline-flex items-center justify-center gap-1 max-sm:w-7 max-sm:h-7 max-sm:rounded-full max-sm:hover:bg-white text-2xs font-button font-semibold text-primary sm:hover:underline sm:px-1.5 sm:py-1 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                             >
                               <Reuse size={14} className="sm:hidden" aria-hidden="true" />
                               <span className="hidden sm:inline">Reuse</span>
@@ -847,7 +847,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
                               onClick={() => handleDeleteSaved(record.id)}
                               disabled={deletingId === record.id}
                               aria-label="Delete saved invoice"
-                              className="inline-flex items-center justify-center w-7 h-7 rounded-md text-dark-muted hover:text-danger-fg disabled:opacity-40 transition-colors"
+                              className="inline-flex items-center justify-center w-7 h-7 rounded-full text-dark-muted hover:text-danger-fg disabled:opacity-40 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                             >
                               <Trash2 size={13} aria-hidden="true" />
                             </button>
@@ -918,7 +918,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
                   type="button"
                   onClick={() => setSheetOpen(false)}
                   aria-label="Close preview"
-                  className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-background-warm text-dark"
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-background-warm text-dark min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                 >
                   <Close size={16} weight="bold" aria-hidden="true" />
                 </button>

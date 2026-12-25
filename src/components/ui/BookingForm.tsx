@@ -131,7 +131,7 @@ function Stepper({ id, value, min, max, current, onChange, onBlur, onStep, decLa
   const btn = 'w-9 md:w-8 h-full shrink-0 flex items-center justify-center text-dark-muted hover:bg-primary/10 disabled:opacity-40 disabled:hover:bg-transparent transition-colors';
   return (
     <div className="flex items-stretch h-9 w-full md:w-auto md:min-w-[6.5rem] rounded-md border-2 border-[#D5C29A] bg-white/70 overflow-hidden focus-within:border-primary">
-      <button type="button" onClick={() => onStep(-1)} disabled={current <= min} aria-label={decLabel} className={btn}>
+      <button type="button" onClick={() => onStep(-1)} disabled={current <= min} aria-label={decLabel} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${btn}`}>
         <Minus size={14} weight="bold" aria-hidden="true" />
       </button>
       <input
@@ -147,7 +147,7 @@ function Stepper({ id, value, min, max, current, onChange, onBlur, onStep, decLa
         aria-describedby={describedBy}
         className="min-w-0 flex-1 w-8 text-center bg-transparent outline-none font-semibold text-dark [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
-      <button type="button" onClick={() => onStep(1)} disabled={current >= max} aria-label={incLabel} className={btn}>
+      <button type="button" onClick={() => onStep(1)} disabled={current >= max} aria-label={incLabel} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${btn}`}>
         <Plus size={14} weight="bold" aria-hidden="true" />
       </button>
     </div>
@@ -762,7 +762,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
           <div className="flex gap-2">
             {options.map(o => (
               <button key={o} type="button" aria-pressed={value === o} onClick={() => set(value === o ? '' : o)}
-                className={`rounded-md border px-3 py-1.5 text-sm ${value === o ? 'border-primary bg-primary/10 text-primary font-semibold' : 'border-background-warm text-dark-muted'}`}>
+                className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] rounded-md border px-3 py-1.5 text-sm ${value === o ? 'border-primary bg-primary/10 text-primary font-semibold' : 'border-background-warm text-dark-muted'}`}>
                 {o}
               </button>
             ))}
@@ -830,7 +830,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
               type="button"
               onClick={() => setBookingMode('solo')}
               aria-pressed={bookingMode === 'solo'}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs md:text-sm font-semibold transition-colors ${
+              className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs md:text-sm font-semibold transition-colors ${
                 bookingMode === 'solo' ? 'bg-primary text-white' : 'text-dark hover:bg-primary/10'
               }`}
             >
@@ -840,7 +840,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
               type="button"
               onClick={() => setBookingMode('group')}
               aria-pressed={bookingMode === 'group'}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs md:text-sm font-semibold transition-colors border-l-2 border-[#D2B986] ${
+              className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs md:text-sm font-semibold transition-colors border-l-2 border-[#D2B986] ${
                 bookingMode === 'group' ? 'bg-primary text-white' : 'text-dark hover:bg-primary/10'
               }`}
             >
@@ -929,7 +929,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
                   type="button"
                   onClick={() => { setFoodPreference('veg'); setFoodPreferenceError(''); }}
                   aria-pressed={foodPreference === 'veg'}
-                  className={`relative flex-1 min-w-0 h-10 md:h-auto flex items-center justify-center gap-1 md:gap-1.5 px-0.5 md:px-1 md:py-2 rounded-md border-2 text-xs min-[380px]:text-xs md:text-sm whitespace-nowrap transition-colors ${
+                  className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] relative flex-1 min-w-0 h-10 md:h-auto flex items-center justify-center gap-1 md:gap-1.5 px-0.5 md:px-1 md:py-2 rounded-md border-2 text-xs min-[380px]:text-xs md:text-sm whitespace-nowrap transition-colors ${
                     foodPreference === 'veg'
                       ? 'border-green-600 bg-[#EBD7A8] text-dark font-bold'
                       : 'border-[#D2B986] text-dark font-medium hover:border-[#B89B5E]'
@@ -952,7 +952,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
                   type="button"
                   onClick={() => { setFoodPreference('non_veg'); setFoodPreferenceError(''); }}
                   aria-pressed={foodPreference === 'non_veg'}
-                  className={`relative flex-1 min-w-0 h-10 md:h-auto flex items-center justify-center gap-1 md:gap-1.5 px-0.5 md:px-1 md:py-2 rounded-md border-2 text-xs min-[380px]:text-xs md:text-sm whitespace-nowrap transition-colors ${
+                  className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] relative flex-1 min-w-0 h-10 md:h-auto flex items-center justify-center gap-1 md:gap-1.5 px-0.5 md:px-1 md:py-2 rounded-md border-2 text-xs min-[380px]:text-xs md:text-sm whitespace-nowrap transition-colors ${
                     foodPreference === 'non_veg'
                       ? 'border-red-600 bg-[#EBD7A8] text-dark font-bold'
                       : 'border-[#D2B986] text-dark font-medium hover:border-[#B89B5E]'
@@ -1202,7 +1202,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
             <button
               type="button"
               onClick={() => setTermsOpen(true)}
-              className="text-primary font-medium hover:underline"
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 text-primary font-medium hover:underline"
             >
               Terms & Conditions
             </button>
@@ -1262,7 +1262,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
             aria-label={section.title}
             onClick={() => handleChipSelect(section.number)}
             title={section.title}
-            className={`shrink-0 text-xs font-semibold w-7 h-7 rounded-full transition-colors flex items-center justify-center ${
+            className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] shrink-0 text-xs font-semibold w-7 h-7 rounded-full transition-colors flex items-center justify-center ${
               displayedActiveNum === section.number
                 ? 'bg-primary text-white'
                 : 'bg-background-warm text-dark-muted hover:bg-primary hover:text-white'

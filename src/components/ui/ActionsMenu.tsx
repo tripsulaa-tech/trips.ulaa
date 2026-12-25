@@ -113,12 +113,12 @@ export default function ActionsMenu({ items, disabled, label = 'Actions', varian
         // buttons onto their own line on narrow screens — previously this
         // was a pale 28px square whose border nearly matched the card
         // background, so it read as barely there.
-        className={
+        className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
           (size === 'lg' ? 'w-10 h-10 min-h-[40px] ' : 'w-9 h-9 min-h-[36px] ') +
           (variant === 'plain'
             ? 'flex items-center justify-center rounded-md text-primary hover:bg-background-warm active:bg-background-warm disabled:opacity-50 transition-colors shrink-0'
             : 'flex items-center justify-center rounded-md border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary active:bg-primary active:text-white disabled:opacity-50 transition-colors shrink-0')
-        }
+        }`}
       >
         <MoreVertical size={size === 'lg' ? 20 : 15} weight={size === 'lg' ? 'bold' : undefined} aria-hidden="true" />
       </button>
@@ -144,7 +144,7 @@ export default function ActionsMenu({ items, disabled, label = 'Actions', varian
                   title={item.title}
                   onClick={() => { setOpen(false); item.onClick(); }}
                   disabled={item.disabled}
-                  className={`w-full flex items-center gap-2 px-3 py-2 text-xs font-button font-medium text-left transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                  className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] w-full flex items-center gap-2 px-3 py-2 text-xs font-button font-medium text-left transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                     item.danger ? 'text-danger-fg hover:bg-danger-bg' : 'text-dark hover:bg-background-warm/60'
                   }`}
                 >
@@ -172,7 +172,7 @@ export default function ActionsMenu({ items, disabled, label = 'Actions', varian
                     title={item.title}
                     onClick={() => { setOpen(false); item.onClick(); }}
                     disabled={item.disabled}
-                    className={`w-full flex items-center gap-3 px-3 min-h-[48px] rounded-lg text-sm font-button font-semibold text-left transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                    className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 w-full flex items-center gap-3 px-3 min-h-[48px] rounded-lg text-sm font-button font-semibold text-left transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                       item.danger ? 'text-danger-fg hover:bg-danger-bg' : 'text-dark hover:bg-background-warm/60'
                     }`}
                   >

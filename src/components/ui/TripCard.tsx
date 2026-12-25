@@ -220,7 +220,7 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
             { label: 'Add to calendar', icon: <CalendarPlus size={20} aria-hidden="true" />, run: () => addToCalendar(trip) },
             { label: 'Ask us on WhatsApp', icon: <WhatsappLogo size={20} aria-hidden="true" />, run: () => window.open(getWhatsAppLink(WHATSAPP_NUMBER, `Hi! I'd like to know more about ${trip.title}.`), '_blank', 'noopener,noreferrer') },
           ]).map((a) => (
-            <button key={a.label} type="button" onClick={() => { setQuickOpen(false); a.run(); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium text-dark active:bg-background-warm">
+            <button key={a.label} type="button" onClick={() => { setQuickOpen(false); a.run(); }} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium text-dark active:bg-background-warm">
               <span className="text-primary">{a.icon}</span>{a.label}
             </button>
           ))}
@@ -286,7 +286,7 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
             }}
             aria-label="Share this trip"
             title="Share this trip"
-            className="h-9 w-9 flex items-center justify-center rounded-full bg-white text-dark shadow-warm hover:bg-primary hover:text-white transition-all"
+            className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] h-9 w-9 flex items-center justify-center rounded-full bg-white text-dark shadow-warm hover:bg-primary hover:text-white transition-all"
           >
             <Share2 size={16} />
           </button>
@@ -295,7 +295,7 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); addToCalendar(trip); }}
             aria-label="Add to calendar"
             title="Add to calendar"
-            className="h-9 w-9 flex items-center justify-center rounded-full bg-white text-dark shadow-warm hover:bg-primary hover:text-white transition-all"
+            className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] h-9 w-9 flex items-center justify-center rounded-full bg-white text-dark shadow-warm hover:bg-primary hover:text-white transition-all"
           >
             <CalendarPlus size={16} />
           </button>
@@ -357,7 +357,7 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
                 <span className="font-display text-2xl font-bold text-primary">{formatPrice(activePrice)}</span>
                 <span className="text-xs font-medium text-dark-muted">/person</span>
                 {strikeThroughPrice != null && (
-                  <span className="text-gray-400 line-through text-sm">{formatPrice(strikeThroughPrice)}</span>
+                  <span className="text-dark-muted line-through text-sm">{formatPrice(strikeThroughPrice)}</span>
                 )}
                 {/* Normal cards (no live PLUS OFFER): Save stays inline on
                     the price row, same as before. */}
@@ -383,7 +383,7 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
                 </div>
               )}
               {showSpecialOfferPromo && trip.special_offer_date && (
-                <p className="mt-1 text-xs font-semibold text-red-800">
+                <p className="mt-1 text-xs font-semibold text-danger-fg">
                   Offer ends {formatDate(trip.special_offer_end_date || trip.special_offer_date, { day: 'numeric', month: 'short' })} · {specialOfferDaysRemaining <= 1 ? 'last day' : `${specialOfferDaysRemaining} days left`}
                 </p>
               )}

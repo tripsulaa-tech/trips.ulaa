@@ -69,7 +69,7 @@ export default function BottomSheet({
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="p-1.5 -mr-1.5 rounded-md text-dark-muted hover:bg-background-warm"
+                className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 -mr-1.5 rounded-md text-dark-muted hover:bg-background-warm"
               >
                 <X size={18} aria-hidden="true" />
               </button>

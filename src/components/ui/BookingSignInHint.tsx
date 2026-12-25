@@ -32,7 +32,7 @@ export default function BookingSignInHint({ getTyped }: { getTyped: () => Rebook
       </p>
       {/* Box and border match the ticket and its inputs; the G keeps Google’s own colours. */}
       <button type="button" onClick={() => void signIn()} disabled={busy}
-        className="mt-2 flex min-h-[44px] w-full items-center justify-center gap-3 rounded-md border-2 border-[#D5C29A] bg-white px-4 text-sm font-semibold text-dark transition-colors hover:border-primary disabled:opacity-60">
+        className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 mt-2 flex min-h-[44px] w-full items-center justify-center gap-3 rounded-md border-2 border-[#D5C29A] bg-white px-4 text-sm font-semibold text-dark transition-colors hover:border-primary disabled:opacity-60">
         <GoogleMark />
         {busy ? 'Opening Google…' : 'Continue with Google'}
       </button>

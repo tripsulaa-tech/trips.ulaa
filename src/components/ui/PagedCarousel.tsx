@@ -222,7 +222,7 @@ function PagedCarouselInner<T>(
             onClick={prev}
             disabled={index === 0}
             aria-label="Previous"
-            className="w-10 h-10 rounded-full bg-white hover:bg-primary hover:text-white text-dark-muted border border-background-warm flex items-center justify-center disabled:opacity-40 transition-colors"
+            className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 w-10 h-10 rounded-full bg-white hover:bg-primary hover:text-white text-dark-muted border border-background-warm flex items-center justify-center disabled:opacity-40 transition-colors"
           >
             <ChevronLeft size={20} />
           </button>
@@ -232,7 +232,7 @@ function PagedCarouselInner<T>(
             onClick={next}
             disabled={index === maxIndex}
             aria-label="Next"
-            className="w-10 h-10 rounded-full bg-white hover:bg-primary hover:text-white text-dark-muted border border-background-warm flex items-center justify-center disabled:opacity-40 transition-colors"
+            className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 w-10 h-10 rounded-full bg-white hover:bg-primary hover:text-white text-dark-muted border border-background-warm flex items-center justify-center disabled:opacity-40 transition-colors"
           >
             <ChevronRight size={20} />
           </button>

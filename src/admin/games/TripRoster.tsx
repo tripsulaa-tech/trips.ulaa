@@ -63,8 +63,8 @@ export default function TripRosterPanel({ roster }: { roster: TripRoster }) {
                   </p>
                 </div>
                 <div className="shrink-0 inline-flex rounded-lg bg-background-warm/60 p-0.5 text-xs font-button font-semibold">
-                  <button type="button" onClick={() => roster.setAll(true)} className="min-h-[36px] px-3 rounded-md text-primary hover:bg-white transition-colors">All</button>
-                  <button type="button" onClick={() => roster.setAll(false)} className="min-h-[36px] px-3 rounded-md text-primary hover:bg-white transition-colors">None</button>
+                  <button type="button" onClick={() => roster.setAll(true)} className="min-h-[36px] px-3 rounded-md text-primary hover:bg-white transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">All</button>
+                  <button type="button" onClick={() => roster.setAll(false)} className="min-h-[36px] px-3 rounded-md text-primary hover:bg-white transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">None</button>
                 </div>
               </div>
 
@@ -78,7 +78,7 @@ export default function TripRosterPanel({ roster }: { roster: TripRoster }) {
                 onClick={() => setOpen(o => !o)}
                 aria-expanded={open}
                 aria-controls="games-roster-list"
-                className="lg:hidden w-full flex items-center gap-3 min-h-[48px] px-3 rounded-lg border border-background-warm bg-background-warm/30 text-left active:bg-background-warm/60 transition-colors"
+                className="lg:hidden w-full flex items-center gap-3 min-h-[48px] px-3 rounded-md border border-background-warm bg-background-warm/30 text-left active:bg-background-warm/60 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
               >
                 <span className="flex -space-x-2 shrink-0" aria-hidden="true">
                   {preview.length === 0 && <span className="w-7 h-7 rounded-full border-2 border-white bg-background-warm" />}

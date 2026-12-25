@@ -160,7 +160,7 @@ export default function ColorPicker({ value, onChange, label, swatches = THEME_S
         aria-haspopup="dialog"
         aria-expanded={open}
         style={{ backgroundColor: value }}
-        className={`${sizeClass} shrink-0 rounded-md border-2 outline-none transition-colors ${open ? 'border-primary' : 'border-background-warm hover:border-primary/50'}`}
+        className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${sizeClass} shrink-0 rounded-md border-2 outline-none transition-colors ${open ? 'border-primary' : 'border-background-warm hover:border-primary/50'}`}
       />
 
       {open && createPortal(

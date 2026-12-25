@@ -116,7 +116,7 @@ export default function RosterGameCard({ roster, id, title, path, minPlayers, ma
           {linkStale && canShare && (
             <p role="status" className="flex flex-wrap items-center gap-x-2 text-xs text-dark-muted">
               Players changed since this link was made.
-              <button type="button" onClick={() => void updateLink()} disabled={sharing} className="font-button font-semibold text-primary hover:underline disabled:opacity-50 min-h-[32px]">{sharing ? 'Updating…' : 'Update link'}</button>
+              <button type="button" onClick={() => void updateLink()} disabled={sharing} className="font-button font-semibold text-primary hover:underline disabled:opacity-50 min-h-[32px] min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">{sharing ? 'Updating…' : 'Update link'}</button>
             </p>
           )}
           {extra}

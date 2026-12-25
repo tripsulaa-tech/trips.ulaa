@@ -17,7 +17,7 @@ export interface TrackerTarget {
 }
 
 const MONTHS_SHOWN = 6;
-const MIX_COLOR: Record<DealType, string> = { Paid: 'bg-primary', Barter: 'bg-violet-400', Hybrid: 'bg-sky-400' };
+const MIX_COLOR: Record<DealType, string> = { Paid: 'bg-primary', Barter: 'bg-gold-300', Hybrid: 'bg-info-border' };
 
 const sumOf = (list: CreatorCollaboration[], pick: (c: CreatorCollaboration) => number) => list.reduce((s, c) => s + pick(c), 0);
 
@@ -32,7 +32,7 @@ function monthsEnding(end: string): string[] {
 
 function Tile({ label, value, note, onClick }: { label: string; value: string; note?: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="rounded-2xl bg-white shadow-card px-4 py-3 min-w-0 text-left hover:bg-primary-50 active:scale-[0.98] transition">
+    <button type="button" onClick={onClick} className="rounded-2xl bg-white shadow-card px-4 py-3 min-w-0 text-left hover:bg-primary-50 active:scale-[0.98] transition min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
       <span className="block text-2xs font-semibold uppercase tracking-wider text-dark-muted">{label}</span>
       <span className="mt-1 block font-display text-xl font-bold text-dark truncate">{value}</span>
       {note && <span className="block text-xs text-dark-muted truncate">{note}</span>}
@@ -71,19 +71,19 @@ export default function CollabDashboard({ collabs, onOpen, onGo }: {
     <div className="space-y-3 mb-4">
       <section className="jini-hero rounded-2xl p-5 sm:p-6">
         <div className="relative">
-          <button type="button" onClick={() => onGo({ tab: 'dashboard' })} className="block text-left rounded-md hover:bg-white/10 transition-colors">
+          <button type="button" onClick={() => onGo({ tab: 'dashboard' })} className="block text-left rounded-md hover:bg-white/10 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
             <span className="block text-2xs font-semibold uppercase tracking-[0.16em] text-white/75">Total deal value</span>
             <span className="mt-1 block font-display text-4xl font-bold text-white">{formatPrice(value)}</span>
             {spend > 0 && <span className="block text-sm text-white/80">{formatPrice(value - spend)} net after ads</span>}
           </button>
           <div className="mt-4 h-2 rounded-full bg-white/20 overflow-hidden" role="img" aria-label={`${collected}% collected`}>
-            <div className="h-full rounded-full bg-emerald-300" style={{ width: `${collected}%` }} />
+            <div className="h-full rounded-full bg-success-border" style={{ width: `${collected}%` }} />
           </div>
           <div className="mt-2 -mx-2.5 flex justify-between gap-3 text-sm text-white">
-            <button type="button" onClick={() => onGo({ tab: 'dashboard' })} className="min-h-[36px] rounded-md px-2.5 hover:bg-white/10 transition-colors">
+            <button type="button" onClick={() => onGo({ tab: 'dashboard' })} className="min-h-[36px] rounded-md px-2.5 hover:bg-white/10 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
               <span className="font-bold">{formatPrice(received)}</span> <span className="text-white/75">received</span>
             </button>
-            <button type="button" onClick={() => onGo({ tab: 'collabs', status: 'To collect' })} className="min-h-[36px] rounded-md px-2.5 hover:bg-white/10 transition-colors">
+            <button type="button" onClick={() => onGo({ tab: 'collabs', status: 'To collect' })} className="min-h-[36px] rounded-md px-2.5 hover:bg-white/10 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
               <span className="font-bold">{formatPrice(outstanding)}</span> <span className="text-white/75">to collect</span>
             </button>
           </div>
@@ -102,7 +102,7 @@ export default function CollabDashboard({ collabs, onOpen, onGo }: {
           <h2 className="font-display text-sm font-bold text-dark">Monthly deal value</h2>
           <div className="mt-3 grid grid-cols-6 gap-2">
             {months.map(m => (
-              <button key={m.key} type="button" disabled={!m.count} onClick={() => onGo({ tab: 'collabs', period: m.key })} className="min-w-0 rounded-md text-center enabled:hover:bg-primary-50 transition-colors" title={`${monthLabel(m.key)}: ${formatPrice(m.total)}`} aria-label={`${monthLabel(m.key)}: ${formatPrice(m.total)}`}>
+              <button key={m.key} type="button" disabled={!m.count} onClick={() => onGo({ tab: 'collabs', period: m.key })} className="min-w-0 rounded-md text-center enabled:hover:bg-primary-50 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1" title={`${monthLabel(m.key)}: ${formatPrice(m.total)}`} aria-label={`${monthLabel(m.key)}: ${formatPrice(m.total)}`}>
                 <span className="block text-2xs text-dark-muted truncate">{m.total ? formatPrice(m.total) : ''}</span>
                 <span className="mt-1 h-24 flex items-end justify-center">
                   <span className={`block w-full max-w-7 rounded-t-md ${m.total ? 'bg-primary' : 'bg-background-warm'}`} style={{ height: `${Math.max(4, (m.total / peak) * 100)}%` }} />
@@ -121,7 +121,7 @@ export default function CollabDashboard({ collabs, onOpen, onGo }: {
           </div>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-dark-muted">
             {mix.map(({ t, n }) => (
-              <button key={t} type="button" disabled={!n} onClick={() => onGo({ tab: 'collabs', type: t })} className="inline-flex items-center gap-1.5 enabled:hover:bg-primary-50 disabled:opacity-50"><span className={`h-2 w-2 rounded-full ${MIX_COLOR[t]}`} />{t} {n}</button>
+              <button key={t} type="button" disabled={!n} onClick={() => onGo({ tab: 'collabs', type: t })} className="inline-flex items-center gap-1.5 enabled:hover:bg-primary-50 disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"><span className={`h-2 w-2 rounded-full ${MIX_COLOR[t]}`} />{t} {n}</button>
             ))}
           </div>
           {toCollect.length > 0 && (
@@ -130,9 +130,9 @@ export default function CollabDashboard({ collabs, onOpen, onGo }: {
               <ul className="mt-1 divide-y divide-background-warm">
                 {toCollect.map(c => (
                   <li key={c.id}>
-                    <button type="button" onClick={() => onOpen(c)} className="flex w-full min-h-[44px] items-center justify-between gap-3 text-left text-sm">
+                    <button type="button" onClick={() => onOpen(c)} className="flex w-full min-h-[44px] items-center justify-between gap-3 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
                       <span className="min-w-0 truncate text-dark">{c.brand_name}</span>
-                      <span className="shrink-0 font-semibold text-amber-800">{formatPrice(balanceDue(c))}</span>
+                      <span className="shrink-0 font-semibold text-warning-fg">{formatPrice(balanceDue(c))}</span>
                     </button>
                   </li>
                 ))}

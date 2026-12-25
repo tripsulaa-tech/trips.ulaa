@@ -648,7 +648,7 @@ export default function TripCountdownCard({
       <button
         type="button"
         onClick={onCtaClick}
-        className="group/btn relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-md bg-primary px-6 py-3.5 font-button font-semibold text-white shadow-warm transition-colors hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="min-h-[44px] sm:min-h-[36px] group/btn relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-md bg-primary px-6 py-3.5 font-button font-semibold text-white shadow-warm transition-colors hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         {/* The payoff, all inside the button: the plane that just left the
             route sweeps across it and lands on the arrow, then the button
@@ -828,7 +828,7 @@ export default function TripCountdownCard({
               <button
                 type="button"
                 onClick={game.chaseAgain}
-                className="mt-3 text-sm text-white/70 underline underline-offset-4 decoration-white/30 hover:text-white cursor-pointer"
+                className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-3 text-sm text-white/70 underline underline-offset-4 decoration-white/30 hover:text-white cursor-pointer"
               >
                 {copy.again}
               </button>

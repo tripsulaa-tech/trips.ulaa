@@ -126,9 +126,9 @@ const CHECKER =
   'bg-[length:16px_16px] bg-[linear-gradient(45deg,#e9e4dc_25%,transparent_25%,transparent_75%,#e9e4dc_75%),linear-gradient(45deg,#e9e4dc_25%,#fff_25%,#fff_75%,#e9e4dc_75%)] [background-position:0_0,8px_8px]';
 
 const BTN_PRIMARY =
-  'inline-flex items-center gap-1 px-2.5 py-1 min-h-[30px] rounded-md bg-primary text-white text-xs font-medium hover:bg-primary-dark transition-colors disabled:opacity-60';
+  'inline-flex items-center gap-1 px-2.5 py-1 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded-md bg-primary text-white text-xs font-medium hover:bg-primary-dark transition-colors disabled:opacity-60';
 const BTN_OUTLINE =
-  'inline-flex items-center gap-1 px-2.5 py-1 min-h-[30px] rounded-md border-2 border-background-warm text-dark text-xs font-medium hover:bg-background-warm transition-colors disabled:opacity-60';
+  'inline-flex items-center gap-1 px-2.5 py-1 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded-md border-2 border-background-warm text-dark text-xs font-medium hover:bg-background-warm transition-colors disabled:opacity-60';
 
 // Unique storage path per upload (module-level so the timestamp is never read while rendering).
 function uploadPath(slot: BrandingSlot, fileName: string) {

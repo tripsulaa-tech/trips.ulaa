@@ -406,13 +406,13 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                           className="min-w-0 flex-1 rounded-lg bg-white/[0.07] border border-white/15 focus:border-gold-300/70 focus:bg-white/10 px-3 py-2.5 text-[15px] font-semibold text-white placeholder:text-cream/55 outline-none transition-colors"
                         />
                         {names.length > MIN_PLAYERS && (
-                          <button type="button" onClick={() => removePlayer(i)} aria-label={`Remove player ${i + 1}`} className={iconBtn}><X size={16} /></button>
+                          <button type="button" onClick={() => removePlayer(i)} aria-label={`Remove player ${i + 1}`} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${iconBtn}`}><X size={16} /></button>
                         )}
                       </li>
                     ))}
                   </ul>
                   {names.length < maxPlayers && (
-                    <button type="button" onClick={addPlayer} className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-gold-300 hover:text-white transition-colors">
+                    <button type="button" onClick={addPlayer} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-gold-300 hover:text-white transition-colors">
                       <Plus size={14} weight="bold" /> Add player
                     </button>
                   )}
@@ -428,7 +428,7 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                         role="radio"
                         aria-checked={levelChoice === l.id}
                         onClick={() => { play('click'); setLevelChoice(l.id); }}
-                        className={`rounded-lg px-2 py-2.5 text-center border transition active:scale-95 ${levelChoice === l.id ? 'bg-gradient-to-b from-primary-light to-primary border-transparent text-white shadow-[0_6px_16px_rgba(168,90,42,0.45)]' : 'bg-white/[0.07] border-white/15 text-cream/75 hover:bg-white/10'}`}
+                        className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] rounded-lg px-2 py-2.5 text-center border transition active:scale-95 ${levelChoice === l.id ? 'bg-gradient-to-b from-primary-light to-primary border-transparent text-white shadow-[0_6px_16px_rgba(168,90,42,0.45)]' : 'bg-white/[0.07] border-white/15 text-cream/75 hover:bg-white/10'}`}
                       >
                         <span className="block font-display text-sm font-extrabold leading-tight">{l.label}{l.id === 'heatup' && ' (best)'}</span>
                         <span className="block text-xs leading-tight mt-0.5 opacity-75">{l.blurb}</span>
@@ -445,7 +445,7 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                         role="radio"
                         aria-checked={spinMode === o.v}
                         onClick={() => { play('click'); setSpinMode(o.v); }}
-                        className={`rounded-lg px-2 py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-1.5 border transition active:scale-95 ${spinMode === o.v ? 'bg-gradient-to-b from-primary-light to-primary border-transparent text-white shadow-[0_6px_16px_rgba(168,90,42,0.45)]' : 'bg-white/[0.07] border-white/15 text-cream/75 hover:bg-white/10'}`}
+                        className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] rounded-lg px-2 py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-1.5 border transition active:scale-95 ${spinMode === o.v ? 'bg-gradient-to-b from-primary-light to-primary border-transparent text-white shadow-[0_6px_16px_rgba(168,90,42,0.45)]' : 'bg-white/[0.07] border-white/15 text-cream/75 hover:bg-white/10'}`}
                       >
                         <o.Icon size={16} weight="duotone" /> {o.label}
                       </button>
@@ -453,11 +453,11 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                   </div>
                 </div>
 
-                <button type="button" onClick={start} disabled={!canStart} className={`${primaryBtn} disabled:opacity-50 disabled:pointer-events-none`}>
+                <button type="button" onClick={start} disabled={!canStart} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} disabled:opacity-50 disabled:pointer-events-none`}>
                   <Play size={18} weight="fill" /> {canStart ? 'Start the game' : `Add at least ${MIN_PLAYERS} names`}
                 </button>
                 <p className="mt-3 text-xs text-cream/55 px-4">Everyone gets {SKIPS_PER_PLAYER} skips. Play kind: nobody has to do anything that feels unsafe or uncomfortable.</p>
-                <button type="button" onClick={toggleMute} className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
+                <button type="button" onClick={toggleMute} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
                   {muted ? <SpeakerSlash size={14} /> : <SpeakerHigh size={14} />} Sound {muted ? 'off' : 'on'}
                 </button>
               </div>
@@ -502,11 +502,11 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                 <p className="mt-4 h-6 text-sm text-cream/70" aria-live="polite">
                   {spinning ? 'Spinning…' : stats[current]?.turns ? `${players[current]} just went. Spin again!` : 'Tap spin and let fate decide.'}
                 </p>
-                <button type="button" onClick={spin} disabled={spinning} className={`${primaryBtn} mt-3 disabled:opacity-60`}>
+                <button type="button" onClick={spin} disabled={spinning} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} mt-3 disabled:opacity-60`}>
                   <Shuffle size={18} weight="bold" /> {spinning ? 'Spinning…' : 'Spin the bottle'}
                 </button>
                 <div className="mt-4">{scoreboard}</div>
-                <button type="button" onClick={requestEnd} disabled={spinning} className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
+                <button type="button" onClick={requestEnd} disabled={spinning} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
                   <Flag size={14} /> End game
                 </button>
               </div>
@@ -533,25 +533,25 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                 </AnimatePresence>
 
                 <div className="grid grid-cols-2 gap-3 mb-3">
-                  <button type="button" onClick={() => choose('truth')} className="rounded-2xl bg-gradient-to-br from-gold-300 to-gold text-dark py-7 shadow-[0_12px_28px_rgba(200,150,42,0.4)] active:scale-95 transition touch-manipulation select-none">
+                  <button type="button" onClick={() => choose('truth')} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] rounded-2xl bg-gradient-to-br from-gold-300 to-gold text-dark py-7 shadow-[0_12px_28px_rgba(200,150,42,0.4)] active:scale-95 transition touch-manipulation select-none">
                     <ChatCircleDots size={36} weight="duotone" className="mx-auto" aria-hidden="true" />
                     <span className="block font-display text-2xl font-extrabold mt-1">Truth</span>
                   </button>
-                  <button type="button" onClick={() => choose('dare')} className="rounded-2xl bg-gradient-to-br from-secondary to-primary text-white py-7 shadow-[0_12px_28px_rgba(168,90,42,0.5)] active:scale-95 transition touch-manipulation select-none">
+                  <button type="button" onClick={() => choose('dare')} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] rounded-2xl bg-gradient-to-br from-secondary to-primary text-white py-7 shadow-[0_12px_28px_rgba(168,90,42,0.5)] active:scale-95 transition touch-manipulation select-none">
                     <Lightning size={36} weight="duotone" className="mx-auto" aria-hidden="true" />
                     <span className="block font-display text-2xl font-extrabold mt-1">Dare</span>
                   </button>
                 </div>
-                <button type="button" onClick={() => choose('random')} className={ghostBtn}>
+                <button type="button" onClick={() => choose('random')} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn}`}>
                   <Question size={18} weight="duotone" /> Surprise me <span className="text-xs font-medium opacity-60">(may be a twist)</span>
                 </button>
 
                 <div className="mt-4">{scoreboard}</div>
                 <div className="mt-4 flex items-center justify-between">
-                  <button type="button" onClick={requestEnd} className="inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
+                  <button type="button" onClick={requestEnd} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
                     <Flag size={14} /> End game
                   </button>
-                  <button type="button" onClick={toggleMute} className="inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
+                  <button type="button" onClick={toggleMute} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
                     {muted ? <SpeakerSlash size={14} /> : <SpeakerHigh size={14} />} Sound {muted ? 'off' : 'on'}
                   </button>
                 </div>
@@ -611,7 +611,7 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                         {isDare && (
                           <div className="mt-4 h-14 flex items-center justify-center">
                             {dareLeft === null ? (
-                              <button type="button" onClick={startDareTimer} className="inline-flex items-center gap-1.5 text-xs font-semibold rounded-full bg-white/10 border border-white/15 px-3.5 py-2 text-cream/80 hover:text-white hover:bg-white/15 transition">
+                              <button type="button" onClick={startDareTimer} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1.5 text-xs font-semibold rounded-full bg-white/10 border border-white/15 px-3.5 py-2 text-cream/80 hover:text-white hover:bg-white/15 transition">
                                 <Timer size={15} weight="duotone" /> Start {DARE_SECONDS}s timer
                               </button>
                             ) : (
@@ -627,8 +627,8 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                 <div className="mt-4 space-y-2.5 min-h-[7.5rem]">
                   {revealed && !gain && (
                     <>
-                      <button type="button" onClick={done} className={primaryBtn}><Check size={18} weight="bold" /> Done</button>
-                      <button type="button" onClick={skip} disabled={(st?.skipsLeft ?? 0) <= 0} className={ghostBtn}>
+                      <button type="button" onClick={done} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`}><Check size={18} weight="bold" /> Done</button>
+                      <button type="button" onClick={skip} disabled={(st?.skipsLeft ?? 0) <= 0} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn}`}>
                         <SkipForward size={18} weight="fill" /> {(st?.skipsLeft ?? 0) > 0 ? `Skip (${st.skipsLeft} left, breaks streak)` : 'No skips left'}
                       </button>
                     </>
@@ -667,8 +667,8 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                 )}
                 <div className="mb-4">{scoreboard}</div>
                 <div className="space-y-2.5">
-                  <button type="button" onClick={again} className={primaryBtn}><ArrowCounterClockwise size={18} weight="bold" /> New game</button>
-                  {players.length > 0 && <button type="button" onClick={() => { play('click'); setPhase(spinMode ? 'spin' : 'pick'); }} className={ghostBtn}>Keep playing</button>}
+                  <button type="button" onClick={again} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`}><ArrowCounterClockwise size={18} weight="bold" /> New game</button>
+                  {players.length > 0 && <button type="button" onClick={() => { play('click'); setPhase(spinMode ? 'spin' : 'pick'); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn}`}>Keep playing</button>}
                 </div>
               </div>
             )}

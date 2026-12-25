@@ -26,7 +26,7 @@ export default function FAQAccordion({ faqs }: FAQProps) {
         >
           <button
             onClick={() => toggle(index)}
-            className="w-full flex items-center justify-between gap-4 p-6 text-left"
+            className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] w-full flex items-center justify-between gap-4 p-6 text-left"
             aria-expanded={openIndex === index}
           >
             <span className="font-display font-semibold text-dark text-lg">{faq.question}</span>

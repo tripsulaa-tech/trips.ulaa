@@ -18,7 +18,7 @@ const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconB
     <button
       ref={ref}
       type={type}
-      className={`relative inline-flex items-center justify-center h-10 w-10 shrink-0 rounded-lg border-2 transition-colors ` +
+      className={`min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] relative inline-flex items-center justify-center h-10 w-10 shrink-0 rounded-full border-2 transition-colors ` +
         `focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 outline-none ` +
         `disabled:opacity-40 disabled:cursor-not-allowed ` +
         (active

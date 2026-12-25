@@ -261,7 +261,7 @@ export default function AdminLogin({
               <button
                 type="button"
                 onClick={() => switchMode(mode === 'forgot' ? 'signin' : 'forgot')}
-                className="text-sm text-primary underline underline-offset-2 hover:text-primary-dark"
+                className="text-sm text-primary underline underline-offset-2 hover:text-primary-dark min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
               >
                 {mode === 'forgot' ? 'Back to sign in' : 'Forgot password?'}
               </button>

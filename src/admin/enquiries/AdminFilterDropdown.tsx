@@ -40,9 +40,9 @@ export default function FilterDropdown<T extends string>({
                   onClick={() => onSelect(opt.key)}
                   role="option"
                   aria-selected={value === opt.key}
-                  className={`w-full flex items-center justify-between gap-3 px-3 min-h-[48px] rounded-lg text-sm font-button text-left transition-colors ${
+                  className={`w-full flex items-center justify-between gap-3 px-3 min-h-[48px] rounded-md text-sm font-button text-left transition-colors ${
                     value === opt.key ? 'bg-primary/10 text-primary font-semibold' : 'text-dark hover:bg-background-warm/60'
-                  }`}
+                  } outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
                 >
                   <span className="min-w-0 flex-1 break-words">{opt.label}</span>
                   <span className="text-dark-muted shrink-0 tabular-nums">{opt.count}</span>
@@ -77,7 +77,7 @@ export default function FilterDropdown<T extends string>({
               aria-selected={value === opt.key}
               className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-xs font-button text-left transition-colors ${
                 value === opt.key ? 'bg-primary/10 text-primary font-semibold' : 'text-dark-muted hover:bg-background-warm'
-              }`}
+              } min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
             >
               <span className="truncate">{opt.label}</span>
               <span className="opacity-60 shrink-0">{opt.count}</span>

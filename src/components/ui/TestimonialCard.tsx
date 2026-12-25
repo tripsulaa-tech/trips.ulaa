@@ -75,7 +75,7 @@ export default function TestimonialCard({ testimonial, index = 0, animateEntranc
             size={16}
             weight="fill"
             aria-hidden="true"
-            className={i < testimonial.rating ? 'text-secondary' : 'text-gray-200'}
+            className={i < testimonial.rating ? 'text-secondary' : 'text-background-warm'}
           />
         ))}
       </div>

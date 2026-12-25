@@ -74,7 +74,7 @@ export default function TagListEditor({ label, value, onChange, placeholder, hel
               <button
                 type="button"
                 onClick={() => removeAt(index)}
-                className="text-dark-muted hover:text-danger-fg transition-colors shrink-0"
+                className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] text-dark-muted hover:text-danger-fg transition-colors shrink-0"
                 title="Remove"
                 aria-label={`Remove ${item}`}
               >
@@ -99,7 +99,7 @@ export default function TagListEditor({ label, value, onChange, placeholder, hel
         <button
           type="button"
           onClick={addItem}
-          className="shrink-0 px-3 rounded-lg bg-primary text-white hover:bg-primary/90 transition-colors flex items-center justify-center"
+          className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] shrink-0 px-3 rounded-lg bg-primary text-white hover:bg-primary/90 transition-colors flex items-center justify-center"
           title="Add"
           aria-label={`Add ${label}`}
         >

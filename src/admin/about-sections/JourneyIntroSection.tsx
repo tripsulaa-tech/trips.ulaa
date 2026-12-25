@@ -135,7 +135,7 @@ export default function JourneyIntroSection({
               <button
                 type="button"
                 onClick={addHYEItem}
-                className="flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-2.5 py-1.5 hover:bg-primary/5 transition-colors"
+                className="flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-2.5 py-1.5 hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
               >
                 <Plus size={13} aria-hidden="true" /> Add Item
               </button>
@@ -156,7 +156,7 @@ export default function JourneyIntroSection({
                 <button
                   type="button"
                   onClick={() => removeHYEItem(i)}
-                  className="p-1.5 rounded-full text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors flex-shrink-0"
+                  className="p-1.5 rounded-full text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors flex-shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                   aria-label={`Remove ${item.text || `item ${i + 1}`}`}
                 >
                   <Trash2 size={14} aria-hidden="true" />
@@ -207,7 +207,7 @@ export default function JourneyIntroSection({
               <button
                 type="button"
                 onClick={addWTUItem}
-                className="flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-2.5 py-1.5 hover:bg-primary/5 transition-colors"
+                className="flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-2.5 py-1.5 hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
               >
                 <Plus size={13} aria-hidden="true" /> Add Item
               </button>
@@ -228,7 +228,7 @@ export default function JourneyIntroSection({
                 <button
                   type="button"
                   onClick={() => removeWTUItem(i)}
-                  className="p-1.5 rounded-full text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors flex-shrink-0"
+                  className="p-1.5 rounded-full text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors flex-shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                   aria-label={`Remove ${item.title || `item ${i + 1}`}`}
                 >
                   <Trash2 size={14} aria-hidden="true" />

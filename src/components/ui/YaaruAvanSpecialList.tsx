@@ -50,8 +50,8 @@ export default function SpecialList({ on, onToggle, onSetAll, players, strangers
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs text-cream/50 tabular-nums">{ticked.length} of {available.length} selected</span>
           <span className="flex gap-3 text-xs font-bold">
-            <button type="button" onClick={() => onSetAll(available.map(d => d.id))} disabled={ticked.length === available.length} className="text-gold-300 hover:underline disabled:opacity-40 disabled:no-underline">Select all</button>
-            <button type="button" onClick={() => onSetAll([])} disabled={ticked.length === 0} className="text-cream/60 hover:underline disabled:opacity-40 disabled:no-underline">Unselect all</button>
+            <button type="button" onClick={() => onSetAll(available.map(d => d.id))} disabled={ticked.length === available.length} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 text-gold-300 hover:underline disabled:opacity-40 disabled:no-underline">Select all</button>
+            <button type="button" onClick={() => onSetAll([])} disabled={ticked.length === 0} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 text-cream/60 hover:underline disabled:opacity-40 disabled:no-underline">Unselect all</button>
           </span>
         </div>
       )}
@@ -65,7 +65,7 @@ export default function SpecialList({ on, onToggle, onSetAll, players, strangers
         return (
           <li key={def.id}>
             <button type="button" role="checkbox" aria-checked={checked} disabled={unavailable} onClick={() => onToggle(def.id)}
-              className="w-full flex items-center gap-3 px-3 py-3 text-left hover:bg-white/[0.04] transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent">
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] w-full flex items-center gap-3 px-3 py-3 text-left hover:bg-white/[0.04] transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent">
               <span className={`w-11 h-11 rounded-lg bg-gradient-to-br ${SPECIAL_TONE[def.id]} text-2xl leading-none flex items-center justify-center shrink-0 shadow-card ${unavailable ? 'opacity-50' : ''}`} aria-hidden="true">
                 {def.emoji}
               </span>
@@ -89,7 +89,7 @@ export default function SpecialList({ on, onToggle, onSetAll, players, strangers
       {onMemeToggle && (
         <li key="meme">
           <button type="button" role="checkbox" aria-checked={!!meme} onClick={onMemeToggle}
-            className="w-full flex items-center gap-3 px-3 py-3 text-left hover:bg-white/[0.04] transition-colors">
+            className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] w-full flex items-center gap-3 px-3 py-3 text-left hover:bg-white/[0.04] transition-colors">
             <span className="w-11 h-11 rounded-lg bg-gradient-to-br from-violet-300 to-purple-400 text-2xl leading-none flex items-center justify-center shrink-0 shadow-card" aria-hidden="true">🎭</span>
             <span className="flex-1 min-w-0">
               <span className="block text-sm font-bold text-white leading-tight">Mr. Meme</span>

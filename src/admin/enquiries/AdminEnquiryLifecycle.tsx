@@ -122,7 +122,7 @@ export function BookingLifecycleStepper({ enquiry, compact = false }: { enquiry:
             const isDone = i < activeIndex || (isActive && (step.key === 'completed' || (step.key === 'fully_paid' && paymentSettled)));
             const Icon = step.icon;
             const dotClass = isActive && isCancelled
-              ? (isNoShow ? 'bg-orange-700 text-white' : 'bg-dark-muted text-white')
+              ? (isNoShow ? 'bg-gold-700 text-white' : 'bg-dark-muted text-white')
               : isDone || isActive
               ? 'bg-gradient-to-br from-primary-dark to-primary text-white'
               : 'bg-dark/5 text-dark-muted';
@@ -191,7 +191,7 @@ export function BookingLifecycleStepper({ enquiry, compact = false }: { enquiry:
           />
         </div>
         <div
-          className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 ${isNoShow ? 'border-orange-600' : isCancelled ? 'border-dark-muted' : 'border-primary'} shadow-[0_2px_8px_rgba(0,0,0,0.2)] transition-[left] duration-500`}
+          className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 ${isNoShow ? 'border-gold-700' : isCancelled ? 'border-dark-muted' : 'border-primary'} shadow-[0_2px_8px_rgba(0,0,0,0.2)] transition-[left] duration-500`}
           style={{ left: `${barPercent}%` }}
           aria-hidden="true"
         />
@@ -200,9 +200,9 @@ export function BookingLifecycleStepper({ enquiry, compact = false }: { enquiry:
           style={{ left: `${barPercent}%` }}
           aria-hidden="true"
         >
-          <div className={`relative text-white text-xs font-button font-bold px-2.5 py-1 rounded-lg shadow-card whitespace-nowrap ${isNoShow ? 'bg-orange-700' : isCancelled ? 'bg-dark-muted' : 'bg-gradient-to-br from-primary-dark to-primary'}`}>
+          <div className={`relative text-white text-xs font-button font-bold px-2.5 py-1 rounded-lg shadow-card whitespace-nowrap ${isNoShow ? 'bg-gold-700' : isCancelled ? 'bg-dark-muted' : 'bg-gradient-to-br from-primary-dark to-primary'}`}>
             {displayPercent}%
-            <div className={`absolute left-1/2 -bottom-1 -translate-x-1/2 w-2 h-2 rotate-45 ${isNoShow ? 'bg-orange-700' : isCancelled ? 'bg-dark-muted' : 'bg-primary'}`} />
+            <div className={`absolute left-1/2 -bottom-1 -translate-x-1/2 w-2 h-2 rotate-45 ${isNoShow ? 'bg-gold-700' : isCancelled ? 'bg-dark-muted' : 'bg-primary'}`} />
           </div>
         </div>
       </div>
@@ -224,7 +224,7 @@ export function BookingLifecycleStepper({ enquiry, compact = false }: { enquiry:
               <span
                 className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full inline-flex items-center justify-center shrink-0 transition-all ${
                   isActive && isCancelled
-                    ? (isNoShow ? 'bg-orange-700 text-white' : 'bg-dark-muted text-white')
+                    ? (isNoShow ? 'bg-gold-700 text-white' : 'bg-dark-muted text-white')
                     : isDone || isActive
                     ? 'bg-gradient-to-br from-primary-dark to-primary text-white shadow-[0_3px_10px_-2px_rgba(168,90,42,0.5)]'
                     : 'bg-dark/5 text-dark-muted'

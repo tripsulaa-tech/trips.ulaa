@@ -424,7 +424,7 @@ export default function AddEnquiryModal({
                       <button
                         type="button"
                         onClick={() => applyDuplicate(contact)}
-                        className="shrink-0 text-xs font-medium text-warning-fg underline underline-offset-2 hover:text-amber-950"
+                        className="shrink-0 text-xs font-medium text-warning-fg underline underline-offset-2 hover:text-warning-fg min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                       >
                         Use details
                       </button>

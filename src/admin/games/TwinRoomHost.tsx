@@ -76,7 +76,7 @@ export default function TwinRoomHost({ roster }: { roster: TripRoster }) {
         <span className="flex w-full flex-wrap gap-2">
           <span role="radiogroup" aria-label="How the game plays" className="flex w-full rounded-lg bg-background-warm/60 p-0.5 text-xs font-button font-semibold">
             {([[true, 'Reveal twins'], [false, 'Find them in person']] as const).map(([v, label]) => (
-              <button key={label} type="button" role="radio" aria-checked={reveal === v} onClick={() => setReveal(v)} className={`flex-1 min-h-[36px] rounded-md px-2 transition-colors ${reveal === v ? 'bg-white text-primary shadow-sm' : 'text-dark-muted'}`}>{label}</button>
+              <button key={label} type="button" role="radio" aria-checked={reveal === v} onClick={() => setReveal(v)} className={`flex-1 min-h-[36px] rounded-md px-2 transition-colors ${reveal === v ? 'bg-white text-primary shadow-sm' : 'text-dark-muted'} min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}>{label}</button>
             ))}
           </span>
           <input

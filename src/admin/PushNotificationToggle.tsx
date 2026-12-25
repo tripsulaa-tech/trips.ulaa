@@ -62,7 +62,7 @@ export default function PushNotificationToggle() {
         onClick={() => alert('Allow notifications in the browser’s site settings, then reload Ulaa. In-app alerts still appear in your inbox.')}
         title="Notifications are blocked in your browser settings" 
         aria-label="Notifications are blocked in your browser settings"
-        className="p-2 rounded-md text-dark-muted"
+        className="p-2 rounded-full text-dark-muted min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
       >
         <BellOff size={18} aria-hidden="true" />
       </button>
@@ -76,7 +76,7 @@ export default function PushNotificationToggle() {
       title={status === 'subscribed' ? 'Disable push notifications on this device' : 'Enable push notifications on this device'}
       aria-label={status === 'subscribed' ? 'Disable push notifications on this device' : 'Enable push notifications on this device'}
       aria-pressed={status === 'subscribed'}
-      className="flex items-center gap-1 text-xs p-2 rounded-md text-dark hover:bg-background-warm transition-colors disabled:opacity-50"
+      className="flex items-center gap-1 text-xs p-2 rounded-full text-dark hover:bg-background-warm transition-colors disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
     >
       {status === 'subscribed' ? <BellRing size={18} className="text-primary" aria-hidden="true" /> : <BellOff size={18} aria-hidden="true" />}
       <span className="hidden lg:inline">{status === 'subscribed' ? 'Push on' : 'Enable alerts'}</span>

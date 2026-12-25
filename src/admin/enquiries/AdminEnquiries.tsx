@@ -709,7 +709,7 @@ export default function AdminEnquiries() {
               ))}
               {newArrivals.length > 3 && <span className="text-sm text-dark-muted">and {newArrivals.length - 3} more</span>}
             </div>
-            <button type="button" onClick={dismissNewArrivals} className="text-xs font-button font-semibold text-dark-muted hover:text-dark underline underline-offset-2">
+            <button type="button" onClick={dismissNewArrivals} className="text-xs font-button font-semibold text-dark-muted hover:text-dark underline underline-offset-2 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
               Dismiss
             </button>
           </div>
@@ -866,7 +866,7 @@ export default function AdminEnquiries() {
                       </div>
                       <div className="flex items-center gap-2" title={`${collectedPct}% of Total Amount collected`}>
                         <div className="flex-1 h-1.5 rounded-full bg-background-warm overflow-hidden">
-                          <div className="h-full bg-green-600 rounded-full" style={{ width: `${collectedPct}%` }} />
+                          <div className="h-full bg-success-fg rounded-full" style={{ width: `${collectedPct}%` }} />
                         </div>
                         <span className="text-dark-muted text-2xs font-semibold shrink-0">{collectedPct}% collected</span>
                       </div>
@@ -896,7 +896,7 @@ export default function AdminEnquiries() {
         {activeGroup?.trip && waitlistWaitingCounts[activeGroup.key]?.entries > 0 && seatsLeft(activeGroup.trip.total_seats, activeGroup.trip.seats_booked) > 0 && (
           <div className="flex items-center gap-3 bg-warning-bg border border-warning-border rounded-lg px-4 py-3">
             <Users size={18} className="text-warning-fg shrink-0" />
-            <p className="text-sm text-orange-800 flex-1">
+            <p className="text-sm text-warning-fg flex-1">
               <span className="font-semibold">
                 {describeWaiting(waitlistWaitingCounts[activeGroup.key])} {waitlistWaitingCounts[activeGroup.key].entries === 1 ? 'is' : 'are'} waiting
               </span>{' '}
@@ -904,7 +904,7 @@ export default function AdminEnquiries() {
             </p>
             <Link
               to={`/admin/waitlist?trip=${activeGroup.key}`}
-              className="shrink-0 text-xs font-button font-semibold px-3 py-1.5 rounded-md bg-orange-700 text-white hover:bg-orange-800 transition-colors whitespace-nowrap"
+              className="shrink-0 text-xs font-button font-semibold px-3 py-1.5 rounded-md bg-gold-700 text-white hover:bg-gold-800 transition-colors whitespace-nowrap"
             >
               Go to Waitlist
             </Link>
@@ -1061,7 +1061,7 @@ export default function AdminEnquiries() {
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-dark-muted hover:text-dark p-1"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-dark-muted hover:text-dark p-1 min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[36px]"
                 aria-label="Clear search"
               >
                 <X size={16} aria-hidden="true" />
@@ -1076,9 +1076,9 @@ export default function AdminEnquiries() {
                 else { setMobileSelectMode(true); toggleSelectAllFiltered(paginatedEnquiries); }
               }}
               aria-pressed={mobileSelectMode}
-              className={`shrink-0 h-11 px-3.5 rounded-lg border-2 text-sm font-button font-bold transition-colors ${
+              className={`shrink-0 h-11 px-3.5 rounded-md border-2 text-sm font-button font-bold transition-colors ${
                 mobileSelectMode ? 'bg-primary border-primary text-white hover:bg-primary-dark' : 'border-primary text-primary bg-white hover:bg-primary hover:text-white'
-              }`}
+              } outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
             >
               {mobileSelectMode ? 'Done' : 'Select all'}
             </button>
@@ -1107,7 +1107,7 @@ export default function AdminEnquiries() {
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-dark-muted hover:text-dark p-1"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-dark-muted hover:text-dark p-1 min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[36px]"
                   aria-label="Clear search"
                 >
                   <X size={16} aria-hidden="true" />
@@ -1123,7 +1123,7 @@ export default function AdminEnquiries() {
                   {trimmedSearch && (
                     <button
                       onClick={() => setSearchQuery('')}
-                      className="text-xs font-button font-semibold px-3 py-2 rounded-md border border-background-warm text-dark hover:border-primary/30 transition-colors"
+                      className="text-xs font-button font-semibold px-3 py-2 rounded-md border border-background-warm text-dark hover:border-primary/30 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                     >
                       Clear search
                     </button>
@@ -1131,7 +1131,7 @@ export default function AdminEnquiries() {
                   {activeFilterCount > 0 && (
                     <button
                       onClick={clearAllFilters}
-                      className="text-xs font-button font-semibold px-3 py-2 rounded-md border border-primary/30 text-primary hover:bg-primary/5 transition-colors"
+                      className="text-xs font-button font-semibold px-3 py-2 rounded-md border border-primary/30 text-primary hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                     >
                       Clear all filters
                     </button>
@@ -1152,7 +1152,7 @@ export default function AdminEnquiries() {
                   {bulkEditAllowed ? (
                     <button
                       onClick={openBulkEdit}
-                      className="inline-flex items-center gap-1 text-xs font-button font-semibold px-3 py-2 rounded-md border border-background-warm text-dark hover:border-primary/30 transition-colors"
+                      className="inline-flex items-center gap-1 text-xs font-button font-semibold px-3 py-2 rounded-md border border-background-warm text-dark hover:border-primary/30 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                     >
                       <Pencil size={14} aria-hidden="true" /> Bulk Edit
                     </button>
@@ -1161,7 +1161,7 @@ export default function AdminEnquiries() {
                       <button
                         disabled
                         aria-label="Bulk Edit - disabled because the selection spans more than one trip"
-                        className="inline-flex items-center gap-1 text-xs font-button font-semibold px-3 py-2 rounded-md border border-background-warm text-dark-muted/75 cursor-default"
+                        className="inline-flex items-center gap-1 text-xs font-button font-semibold px-3 py-2 rounded-md border border-background-warm text-dark-muted/75 cursor-default min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                       >
                         <Pencil size={14} aria-hidden="true" /> Bulk Edit
                       </button>
@@ -1170,13 +1170,13 @@ export default function AdminEnquiries() {
                   {can('cancelBookings') && <button
                     onClick={handleBulkDelete}
                     disabled={bulkDeleting}
-                    className="inline-flex items-center gap-1 text-xs font-button font-semibold px-3 py-2 rounded-md border border-primary/30 text-primary hover:bg-primary/5 transition-colors disabled:opacity-60"
+                    className="inline-flex items-center gap-1 text-xs font-button font-semibold px-3 py-2 rounded-md border border-primary/30 text-primary hover:bg-primary/5 transition-colors disabled:opacity-60 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                   >
                     <Trash2 size={14} aria-hidden="true" /> {bulkDeleting ? 'Deleting…' : 'Delete'}
                   </button>}
                   <button
                     onClick={() => setSelectedIds(new Set())}
-                    className="inline-flex items-center gap-1 text-xs font-button font-semibold px-3 py-2 rounded-md border border-background-warm text-dark-muted hover:bg-background/50 transition-colors"
+                    className="inline-flex items-center gap-1 text-xs font-button font-semibold px-3 py-2 rounded-md border border-background-warm text-dark-muted hover:bg-background/50 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                   >
                     <X size={14} aria-hidden="true" /> Clear
                   </button>

@@ -26,7 +26,7 @@ interface AdminTripCheckInModalProps {
 const FOOD_TEXT_COLOR = { veg: 'text-success-fg', non_veg: 'text-danger-fg', not_set: 'text-dark-muted' } as const;
 
 const smallBtn =
-  'inline-flex items-center gap-1 text-xs font-button font-semibold px-2.5 py-1.5 rounded-md whitespace-nowrap transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
+  'inline-flex items-center gap-1 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 text-xs font-button font-semibold px-2.5 py-1.5 rounded-md whitespace-nowrap transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
 
 /** "Check-in" popup opened from a trip row's ⋮ menu. Lists everyone on that
  *  trip whose seat is actually held (Booked: paid and not cancelled, the
@@ -156,7 +156,7 @@ export default function AdminTripCheckInModal({ trip, onClose }: AdminTripCheckI
                 disabled={loading || error || booked.length === 0 || downloading}
                 title="Download traveller list as PDF (Name, Age, Phone, Food, Package)"
                 aria-label="Download traveller list as PDF"
-                className="shrink-0 inline-flex items-center gap-1.5 text-xs font-button font-semibold pl-2 pr-3 py-1.5 rounded-md bg-primary/10 text-primary hover:bg-primary hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary/10 disabled:hover:text-primary"
+                className="shrink-0 inline-flex items-center gap-1.5 text-xs font-button font-semibold pl-2 pr-3 py-1.5 rounded-md bg-primary/10 text-primary hover:bg-primary hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary/10 disabled:hover:text-primary min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
               >
                 {downloading ? (
                   <CircleNotch size={18} weight="bold" className="animate-spin" aria-hidden="true" />
@@ -236,7 +236,7 @@ export default function AdminTripCheckInModal({ trip, onClose }: AdminTripCheckI
                             type="button"
                             disabled={busy}
                             onClick={() => run(e, () => undoCheckInEnquiry(e.id), 'Failed to undo check-in.')}
-                            className="text-2xs text-dark-muted hover:text-primary underline underline-offset-2 disabled:opacity-50"
+                            className="text-2xs text-dark-muted hover:text-primary underline underline-offset-2 disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                           >
                             {busy ? 'Undoing…' : 'Undo'}
                           </button>
@@ -273,7 +273,7 @@ export default function AdminTripCheckInModal({ trip, onClose }: AdminTripCheckI
                           disabled={!realEmail(e.email) || !!emailBusyId}
                           title={realEmail(e.email) ? (emailStat ? 'Send the booking email again' : 'Email booking confirmation & invoice') : 'No email address on file'}
                           aria-label={`Email booking confirmation to ${e.full_name}`}
-                          className="w-7 h-7 flex items-center justify-center rounded-md border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-primary disabled:hover:border-primary/30 transition-colors"
+                          className="w-7 h-7 flex items-center justify-center rounded-full border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-primary disabled:hover:border-primary/30 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                         >
                           {emailing ? <CircleNotch size={14} weight="bold" className="animate-spin" aria-hidden="true" /> : <EnvelopeSimple size={14} aria-hidden="true" />}
                         </button>

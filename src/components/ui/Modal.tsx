@@ -140,7 +140,7 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md', f
             {!title && (
               <button
                 onClick={onClose}
-                className={`absolute right-4 ${fullScreen ? 'top-[max(1rem,env(safe-area-inset-top))] bg-white/10 text-cream hover:bg-white/20 border border-white/15' : 'top-4 bg-background text-dark-muted hover:text-dark'} rounded-full p-3 min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors z-10`}
+                className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 absolute right-4 ${fullScreen ? 'top-[max(1rem,env(safe-area-inset-top))] bg-white/10 text-cream hover:bg-white/20 border border-white/15' : 'top-4 bg-background text-dark-muted hover:text-dark'} rounded-full p-3 min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors z-10`}
                 aria-label="Close"
               >
                 <X size={20} />
@@ -156,7 +156,7 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md', f
                 <div className={`flex-1 min-w-0 flex justify-end ${compactHeader ? 'order-last basis-full sm:basis-auto sm:order-none' : ''}`}>{headerContent}</div>
                 <button
                   onClick={onClose}
-                  className={`text-dark-muted hover:text-dark bg-background rounded-full flex items-center justify-center transition-colors flex-shrink-0 ${
+                  className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 text-dark-muted hover:text-dark bg-background rounded-full flex items-center justify-center transition-colors flex-shrink-0 ${
                     compactHeader ? 'p-2.5 min-w-[40px] min-h-[40px] sm:p-3 sm:min-w-[44px] sm:min-h-[44px]' : 'p-3 min-w-[44px] min-h-[44px]'
                   }`}
                   aria-label="Close"

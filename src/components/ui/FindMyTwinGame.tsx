@@ -118,14 +118,14 @@ export default function FindMyTwinGame({ tripTitle = 'Ulaa', className = '', com
 
                 <div className="space-y-2.5">
                   {savedRoom && (
-                    <button type="button" onClick={() => { ensure(); setOnline(true); }} className={primaryBtn}><Play size={18} weight="fill" /> Rejoin room {savedRoom}</button>
+                    <button type="button" onClick={() => { ensure(); setOnline(true); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`}><Play size={18} weight="fill" /> Rejoin room {savedRoom}</button>
                   )}
-                  <button type="button" onClick={() => { ensure(); setOnline(true); }} className={savedRoom ? ghostBtn : primaryBtn}>
+                  <button type="button" onClick={() => { ensure(); setOnline(true); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${savedRoom ? ghostBtn : primaryBtn}`}>
                     <DeviceMobile size={18} weight="duotone" /> Host or join a room
                   </button>
                 </div>
                 <p className="mt-3 text-xs text-cream/55 px-4">Best played together in the same place, each on their own phone.</p>
-                <button type="button" onClick={toggleMute} className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
+                <button type="button" onClick={toggleMute} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
                   {muted ? <SpeakerSlash size={14} /> : <SpeakerHigh size={14} />} Sound {muted ? 'off' : 'on'}
                 </button>
                 </div>

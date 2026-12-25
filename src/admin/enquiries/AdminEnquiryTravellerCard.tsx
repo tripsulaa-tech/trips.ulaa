@@ -334,7 +334,7 @@ export default function AdminEnquiryTravellerCard({
               type="button"
               onClick={onCancelEdit}
               title="Cancel"
-              className="w-8 h-8 rounded-full inline-flex items-center justify-center text-dark-muted hover:bg-background-warm hover:text-dark transition-colors"
+              className="w-8 h-8 rounded-full inline-flex items-center justify-center text-dark-muted hover:bg-background-warm hover:text-dark transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
             >
               <X size={15} aria-hidden="true" />
             </button>
@@ -343,7 +343,7 @@ export default function AdminEnquiryTravellerCard({
               onClick={handleSaveClick}
               disabled={savingEdit}
               title={hasEditErrors ? 'Fix the highlighted fields before saving' : 'Save changes'}
-              className="w-8 h-8 rounded-full inline-flex items-center justify-center text-white bg-primary hover:opacity-90 disabled:opacity-50 transition-opacity"
+              className="w-8 h-8 rounded-full inline-flex items-center justify-center text-white bg-primary hover:opacity-90 disabled:opacity-50 transition-opacity min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
             >
               <Check size={15} aria-hidden="true" />
             </button>
@@ -353,7 +353,7 @@ export default function AdminEnquiryTravellerCard({
             type="button"
             onClick={onStartEdit}
             title="Edit these details - fixes who this enquiry is actually about, doesn't affect payments, status, or booking journey"
-            className="w-8 h-8 rounded-full bg-primary/10 inline-flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors shrink-0"
+            className="w-8 h-8 rounded-full bg-primary/10 inline-flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
           >
             <Pencil size={15} aria-hidden="true" />
           </button>

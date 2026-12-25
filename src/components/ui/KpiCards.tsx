@@ -43,7 +43,7 @@ function kpiShell(card: KpiCardData, base: string, key: string) {
         : '';
   if (card.onClick)
     return (
-      <button key={key} type="button" onClick={card.onClick} aria-pressed={card.selected} className={base + ring + ' flex flex-col items-start justify-start text-left transition-colors hover:border-primary/40'}>
+      <button key={key} type="button" onClick={card.onClick} aria-pressed={card.selected} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${base + ring + ' flex flex-col items-start justify-start text-left transition-colors hover:border-primary/40'}`}>
         <KpiBody card={card} iconSize={base.includes('w-[132px]') ? 18 : 20} />
       </button>
     );

@@ -54,7 +54,7 @@ export function PickerTrigger({
         onClick={(e) => { e.stopPropagation(); onToggle(); }}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        className={`flex-1 min-w-0 text-left outline-none disabled:cursor-not-allowed ${hasValue ? '' : 'text-dark-muted'}`}
+        className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex-1 min-w-0 text-left outline-none disabled:cursor-not-allowed ${hasValue ? '' : 'text-dark-muted'}`}
       >
         {hasValue ? displayValue : placeholder}
       </button>
@@ -64,7 +64,7 @@ export function PickerTrigger({
             type="button"
             aria-label={clearLabel}
             onClick={(e) => { e.stopPropagation(); onClear(); }}
-            className="rounded-full p-0.5 text-dark-muted hover:text-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] rounded-full p-0.5 text-dark-muted hover:text-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <X size={14} aria-hidden="true" />
           </button>

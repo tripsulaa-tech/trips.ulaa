@@ -76,7 +76,7 @@ const Chip = ({ active, onClick, children }: { active: boolean; onClick: () => v
     role="radio"
     aria-checked={active}
     onClick={onClick}
-    className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold border transition active:scale-95 ${active ? 'bg-gradient-to-b from-primary-light to-primary border-transparent text-white shadow-[0_4px_12px_rgba(168,90,42,0.45)]' : 'bg-white/[0.07] border-white/15 text-cream/75 hover:bg-white/10'}`}
+    className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold border transition active:scale-95 ${active ? 'bg-gradient-to-b from-primary-light to-primary border-transparent text-white shadow-[0_4px_12px_rgba(168,90,42,0.45)]' : 'bg-white/[0.07] border-white/15 text-cream/75 hover:bg-white/10'}`}
   >
     {children}
   </button>
@@ -289,13 +289,13 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                           className="min-w-0 flex-1 rounded-lg bg-white/[0.07] border border-white/15 focus:border-gold-300/70 focus:bg-white/10 px-3 py-2.5 text-[15px] font-semibold text-white placeholder:text-cream/55 outline-none transition-colors"
                         />
                         {teamNames.length > MIN_TEAMS && (
-                          <button type="button" onClick={() => removeTeam(i)} aria-label={`Remove team ${i + 1}`} className={iconBtn}><X size={16} /></button>
+                          <button type="button" onClick={() => removeTeam(i)} aria-label={`Remove team ${i + 1}`} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${iconBtn}`}><X size={16} /></button>
                         )}
                       </li>
                     ))}
                   </ul>
                   {teamNames.length < MAX_TEAMS && (
-                    <button type="button" onClick={addTeam} className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-gold-300 hover:text-white transition-colors">
+                    <button type="button" onClick={addTeam} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-gold-300 hover:text-white transition-colors">
                       <Plus size={14} weight="bold" /> Add team
                     </button>
                   )}
@@ -344,11 +344,11 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                   </div>
                 </div>
 
-                <button type="button" onClick={start} disabled={!poolOk} className={`${primaryBtn} disabled:opacity-50 disabled:pointer-events-none`}>
+                <button type="button" onClick={start} disabled={!poolOk} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} disabled:opacity-50 disabled:pointer-events-none`}>
                   <Play size={18} weight="fill" /> Start the game
                 </button>
                 <p className="mt-3 text-xs text-cream/55 px-4">{RULES[mode]}</p>
-                <button type="button" onClick={toggleMute} className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
+                <button type="button" onClick={toggleMute} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
                   {muted ? <SpeakerSlash size={14} /> : <SpeakerHigh size={14} />} Sound {muted ? 'off' : 'on'}
                 </button>
               </div>
@@ -373,8 +373,8 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                   <DeviceMobile size={18} weight="duotone" className="text-gold-300" aria-hidden="true" />
                   Pass the phone to one actor. Guessers, look away!
                 </p>
-                <button type="button" onClick={begin} className={primaryBtn}><Eye size={18} weight="bold" /> I'm the actor, start the {seconds}s clock</button>
-                <button type="button" onClick={requestEnd} className="mt-4 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">End game</button>
+                <button type="button" onClick={begin} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`}><Eye size={18} weight="bold" /> I'm the actor, start the {seconds}s clock</button>
+                <button type="button" onClick={requestEnd} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-4 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">End game</button>
               </div>
             )}
 
@@ -407,12 +407,12 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                         {movie.kind === 'song' && movie.clue && <p className="mt-3 text-sm text-cream/90 italic break-words">{movie.clue}</p>}
                         <p className="mt-3 text-sm text-gold-300">{hintText}</p>
                       </>
-                    : <button type="button" onClick={() => { play('click'); setHint(true); }} className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/60 hover:text-white transition-colors"><Lightbulb size={14} weight="duotone" /> Show hint for your team</button>}
+                    : <button type="button" onClick={() => { play('click'); setHint(true); }} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/60 hover:text-white transition-colors"><Lightbulb size={14} weight="duotone" /> Show hint for your team</button>}
                 </motion.div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <button type="button" onClick={() => answer(false)} className={ghostBtn}><SkipForward size={18} weight="fill" /> Pass</button>
-                  <button type="button" onClick={() => answer(true)} className={primaryBtn}><Check size={18} weight="bold" /> Got it</button>
+                  <button type="button" onClick={() => answer(false)} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn}`}><SkipForward size={18} weight="fill" /> Pass</button>
+                  <button type="button" onClick={() => answer(true)} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`}><Check size={18} weight="bold" /> Got it</button>
                 </div>
               </div>
             )}
@@ -433,7 +433,7 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                     ))}
                   </ul>
                 )}
-                <button type="button" onClick={afterTurn} className={primaryBtn}>
+                <button type="button" onClick={afterTurn} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`}>
                   {turn + 1 >= rounds * teams.length ? 'See the results' : 'Next team'}
                 </button>
               </div>
@@ -458,8 +458,8 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                   ))}
                 </ul>
                 <div className="space-y-2.5">
-                  <button type="button" onClick={() => { play('click'); setPhase('setup'); }} className={primaryBtn}><ArrowCounterClockwise size={18} weight="bold" /> Play again</button>
-                  <button type="button" onClick={close} className={ghostBtn}>Close</button>
+                  <button type="button" onClick={() => { play('click'); setPhase('setup'); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`}><ArrowCounterClockwise size={18} weight="bold" /> Play again</button>
+                  <button type="button" onClick={close} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn}`}>Close</button>
                 </div>
               </div>
             )}

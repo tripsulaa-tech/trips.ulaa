@@ -193,7 +193,7 @@ function GlassButton({ onClick, label, children, className = '', active = false 
       aria-label={label}
       aria-pressed={active}
       title={label}
-      className={`flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full bg-black/40 backdrop-blur-xl border border-white/10 hover:bg-black/60 hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer ${
+      className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full bg-black/40 backdrop-blur-xl border border-white/10 hover:bg-black/60 hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer ${
         active ? 'ring-1 ring-white/60' : ''
       } ${className}`}
     >
@@ -683,7 +683,7 @@ export default function GalleryViewer({
               <button
                 type="button"
                 onClick={() => setIsZoomed(false)}
-                className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 text-white text-xs font-medium bg-black/45 backdrop-blur-xl border border-white/15 px-4 py-2 rounded-full cursor-pointer hover:bg-black/60 transition-colors shadow-warm-lg"
+                className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 text-white text-xs font-medium bg-black/45 backdrop-blur-xl border border-white/15 px-4 py-2 rounded-full cursor-pointer hover:bg-black/60 transition-colors shadow-warm-lg"
               >
                 <RotateCcw size={13} />
                 Reset zoom ({zoomPct}%)
@@ -745,7 +745,7 @@ export default function GalleryViewer({
                         onClick={() => goTo(i)}
                         aria-label={`Go to photo ${i + 1}`}
                         aria-current={i === index}
-                        className={`relative shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden border-2 transition-all duration-200 cursor-pointer ${
+                        className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 relative shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden border-2 transition-all duration-200 cursor-pointer ${
                           i === index ? 'border-white scale-108 shadow-lg' : 'border-white/20 opacity-60 hover:opacity-100'
                         }`}
                       >
@@ -760,7 +760,7 @@ export default function GalleryViewer({
           </AnimatePresence>
 
           {/* Off-screen close button for reliable initial focus target */}
-          <button ref={closeButtonRef} type="button" onClick={handleClose} className="sr-only">
+          <button ref={closeButtonRef} type="button" onClick={handleClose} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] sr-only">
             Close photo viewer
           </button>
         </motion.div>
@@ -784,7 +784,7 @@ interface GalleryThumbProps {
 
 function GalleryThumb({ src, alt, layoutId, onClick, className, imgClassName }: GalleryThumbProps) {
   return (
-    <button type="button" onClick={onClick} className={className} aria-label={alt || 'View photo'}>
+    <button type="button" onClick={onClick} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${className}`} aria-label={alt || 'View photo'}>
       <motion.img layoutId={layoutId} {...thumbImgProps(src)} alt={alt || ''} loading="lazy" decoding="async" className={imgClassName} />
     </button>
   );
@@ -848,7 +848,7 @@ export function GalleryGrid({ images, fallbackLocation }: GalleryGridProps) {
           <button
             type="button"
             onClick={() => setVisibleCount(c => c + INITIAL_COUNT)}
-            className="px-6 py-2.5 rounded-md border-2 border-primary text-primary text-sm font-button font-semibold hover:bg-primary hover:text-white transition-colors"
+            className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] px-6 py-2.5 rounded-md border-2 border-primary text-primary text-sm font-button font-semibold hover:bg-primary hover:text-white transition-colors"
           >
             Load More
           </button>

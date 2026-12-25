@@ -108,7 +108,7 @@ export default function ContentEditorShell({
                 <button
                   type="button"
                   onClick={() => { setPageSearch(''); document.getElementById(searchId)?.focus(); }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-dark-muted hover:text-dark hover:bg-background-warm transition-colors"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-dark-muted hover:text-dark hover:bg-background-warm transition-colors min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[36px]"
                   aria-label="Clear search"
                 >
                   <X size={14} />
@@ -128,7 +128,7 @@ export default function ContentEditorShell({
                   onClick={() => handleTabSelect(Math.max(0, activeSection - 1))}
                   disabled={activeSection === 0}
                   aria-label="Previous section"
-                  className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-background text-dark-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors active:bg-background-warm"
+                  className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-background text-dark-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors active:bg-background-warm min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                 >
                   <CaretLeft size={16} weight="bold" />
                 </button>
@@ -140,7 +140,7 @@ export default function ContentEditorShell({
                   onClick={() => handleTabSelect(Math.min(sectionTitles.length - 1, activeSection + 1))}
                   disabled={activeSection === sectionTitles.length - 1}
                   aria-label="Next section"
-                  className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-background text-dark-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors active:bg-background-warm"
+                  className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-background text-dark-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors active:bg-background-warm min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                 >
                   <CaretRight size={16} weight="bold" />
                 </button>

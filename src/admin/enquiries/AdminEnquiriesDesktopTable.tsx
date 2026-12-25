@@ -221,7 +221,7 @@ export default function AdminEnquiriesDesktopTable({
                   <td className="px-3 py-3">
                     <button
                       onClick={() => navigate(`/admin/enquiries/${e.id}`)}
-                      className="text-left min-w-0 w-full group"
+                      className="text-left min-w-0 w-full group min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                       title="Open Full CRM Page"
                     >
                       <p className="font-medium text-dark group-hover:text-primary transition-colors flex flex-wrap items-center gap-1.5 min-w-0">
@@ -310,7 +310,7 @@ export default function AdminEnquiriesDesktopTable({
                           {paymentStatus(e).label}
                         </span>
                       ) : (
-                        <button onClick={() => openPayment(e)} title="Open the payment form to record a payment" className={`text-xs font-semibold px-2 py-1 rounded-md hover:opacity-75 transition-opacity ${paymentStatus(e).color}`}>
+                        <button onClick={() => openPayment(e)} title="Open the payment form to record a payment" className={`text-xs font-semibold px-2 py-1 rounded-md hover:opacity-75 transition-opacity ${paymentStatus(e).color} min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}>
                           {paymentStatus(e).label}
                         </button>
                       )
@@ -322,7 +322,7 @@ export default function AdminEnquiriesDesktopTable({
                       <button
                         onClick={() => openPayment(e)}
                         title={e.booking_id ? `Booking ID: ${e.booking_id} - click to open payments` : 'Open payments'}
-                        className="text-left hover:opacity-75 transition-opacity"
+                        className="text-left hover:opacity-75 transition-opacity min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                       >
                         <PaymentSummaryLine e={e} />
                       </button>
@@ -356,13 +356,13 @@ export default function AdminEnquiriesDesktopTable({
                     <div className="flex flex-col items-start gap-1">
                       {(followUpStatus(e) || canSetFollowUp(e)) && (
                         <button type="button" onClick={() => openFollowUpModal(e)} disabled={updating === e.id}
-                          className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-md hover:opacity-80 ${followUpStatus(e)?.color ?? 'border border-dark/20 text-dark'}`}>
+                          className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-md hover:opacity-80 ${followUpStatus(e)?.color ?? 'border border-dark/20 text-dark'} min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}>
                           <CalendarClock size={12} />{followUpStatus(e)?.label || 'Set callback'}
                         </button>
                       )}
                       {(bookingFollowUpStatus(e) || canSetBookingFollowUp(e)) && (
                         <button type="button" onClick={() => setBookingFollowUpTarget(e)} disabled={updating === e.id}
-                          className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-md hover:opacity-80 ${bookingFollowUpStatus(e)?.color ?? 'border border-dark/20 text-dark'}`}>
+                          className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-md hover:opacity-80 ${bookingFollowUpStatus(e)?.color ?? 'border border-dark/20 text-dark'} min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}>
                           <CalendarClock size={12} />{bookingFollowUpStatus(e)?.label || 'Set booking reminder'}
                         </button>
                       )}
@@ -376,7 +376,7 @@ export default function AdminEnquiriesDesktopTable({
                           onClick={() => handleAdvance(e)}
                           disabled={updating === e.id || completingId === e.id}
                           title={nma.label}
-                          className="inline-flex items-center justify-center w-8 h-8 rounded-md border-2 border-primary bg-primary text-white shadow-warm hover:bg-primary-dark hover:border-primary-dark transition-colors disabled:opacity-50"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-full border-2 border-primary bg-primary text-white shadow-warm hover:bg-primary-dark hover:border-primary-dark transition-colors disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                         >
                           <nma.icon size={14} className="shrink-0" aria-hidden="true" />
                           <span className="sr-only">{nma.label}</span>

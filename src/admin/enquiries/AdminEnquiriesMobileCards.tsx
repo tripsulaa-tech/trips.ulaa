@@ -173,7 +173,7 @@ export default function AdminEnquiriesMobileCards({
               <button
                 onClick={() => setExpandedId(isOpen ? null : e.id)}
                 aria-expanded={isOpen}
-                className="flex-1 min-w-0 flex flex-col text-left py-2.5 pr-1"
+                className="flex-1 min-w-0 flex flex-col text-left py-2.5 pr-1 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
               >
                 <div className="w-full flex items-start justify-between gap-3">
                   <p className="font-medium text-sm text-dark flex flex-wrap items-center gap-x-1.5 gap-y-1 min-w-0 flex-1">
@@ -407,7 +407,7 @@ export default function AdminEnquiriesMobileCards({
                     ) : (
                       <button
                         onClick={() => openPayment(e)}
-                        className="w-full text-left bg-background-warm/50 hover:bg-background-warm rounded-md px-3 py-2.5 transition-colors"
+                        className="w-full text-left bg-background-warm/50 hover:bg-background-warm rounded-md px-3 py-2.5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                       >
                         {body}
                       </button>
@@ -437,7 +437,7 @@ export default function AdminEnquiriesMobileCards({
                           disabled={invoiceBusy?.id === e.id && invoiceBusy.action === 'download'}
                           title="Download invoice"
                           aria-label="Download invoice"
-                          className="p-2 -m-1 text-primary hover:text-primary-dark disabled:opacity-50"
+                          className="p-2 -m-1 text-primary hover:text-primary-dark disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                         >
                           <FileText size={16}  aria-hidden="true" />
                         </button>
@@ -446,7 +446,7 @@ export default function AdminEnquiriesMobileCards({
                           disabled={invoiceBusy?.id === e.id && invoiceBusy.action === 'share'}
                           title="Share invoice"
                           aria-label="Share invoice"
-                          className="p-2 -m-1 text-primary hover:text-primary-dark disabled:opacity-50"
+                          className="p-2 -m-1 text-primary hover:text-primary-dark disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                         >
                           <Share2 size={16}  aria-hidden="true" />
                         </button>
@@ -456,7 +456,7 @@ export default function AdminEnquiriesMobileCards({
                             disabled={invoiceBusy?.id === e.id && invoiceBusy.action === 'email'}
                             title="Email booking confirmation"
                             aria-label="Email booking confirmation"
-                            className="p-2 -m-1 text-primary hover:text-primary-dark disabled:opacity-50"
+                            className="p-2 -m-1 text-primary hover:text-primary-dark disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                           >
                             <EnvelopeSimple size={16}  aria-hidden="true" />
                           </button>

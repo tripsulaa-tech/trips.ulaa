@@ -61,20 +61,20 @@ const TH = 'px-2.5 py-1.5 font-button font-bold text-dark-muted text-xs uppercas
 const TD = 'px-2.5 py-2 whitespace-nowrap';
 
 const PAYMENT_BADGE: Record<CollabStatus, string> = {
-  Paid: 'bg-success-bg text-green-800',
-  Partial: 'bg-warning-bg text-amber-800',
+  Paid: 'bg-success-bg text-success-fg',
+  Partial: 'bg-warning-bg text-warning-fg',
   'Not Received': 'bg-danger-bg text-danger-fg',
-  'Barter Received': 'bg-success-bg text-green-800',
-  'Barter Pending': 'bg-warning-bg text-amber-800',
+  'Barter Received': 'bg-success-bg text-success-fg',
+  'Barter Pending': 'bg-warning-bg text-warning-fg',
 };
 const DEAL_TYPE_BADGE: Record<Exclude<DealType, 'Paid'>, string> = {
   Barter: 'bg-violet-100 text-violet-800',
   Hybrid: 'bg-sky-100 text-sky-800',
 };
 const REMINDER_BADGE: Record<Exclude<ExpiryReminder, ''>, string> = {
-  Active: 'bg-success-bg text-green-800',
-  Unlimited: 'bg-success-bg text-green-800',
-  'Expiring Soon': 'bg-warning-bg text-amber-800',
+  Active: 'bg-success-bg text-success-fg',
+  Unlimited: 'bg-success-bg text-success-fg',
+  'Expiring Soon': 'bg-warning-bg text-warning-fg',
   Expired: 'bg-danger-bg text-danger-fg',
 };
 
@@ -127,10 +127,10 @@ function SuggestInput({ id, value, onChange, items, placeholder }: {
 function RowActions({ onEdit, onDelete, busy, name }: { onEdit: () => void; onDelete: () => void; busy?: boolean; name: string }) {
   return (
     <div className="flex items-center gap-1 justify-end">
-      <button type="button" onClick={onEdit} title="Edit" aria-label={`Edit ${name}`} className="p-1.5 rounded-md text-dark-muted hover:text-primary hover:bg-primary/5 transition-colors">
+      <button type="button" onClick={onEdit} title="Edit" aria-label={`Edit ${name}`} className="p-1.5 rounded-full text-dark-muted hover:text-primary hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]">
         <EditIcon size={15} aria-hidden="true" />
       </button>
-      <button type="button" onClick={onDelete} disabled={busy} title="Delete" aria-label={`Delete ${name}`} className="p-1.5 rounded-md text-dark-muted hover:text-danger-fg hover:bg-danger-bg transition-colors disabled:opacity-50">
+      <button type="button" onClick={onDelete} disabled={busy} title="Delete" aria-label={`Delete ${name}`} className="p-1.5 rounded-full text-dark-muted hover:text-danger-fg hover:bg-danger-bg transition-colors disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]">
         <Trash2 size={15} aria-hidden="true" />
       </button>
     </div>
@@ -139,7 +139,7 @@ function RowActions({ onEdit, onDelete, busy, name }: { onEdit: () => void; onDe
 
 /** A filter button when given onClick (Ad Rights tab), otherwise a read-only figure (form preview). */
 function Kpi({ label, value, selected, onClick }: { label: string; value: string; selected?: boolean; onClick?: () => void }) {
-  const className = `rounded-md px-3 py-1.5 min-w-0 flex items-baseline gap-2 ${selected ? 'bg-primary-100' : 'bg-background-warm'}`;
+  const className = `rounded-md px-3 py-1.5 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-0 flex items-baseline gap-2 ${selected ? 'bg-primary-100' : 'bg-background-warm'}`;
   const content = (
     <>
       <span className="font-display text-sm font-bold text-dark whitespace-nowrap">{value}</span>
@@ -158,7 +158,7 @@ function MobileCard({ children }: { children: React.ReactNode }) {
 function Stat({ label, value, strong, warn }: { label: string; value: string; strong?: boolean; warn?: boolean }) {
   return (
     <div className="bg-background-warm/60 rounded-md px-1.5 py-1.5 text-center min-w-0">
-      <p className={`text-sm truncate ${strong ? 'font-bold' : 'font-semibold'} ${warn ? 'text-amber-800' : 'text-dark'}`}>{value}</p>
+      <p className={`text-sm truncate ${strong ? 'font-bold' : 'font-semibold'} ${warn ? 'text-warning-fg' : 'text-dark'}`}>{value}</p>
       <p className="text-2xs text-dark-muted">{label}</p>
     </div>
   );
@@ -653,7 +653,7 @@ export default function CollabTracker() {
                 onDelete={() => { if (r.brand) void handleDeleteBrand(r.brand); }}
               />
             ) : (
-              <button type="button" onClick={() => openBrand({ brand_name: r.name, contact_person: r.contact }, null)} className="text-xs font-button font-semibold text-primary">
+              <button type="button" onClick={() => openBrand({ brand_name: r.name, contact_person: r.contact }, null)} className="text-xs font-button font-semibold text-primary min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
                 Add details
               </button>
             )}
@@ -731,7 +731,7 @@ export default function CollabTracker() {
                     </div>
                   </div>
                   {period && (
-                    <button type="button" onClick={() => setPeriod('')} className="text-xs font-button font-semibold text-primary">
+                    <button type="button" onClick={() => setPeriod('')} className="text-xs font-button font-semibold text-primary min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
                       {periodLabel} ✕
                     </button>
                   )}
@@ -788,7 +788,7 @@ export default function CollabTracker() {
                   </div>
                   <CollabIncome rows={dashboard.rows} totals={dashboard.totals} year={fy} onGo={(when, status) => goTo({ tab: 'collabs', period: when, status })} />
                   {undated > 0 && (
-                    <p className="text-xs text-amber-800">
+                    <p className="text-xs text-warning-fg">
                       {undated} {undated === 1 ? 'collaboration has' : 'collaborations have'} no go-live date and {undated === 1 ? 'is' : 'are'} left out of these months.
                     </p>
                   )}
@@ -872,7 +872,7 @@ export default function CollabTracker() {
                                     onDelete={() => { if (r.brand) void handleDeleteBrand(r.brand); }}
                                   />
                                 ) : (
-                                  <button type="button" onClick={() => openBrand({ brand_name: r.name, contact_person: r.contact }, null)} className="text-xs font-button font-semibold text-primary hover:text-primary-dark">
+                                  <button type="button" onClick={() => openBrand({ brand_name: r.name, contact_person: r.contact }, null)} className="text-xs font-button font-semibold text-primary hover:text-primary-dark min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
                                     Add details
                                   </button>
                                 )}
@@ -895,7 +895,7 @@ export default function CollabTracker() {
           aria-label={tab === 'brands' ? 'Add brand' : 'Add collaboration'}
           title={tab === 'brands' ? 'Add brand' : 'Add collaboration'}
           data-toast-avoid
-          className="jini-fab fixed right-4 md:right-6 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] md:bottom-6 z-30 flex h-11 w-11 md:h-14 md:w-14 items-center justify-center rounded-full bg-primary text-white shadow-warm-lg hover:bg-primary-dark active:scale-95 transition"
+          className="jini-fab fixed right-4 md:right-6 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] md:bottom-6 z-30 flex h-11 w-11 md:h-14 md:w-14 items-center justify-center rounded-full bg-primary text-white shadow-warm-lg hover:bg-primary-dark active:scale-95 transition outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
         >
           <Plus className="size-5 md:size-[26px]" weight="bold" aria-hidden="true" />
         </button>

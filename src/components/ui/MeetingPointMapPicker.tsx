@@ -257,7 +257,7 @@ export default function MeetingPointMapPicker({ isOpen, onClose, onSelect, initi
             <button
               type="button"
               onClick={() => handleQueryChange('')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-dark-muted hover:text-dark hover:bg-background-warm transition-colors"
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-dark-muted hover:text-dark hover:bg-background-warm transition-colors"
               aria-label="Clear search"
             >
               <X size={14} />
@@ -274,7 +274,7 @@ export default function MeetingPointMapPicker({ isOpen, onClose, onSelect, initi
                   <button
                     type="button"
                     onClick={() => handlePickResult(result)}
-                    className="w-full text-left px-3 py-2 hover:bg-background-warm transition-colors flex items-start gap-2"
+                    className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] w-full text-left px-3 py-2 hover:bg-background-warm transition-colors flex items-start gap-2"
                   >
                     <MapPin size={15} className="text-primary shrink-0 mt-0.5" aria-hidden="true" />
                     <span className="text-sm text-dark leading-snug">{result.display_name}</span>

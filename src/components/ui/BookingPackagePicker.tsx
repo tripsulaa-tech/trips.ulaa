@@ -58,7 +58,7 @@ export default function BookingPackagePicker({
                 role="radio"
                 aria-checked={selected}
                 onClick={() => onPackageChange(pkg.id)}
-                className={`text-left rounded-lg border-2 px-3 sm:px-4 py-3 transition-colors ${config.packages.length % 2 === 1 && i === config.packages.length - 1 ? 'sm:col-span-2' : ''} ${
+                className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] text-left rounded-lg border-2 px-3 sm:px-4 py-3 transition-colors ${config.packages.length % 2 === 1 && i === config.packages.length - 1 ? 'sm:col-span-2' : ''} ${
                   premium
                     ? `premium-gold-border ${selected ? 'premium-gold-border--selected' : ''}`
                     : selected ? 'border-primary bg-primary/10' : 'border-background-warm hover:border-primary/40'
@@ -126,7 +126,7 @@ export default function BookingPackagePicker({
                 onClick={() => setCount(pkg.id, countOf(pkg.id) - 1)}
                 disabled={countOf(pkg.id) <= 0}
                 aria-label={`Fewer people for ${pkg.name}`}
-                className="h-8 w-8 flex items-center justify-center rounded-full border border-background-warm text-dark disabled:opacity-40"
+                className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] h-8 w-8 flex items-center justify-center rounded-full border border-background-warm text-dark disabled:opacity-40"
               >
                 <Minus size={14} />
               </button>
@@ -136,7 +136,7 @@ export default function BookingPackagePicker({
                 onClick={() => setCount(pkg.id, countOf(pkg.id) + 1)}
                 disabled={countOf(first.id) <= 0}
                 aria-label={`More people for ${pkg.name}`}
-                className="h-8 w-8 flex items-center justify-center rounded-full border border-background-warm text-dark disabled:opacity-40"
+                className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] h-8 w-8 flex items-center justify-center rounded-full border border-background-warm text-dark disabled:opacity-40"
               >
                 <Plus size={14} />
               </button>

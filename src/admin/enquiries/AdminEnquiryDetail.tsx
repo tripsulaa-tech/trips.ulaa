@@ -1093,7 +1093,7 @@ export default function AdminEnquiryDetail() {
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <button
             onClick={() => navigate('/admin/enquiries')}
-            className="inline-flex items-center gap-1.5 text-sm font-button font-medium text-dark-muted hover:text-primary transition-colors"
+            className="inline-flex items-center gap-1.5 text-sm font-button font-medium text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
           >
             <ArrowLeft size={15} aria-hidden="true" /> Back to Enquiries
           </button>
@@ -1437,7 +1437,7 @@ export default function AdminEnquiryDetail() {
                 <button
                   type="button"
                   onClick={() => setEmailPreviewMode('light')}
-                  className={`px-3 py-1.5 rounded-md text-xs font-button font-semibold transition-colors ${emailPreviewMode === 'light' ? 'bg-primary text-white' : 'text-dark-muted hover:text-dark'}`}
+                  className={`px-3 py-1.5 rounded-md text-xs font-button font-semibold transition-colors ${emailPreviewMode === 'light' ? 'bg-primary text-white' : 'text-dark-muted hover:text-dark'} min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
                 >
                   Light
                 </button>
@@ -1445,7 +1445,7 @@ export default function AdminEnquiryDetail() {
                   type="button"
                   onClick={() => setEmailPreviewMode('dark')}
                   title="Simulates clients that ignore the email's light-mode setting and auto-invert colors (e.g. Gmail's Android app) - not a separate dark template"
-                  className={`px-3 py-1.5 rounded-md text-xs font-button font-semibold transition-colors ${emailPreviewMode === 'dark' ? 'bg-primary text-white' : 'text-dark-muted hover:text-dark'}`}
+                  className={`px-3 py-1.5 rounded-md text-xs font-button font-semibold transition-colors ${emailPreviewMode === 'dark' ? 'bg-primary text-white' : 'text-dark-muted hover:text-dark'} min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
                 >
                   Dark
                 </button>

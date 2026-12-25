@@ -144,7 +144,7 @@ export default function PaymentFormFields({
               <button
                 type="button"
                 onClick={() => setPricingUnlocked(u => !u)}
-                className="inline-flex items-center gap-1 text-2xs font-medium text-primary hover:underline"
+                className="inline-flex items-center gap-1 text-2xs font-medium text-primary hover:underline min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
               >
                 {pricingLocked ? <LockSimple size={12} /> : <LockSimpleOpen size={12} />}
                 {pricingLocked ? 'Unlock to edit' : 'Lock'}
@@ -293,7 +293,7 @@ export default function PaymentFormFields({
               <button
                 type="button"
                 onClick={() => { setCappedAt(null); updateForm(f => ({ ...f, amount_paid: remainingOwed as number })); }}
-                className="font-semibold underline underline-offset-2 hover:text-amber-900"
+                className="font-semibold underline underline-offset-2 hover:text-warning-fg min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
               >
                 Use {formatPrice(remainingOwed as number)}
               </button>
@@ -364,11 +364,11 @@ export default function PaymentFormFields({
                   };
                 })}
                 aria-pressed={isChildFare}
-                className={`inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg border-2 text-xs font-medium transition-colors ${
+                className={`inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-md border-2 text-xs font-medium transition-colors ${
                   isChildFare
                     ? 'border-primary bg-primary/10 text-primary'
                     : 'border-background-warm text-dark-muted hover:border-primary/40'
-                } ${!tripChildFareAmount ? 'opacity-50 cursor-not-allowed hover:border-background-warm' : ''}`}
+                } ${!tripChildFareAmount ? 'opacity-50 cursor-not-allowed hover:border-background-warm' : ''} min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
               >
                 <Baby size={13} aria-hidden="true" /> Child Fare
               </button>

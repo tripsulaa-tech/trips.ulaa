@@ -85,7 +85,7 @@ export default function FounderSection({
           <button
             type="button"
             onClick={addSocial}
-            className="flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-2.5 py-1.5 hover:bg-primary/5 transition-colors"
+            className="flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-2.5 py-1.5 hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
           >
             <Plus size={13} aria-hidden="true" /> Add Link
           </button>
@@ -107,7 +107,7 @@ export default function FounderSection({
                 type="button"
                 onClick={() => removeSocial(i)}
                 aria-label={`Remove ${link.platform || `social link ${i + 1}`}`}
-                className="p-1.5 rounded-md text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors flex-shrink-0"
+                className="p-1.5 rounded-full text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors flex-shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
               >
                 <Trash2 size={14} aria-hidden="true" />
               </button>
@@ -137,7 +137,7 @@ export default function FounderSection({
                 type="button"
                 onClick={() => removeSocial(i)}
                 aria-label={`Remove ${link.platform || `social link ${i + 1}`}`}
-                className="hidden sm:inline-flex p-1.5 rounded-md text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors flex-shrink-0"
+                className="hidden sm:inline-flex p-1.5 rounded-full text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors flex-shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
               >
                 <Trash2 size={14} aria-hidden="true" />
               </button>

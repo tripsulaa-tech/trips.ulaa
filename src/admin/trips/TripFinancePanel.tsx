@@ -110,7 +110,7 @@ export default function TripFinancePanel({ finance, summary: s, pricing }: { fin
           {renderLines(organiserLines, organiserLimit)}
           {(ulaaLines.length + organiserLines.length > VISIBLE_LINES) && (
             <button type="button" onClick={() => setShowAll(v => !v)} aria-expanded={showAll}
-              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline pt-0.5">
+              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline pt-0.5 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
               {showAll ? 'Show fewer' : `Show ${hidden} more`}
               <CaretDown size={12} className={showAll ? 'rotate-180' : ''} aria-hidden="true" />
             </button>

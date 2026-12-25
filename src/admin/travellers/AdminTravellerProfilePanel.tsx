@@ -72,7 +72,7 @@ function QuickAction({
       </a>
     );
   }
-  return <button type="button" onClick={onClick} className={`${base} ${tone}`}>{icon}{label}</button>;
+  return <button type="button" onClick={onClick} className={`${base} ${tone} min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}>{icon}{label}</button>;
 }
 
 function CopyButton({ value, label }: { value: string; label: string }) {
@@ -87,7 +87,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
           () => toast.error('Could not copy.'),
         );
       }}
-      className="p-1.5 -m-1 rounded-md text-dark-muted/75 hover:text-primary hover:bg-background transition-colors shrink-0"
+      className="p-1.5 -m-1 rounded-full text-dark-muted/75 hover:text-primary hover:bg-background transition-colors shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
     >
       <Copy size={14} aria-hidden="true" />
     </button>
@@ -108,8 +108,8 @@ function ContactRow({ label, children, copy }: { label: string; children: ReactN
 
 const OUTCOME_DOT: Record<ProfileTrip['outcome'], string> = {
   joined: 'bg-success-bg0',
-  cancelled: 'bg-red-400',
-  enquiry: 'bg-slate-300',
+  cancelled: 'bg-danger-border',
+  enquiry: 'bg-background-warm',
 };
 
 function TripItem({ trip }: { trip: ProfileTrip }) {
@@ -264,7 +264,7 @@ export default function AdminTravellerProfilePanel({
                 onClick={onPrev}
                 disabled={!onPrev}
                 aria-label="Previous traveller"
-                className="p-2.5 rounded-full text-dark-muted hover:bg-background hover:text-dark transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                className="p-2.5 rounded-full text-dark-muted hover:bg-background hover:text-dark transition-colors disabled:opacity-30 disabled:pointer-events-none min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
               >
                 <CaretLeft size={18} aria-hidden="true" />
               </button>
@@ -273,7 +273,7 @@ export default function AdminTravellerProfilePanel({
                 onClick={onNext}
                 disabled={!onNext}
                 aria-label="Next traveller"
-                className="p-2.5 rounded-full text-dark-muted hover:bg-background hover:text-dark transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                className="p-2.5 rounded-full text-dark-muted hover:bg-background hover:text-dark transition-colors disabled:opacity-30 disabled:pointer-events-none min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
               >
                 <CaretRight size={18} aria-hidden="true" />
               </button>
@@ -285,7 +285,7 @@ export default function AdminTravellerProfilePanel({
               type="button"
               onClick={onClose}
               aria-label="Close profile"
-              className="p-2.5 rounded-full text-dark-muted hover:bg-background hover:text-dark transition-colors"
+              className="p-2.5 rounded-full text-dark-muted hover:bg-background hover:text-dark transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
             >
               <X size={18} aria-hidden="true" />
             </button>
@@ -399,7 +399,7 @@ export default function AdminTravellerProfilePanel({
                           type="button"
                           onClick={() => onEdit(contact)}
                           title="Set this traveller's food preference"
-                          className="text-primary font-button font-semibold hover:underline"
+                          className="text-primary font-button font-semibold hover:underline min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                         >
                           + Set food
                         </button>
@@ -438,7 +438,7 @@ export default function AdminTravellerProfilePanel({
                 {waitlist.status === 'error' && (
                   <div className="flex items-center justify-between gap-3 rounded-lg bg-warning-bg border border-warning-border px-3.5 py-3 text-sm text-warning-fg">
                     <span className="inline-flex items-center gap-2"><Warning size={16} aria-hidden="true" /> Couldn&apos;t load the waitlist.</span>
-                    <button type="button" onClick={onRetryWaitlist} className="font-button font-semibold text-xs text-primary hover:underline">Try again</button>
+                    <button type="button" onClick={onRetryWaitlist} className="font-button font-semibold text-xs text-primary hover:underline min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">Try again</button>
                   </div>
                 )}
                 {waitlist.status === 'ready' && waitlistMatches.length === 0 && (

@@ -147,7 +147,7 @@ export default function AdminMfaStep({ mfa }: Props) {
         </Button>
       </form>
 
-      <button type="button" onClick={handleSignOut} className="mt-4 w-full text-center text-sm text-dark-muted hover:text-dark underline underline-offset-2">
+      <button type="button" onClick={handleSignOut} className="mt-4 w-full text-center text-sm text-dark-muted hover:text-dark underline underline-offset-2 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
         Sign in with a different account
       </button>
     </div>

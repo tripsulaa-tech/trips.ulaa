@@ -140,7 +140,7 @@ export default function AdminMergeTravellerModal({
                 <button
                   type="button"
                   onClick={() => { setQuery(''); document.getElementById('merge-search')?.focus(); }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-dark-muted hover:text-dark hover:bg-background-warm transition-colors"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-dark-muted hover:text-dark hover:bg-background-warm transition-colors min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[36px]"
                   aria-label="Clear search"
                 >
                   <X size={14} />
@@ -164,7 +164,7 @@ export default function AdminMergeTravellerModal({
                     onClick={() => selectOther(c)}
                     className={`w-full text-left rounded-md border-2 px-3 py-2.5 transition-colors ${
                       otherKey === c.key ? 'border-primary bg-primary/5' : 'border-background-warm hover:border-primary/30'
-                    }`}
+                    } min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
                   >
                     <ContactSummary contact={c} />
                   </button>

@@ -46,7 +46,7 @@ export default function AdminSharedPhoneAlert({
             <button
               type="button"
               onClick={() => onReview(g.contacts[0], g.contacts[1].key)}
-              className="inline-flex items-center gap-1.5 text-xs font-button font-semibold px-3 py-1.5 rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-button font-semibold px-3 py-1.5 rounded-md bg-gold-600 text-white hover:bg-gold-700 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             >
               <ArrowsMerge size={13} aria-hidden="true" /> Review &amp; merge
             </button>
@@ -57,7 +57,7 @@ export default function AdminSharedPhoneAlert({
         <button
           type="button"
           onClick={() => setShowAll(v => !v)}
-          className="text-xs font-button font-semibold text-warning-fg hover:underline"
+          className="text-xs font-button font-semibold text-warning-fg hover:underline min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
         >
           {showAll ? 'Show fewer' : `Show all ${groups.length}`}
         </button>

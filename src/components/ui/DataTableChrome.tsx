@@ -103,7 +103,7 @@ export function TableHeaderBar({
           {searchValue && (
             <button
               onClick={() => onSearchChange('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-dark-muted hover:text-dark"
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] absolute right-2.5 top-1/2 -translate-y-1/2 text-dark-muted hover:text-dark"
               aria-label="Clear search"
             >
               <X size={14} aria-hidden="true" />
@@ -118,7 +118,7 @@ export function TableHeaderBar({
             disabled={total === 0}
             title={total === 0 ? 'Nothing to export' : `${exportLabel} - exports exactly what's currently filtered`}
             aria-label={exportLabel}
-            className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border-2 text-sm font-button font-semibold disabled:opacity-40 transition-colors ${
+            className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border-2 text-sm font-button font-semibold disabled:opacity-40 transition-colors ${
               exportVariant === 'primary'
                 ? 'bg-primary text-white border-primary shadow-warm hover:bg-primary-dark hover:border-primary-dark'
                 : 'border-background-warm text-dark hover:border-primary/40 hover:text-primary disabled:hover:border-background-warm disabled:hover:text-dark'
@@ -264,7 +264,7 @@ export function TablePagination({ currentPage, totalPages, onPageChange }: Table
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
         aria-label="Previous page"
-        className="shrink-0 inline-flex items-center gap-1 text-xs font-button font-semibold pl-2 pr-2.5 sm:px-3 h-9 rounded-md border-2 border-background-warm text-dark hover:border-primary/30 disabled:text-dark-muted/75 disabled:hover:border-background-warm disabled:cursor-default transition-colors"
+        className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] shrink-0 inline-flex items-center gap-1 text-xs font-button font-semibold pl-2 pr-2.5 sm:px-3 h-9 rounded-md border-2 border-background-warm text-dark hover:border-primary/30 disabled:text-dark-muted/75 disabled:hover:border-background-warm disabled:cursor-default transition-colors"
       >
         <CaretLeft size={12} weight="bold" aria-hidden="true" />
         <span className="hidden sm:inline">Prev</span>
@@ -283,7 +283,7 @@ export function TablePagination({ currentPage, totalPages, onPageChange }: Table
               onClick={() => onPageChange(p)}
               aria-current={p === currentPage ? 'page' : undefined}
               aria-label={`Page ${p}`}
-              className={`shrink-0 min-w-[34px] h-9 px-2 inline-flex items-center justify-center text-xs font-button font-semibold rounded-md border-2 transition-colors ${
+              className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] shrink-0 min-w-[34px] h-9 px-2 inline-flex items-center justify-center text-xs font-button font-semibold rounded-md border-2 transition-colors ${
                 p === currentPage
                   ? 'bg-primary border-primary text-white'
                   : 'border-background-warm text-dark hover:border-primary/30'
@@ -299,7 +299,7 @@ export function TablePagination({ currentPage, totalPages, onPageChange }: Table
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
         aria-label="Next page"
-        className="shrink-0 inline-flex items-center gap-1 text-xs font-button font-semibold pr-2 pl-2.5 sm:px-3 h-9 rounded-md border-2 border-background-warm text-dark hover:border-primary/30 disabled:text-dark-muted/75 disabled:hover:border-background-warm disabled:cursor-default transition-colors"
+        className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] shrink-0 inline-flex items-center gap-1 text-xs font-button font-semibold pr-2 pl-2.5 sm:px-3 h-9 rounded-md border-2 border-background-warm text-dark hover:border-primary/30 disabled:text-dark-muted/75 disabled:hover:border-background-warm disabled:cursor-default transition-colors"
       >
         <span className="hidden sm:inline">Next</span>
         <CaretRight size={12} weight="bold" aria-hidden="true" />
@@ -335,7 +335,7 @@ export function SortableTh<K extends string>({ label, sortKey, activeKey, direct
         type="button"
         onClick={() => onSort(sortKey)}
         aria-label={`Sort by ${label}, ${nextDirectionLabel}`}
-        className="inline-flex items-center gap-1 hover:text-primary transition-colors"
+        className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] inline-flex items-center gap-1 hover:text-primary transition-colors"
       >
         <span>{label}</span>
         <span className="flex flex-col justify-center leading-none" aria-hidden="true">

@@ -149,7 +149,7 @@ export default function CoverImageCropEditor({ imageUrl, value, onChange }: Cove
             <button
               type="button"
               onClick={handleReset}
-              className="flex items-center gap-1 text-xs font-medium text-dark-muted hover:text-primary transition-colors shrink-0"
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex items-center gap-1 text-xs font-medium text-dark-muted hover:text-primary transition-colors shrink-0"
               title="Reset to original position and zoom"
             >
               <RotateCcw size={13} /> Reset

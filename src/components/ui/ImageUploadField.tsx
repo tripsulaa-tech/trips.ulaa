@@ -134,7 +134,7 @@ export default function ImageUploadField({ label, value, onChange, bucket, pathP
           <button
             type="button"
             onClick={handleRemove}
-            className="absolute top-2 right-2 p-1.5 rounded-md bg-dark/70 text-white hover:bg-red-600 transition-colors"
+            className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] absolute top-2 right-2 p-1.5 rounded-md bg-dark/70 text-white hover:bg-danger-fg transition-colors"
             title="Remove image"
             aria-label={label ? `Remove ${label}` : 'Remove image'}
           >
@@ -145,7 +145,7 @@ export default function ImageUploadField({ label, value, onChange, bucket, pathP
               <button
                 type="button"
                 onClick={() => setShowUrlInput(s => !s)}
-                className="px-2.5 py-1.5 rounded-md bg-white/95 text-dark text-xs font-medium cursor-pointer hover:bg-white transition-colors flex items-center gap-1"
+                className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] px-2.5 py-1.5 rounded-md bg-white/95 text-dark text-xs font-medium cursor-pointer hover:bg-white transition-colors flex items-center gap-1"
                 title="Replace with an image URL"
               >
                 <Link2 size={12} aria-hidden="true" />
@@ -203,7 +203,7 @@ export default function ImageUploadField({ label, value, onChange, bucket, pathP
                 type="button"
                 onClick={applyUrl}
                 disabled={!urlDraft.trim() || uploading}
-                className="px-2.5 py-1.5 rounded-md bg-primary text-white text-xs font-medium hover:bg-primary-dark transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] px-2.5 py-1.5 rounded-md bg-primary text-white text-xs font-medium hover:bg-primary-dark transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {uploading ? 'Saving...' : 'Use URL'}
               </button>
@@ -211,7 +211,7 @@ export default function ImageUploadField({ label, value, onChange, bucket, pathP
                 <button
                   type="button"
                   onClick={() => { setShowUrlInput(false); setUrlDraft(''); }}
-                  className="px-2 py-1.5 rounded-md text-dark-muted text-xs hover:bg-background-warm transition-colors"
+                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] px-2 py-1.5 rounded-md text-dark-muted text-xs hover:bg-background-warm transition-colors"
                 >
                   Cancel
                 </button>
