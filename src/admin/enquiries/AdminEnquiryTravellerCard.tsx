@@ -128,8 +128,8 @@ export default function AdminEnquiryTravellerCard({
         onSubmit={ev => { ev.preventDefault(); handleSaveClick(); }}
         noValidate
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-3">
-          <div className="sm:col-span-2">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-3">
+          <div className="col-span-2">
             <label htmlFor="eq-detail-edit-name" className={label}>Full Name <span className="text-danger-fg">*</span></label>
             <input
               id="eq-detail-edit-name"
@@ -146,7 +146,7 @@ export default function AdminEnquiryTravellerCard({
             {err('full_name', 'eq-detail-edit-name-error')}
           </div>
 
-          <div>
+          <div className="max-sm:col-span-2">
             <label htmlFor="eq-detail-edit-phone" className={label}>Phone <span className="text-danger-fg">*</span></label>
             <input
               id="eq-detail-edit-phone"
@@ -162,7 +162,7 @@ export default function AdminEnquiryTravellerCard({
             {err('phone', 'eq-detail-edit-phone-error')}
           </div>
 
-          <div className="relative">
+          <div className="max-sm:col-span-2 relative">
             <label htmlFor="eq-detail-edit-email" className={label}>Email</label>
             <input
               id="eq-detail-edit-email"
@@ -179,7 +179,7 @@ export default function AdminEnquiryTravellerCard({
             {emailSuggestField.open && <SuggestionDropdown items={emailSuggestField.suggestions} onSelect={emailSuggestField.select} />}
           </div>
 
-          <div className="relative">
+          <div className="min-w-0 relative">
             <label htmlFor="eq-detail-edit-city" className={label}>City</label>
             <input
               id="eq-detail-edit-city"
@@ -235,7 +235,7 @@ export default function AdminEnquiryTravellerCard({
             />
           </div>
 
-          <div className="sm:col-span-2">
+          <div className="col-span-2">
             <label htmlFor="eq-detail-edit-trip" className={label}>Trip</label>
             {canChangeTrip ? (
               <Select
@@ -250,7 +250,7 @@ export default function AdminEnquiryTravellerCard({
             )}
           </div>
 
-          <div>
+          <div className="max-sm:col-span-2">
             <label htmlFor="eq-detail-edit-package" className={label + ' flex items-baseline justify-between gap-2'}>
               <span>Price Tier</span>
               {enquiry.booking_id && <span className="text-2xs font-normal text-dark-muted">change via Track Payment</span>}
@@ -269,7 +269,7 @@ export default function AdminEnquiryTravellerCard({
           </div>
 
           {showTripPackage && (
-            <div>
+            <div className="max-sm:col-span-2">
               <label htmlFor="eq-detail-edit-trip-package" className={label + ' flex items-baseline justify-between gap-2'}>
                 <span>Trip Package</span>
                 {enquiry.booking_id && <span className="text-2xs font-normal text-dark-muted">amount unchanged</span>}

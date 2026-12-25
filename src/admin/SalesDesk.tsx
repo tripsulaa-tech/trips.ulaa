@@ -20,7 +20,7 @@ import type { Enquiry, UpcomingTrip, WaitlistEntry } from '../types/types-index'
 import { salesQueues, localDay, localClock, daysAway, waitlistTasks, tabs, type Tab } from './salesQueues';
 import { whatsAppUrl } from '../utils/formatPhone';
 import { whatsAppTemplates, fillTemplate } from '../utils/whatsappTemplates';
-import MyTemplatesModal, { useSavedTemplates } from './MyTemplatesModal';
+import TeamTemplatesPanel, { useSavedTemplates } from './MyTemplatesModal';
 
 import { useConfirm } from '../components/ui/useConfirm';
 import { useEnquiryStatusActions } from './enquiries/useEnquiryStatusActions';
@@ -59,7 +59,7 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
   const navigate = useNavigate();
   const confirm = useConfirm();
   const saved = useSavedTemplates();
-  const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [view, setView] = useState<'leads' | 'templates'>('leads');
   const open = (e: Enquiry) => navigate('/admin/enquiries/' + e.id);
   const actions = useEnquiryStatusActions({
     load: reload, setUpdating, openPayment: open, handleCheckIn: open, handleMarkCompleted: open,
@@ -166,8 +166,28 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
     onClick: () => select(key),
   }));
 
+  const viewTabs = (
+    <div role="group" aria-label="Sales desk view" className={segGroup + ' w-fit'}>
+      {([['leads', 'Leads'], ['templates', 'Templates']] as const).map(([key, label]) => (
+        <button key={key} type="button" aria-pressed={view === key} className={segBtn(view === key)}
+          onClick={() => { setView(key); if (key === 'templates') void saved.reload(); }}>
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+  if (view === 'templates') {
+    return (
+      <section className="space-y-3 sm:space-y-4" aria-label="Sales desk">
+        {viewTabs}
+        <TeamTemplatesPanel templates={saved.templates} reload={saved.reload} />
+      </section>
+    );
+  }
+
   return (
     <section className="space-y-3 sm:space-y-4" aria-label="Sales desk">
+      {viewTabs}
       <KpiCards cards={queueCards} columns={6} />
       <KpiCarousel cards={queueCards} />
 
@@ -302,7 +322,6 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
                   <ActionsMenu variant="plain" size="lg" label={'More actions for ' + e.full_name} disabled={!!updating} items={[
                     { label: 'View details', icon: Eye, onClick: () => open(e) },
                     ...(e.phone ? saved.templates.map(t => ({ label: 'WhatsApp: ' + t.title, icon: WhatsappLogo, onClick: () => openLink(getWhatsAppLink(e.phone, fillTemplate(t.body, trip, e.full_name, e.trip_title || 'your trip'))) })) : []),
-                    { label: 'Team templates (add or edit)', icon: NotePencil, onClick: () => { void saved.reload(); setTemplatesOpen(true); } },
                     ...templates.map(t => ({ label: 'WhatsApp: ' + t.label, icon: WhatsappLogo, onClick: () => openLink(getWhatsAppLink(e.phone, t.text)) })),
                     { label: callbackLabel, icon: PhoneCall, hidden: !callback || !log, onClick: () => actions.openFollowUpModal(e) },
                     { label: reminderLabel, icon: NotePencil, hidden: !booking || (!log && !callback), onClick: () => actions.setBookingFollowUpTarget(e) },
@@ -317,7 +336,6 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
         {!loading && <TablePagination currentPage={current} totalPages={pages} onPageChange={setPage} />}
       </div>
 
-      <MyTemplatesModal isOpen={templatesOpen} onClose={() => setTemplatesOpen(false)} templates={saved.templates} reload={saved.reload} />
       <ContactOutcomeModal target={actions.contactOutcomeTarget} onClose={() => actions.setContactOutcomeTarget(null)}
         onSave={actions.handleSaveContactOutcome} saving={actions.savingContactOutcome} />
       <FollowUpModal target={actions.followUpTarget} onClose={() => actions.setFollowUpTarget(null)}

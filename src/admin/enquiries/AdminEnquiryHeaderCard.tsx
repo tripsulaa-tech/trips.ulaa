@@ -68,6 +68,16 @@ export default function AdminEnquiryHeaderCard({
   const nma = nextManualAction(enquiry, can('lifecycle'));
   const food = foodBadge(enquiry);
 
+  // With a single action there is nothing to choose from, so it shows as a button instead of a ⋮ menu.
+  const only = rowActions.length === 1 ? rowActions[0] : null;
+  const moreActions = only ? (
+    <Button variant="primary" size="sm" onClick={only.onClick} disabled={busyAction || busyStatus || only.disabled} className="!px-3 !gap-1.5 text-xs whitespace-nowrap flex-1 basis-0 sm:flex-none sm:basis-auto max-sm:!min-h-9 max-sm:!py-1.5">
+      {only.icon && <only.icon size={14} aria-hidden="true" />} {only.label}
+    </Button>
+  ) : (
+    <ActionsMenu items={rowActions} disabled={busyAction || busyStatus} variant="plain" />
+  );
+
   return (
     <div className="bg-white rounded-lg shadow-card p-4 sm:p-5 space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -101,12 +111,12 @@ export default function AdminEnquiryHeaderCard({
                 next to a Cancelled badge, contradicting it. The Booking
                 Journey card below still shows where it stood. */}
             {!isCancelled(enquiry) && (
-              <span title={`Booking Journey: ${jb.label}`} className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${jb.color}`}>
+              <span title={`Booking Journey: ${jb.label}`} className={`inline-flex items-center gap-1 text-xs max-sm:text-2xs font-button font-semibold px-2 py-1 max-sm:py-0.5 rounded-md whitespace-nowrap ${jb.color}`}>
                 <jb.icon size={12} className="shrink-0" aria-hidden="true" /> {jb.label}
               </span>
             )}
             {isPremiumPackage(enquiry.package_name) && (
-              <span title="Trip package this traveler chose" className="premium-gold-border inline-flex items-center text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap">
+              <span title="Trip package this traveler chose" className="premium-gold-border inline-flex items-center text-xs max-sm:text-2xs font-button font-semibold px-2 py-1 max-sm:py-0.5 rounded-md whitespace-nowrap">
                 <span className="premium-gold-text">{enquiry.package_name}</span>
               </span>
             )}
@@ -117,7 +127,7 @@ export default function AdminEnquiryHeaderCard({
                 the unremarkable default and would just add noise next to
                 a Journey badge that already implies it. */}
             {isCancelled(enquiry) && !enquiry.is_no_show && (
-              <span title="Booking State" className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${bookingStateBadge(enquiry).color}`}>
+              <span title="Booking State" className={`inline-flex items-center gap-1 text-xs max-sm:text-2xs font-button font-semibold px-2 py-1 max-sm:py-0.5 rounded-md whitespace-nowrap ${bookingStateBadge(enquiry).color}`}>
                 <XCircle size={12} className="shrink-0" aria-hidden="true" /> {bookingStateBadge(enquiry).label}
               </span>
             )}
@@ -129,12 +139,12 @@ export default function AdminEnquiryHeaderCard({
                 checked_in, so only add this one when it tells something new
                 (a no-show, or checked in while the journey stage lags). */}
             {((enquiry.is_no_show) || (enquiry.checked_in_at && enquiry.journey_stage !== 'checked_in')) && (
-              <span title="Attendance" className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${attendanceBadge(enquiry).color}`}>
+              <span title="Attendance" className={`inline-flex items-center gap-1 text-xs max-sm:text-2xs font-button font-semibold px-2 py-1 max-sm:py-0.5 rounded-md whitespace-nowrap ${attendanceBadge(enquiry).color}`}>
                 <LogIn size={12} className="shrink-0" aria-hidden="true" /> {attendanceBadge(enquiry).label}
               </span>
             )}
             {isNotInterested(enquiry) && (
-              <span title={closedReasonLabel(enquiry) ? `Closed - ${closedReasonLabel(enquiry)}` : 'Closed - this was just a query, no booking followed'} className="inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap bg-danger-bg text-danger-fg">
+              <span title={closedReasonLabel(enquiry) ? `Closed - ${closedReasonLabel(enquiry)}` : 'Closed - this was just a query, no booking followed'} className="inline-flex items-center gap-1 text-xs max-sm:text-2xs font-button font-semibold px-2 py-1 max-sm:py-0.5 rounded-md whitespace-nowrap bg-danger-bg text-danger-fg">
                 <UserMinus size={12} className="shrink-0" aria-hidden="true" /> Not Interested{closedReasonLabel(enquiry) ? ` - ${closedReasonLabel(enquiry)}` : ''}
               </span>
             )}
@@ -153,7 +163,7 @@ export default function AdminEnquiryHeaderCard({
                 onClick={onOpenFollowUp}
                 disabled={busyFollowUp}
                 title="Click to change the follow-up date"
-                className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap hover:opacity-80 transition-opacity disabled:opacity-50 ${followUpStatus(enquiry)!.color}`}
+                className={`inline-flex items-center gap-1 text-xs max-sm:text-2xs font-button font-semibold px-2 py-1 max-sm:py-0.5 rounded-md whitespace-nowrap hover:opacity-80 transition-opacity disabled:opacity-50 ${followUpStatus(enquiry)!.color}`}
               >
                 <CalendarClock size={12} className="shrink-0" aria-hidden="true" /> {followUpStatus(enquiry)!.label}
               </button>
@@ -204,15 +214,15 @@ export default function AdminEnquiryHeaderCard({
             )}
           </div>
         </div>
-        <div className="flex flex-col items-end gap-2 shrink-0">
+        <div className="flex w-full sm:w-auto flex-col items-end gap-2 shrink-0">
           <div className="flex flex-nowrap items-center justify-end gap-1.5 min-w-0 w-full sm:w-auto">
           {nma && (
-            <Button variant="primary" size="sm" onClick={onAdvance} disabled={busyAction} className="!px-3 !gap-1.5 text-xs whitespace-nowrap flex-1 sm:flex-none">
+            <Button variant="primary" size="sm" onClick={onAdvance} disabled={busyAction} className="!px-3 !gap-1.5 text-xs whitespace-nowrap flex-1 basis-0 sm:flex-none sm:basis-auto max-sm:!min-h-9 max-sm:!py-1.5">
               <nma.icon size={14} aria-hidden="true" /> {nma.label}
             </Button>
           )}
           {canMarkNotInterested(enquiry) && (
-            <Button variant="outline" size="sm" onClick={onMarkNotInterested} disabled={busyAction || busyStatus} className="!px-3 !gap-1.5 text-xs whitespace-nowrap flex-1 sm:flex-none">
+            <Button variant="outline" size="sm" onClick={onMarkNotInterested} disabled={busyAction || busyStatus} className="!px-3 !gap-1.5 text-xs whitespace-nowrap flex-1 basis-0 sm:flex-none sm:basis-auto max-sm:!min-h-9 max-sm:!py-1.5">
               <UserMinus size={14} aria-hidden="true" /> Not Interested
             </Button>
           )}
@@ -223,11 +233,11 @@ export default function AdminEnquiryHeaderCard({
           {!enquiry.booking_id && (
             <>
               {canSetFollowUp(enquiry) && !followUpStatus(enquiry) && (
-                <Button variant="primary" size="sm" onClick={onOpenFollowUp} disabled={busyAction || busyFollowUp} className="!px-3 !gap-1.5 text-xs whitespace-nowrap">
+                <Button variant="primary" size="sm" onClick={onOpenFollowUp} disabled={busyAction || busyFollowUp} className="!px-3 !gap-1.5 text-xs whitespace-nowrap max-sm:!min-h-9 max-sm:!py-1.5">
                   <CalendarClock size={14} aria-hidden="true" /> Set Follow-up
                 </Button>
               )}
-              <ActionsMenu items={rowActions} disabled={busyAction || busyStatus} variant="plain" />
+              {moreActions}
             </>
           )}
           </div>
@@ -317,7 +327,7 @@ export default function AdminEnquiryHeaderCard({
                 </span>
               </button>
             )}
-            <ActionsMenu items={rowActions} disabled={busyAction || busyStatus} variant="plain" />
+            {moreActions}
           </div>
         </div>
       )}

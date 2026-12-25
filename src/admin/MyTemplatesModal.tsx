@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import Modal from '../components/ui/Modal';
 import Button from '../components/ui/Button';
 import { supabase } from '../services/supabase';
 import { TEMPLATE_FIELDS } from '../utils/whatsappTemplates';
@@ -18,8 +17,8 @@ export function useSavedTemplates() {
   return { templates, reload };
 }
 
-export default function MyTemplatesModal({ isOpen, onClose, templates, reload }: {
-  isOpen: boolean; onClose: () => void; templates: SavedTemplate[]; reload: () => Promise<void>;
+export default function TeamTemplatesPanel({ templates, reload }: {
+  templates: SavedTemplate[]; reload: () => Promise<void>;
 }) {
   const [editId, setEditId] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -45,7 +44,9 @@ export default function MyTemplatesModal({ isOpen, onClose, templates, reload }:
   const field = 'w-full rounded-md border border-background-warm bg-white px-3 py-2 text-sm text-dark';
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Team WhatsApp templates" size="lg">
+    <div className="bg-white rounded-lg shadow-card border border-background-warm p-4 sm:p-6 max-w-2xl">
+      <h2 className="font-display text-lg font-bold text-dark mb-3">Team WhatsApp templates</h2>
+      {templates.length === 0 && <p className="text-sm text-dark-muted">No saved templates yet. Add the first one below.</p>}
       <ul className="space-y-2">
         {templates.map(t => (
           <li key={t.id} className="flex items-center justify-between gap-2 rounded-lg bg-background-warm/60 px-3 py-2">
@@ -75,6 +76,6 @@ export default function MyTemplatesModal({ isOpen, onClose, templates, reload }:
           {editId && <Button variant="ghost" size="sm" onClick={clear}>Cancel</Button>}
         </div>
       </div>
-    </Modal>
+    </div>
   );
 }
