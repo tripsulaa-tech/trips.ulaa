@@ -216,7 +216,7 @@
 /* Desktop: the whole site, admin included, is drawn at 85% size. Text, spacing, cards and the page width
    in rem shrink together. Phones and tablets keep the normal size. */
 @media (min-width: 1024px) {
-  html { font-size: 85%; }
+  html { font-size: 92.5%; }
 }
 
 /* Desktop: one shared page column for the header, hero text, page sections and footer, so their left and
