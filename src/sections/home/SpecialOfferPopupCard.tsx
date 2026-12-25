@@ -7,7 +7,6 @@ import {
   PLACEHOLDER_IMAGE,
   getCoverImageStyle,
 } from '../../utils/utils-index';
-import { addOfferReminderToCalendar } from '../../utils/calendar';
 import type { UpcomingTrip } from '../../types/types-index';
 import { thumbImgProps } from '../../utils/imageUrls';
 import { ICON_BUTTON_CLOSE, overlayBackdrop, overlayZ } from '../../components/ui/overlayShell';
@@ -20,7 +19,6 @@ interface SpecialOfferPopupCardProps {
   /** Days left on the offer — only consulted when `trip.special_offer_date` is set. */
   daysLeft: number;
   isAlmostFull: boolean;
-  remaining: number;
   /** Defaults to "View This Offer". */
   ctaLabel?: string;
   onCtaClick: () => void;
@@ -42,22 +40,10 @@ export default function SpecialOfferPopupCard({
   strikeThroughPrice,
   daysLeft,
   isAlmostFull,
-  remaining,
   ctaLabel = 'View This Offer',
   onCtaClick,
   onDismiss,
 }: SpecialOfferPopupCardProps) {
-  // "Maybe later" both dismisses the popup for this visit and, when the
-  // offer has a known end date, adds a reminder for the offer's last day —
-  // same device-aware handoff as the "Add to calendar" icon on TripCard:
-  // an .ics download straight into Apple Calendar on iOS/iPadOS/macOS, or
-  // a Google Calendar prefill tab everywhere else, instead of always
-  // forcing an .ics download regardless of platform.
-  const handleMaybeLater = () => {
-    addOfferReminderToCalendar(trip, activePrice);
-    onDismiss();
-  };
-
   // Save = strikeThroughPrice - activePrice (the marketing "was ₹X" price
   // vs what they pay). PLUS OFFER = trip.price - activePrice (the actual
   // regular price vs what they pay) — these coincide unless a trip sets an
@@ -249,12 +235,12 @@ export default function SpecialOfferPopupCard({
                         </div>
                       )}
 
-                      {/* "Ends <date>" and "Only N seats left" combined onto
+                      {/* "Ends <date>" and "Filling fast" combined onto
                           one line, now inside the price box itself with a
                           divider separating it from the price row above,
                           instead of living as a separate block underneath
                           the box. Either half can be absent (no end date, or
-                          plenty of seats left) without leaving a stray
+                          not filling fast) without leaving a stray
                           divider behind. */}
                       {((trip.special_offer_date && daysLeft > 1) || isAlmostFull) && (
                         <div className="flex items-center justify-center flex-wrap gap-x-2 gap-y-1 text-meta mt-2 pt-2 border-t border-dark/10">
@@ -270,7 +256,7 @@ export default function SpecialOfferPopupCard({
                           {isAlmostFull && (
                             <span className="flex items-center gap-1 text-primary-dark font-medium">
                               <Users size={12} className="shrink-0" />
-                              Only {remaining} {remaining === 1 ? 'seat' : 'seats'} left at this price
+                              Filling fast
                             </span>
                           )}
                         </div>
@@ -313,7 +299,7 @@ export default function SpecialOfferPopupCard({
                     centering and left the label hugging the left edge). */}
                 <button
                   type="button"
-                  onClick={handleMaybeLater}
+                  onClick={onDismiss}
                   className="mt-1 px-4 py-2.5 min-h-[44px] w-full inline-flex items-center justify-center text-dark-muted text-xs hover:text-dark transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
                   Maybe later

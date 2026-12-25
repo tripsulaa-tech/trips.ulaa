@@ -114,7 +114,6 @@ export default function TripSpecialOfferPopup({
       strikeThroughPrice={strikeThroughPrice}
       daysLeft={daysLeft}
       isAlmostFull={isAlmostFull}
-      remaining={remaining}
       ctaLabel="Book This Offer"
       onCtaClick={handleBook}
       onDismiss={dismiss}

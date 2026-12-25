@@ -1,7 +1,7 @@
 import SectionTitle from '../../components/ui/SectionTitle';
 import Button from '../../components/ui/Button';
 import type { UpcomingTrip, ButtonLabelsConfig } from '../../types/types-index';
-import { formatPrice, earlyBirdSeatsLabelWhenLow } from '../../utils/utils-index';
+import { formatPrice, earlyBirdFillingFastLabel } from '../../utils/utils-index';
 import { bookablePackages, getPackageBase, hasPackageChoice, hasOwnPrice, includedOptions, isPackageSoldOut, packageListPrice, packageQuote, packagePriceLabel } from '../../utils/tripOptions';
 import { CheckCircle, Star } from '@phosphor-icons/react';
 
@@ -29,7 +29,7 @@ export default function TripPackagesSection({ trip, buttonLabels, onChoose }: Tr
   const entryPrice = packageQuote(entry, cfg, base).price;
   // "Most popular" on an early-bird-only package lasts only while its seats do.
   const hasHighlight = cfg.packages.some(p => p.highlight && !isPackageSoldOut(p, base));
-  const seatsLabel = earlyBirdSeatsLabelWhenLow(trip);
+  const seatsLabel = earlyBirdFillingFastLabel(trip);
   // A sold-out early-bird package is hidden entirely: travellers only see what
   // they can still book. (Kept if hiding it would leave nothing to show.)
   const shown = bookablePackages(cfg, base)?.packages ?? cfg.packages;
@@ -52,7 +52,7 @@ export default function TripPackagesSection({ trip, buttonLabels, onChoose }: Tr
           const earlyBird = quote.isEarlyBird;
           const soldOut = isPackageSoldOut(pkg, base);
           const popular = !!pkg.highlight && !soldOut;
-          // While the seats last, the early-bird-only card says how many are left.
+          // While the seats last, the early-bird-only card may say it is filling fast.
           const showSeats = !!pkg.early_bird_only && !soldOut && !!seatsLabel;
           // Sold out: show what the early-bird price WAS (struck through) instead of
           // the regular price, which would just look like the Normal package.

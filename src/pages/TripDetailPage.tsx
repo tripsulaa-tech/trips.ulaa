@@ -534,18 +534,15 @@ export default function TripDetailPage() {
             }
             startDate={trip.start_date}
             destination={trip.destination}
-            totalSeats={trip.total_seats}
             ctaLabel={isFull ? shownLabels.waitlistCta : shownLabels.primaryCta}
             onCtaClick={openBooking}
             isAlmostFull={isAlmostFull}
             isFull={isFull}
-            remainingSeats={remaining}
             earlyBird={earlyBirdOffer
               ? {
                   price: formatPrice(earlyBirdOffer.price),
                   regularPrice: earlyBirdOffer.regularPrice != null ? formatPrice(earlyBirdOffer.regularPrice) : undefined,
                   saving: earlyBirdOffer.regularPrice != null ? formatPrice(earlyBirdOffer.regularPrice - earlyBirdOffer.price) : undefined,
-                  totalSeats: earlyBirdOffer.totalSeats,
                   seatsLeft: earlyBirdOffer.seatsLeft,
                   advance: trip.advance_amount ? formatPrice(trip.advance_amount) : undefined,
                   balance: trip.advance_amount ? formatPrice(Math.max(0, earlyBirdOffer.price - trip.advance_amount)) : undefined,

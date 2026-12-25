@@ -3,7 +3,7 @@ import type { PdfCtx } from './context';
 import type { RGB, PdfTrip } from './shared';
 import type { ButtonLabelsConfig } from '../../../types/types-index';
 import { BRAND, MARGIN, PAGE_W, PAGE_H, COLORS, money, heroMoneyRupee, rgbToHex, loadCoverCroppedImage } from './shared';
-import { formatDateRange, formatDate, getActivePrice, earlyBirdSeatsLabelWhenLow, getStrikeThroughPrice, publicSeatsLeft, formatDuration } from '../../utils-index';
+import { formatDateRange, formatDate, getActivePrice, earlyBirdSeatsLeft, getStrikeThroughPrice, publicSeatsLeft, formatDuration } from '../../utils-index';
 import { withBasicPricing } from '../../tripOptions';
 import { sanitizeForPdf } from '../../pdfText';
 
@@ -189,8 +189,8 @@ export async function renderTripLeaderAndBooking(ctx: PdfCtx, trip: PdfTrip, but
     doc.text('per person', RX, ry);
     ry += 18;
 
-    const earlyNote = isEarlyBird
-      ? (earlyBirdSeatsLabelWhenLow(priced) ?? (trip.early_bird_deadline ? `Offer ends ${formatDate(trip.early_bird_deadline, { day: 'numeric', month: 'long', year: 'numeric' })}` : null))
+    const earlyNote = isEarlyBird && earlyBirdSeatsLeft(priced) === null && trip.early_bird_deadline
+      ? `Offer ends ${formatDate(trip.early_bird_deadline, { day: 'numeric', month: 'long', year: 'numeric' })}`
       : null;
     // A live named offer (e.g. Christmas): its name and last day, on its own line.
     if (isSpecialOffer) {

@@ -14,7 +14,7 @@ interface TripHeroProps {
   isAlmostFull: boolean;
   isEarlyBird: boolean;
   isSpecialOffer: boolean;
-  // Seats still open — used for the "Only N seats left" badge.
+  // Seats still open. Never shown to visitors as a number.
   seatsLeft: number;
   descriptionExpanded: boolean;
   setDescriptionExpanded: React.Dispatch<React.SetStateAction<boolean>>;

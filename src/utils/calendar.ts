@@ -1,5 +1,4 @@
 import type { UpcomingTrip } from '../types/types-index';
-import { formatPrice } from './utils-index';
 
 /** YYYYMMDD, used by both the Google Calendar URL and the .ics file for
  *  all-day events. Google/most calendar apps treat the end date of an
@@ -121,39 +120,4 @@ export function addToCalendar(trip: UpcomingTrip): void {
   } else {
     window.open(getGoogleCalendarUrl(trip), '_blank', 'noopener,noreferrer');
   }
-}
-
-/** Same one-click device-aware behaviour as `addToCalendar` above, but for
- *  a special offer's last day rather than the trip's own dates — used by
- *  the "Maybe later" action on the special-offer popup, so dismissing the
- *  popup for now still gets you a reminder before the deal expires,
- *  through the same reliable Apple Calendar / Google Calendar handoff as
- *  the "Add to calendar" icon on TripCard. Returns false and does nothing
- *  if the offer has no known end date to remind about. */
-export function addOfferReminderToCalendar(trip: UpcomingTrip, activePrice?: number | null): boolean {
-  const endDateStr = trip.special_offer_end_date || trip.special_offer_date;
-  if (!endDateStr) return false;
-
-  const end = new Date(endDateStr);
-  if (Number.isNaN(end.getTime())) return false;
-
-  const title = `${trip.special_offer_name || 'Special offer'} ends - ${trip.title}`;
-  const details = activePrice != null
-    ? `Book at ${formatPrice(activePrice)} per person before it's gone.`
-    : `Last day to book this offer.`;
-  const location = trip.meeting_point || trip.destination;
-  const fields: CalendarEventFields = {
-    title,
-    details,
-    location,
-    start: toCalendarDate(endDateStr),
-    end: toCalendarDate(dayAfter(endDateStr)),
-  };
-
-  if (prefersIcsDownload()) {
-    downloadIcs(fields, `offer-${trip.id}-${fields.start}@ulaa`, 'special-offer-reminder.ics');
-  } else {
-    window.open(buildGoogleCalendarUrl(fields), '_blank', 'noopener,noreferrer');
-  }
-  return true;
 }

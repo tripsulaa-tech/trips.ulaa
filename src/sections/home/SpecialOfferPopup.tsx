@@ -129,7 +129,6 @@ export default function SpecialOfferPopup() {
       strikeThroughPrice={strikeThroughPrice}
       daysLeft={daysLeft}
       isAlmostFull={isAlmostFull}
-      remaining={remaining}
       ctaLabel="View This Offer"
       onCtaClick={handleView}
       onDismiss={dismiss}

@@ -4,7 +4,7 @@ import Button from '../../components/ui/Button';
 import PdfDownloadMenu from '../../components/ui/PdfDownloadMenu';
 import SectionTitle from '../../components/ui/SectionTitle';
 import type { UpcomingTrip, TripConfidenceItem, ButtonLabelsConfig } from '../../types/types-index';
-import { formatDateRange, formatDate, formatPrice, specialOfferDaysLeft, formatDuration, earlyBirdSeatsLabel, earlyBirdSeatsLabelWhenLow, earlyBirdRuleNote } from '../../utils/utils-index';
+import { formatDateRange, formatDate, formatPrice, specialOfferDaysLeft, formatDuration, hasEarlyBirdSeats, earlyBirdFillingFastLabel, earlyBirdRuleNote } from '../../utils/utils-index';
 import { getGoogleCalendarUrl, downloadTripIcs } from '../../utils/calendar';
 import {
   Calendar,
@@ -160,13 +160,13 @@ export default function TripConfidenceBookingSection({
                         ? 'Offer ends today'
                         : `Offer ends ${formatDate(trip.special_offer_end_date || trip.special_offer_date, { day: 'numeric', month: 'long', year: 'numeric' })}`}
                     </p>
-                  ) : isEarlyBird && (earlyBirdSeatsLabel(trip) ? (
+                  ) : isEarlyBird && (hasEarlyBirdSeats(trip) ? (
                     <>
-                      {/* The seats-left count only shows at 2 or fewer left. */}
-                      {earlyBirdSeatsLabelWhenLow(trip) && (
+                      {/* No seat numbers, only a soft label when nearly gone. */}
+                      {earlyBirdFillingFastLabel(trip) && (
                         <p className="flex items-center justify-center gap-1 text-warning-fg text-xs font-medium mt-2">
                           <Clock size={12} className="shrink-0" />
-                          {earlyBirdSeatsLabelWhenLow(trip)}
+                          {earlyBirdFillingFastLabel(trip)}
                         </p>
                       )}
                       <p className="text-dark-muted text-meta mt-1">

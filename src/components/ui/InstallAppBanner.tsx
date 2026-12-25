@@ -170,7 +170,7 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
   };
 
   return createPortal(
-    <div className={`fixed bottom-4 inset-x-4 sm:inset-x-auto sm:left-auto sm:right-4 sm:w-80 ${overlayZ.banner} flex items-start gap-3 border border-background-warm p-4 ${overlayPanel}`}>
+    <div data-install-banner className={`fixed bottom-[calc(max(env(safe-area-inset-bottom),0.75rem)+4.75rem+var(--sticky-bar-lift,0px))] [body.nav-hidden_&]:max-lg:bottom-[calc(max(env(safe-area-inset-bottom),0.75rem)+0.5rem+var(--sticky-bar-lift,0px))] lg:bottom-24 inset-x-4 sm:inset-x-auto sm:left-auto sm:right-4 lg:right-6 sm:w-80 ${overlayZ.banner} flex items-start gap-3 border border-background-warm p-4 ${overlayPanel}`}>
       <img
         src={copy.icon ?? brand.app_icon}
         onError={brandingImgFallback('app_icon')}
@@ -215,9 +215,9 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
             </button>
           </div>
         ) : (
-          <div className="mt-2 flex items-center gap-1.5 text-xs text-dark-muted">
-            Menu <MoreVertical className="h-3.5 w-3.5" /> → Create shortcut → check "Open as window"
-          </div>
+          <p className="mt-2 text-xs text-dark-muted">
+            Menu <MoreVertical className="inline h-3.5 w-3.5 align-text-bottom" /> → Create shortcut → check "Open as window"
+          </p>
         )}
       </div>
       <button

@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Fire, Seat, User } from '@phosphor-icons/react';
+import { ArrowRight, Fire } from '@phosphor-icons/react';
 import Plane3D from './Plane3D';
 import { isPlane3DSupported } from './plane3DRenderer';
 import { EARLY_BIRD_COUNT_VISIBLE_AT_SEATS_LEFT } from '../../utils/utils-index';
@@ -17,10 +17,8 @@ interface TripCountdownCardProps {
   destination: string;
   ctaLabel: string;
   onCtaClick: () => void;
-  totalSeats: number;
   isAlmostFull: boolean;
   isFull: boolean;
-  remainingSeats: number;
   /** Seat-limited early bird still on. Omit/null when there is no early bird
    *  to show. Prices arrive already formatted (e.g. "₹1,799"). */
   earlyBird?: {
@@ -29,7 +27,6 @@ interface TripCountdownCardProps {
     regularPrice?: string;
     /** "₹700" — what the early bird saves against the crossed-out price. */
     saving?: string;
-    totalSeats: number;
     seatsLeft: number;
     /** Advance to pay to lock the seat, and what remains after it. */
     advance?: string;
@@ -50,18 +47,8 @@ const DAY = 24 * HOUR;
 
 // Final 48 hours: the sky goes from golden hour to dusk-red.
 const URGENT_WITHIN_MS = 2 * DAY;
-// Above this many seats the seat map stops being readable, so we skip it.
-const MAX_SEAT_ICONS = 20;
-
 const pad = (n: number) => String(n).padStart(2, '0');
 
-const ordinal = (n: number) => {
-  const v = n % 100;
-  if (v >= 11 && v <= 13) return `${n}th`;
-  return `${n}${({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'}`;
-};
-
-/* ───────────────────────── Plane ───────────────────────── */
 
 /**
  * Gold airliner, nose pointing right, with a contrail that fades out behind
@@ -431,8 +418,7 @@ function buildFlight(waypoints: Pt[]): FlyPath {
  *   - Main section: how many sleeps are left (the emotional number), the
  *     live hours/minutes/seconds as a quiet detail, and the route with a
  *     gold plane you can try to catch.
- *   - Stub: a seat map that makes "1 seat left" visible rather than just
- *     readable, and the single booking button.
+ *   - Stub: a soft "Filling fast" or "Sold out" line (never a seat count), and the single booking button.
  *
  * Trip length and full date range already live in the hero, so
  * they are not repeated here.
@@ -443,10 +429,8 @@ export default function TripCountdownCard({
   destination,
   ctaLabel,
   onCtaClick,
-  totalSeats,
   isAlmostFull,
   isFull,
-  remainingSeats,
   earlyBird,
 }: TripCountdownCardProps) {
   const [remaining, setRemaining] = useState<RemainingTime | null>(null);
@@ -572,55 +556,8 @@ export default function TripCountdownCard({
   fine.push(`${remaining.minutes} min`);
   fine.push(`${pad(remaining.seconds)} sec`);
 
-  // Seat count, "travellers already in" and the seat icons only appear once
-  // the trip is nearly gone (3 or fewer left) or sold out. Above that the
-  // panel stays quiet. The Early Bird card follows the same rule: it only
-  // shows when 2 or fewer early-bird seats are left (see showEarlyBird below).
-  const lowSeats = isAlmostFull && remainingSeats <= 3;
-  const showSeatInfo = isFull || lowSeats;
-  const showSeatMap = showSeatInfo && totalSeats > 0 && totalSeats <= MAX_SEAT_ICONS;
-  const takenSeats = Math.max(0, totalSeats - remainingSeats);
-  // Scarcity first, social proof second: "Only 1 seat left" is the line that
-  // makes people move, and "14 are already in" is why it feels worth moving for.
-  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-  const seatHeadline = isFull
-    ? 'Sold out'
-    : lowSeats
-      ? `Only ${plural(remainingSeats, 'seat')} left`
-      : `${plural(remainingSeats, 'seat')} still open`;
-  let seatSub: string | null = null;
-  if (totalSeats > 0 && takenSeats > 0) {
-    if (isFull) seatSub = `All ${totalSeats} seats are taken`;
-    else if (remainingSeats === 1) seatSub = `${takenSeats} travellers are already in. Be the ${ordinal(totalSeats)}.`;
-    else if (lowSeats) seatSub = `${takenSeats} travellers are already in. Join them.`;
-    else seatSub = `${takenSeats} traveller${takenSeats === 1 ? ' is' : 's are'} already in`;
-  }
-
-  const seatMap = showSeatMap ? (
-            /* Phone: every seat shares one row, however many there are.
-               Desktop: fixed-size seats that wrap inside the narrow stub. */
-            <ul
-              className="mt-3 grid gap-0.5 lg:gap-1 lg:flex lg:flex-wrap"
-              style={{ gridTemplateColumns: `repeat(${totalSeats}, minmax(0, 1fr))` }}
-              aria-hidden="true"
-            >
-              {Array.from({ length: totalSeats }, (_, i) => {
-                const taken = i < takenSeats;
-                return (
-                  <li key={i} className="relative flex justify-center">
-                    <Seat
-                      size={22}
-                      weight="fill"
-                      className={`h-auto w-full max-w-[26px] lg:h-[22px] lg:w-[22px] ${taken ? 'text-dark/25' : 'text-primary'}`}
-                    />
-                    {!taken && lowSeats && (
-                      <span className="absolute inset-0 rounded-full bg-red-400/30 animate-ping" />
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-  ) : null;
+  // Visitors never see seat numbers, only "Filling fast" or "Sold out".
+  const fillingFast = !isFull && isAlmostFull;
 
   const departed = game.phase === 'departed';
   const flyingDown = departed && !isDesktop && !reduceMotion && !noStickyBar;
@@ -629,10 +566,10 @@ export default function TripCountdownCard({
   // Early Bird card: only when the early-bird seats are nearly gone.
   const showEarlyBird = !!earlyBird && !isFull && earlyBird.seatsLeft <= EARLY_BIRD_COUNT_VISIBLE_AT_SEATS_LEFT;
 
-  // No seat info and no Early Bird card: nothing to say, so no white stub at
+  // No seat status and no Early Bird card: nothing to say, so no white stub at
   // all (and no "Pack Your Bags" button with it). The dark countdown card
   // stands alone (phones keep the sticky booking bar).
-  const showStub = showSeatInfo || showEarlyBird;
+  const showStub = isFull || fillingFast || showEarlyBird;
 
   // Phones already have the sticky booking bar, so here the button only
   // appears as the payoff once the plane has taken off. Desktop has no
@@ -950,7 +887,7 @@ export default function TripCountdownCard({
         </div>
       </div>
 
-      {/* ───────── Stub: seats and the one button ───────── */}
+      {/* ───────── Stub: seat status and the one button ───────── */}
       {showStub && (
         <div className="relative bg-cream px-6 py-6 sm:px-9 lg:w-[320px] lg:shrink-0 lg:px-7 border-t-2 border-dashed border-primary/25 lg:border-t-0 lg:border-l-2 flex flex-col justify-center gap-5">
           {/* Ticket notches */}
@@ -961,7 +898,7 @@ export default function TripCountdownCard({
           />
 
           <div>
-            {lowSeats ? (
+            {fillingFast ? (
               <motion.p
                 className="inline-block font-bold text-xl text-danger-fg bg-clip-text"
                 style={
@@ -976,12 +913,11 @@ export default function TripCountdownCard({
                 animate={reduceMotion ? undefined : { backgroundPosition: ['0% 50%', '200% 50%'] }}
                 transition={{ duration: 2.6, ease: 'linear', repeat: Infinity }}
               >
-                {seatHeadline}
+                Filling fast
               </motion.p>
             ) : isFull ? (
-              <p className="font-semibold text-lg text-dark">{seatHeadline}</p>
+              <p className="font-semibold text-lg text-dark">Sold out</p>
             ) : null}
-            {showSeatInfo && seatSub && <p className="mt-0.5 text-body text-dark-muted">{seatSub}</p>}
             {showEarlyBird && earlyBird && (
               <div className="offer-gradient-shift mt-2.5 rounded-lg px-3 py-2.5 text-white shadow-warm ring-1 ring-inset ring-white/15">
                 <div className="flex items-center justify-between gap-2">
@@ -1011,24 +947,7 @@ export default function TripCountdownCard({
                   )}
                 </div>
 
-                <div className="mt-2 flex items-center justify-between gap-2">
-                  <div className="flex gap-0.5" aria-hidden="true">
-                    {/* Only the seats still open — never the ones already booked. */}
-                    {Array.from({ length: Math.min(earlyBird.seatsLeft, 12) }, (_, i) => {
-                      return (
-                        <span
-                          key={i}
-                          className="flex h-5 w-5 items-center justify-center rounded-md bg-white text-danger-fg"
-                        >
-                          <User size={11} weight="fill" />
-                        </span>
-                      );
-                    })}
-                  </div>
-                  <span className="text-meta font-semibold">
-                    {earlyBird.seatsLeft === 1 ? 'Last seat!' : `Only ${earlyBird.seatsLeft} seats left`}
-                  </span>
-                </div>
+                <p className="mt-2 text-meta font-semibold">Filling fast</p>
 
                 {earlyBird.advance && (
                   <p className="mt-1.5 text-meta leading-snug text-white/90">
@@ -1037,13 +956,9 @@ export default function TripCountdownCard({
                 )}
               </div>
             )}
-
-            {!showEarlyBird && seatMap}
           </div>
 
           {renderCta()}
-
-          {showEarlyBird && seatMap && <div className="-mt-2">{seatMap}</div>}
         </div>
       )}
 

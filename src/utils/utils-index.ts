@@ -88,49 +88,34 @@ export function earlyBirdSeatsLeft(trip: {
   return Math.max(0, trip.early_bird_seats - (trip.early_bird_seats_taken || 0));
 }
 
-/**
- * "Only 2 early-bird seats left" (or "Last early-bird seat!") for a
- * seat-limited early bird that still has seats, otherwise null (not
- * seat-limited, or sold out).
- *
- * Worded as seats *at the early-bird price* on purpose: the trip itself has
- * more seats (e.g. 15) and only the first N get the discount, so a bare
- * "2 seats left" would read as if the whole trip were almost full. It never
- * says how many early-bird seats are already booked.
- */
-export function earlyBirdSeatsLabel(trip: {
-  early_bird_price?: number | null;
-  early_bird_seats?: number | null;
-  early_bird_seats_taken?: number | null;
-}): string | null {
-  const left = earlyBirdSeatsLeft(trip);
-  if (left === null || left <= 0 || !trip.early_bird_seats) return null;
-  return left === 1 ? 'Last early-bird seat!' : `Only ${left} early-bird seats left`;
-}
-
-/** The early-bird seat count is only shown once this many early-bird seats
- *  (or fewer) are left — on the countdown card, the booking popup and the
- *  sticky booking bar. Above this the offer and price still show, just not
- *  the count. */
+/** The soft "Filling fast" label appears once this many early-bird seats (or
+ *  fewer) are left. Visitors never see the number itself. */
 export const EARLY_BIRD_COUNT_VISIBLE_AT_SEATS_LEFT = 2;
 
-/** Same text as earlyBirdSeatsLabel, but null until the early-bird seats are
- *  nearly gone (see EARLY_BIRD_COUNT_VISIBLE_AT_SEATS_LEFT). */
-export function earlyBirdSeatsLabelWhenLow(trip: {
+/** True while a seat-limited early bird still has seats. */
+export function hasEarlyBirdSeats(trip: {
+  early_bird_price?: number | null;
+  early_bird_seats?: number | null;
+  early_bird_seats_taken?: number | null;
+}): boolean {
+  return (earlyBirdSeatsLeft(trip) ?? 0) > 0;
+}
+
+/** Label for a seat-limited early bird that is nearly gone, otherwise null. */
+export function earlyBirdFillingFastLabel(trip: {
   early_bird_price?: number | null;
   early_bird_seats?: number | null;
   early_bird_seats_taken?: number | null;
 }): string | null {
   const left = earlyBirdSeatsLeft(trip);
-  if (left === null || left > EARLY_BIRD_COUNT_VISIBLE_AT_SEATS_LEFT) return null;
-  return earlyBirdSeatsLabel(trip);
+  if (left === null || left <= 0 || left > EARLY_BIRD_COUNT_VISIBLE_AT_SEATS_LEFT) return null;
+  return 'Early-bird seats filling fast';
 }
 
 /**
  * Friendly rule for a seat-limited early bird, e.g. "Limited early-bird seats
- * at ₹1,799. Pay your ₹499 advance to lock it in." Deliberately never says the
- * total limit, so together with the seats-left count it can't reveal how many
- * are already booked.
+ * at ₹1,799. Pay your ₹499 advance to lock it in." Never says any seat
+ * numbers.
  * Null when there are no early-bird seats left to talk about.
  */
 export function earlyBirdRuleNote(
@@ -142,7 +127,7 @@ export function earlyBirdRuleNote(
   earlyPrice: number | null | undefined,
   advance?: number | null,
 ): string | null {
-  if (earlyBirdSeatsLabel(trip) === null || earlyPrice == null) return null;
+  if (!hasEarlyBirdSeats(trip) || earlyPrice == null) return null;
   const advanceText = advance && advance > 0 ? `your ${formatPrice(advance)} advance` : 'your advance';
   return `Limited early-bird seats at ${formatPrice(earlyPrice)}. Pay ${advanceText} to lock it in.`;
 }

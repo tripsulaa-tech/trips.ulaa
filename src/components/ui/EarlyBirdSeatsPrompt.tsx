@@ -1,15 +1,8 @@
 import { createPortal } from 'react-dom';
-import { motion } from 'framer-motion';
-import { Fire, ArrowRight, User, Lock, CheckCircle, Wallet } from '@phosphor-icons/react';
+import { Fire, ArrowRight, Lock, CheckCircle, Wallet } from '@phosphor-icons/react';
 import Modal from './Modal';
 import { formatPrice, EARLY_BIRD_COUNT_VISIBLE_AT_SEATS_LEFT } from '../../utils/utils-index';
 import type { EarlyBirdSeatsOffer } from './earlyBirdSeatsOffer';
-
-/** Caption for the card strip: "Only 2 early-bird seats left · pay to lock
- *  yours", or the last-seat variant. Never the total or the booked count. */
-
-/** Compact seat-tile strip for the trip card: same tiles as the banner, so
- *  the card and the banner read as one system. */
 
 interface EarlyBirdSeatsPromptProps {
   isOpen: boolean;
@@ -22,31 +15,6 @@ interface EarlyBirdSeatsPromptProps {
   onClose: () => void;
 }
 
-// One tile per early-bird seat. Free seats glow in the brand colour; taken
-// ones are greyed out, so scarcity is readable at a glance (no numbers needed).
-function SeatTiles({ left }: { left: number }) {
-  // Only the seats still open are drawn — never the ones already booked.
-  // Capped so a large number still fits on one line.
-  const shown = Math.min(left, 12);
-  return (
-    <div className="flex flex-wrap justify-center gap-1.5" aria-hidden="true">
-      {Array.from({ length: shown }).map((_, i) => {
-        return (
-          <motion.span
-            key={i}
-            initial={{ opacity: 0, y: 8, scale: 0.8 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ delay: 0.15 + i * 0.05, type: 'spring', stiffness: 400, damping: 20 }}
-            className="w-9 h-9 rounded-lg flex items-center justify-center bg-gradient-to-b from-orange-500 to-red-500 text-white shadow-warm ring-2 ring-orange-200"
-          >
-            <User size={18} weight="fill" />
-          </motion.span>
-        );
-      })}
-    </div>
-  );
-}
-
 /** Small conversion-focused heads-up shown when someone clicks a trip card
  *  whose early-bird price is limited to the first N paid travellers. */
 export default function EarlyBirdSeatsPrompt({ isOpen, offer, tripTitle, advanceAmount, onContinue, onClose }: EarlyBirdSeatsPromptProps) {
@@ -55,10 +23,7 @@ export default function EarlyBirdSeatsPrompt({ isOpen, offer, tripTitle, advance
   const saving = regularPrice != null ? regularPrice - price : 0;
   const hasAdvance = !!advanceAmount && advanceAmount > 0;
   const balance = hasAdvance ? Math.max(0, price - (advanceAmount as number)) : null;
-  const isLast = seatsLeft === 1;
-  const seatWord = seatsLeft === 1 ? 'seat' : 'seats';
-  // The seat count only shows once the early-bird seats are nearly gone.
-  const showCount = seatsLeft <= EARLY_BIRD_COUNT_VISIBLE_AT_SEATS_LEFT;
+  const fillingFast = seatsLeft <= EARLY_BIRD_COUNT_VISIBLE_AT_SEATS_LEFT;
 
   // Rendered into <body>: this lives inside a trip card, and the card's
   // transform/stacking context would otherwise let the sticky search bar and
@@ -82,18 +47,12 @@ export default function EarlyBirdSeatsPrompt({ isOpen, offer, tripTitle, advance
         </div>
 
         <div className="px-5 sm:px-6 pt-5 pb-5 sm:pb-6">
-          {/* Seat tracker — only when 2 or fewer early-bird seats are left */}
-          {showCount && (
-          <div className="text-center">
-            <SeatTiles left={seatsLeft} />
-            <p className={`mt-2.5 text-sm font-button font-semibold ${isLast ? 'text-danger-fg' : 'text-dark'}`}>
-              {isLast ? 'Last early-bird seat!' : `Only ${seatsLeft} early-bird ${seatWord} left`}
-            </p>
-          </div>
+          {fillingFast && (
+            <p className="text-center text-sm font-button font-semibold text-danger-fg">Filling fast</p>
           )}
 
           {/* Price */}
-          <div className={`${showCount ? 'mt-4' : ''} rounded-lg bg-background border border-background-warm px-4 py-3.5 text-center`}>
+          <div className={`${fillingFast ? 'mt-4' : ''} rounded-lg bg-background border border-background-warm px-4 py-3.5 text-center`}>
             <div className="flex items-baseline justify-center gap-2.5 flex-wrap">
               <span className="font-display text-4xl font-bold text-primary leading-none">{formatPrice(price)}</span>
               {regularPrice != null && (

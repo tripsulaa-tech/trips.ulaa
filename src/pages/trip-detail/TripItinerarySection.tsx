@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import { getDayDate } from '../../utils/itineraryDayDate';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { CaretDown } from '@phosphor-icons/react';
@@ -27,6 +28,18 @@ export default function TripItinerarySection({
   const toggleAll = () => {
     openable.filter(i => expandedItineraryDays.has(i) === allOpen).forEach(toggleItineraryDay);
   };
+  // Every closed card gets the height of the longest title, across all rows.
+  const listRef = useRef<HTMLOListElement>(null);
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const titles = Array.from(list.querySelectorAll<HTMLElement>('[data-day-title]'));
+    const observer = new ResizeObserver(() => {
+      list.style.setProperty('--day-title-h', `${Math.max(0, ...titles.map(el => el.offsetHeight))}px`);
+    });
+    titles.forEach(el => observer.observe(el));
+    return () => observer.disconnect();
+  }, [itinerary]);
   // Closing from the bottom of a long day brings its title back into view.
   const showLess = (i: number, card: HTMLElement | null) => {
     toggleItineraryDay(i);
@@ -53,7 +66,7 @@ export default function TripItinerarySection({
         </div>
       )}
       {/* Desktop 3 per row, phone 1 per row; none expanded by default. Tap a day for details. */}
-      <ol className={`grid items-stretch gap-3 ${itinerary.length > 1 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4' : 'mx-auto max-w-3xl grid-cols-1'}`}>
+      <ol ref={listRef} className={`grid items-start gap-3 ${itinerary.length > 1 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4' : 'mx-auto max-w-3xl grid-cols-1'}`}>
         {itinerary.map((day, i) => {
           const meta = getTripHighlightIcon(day.icon);
           const palette = getTripHighlightPalette(i);
@@ -64,14 +77,14 @@ export default function TripItinerarySection({
           const dayDate = getDayDate(startDate, day.day);
           const panelId = `itinerary-day-${day.day}`;
           return (
-            <li key={day.day} className="flex h-full flex-col scroll-mt-44 rounded-lg border border-background-warm bg-white shadow-card">
+            <li key={day.day} className="flex flex-col scroll-mt-44 rounded-lg border border-background-warm bg-white shadow-card">
               <button
                 type="button"
                 onClick={() => toggleItineraryDay(i)}
                 disabled={!hasDetails}
                 aria-expanded={hasDetails ? isOpen : undefined}
                 aria-controls={isOpen ? panelId : undefined}
-                className={`flex min-h-[64px] w-full items-center gap-3 rounded-lg p-3 text-left enabled:cursor-pointer sm:p-4 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${isOpen ? '' : 'flex-1'}`}
+                className={`flex min-h-[64px] w-full items-center gap-3 rounded-lg p-3 text-left enabled:cursor-pointer sm:p-4 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
               >
                 <span
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-button text-sm font-bold text-white"
@@ -79,11 +92,13 @@ export default function TripItinerarySection({
                 >
                   {meta ? <meta.Icon size={18} color="#fff" strokeWidth={2.25} /> : day.day}
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-xs font-semibold text-primary">
-                    Day {day.day}{dayDate && `, ${dayDate}`}
+                <span className="flex min-h-[var(--day-title-h)] min-w-0 flex-1 flex-col justify-center">
+                  <span data-day-title className="block">
+                    <span className="block text-xs font-semibold text-primary">
+                      Day {day.day}{dayDate && `, ${dayDate}`}
+                    </span>
+                    <span className="block font-display text-sm font-bold text-dark sm:text-base">{day.title}</span>
                   </span>
-                  <span className="block font-display text-sm font-bold text-dark sm:text-base">{day.title}</span>
                 </span>
                 {hasDetails && (
                   <CaretDown size={18} weight="bold" aria-hidden="true" className={`shrink-0 text-primary transition-transform ${isOpen ? 'rotate-180' : ''}`} />

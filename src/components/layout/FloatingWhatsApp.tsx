@@ -30,7 +30,7 @@ export default function FloatingWhatsApp() {
   }, [pathname]);
 
   return (
-    <div className={`fixed bottom-28 lg:bottom-6 [body.nav-hidden_&]:max-lg:bottom-6 max-lg:mb-[var(--sticky-bar-lift,0px)] transition-[bottom,margin] duration-300 right-4 lg:right-6 z-50 flex items-center gap-3 [body.fullscreen-modal-open_&]:hidden max-lg:[body:has(:is(input,textarea,select):focus)_&]:hidden max-lg:[body:has([aria-modal=true])_&]:hidden ${NO_CHAT_ON_PHONE.test(pathname) ? 'max-lg:hidden' : ''} ${pathname === '/' && heroVisible ? 'max-lg:invisible max-lg:pointer-events-none' : ''}`}>
+    <div className={`fixed bottom-28 lg:bottom-6 max-lg:[body:has([data-install-banner])_&]:hidden [body.nav-hidden_&]:max-lg:bottom-6 max-lg:mb-[var(--sticky-bar-lift,0px)] transition-[bottom,margin] duration-300 right-4 lg:right-6 z-50 flex items-center gap-3 [body.fullscreen-modal-open_&]:hidden max-lg:[body:has(:is(input,textarea,select):focus)_&]:hidden max-lg:[body:has([aria-modal=true])_&]:hidden ${NO_CHAT_ON_PHONE.test(pathname) ? 'max-lg:hidden' : ''} ${pathname === '/' && heroVisible ? 'max-lg:invisible max-lg:pointer-events-none' : ''}`}>
       <AnimatePresence>
         {hovered && (
           <motion.div

@@ -36,7 +36,7 @@ export default function ScrollToTopButton({ leftClass = 'left-4 lg:left-6' }: Sc
           exit={{ opacity: 0, y: 10, scale: 0.9 }}
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.95 }}
-          className={`fixed bottom-28 lg:bottom-6 [body.nav-hidden_&]:max-lg:bottom-6 max-lg:mb-[var(--sticky-bar-lift,0px)] ${leftClass} z-40 w-11 h-11 rounded-full bg-primary border-2 border-primary shadow-warm-lg flex items-center justify-center text-white hover:bg-primary-dark hover:border-primary-dark transition-[bottom,margin,background-color,border-color] duration-300`}
+          className={`fixed bottom-28 lg:bottom-6 max-lg:[body:has([data-install-banner])_&]:hidden [body.nav-hidden_&]:max-lg:bottom-6 max-lg:mb-[var(--sticky-bar-lift,0px)] ${leftClass} z-40 w-11 h-11 rounded-full bg-primary border-2 border-primary shadow-warm-lg flex items-center justify-center text-white hover:bg-primary-dark hover:border-primary-dark transition-[bottom,margin,background-color,border-color] duration-300`}
         >
           <ArrowUp size={18} />
         </motion.button>

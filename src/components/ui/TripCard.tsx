@@ -17,7 +17,7 @@ import {
 } from '@phosphor-icons/react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { UpcomingTrip, TripCardFeatureTag } from '../../types/types-index';
-import { formatDateRange, formatDate, formatPrice, getActivePrice, earlyBirdSeatsLabel, getStrikeThroughPrice, publicSeatsLeft, PLACEHOLDER_IMAGE, formatDestinationDotsCompact, daysUntil, specialOfferDaysLeft, formatDuration } from '../../utils/utils-index';
+import { formatDateRange, formatDate, formatPrice, getActivePrice, hasEarlyBirdSeats, getStrikeThroughPrice, publicSeatsLeft, PLACEHOLDER_IMAGE, formatDestinationDotsCompact, daysUntil, specialOfferDaysLeft, formatDuration } from '../../utils/utils-index';
 import { addToCalendar } from '../../utils/calendar';
 import { withBasicPricing } from '../../utils/tripOptions';
 import { getTripHighlightIcon, suggestTripHighlightIcons } from '../../constants/tripHighlightIcons';
@@ -166,7 +166,7 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
   // Premium etc. are picked on the trip page / booking form.
   const priced = withBasicPricing(trip);
   const { activePrice, isEarlyBird, isSpecialOffer } = getActivePrice(priced.price, priced.early_bird_price, priced.early_bird_deadline, priced.special_offer_price, priced.special_offer_date, priced.special_offer_end_date, priced.early_bird_seats, priced.early_bird_seats_taken);
-  const earlySeatsLabel = isEarlyBird ? earlyBirdSeatsLabel(priced) : null;
+  const seatLimitedEarlyBird = isEarlyBird && hasEarlyBirdSeats(priced);
   const strikeThroughPrice = getStrikeThroughPrice(activePrice, priced.price, isEarlyBird, trip.strike_through_price, isSpecialOffer);
   // Save = strikeThroughPrice - activePrice (marketing "was ₹X" price vs
   // what they pay). PLUS OFFER = trip.price - activePrice (actual regular
@@ -443,9 +443,8 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
           )}
 
           {/* A live special offer shows its end date under the price, so no strip here. */}
-          {closed || (showSpecialOfferPromo && trip.special_offer_date) ? null : isEarlyBird && !(earlySeatsLabel && earlyBirdOffer) && trip.early_bird_deadline && (
-            // (The "Only N exclusive Early-bird seats" strip is intentionally not
-            // shown on cards; this plain countdown only renders for date-based offers.)
+          {closed || (showSpecialOfferPromo && trip.special_offer_date) ? null : isEarlyBird && !(seatLimitedEarlyBird && earlyBirdOffer) && trip.early_bird_deadline && (
+            // (Seat-limited early birds get no strip on cards; this plain countdown only renders for date-based offers.)
             <div className="offer-gradient-shift flex items-center gap-1.5 rounded-lg px-3 py-2 mb-5 shadow-warm-lg ring-1 ring-inset ring-white/15">
               <Timer size={14} className="text-white shrink-0" />
               <p className="text-white text-meta leading-tight">
