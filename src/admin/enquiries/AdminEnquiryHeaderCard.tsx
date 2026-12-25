@@ -111,7 +111,7 @@ export default function AdminEnquiryHeaderCard({
                 next to a Cancelled badge, contradicting it. The Booking
                 Journey card below still shows where it stood. */}
             {!isCancelled(enquiry) && (
-              <span title={`Booking Journey: ${jb.label}`} className={`inline-flex items-center gap-1 text-xs max-sm:text-2xs font-button font-semibold px-2 py-1 max-sm:py-0.5 rounded-md whitespace-nowrap ${jb.color}`}>
+              <span title={`Booking Journey: ${jb.label}`} className={`inline-flex items-center gap-1 text-xs max-sm:text-2xs font-button font-semibold px-2 py-1 max-sm:py-0.5 rounded-full whitespace-nowrap ${jb.color}`}>
                 <jb.icon size={12} className="shrink-0" aria-hidden="true" /> {jb.label}
               </span>
             )}
@@ -127,7 +127,7 @@ export default function AdminEnquiryHeaderCard({
                 the unremarkable default and would just add noise next to
                 a Journey badge that already implies it. */}
             {isCancelled(enquiry) && !enquiry.is_no_show && (
-              <span title="Booking State" className={`inline-flex items-center gap-1 text-xs max-sm:text-2xs font-button font-semibold px-2 py-1 max-sm:py-0.5 rounded-md whitespace-nowrap ${bookingStateBadge(enquiry).color}`}>
+              <span title="Booking State" className={`inline-flex items-center gap-1 text-xs max-sm:text-2xs font-button font-semibold px-2 py-1 max-sm:py-0.5 rounded-full whitespace-nowrap ${bookingStateBadge(enquiry).color}`}>
                 <XCircle size={12} className="shrink-0" aria-hidden="true" /> {bookingStateBadge(enquiry).label}
               </span>
             )}
@@ -139,7 +139,7 @@ export default function AdminEnquiryHeaderCard({
                 checked_in, so only add this one when it tells something new
                 (a no-show, or checked in while the journey stage lags). */}
             {((enquiry.is_no_show) || (enquiry.checked_in_at && enquiry.journey_stage !== 'checked_in')) && (
-              <span title="Attendance" className={`inline-flex items-center gap-1 text-xs max-sm:text-2xs font-button font-semibold px-2 py-1 max-sm:py-0.5 rounded-md whitespace-nowrap ${attendanceBadge(enquiry).color}`}>
+              <span title="Attendance" className={`inline-flex items-center gap-1 text-xs max-sm:text-2xs font-button font-semibold px-2 py-1 max-sm:py-0.5 rounded-full whitespace-nowrap ${attendanceBadge(enquiry).color}`}>
                 <LogIn size={12} className="shrink-0" aria-hidden="true" /> {attendanceBadge(enquiry).label}
               </span>
             )}
@@ -177,7 +177,7 @@ export default function AdminEnquiryHeaderCard({
                 <User size={10} aria-hidden="true" /> Solo
               </span>
             )}
-            <span className={`inline-flex items-center gap-0.5 text-2xs font-button font-semibold px-2 py-0.5 rounded-md whitespace-nowrap ${food.color}`}>
+            <span className={`inline-flex items-center gap-0.5 text-2xs font-button font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${food.color}`}>
               <FoodMark type={foodPreferenceKey(enquiry)} size={10} /> {food.label}
             </span>
             </div>

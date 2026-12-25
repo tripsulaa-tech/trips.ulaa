@@ -56,7 +56,7 @@ export default function SalesPaymentPopup({
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-2">
           <p className="text-dark font-semibold truncate">{enquiry.full_name}</p>
-          <span className={`shrink-0 text-xs font-button font-semibold px-2 py-1 rounded-md ${status.color}`}>{status.label}</span>
+          <span className={`shrink-0 text-xs font-button font-semibold px-2 py-1 rounded-full ${status.color}`}>{status.label}</span>
         </div>
         <div className="grid grid-cols-3 gap-3 bg-background-warm/50 rounded-md px-3 py-3">
           <div>
@@ -73,7 +73,7 @@ export default function SalesPaymentPopup({
           </div>
         </div>
         <p className="text-dark-muted text-xs bg-background-warm rounded-md px-3 py-2">Viewing only. Tap Take on this enquiry to record payments on it.</p>
-        {refund && <p className={`text-xs font-medium px-2 py-1 rounded-md inline-block ${refund.color}`}>{refund.label}</p>}
+        {refund && <p className={`text-xs font-medium px-2 py-1 rounded-full inline-block ${refund.color}`}>{refund.label}</p>}
         {enquiry.balance_due_date && !enquiry.is_paid && !enquiry.cancelled_at && (
           <p className="text-dark-muted text-xs">Balance due by {enquiry.balance_due_date}</p>
         )}

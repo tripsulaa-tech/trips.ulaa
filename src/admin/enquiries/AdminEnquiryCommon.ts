@@ -63,8 +63,8 @@ export function refPlaceholder(method: string | undefined, example: string): str
 }
 
 export const PACKAGE_CONFIG = {
-  early_bird: { label: 'Early Bird', color: 'bg-purple-100 text-purple-700' },
-  normal: { label: 'Normal', color: 'bg-slate-100 text-slate-700' },
+  early_bird: { label: 'Early Bird', color: 'bg-gold-100 text-gold-800' },
+  normal: { label: 'Normal', color: 'bg-background-warm text-dark-muted' },
 } as const;
 
 export const PACKAGE_OPTIONS = [
@@ -469,17 +469,17 @@ export const JOURNEY_STAGE_CONFIG: Record<Enquiry['journey_stage'], { label: str
   new_enquiry: { label: 'New Enquiry', color: 'bg-info-bg text-info-fg', icon: Clock },
   contacted: { label: 'Contacted', color: 'bg-warning-bg text-warning-fg', icon: RefreshCw },
   advance_pending: { label: 'Advance Pending', color: 'bg-warning-bg text-warning-fg', icon: Hourglass },
-  advance_paid: { label: 'Advance Paid', color: 'bg-purple-100 text-purple-700', icon: IndianRupee },
-  confirmed: { label: 'Confirmed', color: 'bg-teal-100 text-teal-700', icon: CheckCircle2 },
-  balance_pending: { label: 'Balance Pending', color: 'bg-orange-100 text-orange-700', icon: AlertTriangle },
+  advance_paid: { label: 'Advance Paid', color: 'bg-gold-100 text-gold-800', icon: IndianRupee },
+  confirmed: { label: 'Confirmed', color: 'bg-success-bg text-success-fg', icon: CheckCircle2 },
+  balance_pending: { label: 'Balance Pending', color: 'bg-warning-bg text-warning-fg', icon: AlertTriangle },
   fully_paid: { label: 'Fully Paid', color: 'bg-success-bg text-success-fg', icon: BadgeCheck },
-  checked_in: { label: 'Checked In', color: 'bg-indigo-100 text-indigo-700', icon: LogIn },
+  checked_in: { label: 'Checked In', color: 'bg-info-bg text-info-fg', icon: LogIn },
   completed: { label: 'Completed', color: 'bg-success-bg text-success-fg', icon: PartyPopper },
   cancelled: { label: 'Cancelled', color: 'bg-danger-bg text-danger-fg', icon: XCircle },
   // A lead that was contacted and said no — closed out before any money
   // changed hands. Distinct from `cancelled` (which is always a booking
   // that had money on it at some point). See add_not_interested_journey_stage.sql.
-  not_interested: { label: 'Not Interested', color: 'bg-slate-200 text-dark-muted', icon: UserMinus },
+  not_interested: { label: 'Not Interested', color: 'bg-background-warm text-dark-muted', icon: UserMinus },
 } as const;
 
 export function journeyBadge(e: Enquiry) {
@@ -493,7 +493,7 @@ export function journeyBadge(e: Enquiry) {
 // separate badges.
 export function listStatusBadge(e: Enquiry) {
   if (e.cancelled_at && e.is_no_show) {
-    return { label: 'No Show', color: 'bg-orange-100 text-orange-700', icon: XCircle };
+    return { label: 'No Show', color: 'bg-warning-bg text-warning-fg', icon: XCircle };
   }
   // A cancelled booking is no longer live, so show "Cancelled" rather than the
   // stage it had reached (e.g. "Balance Pending", which implies money is still owed).

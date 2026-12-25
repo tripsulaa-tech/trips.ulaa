@@ -20,7 +20,7 @@ export function installAppTooltips(): void {
     tip = document.createElement('div');
     tip.setAttribute('role', 'tooltip');
     tip.textContent = text;
-    tip.className = 'pointer-events-none fixed z-[9999] max-w-xs break-words rounded-md bg-dark px-3 py-1.5 text-xs font-medium text-white shadow-warm-lg';
+    tip.className = 'pointer-events-none fixed z-(--z-toast) max-w-xs break-words rounded-md bg-dark px-3 py-1.5 text-xs font-medium text-white shadow-warm-lg';
     document.body.appendChild(tip);
     const box = target.getBoundingClientRect();
     const left = box.left + box.width / 2 - tip.offsetWidth / 2;

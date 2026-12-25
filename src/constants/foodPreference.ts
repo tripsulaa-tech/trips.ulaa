@@ -14,7 +14,7 @@ export const FOOD_PREFERENCE_OPTIONS = [
 const FOOD_PREFERENCE_BADGE: Record<'veg' | 'non_veg' | 'not_set', { label: string; color: string }> = {
   veg: { label: 'Veg', color: 'bg-success-bg text-success-fg' },
   non_veg: { label: 'Non-veg', color: 'bg-danger-bg text-danger-fg' },
-  not_set: { label: 'Food not set', color: 'bg-slate-100 text-dark-muted' },
+  not_set: { label: 'Food not set', color: 'bg-background-warm text-dark-muted' },
 };
 
 export const foodPreferenceBadge = (pref: 'veg' | 'non_veg' | null | undefined): { label: string; color: string } =>

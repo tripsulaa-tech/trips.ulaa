@@ -139,8 +139,8 @@ export function matchWaitlistEntries(contact: TravellerContact, entries: Waitlis
 
 export const WAITLIST_STATUS_LABEL: Record<WaitlistEntry['status'], { label: string; color: string }> = {
   waiting: { label: 'Waiting', color: 'bg-warning-bg text-warning-fg' },
-  notified: { label: 'Seat offered', color: 'bg-purple-100 text-purple-700' },
+  notified: { label: 'Seat offered', color: 'bg-info-bg text-info-fg' },
   converted: { label: 'Converted', color: 'bg-success-bg text-success-fg' },
-  declined: { label: 'Declined', color: 'bg-slate-200 text-dark-muted' },
-  expired: { label: 'Expired', color: 'bg-slate-200 text-dark-muted' },
+  declined: { label: 'Declined', color: 'bg-background-warm text-dark-muted' },
+  expired: { label: 'Expired', color: 'bg-background-warm text-dark-muted' },
 };

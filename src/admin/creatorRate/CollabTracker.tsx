@@ -68,8 +68,8 @@ const PAYMENT_BADGE: Record<CollabStatus, string> = {
   'Barter Pending': 'bg-warning-bg text-warning-fg',
 };
 const DEAL_TYPE_BADGE: Record<Exclude<DealType, 'Paid'>, string> = {
-  Barter: 'bg-violet-100 text-violet-800',
-  Hybrid: 'bg-sky-100 text-sky-800',
+  Barter: 'bg-gold-100 text-gold-800',
+  Hybrid: 'bg-info-bg text-info-fg',
 };
 const REMINDER_BADGE: Record<Exclude<ExpiryReminder, ''>, string> = {
   Active: 'bg-success-bg text-success-fg',

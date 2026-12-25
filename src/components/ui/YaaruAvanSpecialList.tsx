@@ -12,9 +12,9 @@ const SPECIAL_TONE: Record<SpecialId, string> = {
   boomerang: 'from-emerald-300 to-teal-400',
   goddess: 'from-gold-300 to-gold',
   ghost: 'from-sky-300 to-blue-400',
-  revenger: 'from-fuchsia-300 to-pink-400',
+  revenger: 'from-orange-300 to-red-400',
   falafelVendor: 'from-yellow-200 to-amber-300',
-  lovers: 'from-pink-300 to-rose-400',
+  lovers: 'from-rose-300 to-rose-400',
   sniper: 'from-red-300 to-rose-500',
 };
 
@@ -90,7 +90,7 @@ export default function SpecialList({ on, onToggle, onSetAll, players, strangers
         <li key="meme">
           <button type="button" role="checkbox" aria-checked={!!meme} onClick={onMemeToggle}
             className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] w-full flex items-center gap-3 px-3 py-3 text-left hover:bg-white/[0.04] transition-colors">
-            <span className="w-11 h-11 rounded-lg bg-gradient-to-br from-violet-300 to-purple-400 text-2xl leading-none flex items-center justify-center shrink-0 shadow-card" aria-hidden="true">🎭</span>
+            <span className="w-11 h-11 rounded-lg bg-gradient-to-br from-gold-300 to-gold text-2xl leading-none flex items-center justify-center shrink-0 shadow-card" aria-hidden="true">🎭</span>
             <span className="flex-1 min-w-0">
               <span className="block text-sm font-bold text-white leading-tight">Mr. Meme</span>
               <span className="block text-[12px] leading-snug mt-0.5 text-cream/60">Each description round, a random player describes their word with gestures, not words. Only switch on if everyone can see each other.</span>

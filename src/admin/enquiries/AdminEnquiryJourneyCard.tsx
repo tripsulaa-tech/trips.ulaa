@@ -176,7 +176,7 @@ export default function AdminEnquiryJourneyCard({
             </div>
             {addonsAmount > 0 && (
               <div className="flex items-center gap-2.5 bg-background-warm/60 border border-background-warm rounded-lg px-3 py-2.5">
-                <span className="w-9 h-9 rounded-full bg-sky-100 text-sky-600 inline-flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-full bg-info-bg text-info-fg inline-flex items-center justify-center shrink-0">
                   <PlusCircle size={17} aria-hidden="true" />
                 </span>
                 <div className="min-w-0">

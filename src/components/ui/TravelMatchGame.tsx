@@ -399,7 +399,7 @@ export default function TravelMatchGame({ tripId, tripSlug, tripTitle, className
               <div className="flex items-center justify-center gap-1.5 mb-4" aria-label="Four levels, 16 to 30 cards">
                 {LEVELS.map((l, i) => (
                   <span key={i} className="flex flex-col items-center rounded-lg bg-white/[0.06] border border-white/10 px-3 py-1.5 min-w-[3.4rem]">
-                    <span className="text-[9px] font-bold uppercase tracking-wider text-cream/50">Lv {i + 1}</span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-cream/50">Lv {i + 1}</span>
                     <span className="font-display text-sm font-extrabold text-gold-300 tabular-nums">{cardCount(l)}</span>
                   </span>
                 ))}

@@ -57,8 +57,8 @@ export default function TripHighlightsSection({
           >
             <Heart
               size={20}
-              className={`-rotate-6 transition-colors duration-300 ${heartLoved ? 'text-pink-500 heart-glow' : 'text-primary'}`}
-              fill={heartLoved ? '#ec4899' : 'currentColor'}
+              className={`-rotate-6 transition-colors duration-300 ${heartLoved ? 'text-danger-fg heart-glow' : 'text-primary'}`}
+              fill={heartLoved ? 'var(--color-danger-fg)' : 'currentColor'}
               fillOpacity={heartLoved ? 1 : 0.15}
             />
           </motion.span>

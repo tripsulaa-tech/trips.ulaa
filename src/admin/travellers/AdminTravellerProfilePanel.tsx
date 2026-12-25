@@ -47,7 +47,7 @@ function SectionHeading({ title, count }: { title: string; count?: number }) {
 
 function Pill({ className, children }: { className: string; children: ReactNode }) {
   return (
-    <span className={`inline-flex items-center gap-1 text-2xs font-button font-semibold px-2 py-0.5 rounded-md whitespace-nowrap ${className}`}>
+    <span className={`inline-flex items-center gap-1 text-2xs font-button font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${className}`}>
       {children}
     </span>
   );
@@ -134,7 +134,7 @@ function TripItem({ trip }: { trip: ProfileTrip }) {
             <Users size={12} aria-hidden="true" /> {trip.seats} {trip.seats === 1 ? 'seat' : 'seats'}
           </span>
           {trip.earlyBird && <Pill className="bg-warning-bg text-warning-fg">Early bird</Pill>}
-          {trip.child && <Pill className="bg-sky-100 text-sky-800">Child fare</Pill>}
+          {trip.child && <Pill className="bg-info-bg text-info-fg">Child fare</Pill>}
         </div>
 
         {showMoney && trip.outcome !== 'cancelled' && (

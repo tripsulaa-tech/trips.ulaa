@@ -26,7 +26,7 @@ export const STATUS_CONFIG = {
   declined: { label: 'Declined', color: 'bg-danger-bg text-danger-fg', icon: XCircle },
   // A waiting entry that sat too long without being offered a seat or
   // converting — manually set by the admin, same as declined.
-  expired: { label: 'Expired', color: 'bg-slate-200 text-dark-muted', icon: Clock },
+  expired: { label: 'Expired', color: 'bg-background-warm text-dark-muted', icon: Clock },
 } as const;
 
 // 'converted' is deliberately excluded here — it's never manually
@@ -117,7 +117,7 @@ export const messageWithoutFoodBreakdown = (e: WaitlistEntry) => {
 
 export const foodBadge = (e: WaitlistEntry): { label: string; color: string; key: 'veg' | 'non_veg' | 'not_set' | 'mixed' } => {
   const breakdown = foodBreakdown(e);
-  if (breakdown) return { label: `${breakdown[1]} veg / ${breakdown[2]} non-veg`, color: 'bg-purple-100 text-purple-700', key: 'mixed' };
+  if (breakdown) return { label: `${breakdown[1]} veg / ${breakdown[2]} non-veg`, color: 'bg-warning-bg text-warning-fg', key: 'mixed' };
   const key = e.food_preference === 'veg' || e.food_preference === 'non_veg' ? e.food_preference : 'not_set';
   return { ...foodPreferenceBadge(e.food_preference), key };
 };

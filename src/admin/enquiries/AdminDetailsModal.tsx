@@ -131,7 +131,7 @@ export default function DetailsModal({
                   <User size={10} aria-hidden="true" /> Solo
                 </span>
               )}
-              <span className={`inline-flex items-center gap-0.5 text-2xs font-button font-semibold px-2 py-0.5 rounded-md whitespace-nowrap ${food.color}`}>
+              <span className={`inline-flex items-center gap-0.5 text-2xs font-button font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${food.color}`}>
                 <FoodMark type={foodPreferenceKey(detailsTarget)} size={10} aria-hidden="true" /> {food.label}
               </span>
             </div>

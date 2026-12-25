@@ -94,10 +94,9 @@ function PaymentSummaryLine({ e }: { e: Enquiry }) {
   const status = paymentStatus(e);
   const balance = paymentBalance(e);
   const isPartial = paymentFilterKey(e) === 'partial' && balance != null;
-  const colorClass = status.color.includes('green') ? 'text-success-fg'
-    : status.color.includes('amber') ? 'text-warning-fg'
-    : status.color.includes('red') ? 'text-danger-fg'
-    : status.color.includes('orange') ? 'text-warning-fg'
+  const colorClass = status.color.includes('success') ? 'text-success-fg'
+    : status.color.includes('warning') ? 'text-warning-fg'
+    : status.color.includes('danger') ? 'text-danger-fg'
     : 'text-dark-muted';
   return (
     <span className="block text-xs text-dark">
@@ -249,7 +248,7 @@ export default function AdminEnquiriesDesktopTable({
                         {e.group_size && e.group_size > 1 && (
                           <span
                             title={`${groupLabel(e)} - part of a group booking of ${e.group_size}`}
-                            className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-0.5 rounded-md shrink-0 whitespace-nowrap ${clr ? clr.badge : 'bg-background-warm text-dark-muted'}`}
+                            className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap ${clr ? clr.badge : 'bg-background-warm text-dark-muted'}`}
                           >
                             <Users size={12} className="shrink-0" aria-hidden="true" /> {groupLabel(e)} · {e.group_seq}/{e.group_size}
                           </span>
@@ -258,7 +257,7 @@ export default function AdminEnquiriesDesktopTable({
                           title={`Food preference: ${food.label}`}
                           aria-label={`Food preference: ${food.label}`}
                           role="img"
-                          className={`inline-flex items-center justify-center w-6 h-6 rounded-md shrink-0 ${food.color}`}
+                          className={`inline-flex items-center justify-center w-6 h-6 rounded-full shrink-0 ${food.color}`}
                         >
                           <FoodMark type={foodPreferenceKey(e)} size={12} />
                         </span>
@@ -306,7 +305,7 @@ export default function AdminEnquiriesDesktopTable({
                         instead of just silently doing nothing on click. */}
                     {!can('viewPayments') ? (
                       e.journey_stage === 'new_enquiry' ? (
-                        <span title="Log the call outcome first, then record the payment" className={`inline-block text-xs font-semibold px-2 py-1 rounded-md ${paymentStatus(e).color}`}>
+                        <span title="Log the call outcome first, then record the payment" className={`inline-block text-xs font-semibold px-2 py-1 rounded-full ${paymentStatus(e).color}`}>
                           {paymentStatus(e).label}
                         </span>
                       ) : (
@@ -328,14 +327,14 @@ export default function AdminEnquiriesDesktopTable({
                       </button>
                     )}
                     {can('viewPayments') && refundStatus(e, true) && (
-                      <p className={`text-xs font-medium mt-1 px-2 py-0.5 rounded-md inline-block whitespace-nowrap ${refundStatus(e, true)!.color}`}>
+                      <p className={`text-xs font-medium mt-1 px-2 py-0.5 rounded-full inline-block whitespace-nowrap ${refundStatus(e, true)!.color}`}>
                         {refundStatus(e, true)!.label}
                       </p>
                     )}
                   </td>
                   <td className="px-3 py-3 text-left">
                     <div className="flex flex-col items-start gap-1">
-                    <span title={closedReasonLabel(e) ? `Booking Journey: ${jb.label} - ${closedReasonLabel(e)}` : `Booking Journey: ${jb.label}`} className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${jb.color}`}>
+                    <span title={closedReasonLabel(e) ? `Booking Journey: ${jb.label} - ${closedReasonLabel(e)}` : `Booking Journey: ${jb.label}`} className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-full whitespace-nowrap ${jb.color}`}>
                       <jb.icon size={12} className="shrink-0" aria-hidden="true" />
                       {jb.label}
                     </span>
@@ -344,7 +343,7 @@ export default function AdminEnquiriesDesktopTable({
                     {!(isNotInterested(e) && seat.label === 'Not booked') && !(e.cancelled_at && !e.is_no_show) && (
                       <span
                         title={seat.title}
-                        className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${seat.color}`}
+                        className={`inline-flex items-center gap-1 text-xs font-button font-semibold px-2 py-1 rounded-full whitespace-nowrap ${seat.color}`}
                       >
                         <seat.icon size={12} className="shrink-0" aria-hidden="true" />
                         {seat.label}

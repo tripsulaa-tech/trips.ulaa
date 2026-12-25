@@ -206,7 +206,7 @@ export default function AdminTravellersDesktopTable({
                             <li key={trip.key} className="bg-background-warm/50 rounded-md px-2 py-1.5">
                               <p className="text-xs font-button font-semibold text-dark break-words">{trip.tripTitle}</p>
                               <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                                <span className={`text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md ${tripBadge.color}`}>
+                                <span className={`text-2xs font-button font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full ${tripBadge.color}`}>
                                   {tripBadge.label}
                                 </span>
                                 {trip.seatCount > 1 && (
@@ -226,7 +226,7 @@ export default function AdminTravellersDesktopTable({
                   </td>
                   <td className="px-4 py-4 text-center">
                     {badge && (
-                      <span className={`inline-flex text-2xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${badge.color}`}>
+                      <span className={`inline-flex text-2xs font-button font-semibold px-2 py-1 rounded-full whitespace-nowrap ${badge.color}`}>
                         {badge.label}
                       </span>
                     )}

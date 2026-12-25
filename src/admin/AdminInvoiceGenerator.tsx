@@ -898,7 +898,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
       </motion.button>
       <AnimatePresence>
         {sheetOpen && (
-          <div className="xl:hidden fixed inset-0 z-50 flex items-end" role="dialog" aria-modal="true" aria-label="Invoice preview">
+          <div className="xl:hidden fixed inset-0 z-(--z-dialog) flex items-end" role="dialog" aria-modal="true" aria-label="Invoice preview">
             <motion.div
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               className="absolute inset-0 bg-dark/50"

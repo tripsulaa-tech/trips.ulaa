@@ -243,8 +243,8 @@ export default function ContactPage() {
                       fill="none"
                     />
                   </defs>
-                  <text className="fill-dark" style={{ fontSize: '11px', letterSpacing: '3.4px', fontWeight: 500 }}>
-                    <textPath href="#ulaa-seal-circle" startOffset="0%">
+                  <text className="fill-dark" style={{ fontSize: '12.5px', fontWeight: 500 }}>
+                    <textPath href="#ulaa-seal-circle" startOffset="0%" textLength="230" lengthAdjust="spacing">
                       EXPLORE MORE · TOGETHER ·
                     </textPath>
                   </text>

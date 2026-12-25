@@ -609,7 +609,7 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
         {/* ── Play area: get ready, countdown and the round itself (always landscape) ── */}
         {open && inStage && (
           <div
-            className={`${portrait ? '' : 'fixed inset-0'} z-[70] overflow-hidden flex flex-col bg-gradient-to-b from-dark via-footer to-[#1B130E] text-cream select-none touch-manipulation [-webkit-tap-highlight-color:transparent]`}
+            className={`${portrait ? '' : 'fixed inset-0'} z-(--z-dialog) overflow-hidden flex flex-col bg-gradient-to-b from-dark via-footer to-[#1B130E] text-cream select-none touch-manipulation [-webkit-tap-highlight-color:transparent]`}
             style={stageStyle}
             role="group"
             aria-label="Who am I round"

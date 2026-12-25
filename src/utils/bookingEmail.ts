@@ -169,7 +169,7 @@ function buildBookingEmailHtml(enquiry: Enquiry, payments: Payment[], t: Booking
                   <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="border-collapse: collapse;">
                     <tr>
                       <td style="background-color: #FAF7F2; border: 1px solid #E8DFD3; border-radius: 10px; padding: 14px 28px; text-align: center;">
-                        <p style="margin: 0 0 4px; font-family: Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8A7864;">Booking ID</p>
+                        <p style="margin: 0 0 4px; font-family: Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8A7864;">Booking ID</p>
                         <p style="margin: 0; font-family: Helvetica, Arial, sans-serif; font-size: 17px; font-weight: 700; color: #2D2118; letter-spacing: 0.02em;">${escapeHtml(f.bookingId)}</p>
                       </td>
                     </tr>
@@ -287,7 +287,7 @@ ${bookingIdRow}
 
                 <tr>
                   <td class="mobile-padding" style="padding: 24px 40px 24px; border-top: 1px solid #EEE6D8; padding-top: 24px;">
-                    <p style="margin: 0 0 14px; font-family: Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8A7864;">Booking Details</p>
+                    <p style="margin: 0 0 14px; font-family: Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8A7864;">Booking Details</p>
 
                     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse: collapse;">
                       <tr>
@@ -307,7 +307,7 @@ ${paymentRowsHtml}${summaryRowsHtml}
                           <span style="font-family: Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 700; color: ${BRAND_COLOR};">&#9432;</span>
                         </td>
                         <td style="padding: 18px 20px 18px 8px;">
-                          <p style="margin: 0 0 8px; font-family: Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: ${BRAND_COLOR};">${paymentInfoLabel}</p>
+                          <p style="margin: 0 0 8px; font-family: Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: ${BRAND_COLOR};">${paymentInfoLabel}</p>
                           <p style="margin: 0 0 8px; font-family: Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.6; color: #4A3728;">${paymentInfoText}</p>
                         </td>
                       </tr>
@@ -317,7 +317,7 @@ ${paymentRowsHtml}${summaryRowsHtml}
 
                 <tr>
                   <td class="mobile-padding" style="padding: 0 40px 8px;">
-                    <p style="margin: 0 0 14px; font-family: Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8A7864;">Trip Details</p>
+                    <p style="margin: 0 0 14px; font-family: Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8A7864;">Trip Details</p>
                     <p style="margin: 0; font-family: Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.6; color: #6B5744;">For complete details regarding our Terms &amp; Conditions, Cancellation Policy, and Trip Policies, please refer to the <a href="${tripLinkHref}" style="color: ${BRAND_COLOR}; text-decoration: underline;">${trip} trip page</a>.</p>
                   </td>
                 </tr>

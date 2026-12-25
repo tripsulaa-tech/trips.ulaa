@@ -153,7 +153,7 @@ export default function SalesBottomNav({ guardNavigate, role = 'sales', onMenu }
                   waiting to be paid to you (good news), the others are work waiting (urgent). */}
               <NavBadge count={count} tone={tone ?? 'urgent'} className="absolute -right-1.5 -top-0.5 z-20 ring-2 ring-white" />
             </div>
-            <span aria-hidden="true" className={`max-w-full truncate text-[10.5px] min-[360px]:text-xs leading-tight ${active ? 'font-semibold text-primary' : 'font-medium text-dark-muted'}`}>{short ?? label}</span>
+            <span aria-hidden="true" className={`max-w-full truncate text-xs leading-tight ${active ? 'font-semibold text-primary' : 'font-medium text-dark-muted'}`}>{short ?? label}</span>
             </>
           );
           return to ? (

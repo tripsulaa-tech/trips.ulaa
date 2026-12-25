@@ -78,7 +78,7 @@ function CardSheet({ name, onClose }: { name: string; onClose: () => void }) {
   const faceStyle = { backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' } as const;
 
   return (
-    <div className="fixed inset-0 z-[400] flex flex-col justify-end sm:items-center sm:justify-center" role="dialog" aria-modal="true" aria-label="Your Travel Card">
+    <div className="fixed inset-0 z-(--z-sheet) flex flex-col justify-end sm:items-center sm:justify-center" role="dialog" aria-modal="true" aria-label="Your Travel Card">
       <motion.div className="absolute inset-0 bg-black/50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
       <motion.div
         className="relative flex max-h-[92%] w-full flex-col rounded-t-2xl bg-white shadow-warm-lg sm:max-w-sm sm:rounded-2xl"

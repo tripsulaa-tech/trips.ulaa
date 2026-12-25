@@ -9,7 +9,7 @@ function show(field: Field) {
   tip.id = 'form-error-popup';
   tip.setAttribute('role', 'alert');
   tip.textContent = field.validationMessage;
-  tip.className = 'fixed z-[9999] max-w-[calc(100%-2rem)] rounded-md bg-dark px-3 py-2 text-xs font-medium text-white shadow-warm-lg';
+  tip.className = 'fixed z-(--z-toast) max-w-[calc(100%-2rem)] rounded-md bg-dark px-3 py-2 text-xs font-medium text-white shadow-warm-lg';
   document.body.appendChild(tip);
 
   const place = () => {

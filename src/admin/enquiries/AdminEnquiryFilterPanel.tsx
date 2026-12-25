@@ -399,7 +399,7 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
       {/* Bottom sheet — every filter, phone only */}
       <AnimatePresence>
         {sheetOpen && (
-          <div className="sm:hidden fixed inset-0 z-[60] flex flex-col justify-end" role="dialog" aria-modal="true" aria-label="Filters">
+          <div className="sm:hidden fixed inset-0 z-(--z-dialog) flex flex-col justify-end" role="dialog" aria-modal="true" aria-label="Filters">
             <motion.div
               className="absolute inset-0 bg-black/40"
               initial={{ opacity: 0 }}

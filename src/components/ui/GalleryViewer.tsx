@@ -567,7 +567,7 @@ export default function GalleryViewer({
           role="dialog"
           aria-modal="true"
           aria-label={`Photo viewer, image ${index + 1} of ${items.length}`}
-          className="fixed inset-0 z-999 flex flex-col select-none"
+          className="fixed inset-0 z-(--z-dialog) flex flex-col select-none"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

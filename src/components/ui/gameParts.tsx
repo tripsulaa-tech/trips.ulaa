@@ -164,7 +164,7 @@ export function GameTile({ onClick, compact, thumb, row, Icon, iconSrc, title, s
         </span>
         <span className="block text-center">
           <span className="block font-display text-xs sm:text-lg font-extrabold leading-tight text-dark">{title}</span>
-          <span className="block text-[9px] leading-tight sm:text-xs text-dark-muted mt-0.5">{subtitle}</span>
+          <span className="block text-xs leading-tight text-dark-muted mt-0.5">{subtitle}</span>
         </span>
       </motion.button>
     );
