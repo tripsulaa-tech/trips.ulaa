@@ -174,7 +174,7 @@ export default function TripDetailsSection({ trip }: TripDetailsSectionProps) {
                     type="button"
                     onClick={() => setBioOpen(v => !v)}
                     aria-expanded={bioOpen}
-                    className="sm:hidden mt-1 text-sm font-semibold text-primary"
+                    className="sm:hidden mt-1 text-sm font-semibold text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                   >
                     {bioOpen ? 'Show less' : 'Read more'}
                   </button>

@@ -53,7 +53,7 @@ export function CopyButton({ text, label = 'Copy', toastText = 'Copied' }: { tex
           window.setTimeout(() => setDone(false), 1800);
         } else toast.error("Couldn't copy. Please select and copy it by hand.");
       }}
-      className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md bg-primary/10 px-2 text-xs font-button font-semibold text-primary-dark transition-colors hover:bg-primary/20"
+      className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md bg-primary/10 px-2 text-xs font-button font-semibold text-primary-dark transition-colors hover:bg-primary/20 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       aria-label={`${label} ${text}`}
     >
       {done ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
@@ -140,7 +140,7 @@ export function DocsChecklist({ b, profile, updateProfile }: {
           const on = ticked.includes(item.id);
           return (
             <li key={item.id}>
-              <button type="button" role="checkbox" aria-checked={on} onClick={() => { void toggle(item.id); }} className="flex w-full items-start gap-3 px-3 py-3 text-left active:bg-background-warm/60">
+              <button type="button" role="checkbox" aria-checked={on} onClick={() => { void toggle(item.id); }} className="flex w-full items-start gap-3 px-3 py-3 text-left active:bg-background-warm/60 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                 <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${on ? 'border-primary bg-primary text-white' : 'border-dark-muted/40 bg-white'}`} aria-hidden="true">
                   {on && <Check size={14} weight="bold" />}
                 </span>

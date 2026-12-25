@@ -47,7 +47,7 @@ export default function TripItinerarySection({
       />
       {openable.length > 1 && (
         <div className="mb-4 flex justify-center sm:mb-6">
-          <button type="button" onClick={toggleAll} className="min-h-[44px] cursor-pointer rounded-full border border-primary/25 bg-white px-5 text-sm font-semibold text-primary">
+          <button type="button" onClick={toggleAll} className="min-h-[44px] cursor-pointer rounded-full border border-primary/25 bg-white px-5 text-sm font-semibold text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
             {allOpen ? 'Collapse all' : 'Expand all'}
           </button>
         </div>
@@ -71,7 +71,7 @@ export default function TripItinerarySection({
                 disabled={!hasDetails}
                 aria-expanded={hasDetails ? isOpen : undefined}
                 aria-controls={isOpen ? panelId : undefined}
-                className="flex min-h-[64px] w-full items-center gap-3 rounded-lg p-3 text-left enabled:cursor-pointer sm:p-4"
+                className="flex min-h-[64px] w-full items-center gap-3 rounded-lg p-3 text-left enabled:cursor-pointer sm:p-4 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 <span
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-button text-sm font-bold text-white"
@@ -124,7 +124,7 @@ export default function TripItinerarySection({
                 <button
                   type="button"
                   onClick={e => showLess(i, e.currentTarget.closest('li'))}
-                  className="sticky bottom-40 z-10 mx-3 mb-3 flex min-h-[44px] w-[calc(100%-1.5rem)] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-background-warm bg-white text-sm font-semibold text-primary shadow-card lg:bottom-3"
+                  className="sticky bottom-40 z-10 mx-3 mb-3 flex min-h-[44px] w-[calc(100%-1.5rem)] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-background-warm bg-white text-sm font-semibold text-primary shadow-card lg:bottom-3 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
                   Show less
                   <CaretDown size={16} weight="bold" aria-hidden="true" className="rotate-180" />

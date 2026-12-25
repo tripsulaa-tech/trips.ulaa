@@ -68,12 +68,12 @@ function BookingCard({ b, onOpen }: { b: MyBooking; onOpen: () => void }) {
         <div className="ml-auto flex items-center gap-2"><Countdown b={b} /><Pill tone={st.tone}>{st.label}</Pill></div>
       </div>
       <div className="flex gap-6 p-6">
-        <button type="button" onClick={onOpen} className="shrink-0" aria-label={`View ${b.trip_title ?? 'trip'} booking`}>
+        <button type="button" onClick={onOpen} className="shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" aria-label={`View ${b.trip_title ?? 'trip'} booking`}>
           <Thumb src={b.cover_image} crop={b.cover_image_crop} alt="" className="h-32 w-48" />
         </button>
         <div className="min-w-0 flex-1">
           <h3 className="truncate font-display text-xl font-bold text-dark">
-            <button type="button" onClick={onOpen} className="text-left hover:text-primary">{b.trip_title ?? 'Ulaa trip'}</button>
+            <button type="button" onClick={onOpen} className="text-left hover:text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{b.trip_title ?? 'Ulaa trip'}</button>
           </h3>
           <p className="mt-0.5 text-sm text-dark-muted">{dateLine(b)}{b.destination ? ` · ${b.destination}` : ''}</p>
 
@@ -154,7 +154,7 @@ export default function DesktopView(p: ViewProps) {
                 type="button"
                 aria-current={tab === t ? 'page' : undefined}
                 onClick={() => p.setTab(t)}
-                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-button font-medium transition-colors ${tab === t ? 'bg-primary text-white' : 'text-dark hover:bg-background-warm'}`}
+                className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-button font-medium transition-colors ${tab === t ? 'bg-primary text-white' : 'text-dark hover:bg-background-warm'}`}
               >
                 {TAB_ICON[t]}
                 <span className="flex-1">{TAB_LABEL[t]}</span>

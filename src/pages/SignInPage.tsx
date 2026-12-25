@@ -135,7 +135,7 @@ export default function SignInPage() {
                 onClick={() => { void continueWithGoogle(); }}
                 disabled={googleBusy}
                 aria-busy={googleBusy || undefined}
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-3 rounded-md border-2 border-background-warm bg-white px-4 py-2.5 font-button text-base font-semibold text-dark shadow-warm transition-colors hover:bg-background disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-3 rounded-md border-2 border-background-warm bg-white px-4 py-2.5 font-button text-base font-semibold text-dark shadow-warm transition-colors hover:bg-background disabled:cursor-not-allowed disabled:opacity-60 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 <GoogleMark />
                 {googleBusy ? 'Opening Google…' : 'Continue with Google'}
@@ -175,7 +175,7 @@ export default function SignInPage() {
                     onClick={() => { void continueWithGoogle(); }}
                     disabled={busy || googleBusy}
                     aria-busy={googleBusy || undefined}
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-3 rounded-md border-2 border-background-warm bg-white px-4 py-2.5 font-button text-sm font-semibold text-dark transition-colors hover:bg-background disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-[48px] sm:text-base"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-3 rounded-md border-2 border-background-warm bg-white px-4 py-2.5 font-button text-sm font-semibold text-dark transition-colors hover:bg-background disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-[48px] sm:text-base outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                   >
                     <GoogleMark />
                     {googleBusy ? 'Opening Google…' : 'Continue with Google'}
@@ -210,7 +210,7 @@ export default function SignInPage() {
                 <button
                   type="button"
                   onClick={() => { setStep('email'); setError(null); }}
-                  className="font-medium text-primary hover:underline"
+                  className="font-medium text-primary hover:underline outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
                   Use a different email
                 </button>
@@ -218,7 +218,7 @@ export default function SignInPage() {
                   type="button"
                   onClick={() => requestCode()}
                   disabled={cooldown > 0 || busy}
-                  className="font-medium text-primary hover:underline disabled:cursor-not-allowed disabled:text-dark-muted disabled:no-underline"
+                  className="font-medium text-primary hover:underline disabled:cursor-not-allowed disabled:text-dark-muted disabled:no-underline outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
                   {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
                 </button>

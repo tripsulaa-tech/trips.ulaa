@@ -44,7 +44,7 @@ export default function TripAccommodationSection({ description, photos, carousel
             <button
               type="button"
               onClick={() => carouselRef.current?.next()}
-              className="mt-4 inline-flex items-center gap-1.5 text-sm font-button font-semibold text-primary hover:text-primary-dark transition-colors"
+              className="mt-4 inline-flex items-center gap-1.5 text-sm font-button font-semibold text-primary hover:text-primary-dark transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               View Accommodation Details <ArrowRight size={15} />
             </button>

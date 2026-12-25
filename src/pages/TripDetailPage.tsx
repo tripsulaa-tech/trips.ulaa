@@ -448,14 +448,14 @@ export default function TripDetailPage() {
         <button
           type="button"
           onClick={() => setPreviewLayout('coming_soon')}
-          className={`px-2.5 py-1 rounded-md transition-colors ${showComingSoon ? 'bg-white text-dark' : 'bg-white/15 hover:bg-white/25'}`}
+          className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 px-2.5 py-1 rounded-md transition-colors ${showComingSoon ? 'bg-white text-dark' : 'bg-white/15 hover:bg-white/25'}`}
         >
           Coming Soon view
         </button>
         <button
           type="button"
           onClick={() => setPreviewLayout('full')}
-          className={`px-2.5 py-1 rounded-md transition-colors ${!showComingSoon ? 'bg-white text-dark' : 'bg-white/15 hover:bg-white/25'}`}
+          className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 px-2.5 py-1 rounded-md transition-colors ${!showComingSoon ? 'bg-white text-dark' : 'bg-white/15 hover:bg-white/25'}`}
         >
           Published view
         </button>

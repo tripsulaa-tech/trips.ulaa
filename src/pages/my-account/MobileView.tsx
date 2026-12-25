@@ -105,7 +105,7 @@ function BookingRow({ b, onOpen, onQuick }: { b: MyBooking; onOpen: () => void; 
         type="button"
         onClick={onOpen}
         {...press}
-        className="-m-1 flex w-[calc(100%+0.5rem)] select-none items-center gap-3 rounded-lg p-1 text-left transition-colors [-webkit-touch-callout:none] active:bg-background-warm/70"
+        className="-m-1 flex w-[calc(100%+0.5rem)] select-none items-center gap-3 rounded-lg p-1 text-left transition-colors [-webkit-touch-callout:none] active:bg-background-warm/70 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         aria-label={`View ${b.trip_title ?? 'trip'} booking`}
       >
         <Thumb src={b.cover_image} crop={b.cover_image_crop} alt="" className="h-20 w-20" />
@@ -154,7 +154,7 @@ function WaitlistRow({ w, onOpen }: { w: MyWaitlistSpot; onOpen: () => void }) {
   const passed = w.status === 'notified' && !live;
   return (
     <article className="rounded-lg bg-white p-3 shadow-card">
-      <button type="button" onClick={onOpen} className="flex w-full items-center gap-3 text-left" aria-label={`View ${w.trip_title ?? 'trip'} waitlist spot`}>
+      <button type="button" onClick={onOpen} className="flex w-full items-center gap-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" aria-label={`View ${w.trip_title ?? 'trip'} waitlist spot`}>
         <Thumb src={w.cover_image} crop={w.cover_image_crop} alt="" className="h-20 w-20" />
         <div className="min-w-0 flex-1">
           {live ? <Pill tone="success">Seat available for you</Pill> : passed ? <Pill tone="warning">Offer time passed</Pill> : <Pill tone="info">On the waitlist</Pill>}
@@ -243,7 +243,7 @@ export default function MobileView(p: ViewProps) {
               key={m.id}
               type="button"
               onClick={() => { haptic('select'); p.setTab(m.id); window.scrollTo({ top: 0 }); }}
-              className="flex min-w-0 flex-col items-center gap-1.5 rounded-lg bg-white px-1 py-3 text-primary shadow-card active:bg-background-warm"
+              className="flex min-w-0 flex-col items-center gap-1.5 rounded-lg bg-white px-1 py-3 text-primary shadow-card active:bg-background-warm outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {m.icon}
               <span className="w-full text-center text-xs font-semibold leading-tight text-dark">{m.id === 'details' ? 'Profile' : TAB_LABEL[m.id]}</span>
@@ -266,7 +266,7 @@ export default function MobileView(p: ViewProps) {
                 type="button"
                 aria-pressed={tab === t}
                 onClick={() => p.setTab(t)}
-                className={`flex h-14 min-w-0 flex-col items-center justify-center rounded-lg transition-colors ${tab === t ? 'bg-primary text-white' : 'bg-white text-dark shadow-card'}`}
+                className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 flex h-14 min-w-0 flex-col items-center justify-center rounded-lg transition-colors ${tab === t ? 'bg-primary text-white' : 'bg-white text-dark shadow-card'}`}
               >
                 <span className="text-lg font-bold leading-none">{p.counts[t]}</span>
                 <span className="mt-1 text-xs font-medium leading-none">{TAB_LABEL[t]}</span>
@@ -279,7 +279,7 @@ export default function MobileView(p: ViewProps) {
       {/* Back bar for Payments, Photos, Travellers and Profile */}
       {!isList && (
         <div className="sticky top-0 z-10 flex items-center gap-2 bg-background/95 px-4 py-3 backdrop-blur">
-          <button type="button" onClick={() => p.setTab('upcoming')} className="flex h-10 items-center gap-1 rounded-lg bg-white px-3 text-sm font-button font-semibold text-dark shadow-card">
+          <button type="button" onClick={() => p.setTab('upcoming')} className="flex h-10 items-center gap-1 rounded-lg bg-white px-3 text-sm font-button font-semibold text-dark shadow-card outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px]">
             <CaretLeft size={16} aria-hidden="true" /> My trips
           </button>
           <h2 className="min-w-0 flex-1 truncate font-display text-lg font-bold text-dark">{tab === 'details' ? 'Profile' : TAB_LABEL[tab]}</h2>
@@ -287,7 +287,7 @@ export default function MobileView(p: ViewProps) {
           {/* Four dots: where you are among Payments, Photos, Travellers and Profile (swipe or tap to move) */}
           <div className="flex shrink-0 items-center" role="group" aria-label="Switch section">
             {MORE_TABS.map((m) => (
-              <button key={m.id} type="button" onClick={() => { haptic('select'); p.setTab(m.id); }} aria-label={m.id === 'details' ? 'Profile' : TAB_LABEL[m.id]} aria-current={tab === m.id} className="flex h-8 w-5 items-center justify-center">
+              <button key={m.id} type="button" onClick={() => { haptic('select'); p.setTab(m.id); }} aria-label={m.id === 'details' ? 'Profile' : TAB_LABEL[m.id]} aria-current={tab === m.id} className="flex h-8 w-5 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] min-w-[44px]">
                 <span className={`h-1.5 rounded-full transition-all ${tab === m.id ? 'w-4 bg-primary' : 'w-1.5 bg-dark-muted/30'}`} />
               </button>
             ))}

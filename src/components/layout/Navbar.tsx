@@ -248,7 +248,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
 
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className={`lg:hidden p-2.5 rounded-lg transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center ${
+            className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 lg:hidden p-2.5 rounded-lg transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center ${
               dark ? 'text-white hover:bg-white/10' : 'text-dark hover:bg-background'
             }`}
             aria-label={isOpen ? 'Close menu' : 'Open menu'}
@@ -291,7 +291,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
                 </div>
                 <div className="flex shrink-0 touch-none items-center justify-between border-b border-background-warm px-5 py-2" onPointerDown={e => sheetDrag.start(e)}>
                   <span className="font-display text-lg font-bold text-dark">Menu</span>
-                  <button type="button" onClick={() => setIsOpen(false)} aria-label="Close menu" className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-dark hover:bg-background">
+                  <button type="button" onClick={() => setIsOpen(false)} aria-label="Close menu" className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-dark hover:bg-background outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                     <X size={24} />
                   </button>
                 </div>

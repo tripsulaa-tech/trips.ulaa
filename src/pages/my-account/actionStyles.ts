@@ -13,12 +13,12 @@
 export type ActionTone = 'pay' | 'payDanger' | 'primary' | 'tonal' | 'ghost' | 'onDark';
 
 const BASE =
-  'inline-flex h-11 min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-button font-semibold leading-none ' +
-  'transition-[background-color,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex h-11 min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-md px-3 text-sm font-button font-semibold leading-none ' +
+  'outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-[background-color,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60';
 
 const TONE: Record<ActionTone, string> = {
   pay: 'bg-primary text-white shadow-warm hover:bg-primary-dark active:bg-primary-dark',
-  payDanger: 'bg-red-600 text-white shadow-warm hover:bg-red-700 active:bg-red-700',
+  payDanger: 'bg-danger-fg text-white shadow-warm hover:bg-danger-fg active:bg-danger-fg',
   primary: 'bg-primary text-white hover:bg-primary-dark active:bg-primary-dark',
   tonal: 'bg-primary/10 text-primary-dark hover:bg-primary/20 active:bg-primary/20',
   ghost: 'bg-transparent text-dark hover:bg-background-warm active:bg-background-warm',

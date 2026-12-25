@@ -100,7 +100,7 @@ export default function SpecialOfferPopupCard({
               <button
                 onClick={onDismiss}
                 aria-label="Close"
-                className="absolute top-2 right-2 z-10 text-white bg-dark/40 hover:bg-dark/60 rounded-full p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors"
+                className="absolute top-2 right-2 z-10 text-white bg-dark/40 hover:bg-dark/60 rounded-full p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 <X size={18} weight="bold" />
               </button>
@@ -313,7 +313,7 @@ export default function SpecialOfferPopupCard({
                 <button
                   type="button"
                   onClick={handleMaybeLater}
-                  className="mt-1 px-4 py-2.5 min-h-[44px] w-full inline-flex items-center justify-center text-dark-muted text-xs hover:text-dark transition-colors"
+                  className="mt-1 px-4 py-2.5 min-h-[44px] w-full inline-flex items-center justify-center text-dark-muted text-xs hover:text-dark transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
                   Maybe later
                 </button>

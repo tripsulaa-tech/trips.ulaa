@@ -30,7 +30,7 @@ export default function TripFaqCancellationSection({
             type="button"
             onClick={() => setFaqsOpen(o => !o)}
             aria-expanded={faqsOpen}
-            className="w-full flex items-center justify-between gap-4 mb-6"
+            className="w-full flex items-center justify-between gap-4 mb-6 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <SectionTitle variant="plain" align="left" label="Common questions" title="FAQs" />
             {faqsOpen ? (
@@ -61,7 +61,7 @@ export default function TripFaqCancellationSection({
           type="button"
           onClick={() => setCancellationOpen(o => !o)}
           aria-expanded={cancellationOpen}
-          className="w-full flex items-center justify-between gap-4 mb-6"
+          className="w-full flex items-center justify-between gap-4 mb-6 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           <SectionTitle variant="plain" align="left" label="Change of plans" title="Cancellation Policy" />
           {cancellationOpen ? (

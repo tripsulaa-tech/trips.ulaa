@@ -93,7 +93,7 @@ export function TabHelpButton({ tab, onFullTour, className = '' }: { tab: Tab; o
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`How ${TAB_LABEL[tab]} works`}
-        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-primary transition-colors hover:bg-primary/10 active:bg-primary/15 ${className}`}
+        className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-primary transition-colors hover:bg-primary/10 active:bg-primary/15 ${className}`}
       >
         <Info size={20} weight="bold" aria-hidden="true" />
       </button>
@@ -108,7 +108,7 @@ export function TabHelpButton({ tab, onFullTour, className = '' }: { tab: Tab; o
             ))}
           </ul>
           {onFullTour && (
-            <button type="button" onClick={() => { setOpen(false); onFullTour(); }} className="mt-4 text-sm font-semibold text-primary underline">
+            <button type="button" onClick={() => { setOpen(false); onFullTour(); }} className="mt-4 text-sm font-semibold text-primary underline outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
               Show the full tour of My Account
             </button>
           )}

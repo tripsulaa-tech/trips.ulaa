@@ -47,7 +47,7 @@ export default function TripInclusionsSection({
                       aria-label={`${group.heading} - tap for details`}
                       className="absolute inset-0 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:pointer-events-none"
                     />
-                    <div className="flex items-center gap-2 mb-2">
+                    <div className="flex items-center gap-2 mb-2 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                       {group.icon && (
                         <TripHighlightIconDisplay icon={group.icon} index={gi} size="md" filled={activeIncludedGroups.has(gi)} hoverFill />
                       )}
@@ -78,7 +78,7 @@ export default function TripInclusionsSection({
                     {item.icon ? (
                       <TripHighlightIconDisplay icon={item.icon} index={i} size="sm" filled={activeIncludedItems.has(i)} hoverFill />
                     ) : (
-                      <div className="w-10 h-10 rounded-full bg-success-bg flex items-center justify-center flex-shrink-0">
+                      <div className="w-10 h-10 rounded-full bg-success-bg flex items-center justify-center flex-shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] min-w-[44px]">
                         <CheckCircle size={18} className="text-success-fg" />
                       </div>
                     )}

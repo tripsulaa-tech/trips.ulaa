@@ -48,13 +48,13 @@ function MemoryCard({ item, photo, index, onOpen }: {
     <div className={`ulaa-memory-print ulaa-memory-tilt-${index % 4}`}>
       <div className="ulaa-memory-photo">
         <MemoryPhoto key={photo} src={photo} />
-        <button type="button" className="ulaa-memory-open" onClick={onOpen}
+        <button type="button" className="ulaa-memory-open outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" onClick={onOpen}
           aria-label={`Discover ULAA's response: ${item.text}`} aria-haspopup="dialog">
           <Plus size={22} aria-hidden="true" />
         </button>
       </div>
       <p className="ulaa-memory-caption">{item.text}</p>
-      <button type="button" className="ulaa-memory-drag" aria-label="Move this memory; use Shuffle the memories to rearrange"
+      <button type="button" className="ulaa-memory-drag outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" aria-label="Move this memory; use Shuffle the memories to rearrange"
         onPointerDown={event => { if (event.button === 0) controls.start(event); }}>
         <ArrowsOutCardinal size={17} aria-hidden="true" /><span>Move</span>
       </button>
@@ -108,10 +108,10 @@ export default function MobileMemoryWall({ intro, photos }: { intro: Intro; phot
         {order.map(index => <MemoryCard key={`${index}:${items[index].text}`} item={items[index]} index={index}
           photo={photoAt(index)} onOpen={() => setSelected(index)} />)}
       </div>
-      {items.length > 1 && <button type="button" className="ulaa-memory-shuffle" onClick={() => setShift(value => value + 1)}>
+      {items.length > 1 && <button type="button" className="ulaa-memory-shuffle outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" onClick={() => setShift(value => value + 1)}>
         <Shuffle size={19} aria-hidden="true" />Shuffle the memories
       </button>}
-      <span className="sr-only" role="status">{shift > 0 ? 'Memories rearranged. All questions are available below the photos.' : ''}</span>
+      <span className="sr-only outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" role="status">{shift > 0 ? 'Memories rearranged. All questions are available below the photos.' : ''}</span>
     </>}
     <div className="ulaa-memory-welcome">
       <div className="ulaa-memory-section-heading"><h3>{welcome.heading}</h3><span aria-hidden="true" /></div>
@@ -135,7 +135,7 @@ export default function MobileMemoryWall({ intro, photos }: { intro: Intro; phot
         const bounds = event.currentTarget.getBoundingClientRect();
         if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) setSelected(null);
       } }}>
-      <button type="button" autoFocus className="ulaa-memory-close" aria-label="Close memory" onClick={() => setSelected(null)}><X size={22} /></button>
+      <button type="button" autoFocus className="ulaa-memory-close outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" aria-label="Close memory" onClick={() => setSelected(null)}><X size={22} /></button>
       <div className="ulaa-memory-detail-photo"><MemoryPhoto src={photoAt(selected!)} full /></div>
       <div className="ulaa-memory-detail-copy">
         <p className="ulaa-memory-detail-question">{selectedItem.text}</p>

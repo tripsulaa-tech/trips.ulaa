@@ -228,7 +228,7 @@ export default function HeroSection() {
             {multiple && (
               <div className="ulaa-hero-dots" role="group" aria-label="Background videos">
                 {clips.map((_, index) => (
-                  <button key={index} type="button" className="ulaa-hero-dot" onClick={() => goToClip(index)}
+                  <button key={index} type="button" className="ulaa-hero-dot outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" onClick={() => goToClip(index)}
                     aria-label={`Show video ${index + 1} of ${clips.length}`} aria-current={index === activeIndex ? 'true' : undefined}>
                     <span />
                   </button>
@@ -236,7 +236,7 @@ export default function HeroSection() {
               </div>
             )}
             {hero.video_enabled && !failed && (
-              <button type="button" onClick={togglePlayback} aria-label={playing ? 'Pause background video' : 'Play background video'} title={playing ? 'Pause video' : 'Play video'}>
+              <button className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" type="button" onClick={togglePlayback} aria-label={playing ? 'Pause background video' : 'Play background video'} title={playing ? 'Pause video' : 'Play video'}>
                 {playing ? <Pause size={16} weight="fill" aria-hidden="true" /> : <Play size={16} weight="fill" aria-hidden="true" />}
               </button>
             )}

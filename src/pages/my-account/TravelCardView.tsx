@@ -89,7 +89,7 @@ function CardSheet({ name, onClose }: { name: string; onClose: () => void }) {
       >
         <div className="flex items-center gap-2 border-b border-background-warm px-4 pb-3 pt-4">
           <h2 className="min-w-0 flex-1 truncate font-button text-base font-bold text-dark">Your Travel Card</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="-mr-1.5 rounded-md p-1.5 text-dark-muted hover:bg-background-warm">
+          <button type="button" onClick={onClose} aria-label="Close" className="-mr-1.5 rounded-md p-1.5 text-dark-muted hover:bg-background-warm outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
             <X size={18} aria-hidden="true" />
           </button>
         </div>
@@ -103,7 +103,7 @@ function CardSheet({ name, onClose }: { name: string; onClose: () => void }) {
                 type="button"
                 aria-pressed={side === s}
                 onClick={() => setSide(s)}
-                className={`h-9 rounded-md text-sm font-button font-semibold capitalize transition-colors ${side === s ? 'bg-primary text-white shadow-card' : 'text-dark'}`}
+                className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 h-9 rounded-md text-sm font-button font-semibold capitalize transition-colors ${side === s ? 'bg-primary text-white shadow-card' : 'text-dark'}`}
               >
                 {s}
               </button>

@@ -245,7 +245,7 @@ export default function TripHero({
                       type="button"
                       onClick={() => setDescriptionExpanded(v => !v)}
                       aria-expanded={descriptionExpanded}
-                      className="group/more mt-1.5 inline-flex items-center gap-1 text-secondary hover:text-white text-sm font-button font-semibold transition-colors"
+                      className="group/more mt-1.5 inline-flex items-center gap-1 text-secondary hover:text-white text-sm font-button font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     >
                       {descriptionExpanded ? 'Read less' : 'Read more'}
                       <CaretDown size={14} weight="bold" aria-hidden="true" className={`transition-transform duration-200 ${descriptionExpanded ? 'rotate-180' : 'group-hover/more:translate-y-0.5'}`} />

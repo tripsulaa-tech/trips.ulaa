@@ -63,7 +63,7 @@ function PaymentsTab({ bookings }: Pick<ViewProps, 'bookings'>) {
         const st = statusOf(b);
         return (
           <section key={b.id} className="overflow-hidden rounded-lg bg-white shadow-card">
-            <button type="button" onClick={() => toggle(b.id)} aria-expanded={open} className="block w-full p-4 text-left active:bg-background-warm/50">
+            <button type="button" onClick={() => toggle(b.id)} aria-expanded={open} className="block w-full p-4 text-left active:bg-background-warm/50 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
                   <Pill tone={st.tone}>{st.label}</Pill>
@@ -103,7 +103,7 @@ function PaymentsTab({ bookings }: Pick<ViewProps, 'bookings'>) {
                           type="button"
                           onClick={() => { void receipt(b, p); }}
                           disabled={busy === p.id}
-                          className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary/10 px-3 text-xs font-button font-semibold text-primary-dark hover:bg-primary/20 disabled:opacity-60"
+                          className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary/10 px-3 text-xs font-button font-semibold text-primary-dark hover:bg-primary/20 disabled:opacity-60 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px]"
                         >
                           <FileArrowDown size={16} aria-hidden="true" /> {busy === p.id ? 'Preparing…' : 'Download invoice'}
                         </button>
@@ -217,7 +217,7 @@ function TravellersTab({ people, profile, updateProfile, joinedNone }: Pick<View
         <p className="truncate text-xs text-dark-muted">{sub}</p>
       </div>
       {extra}
-      <button type="button" onClick={onBook} className={`${actionClass('tonal')} !h-9 shrink-0`}>Book a trip</button>
+      <button type="button" onClick={onBook} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${actionClass('tonal')} !h-9 shrink-0`}>Book a trip</button>
     </li>
   );
 
@@ -229,8 +229,8 @@ function TravellersTab({ people, profile, updateProfile, joinedNone }: Pick<View
           {people.map((p) => row(p.key, p.full_name, `From your bookings${p.city ? ` · ${p.city}` : ''}`, () => bookWith(p)))}
           {saved.map((t) => row(t.id, t.full_name, [t.city, t.phone].filter(Boolean).join(' · ') || 'Saved traveller', () => bookWith(t), (
             <span className="flex shrink-0 gap-1">
-              <button type="button" onClick={() => setEditing(t)} className="flex h-9 w-9 items-center justify-center rounded-lg text-dark-muted hover:bg-background-warm" aria-label={`Edit ${t.full_name}`}><PencilSimple size={16} aria-hidden="true" /></button>
-              <button type="button" onClick={() => { void remove(t); }} className="flex h-9 w-9 items-center justify-center rounded-lg text-dark-muted hover:bg-background-warm" aria-label={`Remove ${t.full_name}`}><Trash size={16} aria-hidden="true" /></button>
+              <button type="button" onClick={() => setEditing(t)} className="flex h-9 w-9 items-center justify-center rounded-lg text-dark-muted hover:bg-background-warm outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] min-w-[44px]" aria-label={`Edit ${t.full_name}`}><PencilSimple size={16} aria-hidden="true" /></button>
+              <button type="button" onClick={() => { void remove(t); }} className="flex h-9 w-9 items-center justify-center rounded-lg text-dark-muted hover:bg-background-warm outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] min-w-[44px]" aria-label={`Remove ${t.full_name}`}><Trash size={16} aria-hidden="true" /></button>
             </span>
           )))}
         </ul>
@@ -289,7 +289,7 @@ function Switch({ on, onChange, label, hint }: { on: boolean; onChange: (v: bool
         aria-checked={on}
         aria-label={label}
         onClick={() => onChange(!on)}
-        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-primary' : 'bg-dark-muted/30'}`}
+        className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-primary' : 'bg-dark-muted/30'}`}
       >
         <span className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow-card transition-transform ${on ? 'translate-x-5' : ''}`} />
       </button>
@@ -429,7 +429,7 @@ function ProfileTab(p: ViewProps) {
                     type="button"
                     aria-pressed={on}
                     onClick={() => setPicked((cur) => { const n = new Set(cur); if (n.has(b.id)) n.delete(b.id); else n.add(b.id); return n; })}
-                    className={`max-w-full truncate rounded-full border-2 px-3 py-1.5 text-xs font-button font-semibold transition-colors ${on ? 'border-primary bg-primary text-white' : 'border-background-warm bg-white text-dark'}`}
+                    className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 max-w-full truncate rounded-full border-2 px-3 py-1.5 text-xs font-button font-semibold transition-colors ${on ? 'border-primary bg-primary text-white' : 'border-background-warm bg-white text-dark'}`}
                   >
                     {b.trip_title ?? 'Ulaa trip'}{b.booking_id ? ` · ${b.booking_id}` : ''}
                   </button>
@@ -465,7 +465,7 @@ function ProfileTab(p: ViewProps) {
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0">{p.people.map((person) => <PersonCard key={person.key} p={person} />)}</div>
         </div>
       )}
-      <button type="button" onClick={p.onShowGuide} className="text-sm font-semibold text-primary underline">How does My Account work?</button>
+      <button type="button" onClick={p.onShowGuide} className="text-sm font-semibold text-primary underline outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">How does My Account work?</button>
     </div>
   );
 }

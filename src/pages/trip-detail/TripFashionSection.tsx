@@ -81,7 +81,7 @@ export default function TripFashionSection({ photos, description, tripTitle }: T
                   key={i}
                   type="button"
                   onClick={() => { setLightboxIndex(i); setLightboxOpen(true); }}
-                  className="relative block w-full overflow-hidden rounded-lg group"
+                  className="relative block w-full overflow-hidden rounded-lg group outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
                   {/* h-auto (no object-cover) lets each tile take the photo's own
                       aspect ratio, so admin-uploaded images are never cropped —

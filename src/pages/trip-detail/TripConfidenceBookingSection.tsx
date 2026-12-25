@@ -110,7 +110,7 @@ export default function TripConfidenceBookingSection({
                 {item.icon && (
                   <TripHighlightIconDisplay icon={item.icon} index={i} size="xs" filled={activeConfidenceItems.has(i)} hoverFill />
                 )}
-                <p className="min-w-0 text-dark text-sm font-medium leading-snug break-words">{item.description}</p>
+                <p className="min-w-0 text-dark text-sm font-medium leading-snug break-words outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{item.description}</p>
               </div>
               );
             })}
@@ -271,7 +271,7 @@ export default function TripConfidenceBookingSection({
             <div ref={calendarMenuRef} className="relative">
               <button
                 onClick={() => setCalendarMenuOpen(o => !o)}
-                className="flex items-center gap-1 sm:gap-1.5 whitespace-nowrap text-xs sm:text-sm text-dark-muted hover:text-primary transition-colors"
+                className="flex items-center gap-1 sm:gap-1.5 whitespace-nowrap text-xs sm:text-sm text-dark-muted hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 <CalendarPlus size={14} className="shrink-0" /> Add to calendar
               </button>
@@ -290,7 +290,7 @@ export default function TripConfidenceBookingSection({
                   <button
                     type="button"
                     onClick={() => { downloadTripIcs(trip); setCalendarMenuOpen(false); }}
-                    className="w-full flex items-center gap-2 px-4 py-2 text-sm text-dark text-left hover:bg-background-warm transition-colors"
+                    className="w-full flex items-center gap-2 px-4 py-2 text-sm text-dark text-left hover:bg-background-warm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                   >
                     <Download size={14} className="shrink-0" /> Apple / Outlook (.ics)
                   </button>
@@ -302,7 +302,7 @@ export default function TripConfidenceBookingSection({
 
             <button
               onClick={() => navigator.share?.({ title: trip.title, url: window.location.href })}
-              className="flex items-center gap-1 sm:gap-1.5 whitespace-nowrap text-xs sm:text-sm text-dark-muted hover:text-primary transition-colors"
+              className="flex items-center gap-1 sm:gap-1.5 whitespace-nowrap text-xs sm:text-sm text-dark-muted hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               <Share2 size={14} className="shrink-0" /> Share<span className="hidden sm:inline">&nbsp;this trip</span>
             </button>

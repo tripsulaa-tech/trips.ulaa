@@ -111,7 +111,7 @@ export default function Testimonials() {
             <button
               onClick={prev}
               disabled={current === 0}
-              className="w-10 h-10 rounded-full bg-white/10 hover:bg-primary text-white flex items-center justify-center disabled:opacity-40 transition-colors"
+              className="w-10 h-10 rounded-full bg-white/10 hover:bg-primary text-white flex items-center justify-center disabled:opacity-40 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] min-w-[44px]"
             >
               <ChevronLeft size={20} />
             </button>
@@ -119,7 +119,7 @@ export default function Testimonials() {
             <button
               onClick={next}
               disabled={current === testimonials.length - 1}
-              className="w-10 h-10 rounded-full bg-white/10 hover:bg-primary text-white flex items-center justify-center disabled:opacity-40 transition-colors"
+              className="w-10 h-10 rounded-full bg-white/10 hover:bg-primary text-white flex items-center justify-center disabled:opacity-40 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] min-w-[44px]"
             >
               <ChevronRight size={20} />
             </button>

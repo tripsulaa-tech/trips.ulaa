@@ -194,7 +194,7 @@ export default function AlbumPage() {
       disabled={likeBusy}
       aria-pressed={liked}
       aria-label={liked ? 'Unlike this album' : 'Like this album'}
-      className={`inline-flex items-center justify-center gap-1.5 h-10 min-w-10 rounded-full text-sm font-button font-bold tabular-nums transition-all active:scale-[0.94] cursor-pointer disabled:opacity-70 disabled:cursor-default ${
+      className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 inline-flex items-center justify-center gap-1.5 h-10 min-w-10 rounded-full text-sm font-button font-bold tabular-nums transition-all active:scale-[0.94] cursor-pointer disabled:opacity-70 disabled:cursor-default ${
         where === 'hero' ? 'bg-white shadow-warm hover:bg-background' : 'bg-white ring-1 ring-black/10 hover:bg-background-warm'
       } ${album.likes_count > 0 ? 'px-3.5' : 'px-0'} ${liked ? 'text-danger-fg' : 'text-dark-muted'}`}
     >
@@ -268,7 +268,7 @@ export default function AlbumPage() {
                 onClick={handleShare}
                 aria-label={copied ? 'Link copied' : 'Share this album'}
                 aria-live="polite"
-                className={`inline-flex items-center justify-center gap-1.5 h-10 min-w-10 rounded-full bg-white shadow-warm hover:bg-background text-sm font-button font-bold transition-all active:scale-[0.94] cursor-pointer ${
+                className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 inline-flex items-center justify-center gap-1.5 h-10 min-w-10 rounded-full bg-white shadow-warm hover:bg-background text-sm font-button font-bold transition-all active:scale-[0.94] cursor-pointer ${
                   copied ? 'px-3.5 text-primary' : 'px-0 text-dark-muted'
                 }`}
               >

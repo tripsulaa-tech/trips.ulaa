@@ -93,7 +93,7 @@ export default function TripQuickNav({
             onClick={() => navigator.share?.({ title: trip.title, url: window.location.href })}
             aria-label="Share this trip"
             title="Share this trip"
-            className="h-11 w-11 sm:h-9 sm:w-9 flex items-center justify-center rounded-full text-dark-muted hover:text-primary hover:bg-background-warm transition-colors"
+            className="h-11 w-11 sm:h-9 sm:w-9 flex items-center justify-center rounded-full text-dark-muted hover:text-primary hover:bg-background-warm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] min-w-[44px]"
           >
             <Share2 size={15} className="sm:hidden" />
             <Share2 size={16} className="hidden sm:block" />
@@ -103,7 +103,7 @@ export default function TripQuickNav({
             onClick={() => addToCalendar(trip)}
             aria-label="Add to calendar"
             title="Add to calendar"
-            className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full text-dark-muted hover:text-primary hover:bg-background-warm transition-colors"
+            className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full text-dark-muted hover:text-primary hover:bg-background-warm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] min-w-[44px]"
           >
             <CalendarPlus size={16} />
           </button>
