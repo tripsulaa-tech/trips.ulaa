@@ -31,7 +31,7 @@ export function QueueRankBadge({ entry, queueRank }: {
         ? `First in line for this trip - ${rank!.total} waiting in total`
         : `#${rank!.rank} of ${rank!.total} waiting for this trip - ${rank!.rank - 1} waited longer`}
       className={`inline-flex items-center gap-1 text-2xs font-button font-semibold px-1.5 py-0.5 rounded-md whitespace-nowrap ${
-        rank!.rank === 1 ? 'bg-emerald-100 text-emerald-700' : 'bg-warning-bg text-warning-fg'
+        rank!.rank === 1 ? 'bg-success-bg text-success-fg' : 'bg-warning-bg text-warning-fg'
       }`}
     >
       #{rank!.rank} of {rank!.total} waiting

@@ -226,7 +226,7 @@ function BoardingPass({ name, seat, word, tripTitle, holding, special }: {
                 {word
                   ? <p className="font-display text-3xl font-extrabold text-primary-dark leading-tight break-words">{word}</p>
                   : <>
-                      <p className="font-display text-3xl font-extrabold text-rose-700 leading-tight">No destination</p>
+                      <p className="font-display text-3xl font-extrabold text-danger-fg leading-tight">No destination</p>
                       <p className="text-sm font-bold text-dark/70 mt-1">Blend in.</p>
                     </>}
                 {special && (
@@ -605,7 +605,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
   const guessWordOwner = "Tourists'";
 
   const hostBanner = !isHost && state.host_away && (
-    <div className="rounded-lg bg-rose-400/10 border border-rose-300/30 px-3 py-2.5 mb-3 text-left">
+    <div className="rounded-lg bg-rose-400/10 border border-danger-border/30 px-3 py-2.5 mb-3 text-left">
       <p className="text-xs text-rose-100"><WifiSlash size={13} weight="bold" className="inline -mt-0.5 mr-1" />{hostName} seems to be away, so the game is paused.</p>
       <button type="button" onClick={() => void act(() => online.claimHost(room.code))} className="mt-1.5 text-xs font-bold text-gold-300 hover:text-white transition-colors">Take over as host</button>
     </div>
@@ -633,7 +633,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
         </button>
       </div>
 
-      {notice && <p role="alert" className="rounded-lg bg-rose-400/15 border border-rose-300/30 text-rose-100 text-xs font-semibold px-3 py-2 mb-3">{notice}</p>}
+      {notice && <p role="alert" className="rounded-lg bg-rose-400/15 border border-danger-border/30 text-rose-100 text-xs font-semibold px-3 py-2 mb-3">{notice}</p>}
       {hostBanner}
 
       {/* ── Lobby: special roles picker (host) ── */}
@@ -824,7 +824,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
 
           <ul className="flex flex-wrap justify-center gap-1.5 mt-4" aria-label="Who is ready">
             {players.map(p => (
-              <li key={p.id} className={`rounded-md px-2.5 py-1 text-[11px] font-bold border ${p.ready ? 'bg-emerald-400/15 border-emerald-300/40 text-emerald-200' : 'bg-white/[0.06] border-white/15 text-cream/60'}`}>
+              <li key={p.id} className={`rounded-md px-2.5 py-1 text-[11px] font-bold border ${p.ready ? 'bg-emerald-400/15 border-success-border/40 text-emerald-200' : 'bg-white/[0.06] border-white/15 text-cream/60'}`}>
                 {p.ready && <CheckCircle size={11} weight="fill" className="inline -mt-0.5 mr-1" />}{p.name}
               </li>
             ))}
@@ -887,7 +887,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
             )}
             <ol className="flex flex-wrap justify-center gap-1.5 mt-4" aria-label="Speaking order">
               {order.map((id, k) => (
-                <li key={id} className={`rounded-md px-2.5 py-1 text-[11px] font-bold border ${k === room.describe_pos ? 'bg-gold/25 border-gold/60 text-gold-300' : k < room.describe_pos ? 'bg-emerald-400/15 border-emerald-300/40 text-emerald-200' : 'bg-white/[0.06] border-white/15 text-cream/60'}`}>
+                <li key={id} className={`rounded-md px-2.5 py-1 text-[11px] font-bold border ${k === room.describe_pos ? 'bg-gold/25 border-gold/60 text-gold-300' : k < room.describe_pos ? 'bg-emerald-400/15 border-success-border/40 text-emerald-200' : 'bg-white/[0.06] border-white/15 text-cream/60'}`}>
                   {k < room.describe_pos && <CheckCircle size={11} weight="fill" className="inline -mt-0.5 mr-1" />}{byId.get(id)?.name ?? '...'}
                 </li>
               ))}
@@ -1017,7 +1017,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
           <p className={`${eyebrow} mt-4 mb-1.5`}>{voters.filter(p => p.voted).length} of {voters.length} voted</p>
           <ul className="flex flex-wrap gap-1.5">
             {voters.map(p => (
-              <li key={p.id} className={`rounded-md px-2.5 py-1 text-[11px] font-bold border ${p.voted ? 'bg-emerald-400/15 border-emerald-300/40 text-emerald-200' : 'bg-white/[0.06] border-white/15 text-cream/60'}`}>
+              <li key={p.id} className={`rounded-md px-2.5 py-1 text-[11px] font-bold border ${p.voted ? 'bg-emerald-400/15 border-success-border/40 text-emerald-200' : 'bg-white/[0.06] border-white/15 text-cream/60'}`}>
                 {p.voted && <CheckCircle size={11} weight="fill" className="inline -mt-0.5 mr-1" />}{p.name}
               </li>
             ))}
@@ -1128,7 +1128,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
             className="w-20 h-20 mx-auto mb-4 rounded-[28px] bg-gradient-to-br from-rose-300 to-rose-500 text-rose-950 flex items-center justify-center shadow-[0_14px_36px_rgba(244,63,94,0.4)]" aria-hidden="true">
             <Question size={46} weight="bold" />
           </motion.div>
-          <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-rose-200 bg-rose-400/15 border border-rose-300/30 rounded-md px-3 py-1 mb-2">Last chance</span>
+          <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-rose-200 bg-rose-400/15 border border-danger-border/30 rounded-md px-3 py-1 mb-2">Last chance</span>
           <h2 className="font-display text-3xl font-extrabold text-white leading-tight">
             {iAmOut ? 'You were the Pickpocket' : `${out.name} was the Pickpocket`}
           </h2>
@@ -1320,7 +1320,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                 <li key={p.id} className="flex items-center gap-2.5 px-3 py-2">
                   <span className={`w-2 h-2 rounded-full shrink-0 ${p.away ? 'bg-cream/25' : 'bg-emerald-400'}`} aria-hidden="true" />
                   <span className="flex-1 min-w-0 text-sm font-bold text-white truncate">{p.name}{p.away && <span className="ml-1.5 text-[10px] font-semibold text-cream/55">away</span>}</span>
-                  <button type="button" disabled={busy} onClick={() => void removeMidGame(p)} className="rounded-md px-2.5 py-1 text-[11px] font-bold text-rose-200 border border-rose-300/30 hover:bg-rose-400/15 transition-colors disabled:opacity-40">Remove</button>
+                  <button type="button" disabled={busy} onClick={() => void removeMidGame(p)} className="rounded-md px-2.5 py-1 text-[11px] font-bold text-rose-200 border border-danger-border/30 hover:bg-rose-400/15 transition-colors disabled:opacity-40">Remove</button>
                 </li>
               ))}
             </ul>

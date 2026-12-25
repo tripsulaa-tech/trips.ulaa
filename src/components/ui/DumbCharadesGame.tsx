@@ -425,7 +425,7 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                   <ul className={`${glass} divide-y divide-white/10 text-left mb-4 max-h-60 overflow-y-auto`}>
                     {results.map((r, i) => (
                       <li key={i} className="flex items-center gap-3 px-3.5 py-2.5 text-sm">
-                        <span className={`w-6 h-6 shrink-0 rounded-full flex items-center justify-center ${r.got ? 'bg-emerald-500/25 text-emerald-300' : 'bg-white/10 text-cream/50'}`}>
+                        <span className={`w-6 h-6 shrink-0 rounded-full flex items-center justify-center ${r.got ? 'bg-success-bg0/25 text-emerald-300' : 'bg-white/10 text-cream/50'}`}>
                           {r.got ? <Check size={14} weight="bold" /> : <X size={14} weight="bold" />}
                         </span>
                         <span className={r.got ? 'text-white font-semibold' : 'text-cream/60'}>{r.movie.title}</span>

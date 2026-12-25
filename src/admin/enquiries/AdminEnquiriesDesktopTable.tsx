@@ -97,7 +97,7 @@ function PaymentSummaryLine({ e }: { e: Enquiry }) {
   const colorClass = status.color.includes('green') ? 'text-success-fg'
     : status.color.includes('amber') ? 'text-warning-fg'
     : status.color.includes('red') ? 'text-danger-fg'
-    : status.color.includes('orange') ? 'text-orange-700'
+    : status.color.includes('orange') ? 'text-warning-fg'
     : 'text-dark-muted';
   return (
     <span className="block text-xs text-dark">

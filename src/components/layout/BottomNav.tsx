@@ -117,7 +117,7 @@ export default function BottomNav() {
           style={{ width: `${100 / navItems.length}%` }}
           className="h-full will-change-transform"
         >
-          <span className="block h-full w-full rounded-full bg-amber-100/70" />
+          <span className="block h-full w-full rounded-full bg-warning-bg/70" />
         </motion.div>
         </div>
 

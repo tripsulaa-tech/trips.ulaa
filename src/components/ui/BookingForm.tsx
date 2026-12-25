@@ -664,7 +664,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
         aria-live="polite"
         className="text-center py-12 px-6 bg-cream"
       >
-        <CheckCircle size={64} className="text-green-500 mx-auto mb-4" aria-hidden="true" />
+        <CheckCircle size={64} className="text-success-fg mx-auto mb-4" aria-hidden="true" />
         <h3 className="font-display text-2xl font-bold text-dark mb-2">
           {submittedAsWaitlist ? "You're on the list!" : 'Enquiry Received!'}
         </h3>

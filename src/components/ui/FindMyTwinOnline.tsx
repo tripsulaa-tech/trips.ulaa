@@ -270,7 +270,7 @@ function PlayerChips({ players, hostId, meId, canKick, onKick }: {
       {players.map(p => (
         <li
           key={p.id}
-          className={`inline-flex items-center gap-1 rounded-full pl-2.5 ${canKick && p.id !== meId ? 'pr-1' : 'pr-2.5'} py-1 text-[11px] font-bold border ${p.answered ? 'bg-emerald-400/15 border-emerald-300/40 text-emerald-200' : 'bg-white/[0.06] border-white/15 text-cream/60'} ${p.away ? 'opacity-50' : ''}`}
+          className={`inline-flex items-center gap-1 rounded-full pl-2.5 ${canKick && p.id !== meId ? 'pr-1' : 'pr-2.5'} py-1 text-[11px] font-bold border ${p.answered ? 'bg-emerald-400/15 border-success-border/40 text-emerald-200' : 'bg-white/[0.06] border-white/15 text-cream/60'} ${p.away ? 'opacity-50' : ''}`}
         >
           {p.id === hostId && <Crown size={11} weight="fill" className="text-gold-300" aria-label="Host" />}
           {p.answered && <CheckCircle size={11} weight="fill" aria-label="Answered" />}
@@ -624,7 +624,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
   };
 
   const hostBanner = !isHost && state.host_away && (
-    <div className="rounded-2xl bg-rose-400/10 border border-rose-300/30 px-3 py-2.5 mb-3 text-left">
+    <div className="rounded-2xl bg-rose-400/10 border border-danger-border/30 px-3 py-2.5 mb-3 text-left">
       <p className="text-xs text-rose-100"><WifiSlash size={13} weight="bold" className="inline -mt-0.5 mr-1" />{hostName} seems to be away.</p>
       <button type="button" onClick={() => void act(() => twin.claimHost(room.code))} className="mt-1.5 text-xs font-bold text-gold-300 hover:text-white transition-colors">Take over as host</button>
     </div>
@@ -649,7 +649,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
         </button>
       </div>
 
-      {notice && <p role="alert" className="rounded-lg bg-rose-400/15 border border-rose-300/30 text-rose-100 text-xs font-semibold px-3 py-2 mb-3">{notice}</p>}
+      {notice && <p role="alert" className="rounded-lg bg-rose-400/15 border border-danger-border/30 text-rose-100 text-xs font-semibold px-3 py-2 mb-3">{notice}</p>}
       {hostBanner}
 
       {/* ── Lobby: questions, then waiting ── */}

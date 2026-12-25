@@ -1084,7 +1084,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                           {passSeat.word
                             ? <p className="font-display text-3xl font-extrabold text-primary-dark leading-tight break-words">{passSeat.word}</p>
                             : <>
-                                <p className="font-display text-3xl font-extrabold text-rose-700 leading-tight">No destination</p>
+                                <p className="font-display text-3xl font-extrabold text-danger-fg leading-tight">No destination</p>
                                 <p className="text-sm font-bold text-dark/70 mt-1">Blend in.</p>
                               </>}
                           {passSeat.special && describeSpecial(passSeat) && (
@@ -1161,7 +1161,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
               )}
               <ol className="flex flex-wrap justify-center gap-1.5 mt-4" aria-label="Speaking order">
                 {descOrder.map((i, k) => (
-                  <li key={i} className={`rounded-md px-2.5 py-1 text-[11px] font-bold border ${k === descPos ? 'bg-gold/25 border-gold/60 text-gold-300' : k < descPos ? 'bg-emerald-400/15 border-emerald-300/40 text-emerald-200' : 'bg-white/[0.06] border-white/15 text-cream/60'}`}>
+                  <li key={i} className={`rounded-md px-2.5 py-1 text-[11px] font-bold border ${k === descPos ? 'bg-gold/25 border-gold/60 text-gold-300' : k < descPos ? 'bg-emerald-400/15 border-success-border/40 text-emerald-200' : 'bg-white/[0.06] border-white/15 text-cream/60'}`}>
                     {k < descPos && <CheckCircle size={11} weight="fill" className="inline -mt-0.5 mr-1" />}{seats[i].name}
                   </li>
                 ))}
@@ -1360,7 +1360,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
               >
                 <Question size={46} weight="bold" />
               </motion.div>
-              <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-rose-200 bg-rose-400/15 border border-rose-300/30 rounded-md px-3 py-1 mb-2">Last chance</span>
+              <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-rose-200 bg-rose-400/15 border border-danger-border/30 rounded-md px-3 py-1 mb-2">Last chance</span>
               <h2 className="font-display text-3xl font-extrabold text-white leading-tight">{out.name} was the Pickpocket</h2>
               {activeSpecial(out) === 'lovers' && <p className="text-xs font-bold text-gold-300 mt-1">They left with their Lover, and still get a last guess.</p>}
               <p className="text-sm text-cream/65 mt-2 mb-4 px-4">{out.name}, type your guess for the Tourists' word. One box per word.</p>

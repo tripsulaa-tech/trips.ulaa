@@ -94,7 +94,7 @@ export const GROUP_COLOR_PALETTE = [
   { row: 'bg-pink-50/60 hover:bg-pink-50', accent: 'border-pink-400', badge: 'bg-pink-100 text-pink-700' },
   { row: 'bg-lime-50/60 hover:bg-lime-50', accent: 'border-lime-400', badge: 'bg-lime-100 text-lime-700' },
   { row: 'bg-cyan-50/60 hover:bg-cyan-50', accent: 'border-cyan-400', badge: 'bg-cyan-100 text-cyan-700' },
-  { row: 'bg-rose-50/60 hover:bg-rose-50', accent: 'border-rose-400', badge: 'bg-rose-100 text-rose-700' },
+  { row: 'bg-danger-bg/60 hover:bg-danger-bg', accent: 'border-rose-400', badge: 'bg-danger-bg text-danger-fg' },
 ] as const;
 
 const STATUS_OPTIONS = [
@@ -184,7 +184,7 @@ export function isForfeited(e: Enquiry): boolean {
 }
 
 export function paymentStatus(e: Enquiry): { label: string; color: string } {
-  if (isForfeited(e)) return { label: 'Forfeited', color: 'bg-orange-100 text-orange-700' };
+  if (isForfeited(e)) return { label: 'Forfeited', color: 'bg-warning-bg text-warning-fg' };
   // Cancelled with only the non-refundable advance paid: nothing to give back, nothing more owed.
   if (e.cancelled_at && e.amount_paid > 0 && refundDue(e) <= 0 && !(e.refund_amount > 0)) {
     return { label: 'Advance kept', color: 'bg-slate-100 text-dark-muted' };
@@ -249,7 +249,7 @@ export function bookingStateBadge(e: Enquiry): { label: string; color: string } 
 // new column, since both are already tracked independently — this is just
 // giving that pair a single named badge to render together.
 export function attendanceBadge(e: Enquiry): { label: string; color: string } {
-  if (e.is_no_show) return { label: 'No Show', color: 'bg-orange-100 text-orange-700' };
+  if (e.is_no_show) return { label: 'No Show', color: 'bg-warning-bg text-warning-fg' };
   if (e.checked_in_at) return { label: 'Checked In', color: 'bg-indigo-100 text-indigo-700' };
   return { label: 'Not Started', color: 'bg-slate-100 text-dark-muted' };
 }
@@ -267,7 +267,7 @@ export function seatStatus(e: Enquiry): { label: string; title: string; color: s
     return e.is_no_show
       // "Released", not "No Show" — the Status column already says No Show,
       // so repeating it here told the admin nothing new about the seat.
-      ? { label: 'Released', title: 'No-show - seat released, forfeits refund per policy', color: 'bg-orange-100 text-orange-700', icon: XCircle }
+      ? { label: 'Released', title: 'No-show - seat released, forfeits refund per policy', color: 'bg-warning-bg text-warning-fg', icon: XCircle }
       : { label: 'Cancelled', title: 'Cancelled - seat released', color: 'bg-danger-bg text-danger-fg', icon: XCircle };
   }
   return { label: 'Not booked', title: 'No payment recorded yet, so no seat is held', color: 'bg-background-warm text-dark-muted', icon: Circle };
@@ -298,7 +298,7 @@ export function refundStatus(e: Enquiry, short = false): { label: string; color:
   // "pending" — showing a refund due here was misleading.
   // `short` is for the narrow table cell, where the amount is already in
   // the payment line right above it.
-  if (e.is_no_show) return { label: short ? 'No refund' : `No refund - ${formatPrice(e.amount_paid)} forfeited`, color: 'bg-orange-100 text-orange-700' };
+  if (e.is_no_show) return { label: short ? 'No refund' : `No refund - ${formatPrice(e.amount_paid)} forfeited`, color: 'bg-warning-bg text-warning-fg' };
   const refunded = e.refund_amount || 0;
   // What is actually owed back: the advance is non-refundable (T&C), so only the
   // part beyond it can ever be refunded. The DB works this out at cancellation

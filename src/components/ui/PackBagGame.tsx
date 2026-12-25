@@ -503,11 +503,11 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
               <div className="min-w-0">
 
               <div className="grid grid-cols-2 gap-2 text-left mb-2">
-                <div className="rounded-2xl bg-emerald-400/[0.08] border border-emerald-300/20 p-3">
+                <div className="rounded-2xl bg-emerald-400/[0.08] border border-success-border/20 p-3">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300 mb-2">Tap these · +{GOOD_POINTS}</p>
                   <div className="flex gap-1.5">
                     {profile.good.slice(0, 4).map(g => (
-                      <span key={g.label} className="w-8 h-8 rounded-lg bg-emerald-300/10 border border-emerald-300/20 text-emerald-200 flex items-center justify-center"><g.Icon size={20} weight="duotone" aria-label={g.label} /></span>
+                      <span key={g.label} className="w-8 h-8 rounded-lg bg-emerald-300/10 border border-success-border/20 text-emerald-200 flex items-center justify-center"><g.Icon size={20} weight="duotone" aria-label={g.label} /></span>
                     ))}
                   </div>
                 </div>
@@ -709,7 +709,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
                 </motion.div>
 
                 {flash && (
-                  <div className={`absolute inset-0 pointer-events-none ${flash === 'bad' ? 'bg-red-500/25' : 'bg-emerald-400/10'}`} aria-hidden="true" />
+                  <div className={`absolute inset-0 pointer-events-none ${flash === 'bad' ? 'bg-danger-bg0/25' : 'bg-emerald-400/10'}`} aria-hidden="true" />
                 )}
 
                 {/* First-play tip */}

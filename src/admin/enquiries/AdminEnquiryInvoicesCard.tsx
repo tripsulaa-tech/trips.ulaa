@@ -68,7 +68,7 @@ function StatusPill({ isPending, forfeited = false }: { isPending: boolean; forf
   const orange = forfeited && !isPending;
   return (
     <span className={`inline-flex items-center gap-0.5 text-2xs font-button font-semibold px-2 py-0.5 rounded-md whitespace-nowrap shrink-0 ${
-      isPending ? 'bg-warning-bg text-warning-fg' : orange ? 'bg-orange-100 text-orange-700' : 'bg-success-bg text-success-fg'
+      isPending ? 'bg-warning-bg text-warning-fg' : orange ? 'bg-warning-bg text-warning-fg' : 'bg-success-bg text-success-fg'
     }`}>
       <BadgeCheck size={10} aria-hidden="true" /> {isPending ? 'Pending' : orange ? 'Paid · Forfeited' : 'Paid'}
     </span>

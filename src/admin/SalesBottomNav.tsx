@@ -136,7 +136,7 @@ export default function SalesBottomNav({ guardNavigate, role = 'sales', onMenu }
             style={{ width: `${100 / ITEMS.length}%` }}
             className="h-full will-change-transform"
           >
-            <span className="block h-full w-full rounded-full bg-amber-100/70" />
+            <span className="block h-full w-full rounded-full bg-warning-bg/70" />
           </motion.div>
         </div>
         {ITEMS.map(({ id, label, short, to, Icon, badge, what, tone }, index) => {

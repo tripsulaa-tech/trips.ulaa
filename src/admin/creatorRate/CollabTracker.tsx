@@ -61,21 +61,21 @@ const TH = 'px-2.5 py-1.5 font-button font-bold text-dark-muted text-xs uppercas
 const TD = 'px-2.5 py-2 whitespace-nowrap';
 
 const PAYMENT_BADGE: Record<CollabStatus, string> = {
-  Paid: 'bg-green-100 text-green-800',
-  Partial: 'bg-amber-100 text-amber-800',
-  'Not Received': 'bg-red-50 text-red-700',
-  'Barter Received': 'bg-green-100 text-green-800',
-  'Barter Pending': 'bg-amber-100 text-amber-800',
+  Paid: 'bg-success-bg text-green-800',
+  Partial: 'bg-warning-bg text-amber-800',
+  'Not Received': 'bg-danger-bg text-danger-fg',
+  'Barter Received': 'bg-success-bg text-green-800',
+  'Barter Pending': 'bg-warning-bg text-amber-800',
 };
 const DEAL_TYPE_BADGE: Record<Exclude<DealType, 'Paid'>, string> = {
   Barter: 'bg-violet-100 text-violet-800',
   Hybrid: 'bg-sky-100 text-sky-800',
 };
 const REMINDER_BADGE: Record<Exclude<ExpiryReminder, ''>, string> = {
-  Active: 'bg-green-100 text-green-800',
-  Unlimited: 'bg-green-100 text-green-800',
-  'Expiring Soon': 'bg-amber-100 text-amber-800',
-  Expired: 'bg-red-50 text-red-700',
+  Active: 'bg-success-bg text-green-800',
+  Unlimited: 'bg-success-bg text-green-800',
+  'Expiring Soon': 'bg-warning-bg text-amber-800',
+  Expired: 'bg-danger-bg text-danger-fg',
 };
 
 const nullable = (v: string) => v.trim() || null;
@@ -130,7 +130,7 @@ function RowActions({ onEdit, onDelete, busy, name }: { onEdit: () => void; onDe
       <button type="button" onClick={onEdit} title="Edit" aria-label={`Edit ${name}`} className="p-1.5 rounded-md text-dark-muted hover:text-primary hover:bg-primary/5 transition-colors">
         <EditIcon size={15} aria-hidden="true" />
       </button>
-      <button type="button" onClick={onDelete} disabled={busy} title="Delete" aria-label={`Delete ${name}`} className="p-1.5 rounded-md text-dark-muted hover:text-red-600 hover:bg-danger-bg transition-colors disabled:opacity-50">
+      <button type="button" onClick={onDelete} disabled={busy} title="Delete" aria-label={`Delete ${name}`} className="p-1.5 rounded-md text-dark-muted hover:text-danger-fg hover:bg-danger-bg transition-colors disabled:opacity-50">
         <Trash2 size={15} aria-hidden="true" />
       </button>
     </div>
@@ -699,7 +699,7 @@ export default function CollabTracker() {
               {loading ? (
                 <ListSkeleton rows={2} />
               ) : loadFailed ? (
-                <div className="text-center text-sm py-6 text-red-600">
+                <div className="text-center text-sm py-6 text-danger-fg">
                   Couldn't load the tracker. Check that add_creator_collaboration_tracker.sql has been run in Supabase, then reload the page.
                 </div>
               ) : tab === 'collabs' ? (

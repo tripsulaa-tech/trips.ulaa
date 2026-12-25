@@ -252,7 +252,7 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
           {closed ? (
             <TripPhaseBadge phase={phase} />
           ) : isFull ? (
-            <span className="bg-red-500 text-white text-xs font-button font-semibold px-3 py-1 rounded-md">
+            <span className="bg-danger-bg0 text-white text-xs font-button font-semibold px-3 py-1 rounded-md">
               Sold Out
             </span>
           ) : isAlmostFull ? (
@@ -427,7 +427,7 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
             <Link
               to={isFull ? `/trips/${trip.slug}` : `/trips/${trip.slug}?book=1`}
               onClick={(e) => e.stopPropagation()}
-              className="flex items-center gap-2 bg-success-bg border border-success-border rounded-lg px-3 py-2 mb-3 hover:bg-success-border/50 hover:border-green-300 transition-colors"
+              className="flex items-center gap-2 bg-success-bg border border-success-border rounded-lg px-3 py-2 mb-3 hover:bg-success-border/50 hover:border-success-border transition-colors"
             >
               <ReserveShieldIcon className="w-[26px] h-[26px] text-success-fg shrink-0" />
               <div className="flex-1 min-w-0">

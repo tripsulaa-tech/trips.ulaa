@@ -154,7 +154,7 @@ export default function TripConfidenceBookingSection({
                   </div>
 
                   {isSpecialOffer && trip.special_offer_date ? (
-                    <p className="flex items-center justify-center gap-1 text-orange-600 text-xs font-medium mt-2">
+                    <p className="flex items-center justify-center gap-1 text-warning-fg text-xs font-medium mt-2">
                       <Clock size={12} className="shrink-0" />
                       {specialOfferDaysLeft(trip.special_offer_date, trip.special_offer_end_date) <= 1
                         ? 'Offer ends today'
@@ -164,7 +164,7 @@ export default function TripConfidenceBookingSection({
                     <>
                       {/* The seats-left count only shows at 2 or fewer left. */}
                       {earlyBirdSeatsLabelWhenLow(trip) && (
-                        <p className="flex items-center justify-center gap-1 text-orange-600 text-xs font-medium mt-2">
+                        <p className="flex items-center justify-center gap-1 text-warning-fg text-xs font-medium mt-2">
                           <Clock size={12} className="shrink-0" />
                           {earlyBirdSeatsLabelWhenLow(trip)}
                         </p>
@@ -174,7 +174,7 @@ export default function TripConfidenceBookingSection({
                       </p>
                     </>
                   ) : trip.early_bird_deadline && (
-                    <p className="flex items-center justify-center gap-1 text-orange-600 text-xs font-medium mt-2">
+                    <p className="flex items-center justify-center gap-1 text-warning-fg text-xs font-medium mt-2">
                       <Clock size={12} className="shrink-0" />
                       Offer ends {formatDate(trip.early_bird_deadline, { day: 'numeric', month: 'long', year: 'numeric' })}
                     </p>

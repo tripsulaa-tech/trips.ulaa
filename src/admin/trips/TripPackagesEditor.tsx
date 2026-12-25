@@ -241,7 +241,7 @@ export default function TripPackagesEditor({ value, regularPrice, earlyBirdPrice
                   className={`inline-flex items-center gap-1 rounded-md border-2 text-xs font-semibold px-3 py-1 transition-colors ${
                     p.highlight
                       ? 'border-amber-400 bg-warning-bg text-warning-fg'
-                      : 'border-background-warm text-dark-muted hover:border-amber-300 hover:text-amber-800'
+                      : 'border-background-warm text-dark-muted hover:border-warning-border hover:text-amber-800'
                   }`}
                 >
                   <Star size={12} weight={p.highlight ? 'fill' : 'regular'} aria-hidden="true" /> Most popular

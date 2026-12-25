@@ -406,7 +406,7 @@ export default function ContactPage() {
                       transition={{ type: 'spring', stiffness: 260, damping: 18 }}
                       className="inline-flex"
                     >
-                      <CheckCircle size={64} weight="fill" className="text-green-500 mx-auto mb-4" />
+                      <CheckCircle size={64} weight="fill" className="text-success-fg mx-auto mb-4" />
                     </motion.div>
                     <h4 className="font-display text-xl sm:text-2xl font-bold text-dark mb-2">Message sent!</h4>
                     <p className="text-dark-muted max-w-sm mx-auto">

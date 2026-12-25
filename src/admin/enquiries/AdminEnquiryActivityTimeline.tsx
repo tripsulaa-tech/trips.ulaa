@@ -107,7 +107,7 @@ function timelineMeta(entry: ActivityLogEntry): { render: (size: number) => Reac
   // No-show entries (and the cancel that records one) get their own orange
   // node so they read differently from an ordinary cancellation.
   if (action.includes('no show') || (action.includes('cancel') && details.includes('no-show'))) {
-    return { render: phosphorGlyph(UserMinus), classes: 'bg-orange-50 text-orange-600' };
+    return { render: phosphorGlyph(UserMinus), classes: 'bg-warning-bg text-warning-fg' };
   }
   if (action.includes('cancel') || action.includes('removed')) {
     return { render: phosphorGlyph(XCircle), classes: 'bg-danger-bg text-danger-fg' };

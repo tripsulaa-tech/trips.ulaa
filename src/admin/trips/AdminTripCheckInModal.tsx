@@ -242,7 +242,7 @@ export default function AdminTripCheckInModal({ trip, onClose }: AdminTripCheckI
                           </button>
                         </>
                       ) : e.is_no_show ? (
-                        <span className="text-2xs font-button font-semibold px-2 py-1 rounded-md bg-orange-100 text-orange-700 whitespace-nowrap">No Show</span>
+                        <span className="text-2xs font-button font-semibold px-2 py-1 rounded-md bg-warning-bg text-warning-fg whitespace-nowrap">No Show</span>
                       ) : (
                         <button
                           type="button"

@@ -145,12 +145,12 @@ export function BookingLifecycleStepper({ enquiry, compact = false }: { enquiry:
               </div>
             );
           })}
-          <span className={`ml-1 shrink-0 text-xs font-button font-bold tabular-nums ${isNoShow ? 'text-orange-700' : isCancelled ? 'text-dark-muted' : 'text-primary'}`}>
+          <span className={`ml-1 shrink-0 text-xs font-button font-bold tabular-nums ${isNoShow ? 'text-warning-fg' : isCancelled ? 'text-dark-muted' : 'text-primary'}`}>
             {displayPercent}%
           </span>
         </div>
         {isCancelled && (
-          <p className={`text-2xs font-button font-semibold ${isNoShow ? 'text-orange-700' : 'text-danger-fg'}`}>
+          <p className={`text-2xs font-button font-semibold ${isNoShow ? 'text-warning-fg' : 'text-danger-fg'}`}>
             {isNoShow ? 'No Show - seat released, no refund.' : 'Cancelled - this is where it stood before cancellation.'}
           </p>
         )}
@@ -175,7 +175,7 @@ export function BookingLifecycleStepper({ enquiry, compact = false }: { enquiry:
         <div className="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-primary/5 blur-2xl" aria-hidden="true" />
       </div>
       {isCancelled && (
-        <div className={`relative flex items-center gap-1.5 mb-3 rounded-md px-2.5 py-1.5 text-2xs font-button font-semibold ${isNoShow ? 'bg-orange-50 text-orange-700' : 'bg-danger-bg text-danger-fg'}`}>
+        <div className={`relative flex items-center gap-1.5 mb-3 rounded-md px-2.5 py-1.5 text-2xs font-button font-semibold ${isNoShow ? 'bg-warning-bg text-warning-fg' : 'bg-danger-bg text-danger-fg'}`}>
           <XCircle size={12} className="shrink-0" aria-hidden="true" /> {isNoShow
             ? 'No Show - did not report on the trip day. Seat released, no refund.'
             : 'Cancelled - progress below is where it stood before cancellation'}
@@ -234,7 +234,7 @@ export function BookingLifecycleStepper({ enquiry, compact = false }: { enquiry:
                   ? <XCircle size={15} weight="bold" aria-hidden="true" />
                   : <Icon size={15} weight={isDone || isActive ? 'bold' : 'regular'} aria-hidden="true" />}
               </span>
-              <span className={`text-2xs sm:text-2xs font-button font-bold uppercase tracking-wide text-center leading-tight ${isDone ? 'text-dark' : isActive && isCancelled ? (isNoShow ? 'text-orange-700' : 'text-dark-muted') : isActive || isNext ? 'text-primary' : 'text-dark-muted/75'}`}>
+              <span className={`text-2xs sm:text-2xs font-button font-bold uppercase tracking-wide text-center leading-tight ${isDone ? 'text-dark' : isActive && isCancelled ? (isNoShow ? 'text-warning-fg' : 'text-dark-muted') : isActive || isNext ? 'text-primary' : 'text-dark-muted/75'}`}>
                 {step.label}
               </span>
               <span className="text-dark-muted text-2xs sm:text-2xs whitespace-nowrap">

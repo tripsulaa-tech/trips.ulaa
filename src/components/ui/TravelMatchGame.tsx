@@ -503,7 +503,7 @@ export default function TravelMatchGame({ tripId, tripSlug, tripTitle, className
                               </div>
                               {/* Front (picture) */}
                               <div
-                                className={`absolute inset-0 rounded-lg flex items-center justify-center bg-gradient-to-br from-[#FFF6DD] to-gold-300 text-primary border ${c.state === 'matched' ? 'border-emerald-300 shadow-[0_0_20px_rgba(110,231,183,0.7)]' : 'border-gold-300'}`}
+                                className={`absolute inset-0 rounded-lg flex items-center justify-center bg-gradient-to-br from-[#FFF6DD] to-gold-300 text-primary border ${c.state === 'matched' ? 'border-success-border shadow-[0_0_20px_rgba(110,231,183,0.7)]' : 'border-gold-300'}`}
                                 style={{ transform: 'rotateY(180deg)', backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
                               >
                                 <c.Icon size={ICON_SIZE[def.cols]} weight="duotone" aria-hidden="true" />

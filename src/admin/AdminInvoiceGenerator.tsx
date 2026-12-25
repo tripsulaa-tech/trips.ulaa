@@ -662,7 +662,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
                       type="button"
                       onClick={() => removeItem(item.id)}
                       disabled={data.items.length <= 1}
-                      className="inline-flex items-center gap-1 text-2xs font-button font-semibold text-dark-muted hover:text-red-600 disabled:opacity-30 disabled:hover:text-dark-muted transition-colors"
+                      className="inline-flex items-center gap-1 text-2xs font-button font-semibold text-dark-muted hover:text-danger-fg disabled:opacity-30 disabled:hover:text-dark-muted transition-colors"
                     >
                       <Trash2 size={12} aria-hidden="true" /> Remove
                     </button>
@@ -847,7 +847,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
                               onClick={() => handleDeleteSaved(record.id)}
                               disabled={deletingId === record.id}
                               aria-label="Delete saved invoice"
-                              className="inline-flex items-center justify-center w-7 h-7 rounded-md text-dark-muted hover:text-red-600 disabled:opacity-40 transition-colors"
+                              className="inline-flex items-center justify-center w-7 h-7 rounded-md text-dark-muted hover:text-danger-fg disabled:opacity-40 transition-colors"
                             >
                               <Trash2 size={13} aria-hidden="true" />
                             </button>

@@ -894,8 +894,8 @@ export default function AdminEnquiries() {
             of the person who's been waiting longer. Only relevant once a
             specific trip is picked from the Trip filter. */}
         {activeGroup?.trip && waitlistWaitingCounts[activeGroup.key]?.entries > 0 && seatsLeft(activeGroup.trip.total_seats, activeGroup.trip.seats_booked) > 0 && (
-          <div className="flex items-center gap-3 bg-orange-50 border border-orange-200 rounded-lg px-4 py-3">
-            <Users size={18} className="text-orange-600 shrink-0" />
+          <div className="flex items-center gap-3 bg-warning-bg border border-warning-border rounded-lg px-4 py-3">
+            <Users size={18} className="text-warning-fg shrink-0" />
             <p className="text-sm text-orange-800 flex-1">
               <span className="font-semibold">
                 {describeWaiting(waitlistWaitingCounts[activeGroup.key])} {waitlistWaitingCounts[activeGroup.key].entries === 1 ? 'is' : 'are'} waiting

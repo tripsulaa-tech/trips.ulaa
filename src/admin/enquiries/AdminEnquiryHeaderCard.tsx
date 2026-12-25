@@ -196,7 +196,7 @@ export default function AdminEnquiryHeaderCard({
                   const cancelled = isCancelled(enquiry);
                   const finished = !cancelled && (enquiry.booking_status === 'completed' || enquiry.journey_stage === 'completed');
                   const noShow = cancelled && enquiry.is_no_show;
-                  const tone = noShow ? 'text-orange-700' : cancelled ? 'text-danger-fg' : finished ? 'text-dark-muted' : 'text-success-fg';
+                  const tone = noShow ? 'text-warning-fg' : cancelled ? 'text-danger-fg' : finished ? 'text-dark-muted' : 'text-success-fg';
                   const dot = noShow ? 'bg-orange-600' : cancelled ? 'bg-red-600' : finished ? 'bg-dark-muted' : 'bg-green-600';
                   return (
                     <p className={`inline-flex items-center gap-1.5 text-xs font-button font-semibold ${tone}`}>

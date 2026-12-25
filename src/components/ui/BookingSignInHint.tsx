@@ -36,7 +36,7 @@ export default function BookingSignInHint({ getTyped }: { getTyped: () => Rebook
         <GoogleMark />
         {busy ? 'Opening Google…' : 'Continue with Google'}
       </button>
-      {error && <p role="alert" className="mt-1 text-xs text-red-600">{error}</p>}
+      {error && <p role="alert" className="mt-1 text-xs text-danger-fg">{error}</p>}
     </div>
   );
 }

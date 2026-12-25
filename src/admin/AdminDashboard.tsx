@@ -493,7 +493,7 @@ export default function AdminDashboard({ deskOnly = false }: { deskOnly?: boolea
                               {formatDateRange(trip.start_date, trip.end_date)}
                               {trip.duration ? ` • ${formatDuration(trip.duration)}` : ''}
                             </p>
-                            <span className="flex-shrink-0 text-2xs sm:text-xs font-semibold text-primary bg-orange-50 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md whitespace-nowrap">
+                            <span className="flex-shrink-0 text-2xs sm:text-xs font-semibold text-primary bg-warning-bg px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md whitespace-nowrap">
                               {seatsLeft} Seats Left
                             </span>
                           </div>

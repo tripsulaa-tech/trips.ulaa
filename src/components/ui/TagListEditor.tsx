@@ -74,7 +74,7 @@ export default function TagListEditor({ label, value, onChange, placeholder, hel
               <button
                 type="button"
                 onClick={() => removeAt(index)}
-                className="text-dark-muted hover:text-red-600 transition-colors shrink-0"
+                className="text-dark-muted hover:text-danger-fg transition-colors shrink-0"
                 title="Remove"
                 aria-label={`Remove ${item}`}
               >

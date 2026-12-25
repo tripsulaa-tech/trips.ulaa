@@ -139,7 +139,7 @@ export default function AdminEnquiryJourneyCard({
               <p className="text-dark-muted text-xs mt-1">Total amount, payments received and balance details.</p>
             </div>
             {forfeited ? (
-              <span className="inline-flex items-center text-xs font-button font-semibold px-2.5 py-1 rounded-md bg-orange-100 text-orange-700">
+              <span className="inline-flex items-center text-xs font-button font-semibold px-2.5 py-1 rounded-md bg-warning-bg text-warning-fg">
                 No refund - {formatPrice(paidAmount)} forfeited
               </span>
             ) : (
@@ -148,7 +148,7 @@ export default function AdminEnquiryJourneyCard({
                   {paidPercent}% <span className="text-primary">Paid</span>
                 </p>
                 <div className="h-2 rounded-full bg-dark/10 overflow-hidden">
-                  <div className="h-full rounded-full bg-green-500 transition-[width] duration-500" style={{ width: `${paidPercent}%` }} />
+                  <div className="h-full rounded-full bg-success-bg0 transition-[width] duration-500" style={{ width: `${paidPercent}%` }} />
                 </div>
               </div>
             )}
@@ -187,12 +187,12 @@ export default function AdminEnquiryJourneyCard({
             )}
             {discountAmount > 0 && (
               <div className="flex items-center gap-2.5 bg-background-warm/60 border border-background-warm rounded-lg px-3 py-2.5">
-                <span className="w-9 h-9 rounded-full bg-rose-100 text-rose-600 inline-flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-full bg-danger-bg text-danger-fg inline-flex items-center justify-center shrink-0">
                   <Percent size={17} aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
                   <p className="text-dark-muted text-2xs">Discount</p>
-                  <p className="text-rose-600 text-sm font-bold">{`- ${formatPrice(discountAmount)}`}</p>
+                  <p className="text-danger-fg text-sm font-bold">{`- ${formatPrice(discountAmount)}`}</p>
                 </div>
               </div>
             )}
@@ -211,7 +211,7 @@ export default function AdminEnquiryJourneyCard({
               </span>
               <div className="min-w-0">
                 <p className="text-dark-muted text-2xs">{forfeited ? 'Paid (forfeited)' : 'Paid Amount'}</p>
-                <p className={`${forfeited ? 'text-orange-700' : 'text-success-fg'} text-sm font-bold`}>{formatPrice(paidAmount)}</p>
+                <p className={`${forfeited ? 'text-warning-fg' : 'text-success-fg'} text-sm font-bold`}>{formatPrice(paidAmount)}</p>
               </div>
             </div>
             {/* Only shown while something is still owed — at ₹0 it was just a

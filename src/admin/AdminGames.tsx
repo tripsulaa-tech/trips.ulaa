@@ -121,7 +121,7 @@ function EditorBar({ dirty, custom, saving, onSave, onDiscard, onReset }: {
   return (
     <div className={`sticky bottom-3 z-10 rounded-md border bg-white/95 backdrop-blur shadow-warm-lg px-3 sm:px-4 py-2 sm:py-2.5 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 transition-colors ${dirty ? 'border-primary/40' : 'border-background-warm'}`}>
       <div className="flex items-center gap-2 sm:mr-auto min-w-0">
-        <span className={`w-2 h-2 shrink-0 rounded-full ${dirty ? 'bg-amber-500' : custom ? 'bg-green-600' : 'bg-dark-muted/40'}`} aria-hidden="true" />
+        <span className={`w-2 h-2 shrink-0 rounded-full ${dirty ? 'bg-warning-bg0' : custom ? 'bg-green-600' : 'bg-dark-muted/40'}`} aria-hidden="true" />
         <span className={`text-xs sm:text-sm ${dirty ? 'text-dark font-semibold' : 'text-dark-muted'}`} role="status">
           {dirty ? 'Unsaved changes' : custom ? 'Saved · the game uses your edits' : 'Showing the default content'}
         </span>
@@ -393,7 +393,7 @@ function StringListEditor({ items, onChange, max, addLabel, placeholder, minReco
                 onMouseDown={e => e.preventDefault()}
                 onClick={() => removeAt(i)}
                 aria-label={`Delete ${label.toLowerCase()}`}
-                className="shrink-0 w-10 h-12 rounded-md text-dark-muted hover:text-red-600 hover:bg-danger-bg flex items-center justify-center"
+                className="shrink-0 w-10 h-12 rounded-md text-dark-muted hover:text-danger-fg hover:bg-danger-bg flex items-center justify-center"
               >
                 <Trash2 size={18} aria-hidden="true" />
               </button>
@@ -479,7 +479,7 @@ function TruthOrDareEditor({ onDirty }: { onDirty: OnDirty }) {
                   <input aria-label={`Twist ${i + 1} title`} value={t.title} maxLength={60} placeholder="Title, e.g. Hot seat" onChange={e => setDraft(d => ({ ...d, twists: d.twists.map((x, idx) => (idx === i ? { ...x, title: e.target.value } : x)) }))} className={inputClass} />
                   <textarea aria-label={`Twist ${i + 1} text`} rows={2} value={t.text} maxLength={TOD_MAX_PROMPT} placeholder="What the group has to do…" onChange={e => setDraft(d => ({ ...d, twists: d.twists.map((x, idx) => (idx === i ? { ...x, text: e.target.value } : x)) }))} className={`${inputClass} resize-y`} />
                 </div>
-                <button type="button" aria-label={`Delete twist ${i + 1}`} onClick={() => setDraft(d => ({ ...d, twists: d.twists.filter((_, idx) => idx !== i) }))} className="shrink-0 w-10 h-10 rounded-md text-dark-muted hover:text-red-600 hover:bg-danger-bg flex items-center justify-center"><Trash2 size={18} aria-hidden="true" /></button>
+                <button type="button" aria-label={`Delete twist ${i + 1}`} onClick={() => setDraft(d => ({ ...d, twists: d.twists.filter((_, idx) => idx !== i) }))} className="shrink-0 w-10 h-10 rounded-md text-dark-muted hover:text-danger-fg hover:bg-danger-bg flex items-center justify-center"><Trash2 size={18} aria-hidden="true" /></button>
               </div>
             ))}
           </div>
@@ -602,7 +602,7 @@ function CharadesEditor({ onDirty }: { onDirty: OnDirty }) {
                 <p className="text-xs text-dark-muted truncate">{[joinNames(m.heroes), m.director && `dir. ${m.director}`, m.heroines.length ? joinNames(m.heroines) : '', m.comedians.length ? `comedy: ${joinNames(m.comedians)}` : ''].filter(Boolean).join(' · ')}</p>
               </div>
               <button type="button" onClick={() => openEdit(i)} aria-label={`Edit ${m.title}`} className="w-10 h-10 rounded-md text-dark-muted hover:text-primary hover:bg-background-warm flex items-center justify-center"><Edit2 size={18} aria-hidden="true" /></button>
-              <button type="button" onClick={() => void remove(i)} aria-label={`Delete ${m.title}`} className="w-10 h-10 rounded-md text-dark-muted hover:text-red-600 hover:bg-danger-bg flex items-center justify-center"><Trash2 size={18} aria-hidden="true" /></button>
+              <button type="button" onClick={() => void remove(i)} aria-label={`Delete ${m.title}`} className="w-10 h-10 rounded-md text-dark-muted hover:text-danger-fg hover:bg-danger-bg flex items-center justify-center"><Trash2 size={18} aria-hidden="true" /></button>
             </li>
           ))}
           {rows.length === 0 && <li className="px-3 py-6 text-center text-sm text-dark-muted">No films match.</li>}
@@ -774,7 +774,7 @@ function CharadesExtrasEditor({ part, draft, setDraft }: {
               <p className="text-xs text-dark-muted truncate">{[r.movie && `${r.movie} (${r.year})`, joinNames(r.people), r.music && `music: ${r.music}`].filter(Boolean).join(' · ')}</p>
             </div>
             <button type="button" onClick={() => openEdit(i)} aria-label={`Edit ${r.main}`} className="w-10 h-10 rounded-md text-dark-muted hover:text-primary hover:bg-background-warm flex items-center justify-center"><Edit2 size={18} aria-hidden="true" /></button>
-            <button type="button" onClick={() => void remove(i)} aria-label={`Delete ${r.main}`} className="w-10 h-10 rounded-md text-dark-muted hover:text-red-600 hover:bg-danger-bg flex items-center justify-center"><Trash2 size={18} aria-hidden="true" /></button>
+            <button type="button" onClick={() => void remove(i)} aria-label={`Delete ${r.main}`} className="w-10 h-10 rounded-md text-dark-muted hover:text-danger-fg hover:bg-danger-bg flex items-center justify-center"><Trash2 size={18} aria-hidden="true" /></button>
           </li>
         ))}
         {rows.length === 0 && <li className="px-3 py-6 text-center text-sm text-dark-muted">{list.length === 0 ? `No ${plural} yet. Add one, or paste several.` : `No ${plural} match.`}</li>}
@@ -887,7 +887,7 @@ function YaaruAvanEditor({ onDirty }: { onDirty: OnDirty }) {
                   <div className="hidden sm:block" aria-label={`Pair ${i + 1} level`}>
                     <Select<string> size="sm" value={p.level} onChange={v => setPair(i, { level: v as typeof p.level })} options={YAARU_AVAN_LEVELS.map(l => ({ value: l, label: LEVELS.find(x => x.id === l)?.label ?? l }))} />
                   </div>
-                  <button type="button" aria-label={`Delete pair ${p.a} and ${p.b}`} onClick={() => setDraft(d => ({ ...d, pairs: d.pairs.filter((_, idx) => idx !== i) }))} className="w-10 h-10 rounded-md text-dark-muted hover:text-red-600 hover:bg-danger-bg flex items-center justify-center"><Trash2 size={18} aria-hidden="true" /></button>
+                  <button type="button" aria-label={`Delete pair ${p.a} and ${p.b}`} onClick={() => setDraft(d => ({ ...d, pairs: d.pairs.filter((_, idx) => idx !== i) }))} className="w-10 h-10 rounded-md text-dark-muted hover:text-danger-fg hover:bg-danger-bg flex items-center justify-center"><Trash2 size={18} aria-hidden="true" /></button>
                 </li>
               ))}
               {rows.length === 0 && <li className="text-sm text-dark-muted py-4 text-center">No pairs match.</li>}
@@ -1101,7 +1101,7 @@ function TwinEditor({ onDirty }: { onDirty: OnDirty }) {
                     disabled={!canRemove}
                     aria-label={`Delete question ${i + 1}`}
                     title={canRemove ? 'Delete this question' : `Keep at least ${TWIN_MIN_QUESTIONS} questions`}
-                    className="shrink-0 w-10 h-11 rounded-md text-dark-muted hover:text-red-600 hover:bg-danger-bg disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-dark-muted flex items-center justify-center"
+                    className="shrink-0 w-10 h-11 rounded-md text-dark-muted hover:text-danger-fg hover:bg-danger-bg disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-dark-muted flex items-center justify-center"
                   >
                     <Trash2 size={18} aria-hidden="true" />
                   </button>

@@ -28,7 +28,7 @@ export const primaryBtn = 'inline-flex items-center justify-center gap-1.5 text-
 
 const TONE: Record<NonNullable<GameCardProps['status']>['tone'], { chip: string; dot: string }> = {
   ok: { chip: 'bg-success-bg text-success-fg', dot: 'bg-green-600' },
-  warn: { chip: 'bg-warning-bg text-warning-fg', dot: 'bg-amber-500' },
+  warn: { chip: 'bg-warning-bg text-warning-fg', dot: 'bg-warning-bg0' },
   idle: { chip: 'bg-background-warm/70 text-dark-muted', dot: 'bg-dark-muted/50' },
 };
 

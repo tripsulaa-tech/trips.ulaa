@@ -64,7 +64,7 @@ function DayBullets({ bullets, onChange }: { bullets: string[]; onChange: (next:
           <button
             type="button"
             onClick={() => onChange(bullets.filter((_, i) => i !== bi))}
-            className="text-dark-muted hover:text-red-600 transition-colors shrink-0"
+            className="text-dark-muted hover:text-danger-fg transition-colors shrink-0"
             title="Remove"
             aria-label={`Remove bullet: ${bullet}`}
           >
@@ -134,7 +134,7 @@ export default function ItineraryEditor({ value, onChange, tripSlug }: Itinerary
                   <button type="button" onClick={() => move(index, 1)} disabled={index === value.length - 1} className="p-1 rounded-md hover:bg-background-warm disabled:opacity-30 text-dark-muted transition-colors" title="Move down" aria-label={`Move Day ${day.day} down`}>
                     <ChevronDown size={14} aria-hidden="true" />
                   </button>
-                  <button type="button" onClick={() => removeDay(index)} className="p-1 rounded-md hover:bg-danger-bg text-dark-muted hover:text-red-600 transition-colors" title="Remove day" aria-label={`Remove Day ${day.day}${day.title ? `: ${day.title}` : ''}`}>
+                  <button type="button" onClick={() => removeDay(index)} className="p-1 rounded-md hover:bg-danger-bg text-dark-muted hover:text-danger-fg transition-colors" title="Remove day" aria-label={`Remove Day ${day.day}${day.title ? `: ${day.title}` : ''}`}>
                     <X size={14} aria-hidden="true" />
                   </button>
                 </div>
