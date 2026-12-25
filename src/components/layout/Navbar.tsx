@@ -153,7 +153,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
       className="fixed top-0 left-0 right-0 z-40 px-4 sm:px-6 lg:px-8 transition-colors duration-300"
     >
       {/* Seamless backing for the header once the page is scrolled: no size
-          change, no shadow or border, so the switch is not noticeable. Over
+          change, no shadow-card or border, so the switch is not noticeable. Over
           light pages it is the exact page beige (same as the un-scrolled
           header); over dark sections it is deep brown. Hidden at the very
           top and while the mobile menu panel is open. */}

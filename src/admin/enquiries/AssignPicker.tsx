@@ -97,7 +97,7 @@ export default function AssignPicker({ handler, team, onAssign, currentId, wordi
           role="menu"
           onClick={ev => ev.stopPropagation()}
           style={{ position: 'fixed', top: pos.top, left: pos.left, width: MENU_WIDTH }}
-          className="z-50 bg-white rounded-lg shadow-lg border border-background-warm py-1 max-h-64 overflow-y-auto"
+          className="z-50 bg-white rounded-lg shadow-warm-lg border border-background-warm py-1 max-h-64 overflow-y-auto"
         >
           <p className="px-3 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-dark-muted/80">{wording.heading}</p>
           {onTakeMe && (

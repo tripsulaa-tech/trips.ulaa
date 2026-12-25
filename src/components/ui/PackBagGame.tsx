@@ -719,7 +719,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
-                      className="absolute top-3 inset-x-3 flex items-center justify-center gap-2 rounded-full bg-cream text-dark text-xs font-bold px-3 py-2 shadow-lg pointer-events-none"
+                      className="absolute top-3 inset-x-3 flex items-center justify-center gap-2 rounded-full bg-cream text-dark text-xs font-bold px-3 py-2 shadow-warm-lg pointer-events-none"
                     >
                       <HandTap size={16} weight="fill" className="text-primary" /> Tap what you&apos;d really pack. Skip the rest!
                     </motion.div>

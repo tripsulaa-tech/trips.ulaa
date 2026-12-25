@@ -137,7 +137,7 @@ export function SegTabs({
             <CaretDown size={11} weight="bold" aria-hidden="true" className={open ? 'rotate-180' : ''} />
           </button>
           {open && (
-            <div role="menu" className="absolute left-0 top-full mt-1 z-30 min-w-[10rem] bg-white rounded-lg shadow-lg border border-background-warm py-1">
+            <div role="menu" className="absolute left-0 top-full mt-1 z-30 min-w-[10rem] bg-white rounded-lg shadow-warm-lg border border-background-warm py-1">
               {overflow.map((o) => (
                 <button
                   key={o.key}
@@ -204,7 +204,7 @@ export function FiltersButton({ count, children }: { count: number; children: Re
           <div className="px-2 py-2 space-y-4">{children}</div>
         </BottomSheet>
       ) : open && (
-        <div role="dialog" aria-label="Filters" className="absolute right-0 top-full mt-2 z-30 w-72 max-w-[calc(100vw-2rem)] bg-white rounded-lg shadow-lg border border-background-warm p-3 space-y-3">
+        <div role="dialog" aria-label="Filters" className="absolute right-0 top-full mt-2 z-30 w-72 max-w-[calc(100vw-2rem)] bg-white rounded-lg shadow-warm-lg border border-background-warm p-3 space-y-3">
           <p className="text-2xs font-button font-bold text-dark-muted uppercase tracking-wide">Filters</p>
           {children}
           <div className="flex justify-end pt-1">

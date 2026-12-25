@@ -124,7 +124,7 @@ export default function TripItinerarySection({
                 <button
                   type="button"
                   onClick={e => showLess(i, e.currentTarget.closest('li'))}
-                  className="sticky bottom-40 z-10 mx-3 mb-3 flex min-h-[44px] w-[calc(100%-1.5rem)] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-background-warm bg-white text-sm font-semibold text-primary shadow-md lg:bottom-3"
+                  className="sticky bottom-40 z-10 mx-3 mb-3 flex min-h-[44px] w-[calc(100%-1.5rem)] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-background-warm bg-white text-sm font-semibold text-primary shadow-card lg:bottom-3"
                 >
                   Show less
                   <CaretDown size={16} weight="bold" aria-hidden="true" className="rotate-180" />

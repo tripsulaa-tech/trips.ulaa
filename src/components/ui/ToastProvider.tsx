@@ -6,7 +6,7 @@ import { X } from '@phosphor-icons/react';
 import { ToastContext, type ToastApi, type ToastOptions, type ToastVariant } from './useToast';
 
 // One look per variant: a solid rounded-square icon tile with a white glyph, and a soft
-// shadow tinted in the variant colour so the type reads at a glance. Info uses the brand
+// shadow-card tinted in the variant colour so the type reads at a glance. Info uses the brand
 // colour; the rest are fixed semantic colours (gold is the theme's own amber).
 const VARIANT_CONFIG: Record<ToastVariant, { tile: string; shadow: string; edge: [string, string] }> = {
   success: { tile: 'bg-green-500', shadow: 'shadow-[0_10px_28px_-8px_rgba(34,197,94,0.40),0_2px_8px_rgba(45,33,24,0.06)]', edge: ['#22c55e', '#2dd4bf'] },

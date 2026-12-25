@@ -494,7 +494,7 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                     <span className="absolute left-1/2 top-[22%] -translate-x-1/2 w-3 h-[28%] rounded-full bg-gradient-to-t from-gold/20 to-gold-300" />
                     <ArrowUp size={30} weight="fill" className="absolute left-1/2 top-[14%] -translate-x-1/2 text-gold-300 drop-shadow-[0_0_10px_rgba(240,206,122,0.8)]" />
                   </motion.div>
-                  <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-gradient-to-br from-secondary to-primary border-2 border-white/30 flex items-center justify-center text-white shadow-lg" aria-hidden="true">
+                  <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-gradient-to-br from-secondary to-primary border-2 border-white/30 flex items-center justify-center text-white shadow-warm-lg" aria-hidden="true">
                     <Sparkle size={26} weight="fill" />
                   </span>
                 </div>

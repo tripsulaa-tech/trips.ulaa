@@ -182,7 +182,7 @@ function PagedCarouselInner<T>(
         className="overflow-hidden -mx-3"
         style={{
           ...(topOverflow ? { paddingTop: topOverflow, marginTop: -topOverflow } : null),
-          // +12px of room so a card's drop shadow isn't clipped by overflow-hidden.
+          // +12px of room so a card's drop shadow-card isn't clipped by overflow-hidden.
           ...(autoHeight && slideHeight !== null
             ? {
                 height: slideHeight + topOverflow + 12,

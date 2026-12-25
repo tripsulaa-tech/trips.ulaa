@@ -52,7 +52,7 @@ export default function TripOrganiserExpensesEditor({ items, onChange }: TripOrg
       {items.length > 0 && (
         <div className="space-y-3">
           {items.map(it => (
-            <div key={it.id} className="rounded-md border-2 border-background-warm bg-white p-3 shadow-sm">
+            <div key={it.id} className="rounded-md border-2 border-background-warm bg-white p-3 shadow-card">
               <div className="grid grid-cols-12 gap-x-3 gap-y-3 items-end">
                 <div className="col-span-12 md:col-span-5">
                   <label htmlFor={`oe-name-${it.id}`} className="block text-sm font-medium text-dark mb-1">Name</label>

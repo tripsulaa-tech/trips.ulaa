@@ -200,7 +200,7 @@ export function BookingLifecycleStepper({ enquiry, compact = false }: { enquiry:
           style={{ left: `${barPercent}%` }}
           aria-hidden="true"
         >
-          <div className={`relative text-white text-xs font-button font-bold px-2.5 py-1 rounded-lg shadow-md whitespace-nowrap ${isNoShow ? 'bg-orange-700' : isCancelled ? 'bg-dark-muted' : 'bg-gradient-to-br from-primary-dark to-primary'}`}>
+          <div className={`relative text-white text-xs font-button font-bold px-2.5 py-1 rounded-lg shadow-card whitespace-nowrap ${isNoShow ? 'bg-orange-700' : isCancelled ? 'bg-dark-muted' : 'bg-gradient-to-br from-primary-dark to-primary'}`}>
             {displayPercent}%
             <div className={`absolute left-1/2 -bottom-1 -translate-x-1/2 w-2 h-2 rotate-45 ${isNoShow ? 'bg-orange-700' : isCancelled ? 'bg-dark-muted' : 'bg-primary'}`} />
           </div>

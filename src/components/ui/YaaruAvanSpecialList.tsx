@@ -66,7 +66,7 @@ export default function SpecialList({ on, onToggle, onSetAll, players, strangers
           <li key={def.id}>
             <button type="button" role="checkbox" aria-checked={checked} disabled={unavailable} onClick={() => onToggle(def.id)}
               className="w-full flex items-center gap-3 px-3 py-3 text-left hover:bg-white/[0.04] transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent">
-              <span className={`w-11 h-11 rounded-lg bg-gradient-to-br ${SPECIAL_TONE[def.id]} text-2xl leading-none flex items-center justify-center shrink-0 shadow-md ${unavailable ? 'opacity-50' : ''}`} aria-hidden="true">
+              <span className={`w-11 h-11 rounded-lg bg-gradient-to-br ${SPECIAL_TONE[def.id]} text-2xl leading-none flex items-center justify-center shrink-0 shadow-card ${unavailable ? 'opacity-50' : ''}`} aria-hidden="true">
                 {def.emoji}
               </span>
               <span className="flex-1 min-w-0">
@@ -90,7 +90,7 @@ export default function SpecialList({ on, onToggle, onSetAll, players, strangers
         <li key="meme">
           <button type="button" role="checkbox" aria-checked={!!meme} onClick={onMemeToggle}
             className="w-full flex items-center gap-3 px-3 py-3 text-left hover:bg-white/[0.04] transition-colors">
-            <span className="w-11 h-11 rounded-lg bg-gradient-to-br from-violet-300 to-purple-400 text-2xl leading-none flex items-center justify-center shrink-0 shadow-md" aria-hidden="true">🎭</span>
+            <span className="w-11 h-11 rounded-lg bg-gradient-to-br from-violet-300 to-purple-400 text-2xl leading-none flex items-center justify-center shrink-0 shadow-card" aria-hidden="true">🎭</span>
             <span className="flex-1 min-w-0">
               <span className="block text-sm font-bold text-white leading-tight">Mr. Meme</span>
               <span className="block text-[12px] leading-snug mt-0.5 text-cream/60">Each description round, a random player describes their word with gestures, not words. Only switch on if everyone can see each other.</span>

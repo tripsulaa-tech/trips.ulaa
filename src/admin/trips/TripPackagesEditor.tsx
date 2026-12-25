@@ -135,7 +135,7 @@ export default function TripPackagesEditor({ value, regularPrice, earlyBirdPrice
         {options.map(o => {
           const usedIn = packages.filter(p => p.option_ids.includes(o.id));
           return (
-            <div key={o.id} className="rounded-md border-2 border-background-warm bg-white p-3 shadow-sm">
+            <div key={o.id} className="rounded-md border-2 border-background-warm bg-white p-3 shadow-card">
               <div className="grid grid-cols-12 gap-x-3 gap-y-2 items-end">
                 <div className="col-span-12 sm:col-span-4">
                   <label htmlFor={`opt-name-${o.id}`} className="block text-sm font-medium text-dark mb-1">Name</label>
@@ -214,7 +214,7 @@ export default function TripPackagesEditor({ value, regularPrice, earlyBirdPrice
           const q = quoteFor(p);
           const ebDisabled = !p.early_bird || !hasOwnPrice(p);
           return (
-            <div key={p.id} {...packageDrag.itemProps(index)} className={`rounded-md border-2 bg-white p-4 space-y-4 shadow-sm transition-all ${p.highlight ? 'border-primary/40' : 'border-background-warm'} ${packageDrag.itemClass(index)}`}>
+            <div key={p.id} {...packageDrag.itemProps(index)} className={`rounded-md border-2 bg-white p-4 space-y-4 shadow-card transition-all ${p.highlight ? 'border-primary/40' : 'border-background-warm'} ${packageDrag.itemClass(index)}`}>
               {/* Card header: position badge, popular badge, actions */}
               <div className="flex flex-wrap items-center gap-2">
                 <ReorderGrip drag={packageDrag} index={index} count={packages.length} className="-ml-1" />

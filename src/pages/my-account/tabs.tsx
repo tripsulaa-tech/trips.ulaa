@@ -291,7 +291,7 @@ function Switch({ on, onChange, label, hint }: { on: boolean; onChange: (v: bool
         onClick={() => onChange(!on)}
         className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-primary' : 'bg-dark-muted/30'}`}
       >
-        <span className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-5' : ''}`} />
+        <span className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow-card transition-transform ${on ? 'translate-x-5' : ''}`} />
       </button>
     </div>
   );

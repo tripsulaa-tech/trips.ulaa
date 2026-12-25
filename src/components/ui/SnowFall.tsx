@@ -22,7 +22,7 @@ function makeCrystal() {
   }
   c.lineCap = 'round';
   c.lineJoin = 'round';
-  // White, with a faint shadow so it can still be seen on the cream page.
+  // White, with a faint shadow-card so it can still be seen on the cream page.
   c.strokeStyle = '#ffffff';
   c.lineWidth = 6;
   c.shadowColor = 'rgba(70,100,140,0.6)';
@@ -34,7 +34,7 @@ function makeCrystal() {
 /**
  * Gentle snowfall drawn on one transparent canvas laid over the page. It never takes taps (pointer-events none),
  * sits under the header, bottom bar and pop-ups, stops while the tab is hidden, and is skipped completely for
- * people who asked their device to reduce motion. All snow is white; a faint shadow keeps it visible on the
+ * people who asked their device to reduce motion. All snow is white; a faint shadow-card keeps it visible on the
  * cream page.
  */
 export default function SnowFall() {
@@ -102,7 +102,7 @@ export default function SnowFall() {
           ctx.restore();
           continue;
         }
-        // Soft-edged white dot with a very faint shadow at its rim.
+        // Soft-edged white dot with a very faint shadow-card at its rim.
         const size = f.r * 1.7;
         const glow = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, size);
         glow.addColorStop(0, `rgba(255,255,255,${f.a})`);

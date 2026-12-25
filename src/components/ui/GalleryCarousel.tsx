@@ -51,7 +51,7 @@ export default function GalleryCarousel({ items, fallbackLocation }: GalleryCaro
                 className="w-full h-full object-cover group-hover:scale-[1.07] transition-transform duration-600 ease-out"
               />
               <div className="absolute inset-0 bg-dark/0 group-hover:bg-dark/25 transition-all duration-400 flex items-center justify-center">
-                <ZoomIn size={22} className="text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300 drop-shadow-lg" />
+                <ZoomIn size={22} className="text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300 drop-shadow-warm-lg" />
               </div>
             </div>
             {item.description && (

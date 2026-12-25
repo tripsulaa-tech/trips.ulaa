@@ -168,7 +168,7 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
   };
 
   return (
-    <div className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:left-auto sm:right-4 sm:w-80 z-[60] flex items-start gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-xl">
+    <div className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:left-auto sm:right-4 sm:w-80 z-[60] flex items-start gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-warm-lg">
       <img
         src={copy.icon ?? brand.app_icon}
         onError={brandingImgFallback('app_icon')}
@@ -245,12 +245,12 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
               onClick={() => setShowIosSteps(false)}
             >
               {IOS_ANCHOR[iosBrowser].edge === 'top' && (
-                <ChevronUp className="h-9 w-9 shrink-0 animate-bounce text-white drop-shadow-lg" />
+                <ChevronUp className="h-9 w-9 shrink-0 animate-bounce text-white drop-shadow-warm-lg" />
               )}
               <motion.div
                 initial={{ y: IOS_ANCHOR[iosBrowser].edge === 'bottom' ? 20 : -20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                className="my-2 w-full max-w-xs rounded-2xl bg-white p-5 shadow-xl"
+                className="my-2 w-full max-w-xs rounded-2xl bg-white p-5 shadow-warm-lg"
                 onClick={(e) => e.stopPropagation()}
               >
                 <p className="text-sm font-semibold text-dark">{copy.title}</p>
@@ -273,7 +273,7 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
                 </button>
               </motion.div>
               {IOS_ANCHOR[iosBrowser].edge === 'bottom' && (
-                <ChevronDown className="h-9 w-9 shrink-0 animate-bounce text-white drop-shadow-lg" />
+                <ChevronDown className="h-9 w-9 shrink-0 animate-bounce text-white drop-shadow-warm-lg" />
               )}
             </motion.div>
           )}

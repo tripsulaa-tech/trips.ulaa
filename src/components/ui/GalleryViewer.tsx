@@ -683,7 +683,7 @@ export default function GalleryViewer({
               <button
                 type="button"
                 onClick={() => setIsZoomed(false)}
-                className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 text-white text-xs font-medium bg-black/45 backdrop-blur-xl border border-white/15 px-4 py-2 rounded-full cursor-pointer hover:bg-black/60 transition-colors shadow-xl"
+                className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 text-white text-xs font-medium bg-black/45 backdrop-blur-xl border border-white/15 px-4 py-2 rounded-full cursor-pointer hover:bg-black/60 transition-colors shadow-warm-lg"
               >
                 <RotateCcw size={13} />
                 Reset zoom ({zoomPct}%)
@@ -838,7 +838,7 @@ export function GalleryGrid({ images, fallbackLocation }: GalleryGridProps) {
               className="absolute inset-0 bg-dark/0 group-hover:bg-dark/20 rounded-lg transition-all duration-400 flex items-center justify-center cursor-pointer"
               aria-hidden
             >
-              <ZoomIn size={24} className="text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300 drop-shadow-lg" />
+              <ZoomIn size={24} className="text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300 drop-shadow-warm-lg" />
             </div>
           </motion.div>
         ))}

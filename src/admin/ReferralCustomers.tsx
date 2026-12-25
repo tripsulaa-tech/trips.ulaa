@@ -640,7 +640,7 @@ export default function ReferralCustomers({
           </div>
         </BottomSheet>
       ) : filtersOpen && (
-        <div role="dialog" aria-label="Filters" className="absolute right-0 top-full mt-2 z-30 w-72 bg-white rounded-lg shadow-lg border border-background-warm p-3 space-y-3">
+        <div role="dialog" aria-label="Filters" className="absolute right-0 top-full mt-2 z-30 w-72 bg-white rounded-lg shadow-warm-lg border border-background-warm p-3 space-y-3">
           <p className="text-2xs font-button font-bold text-dark-muted uppercase tracking-wide">Filters</p>
           <label className="block space-y-1">
             <span className="text-xs text-dark-muted">Trip</span>

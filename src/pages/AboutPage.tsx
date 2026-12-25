@@ -636,7 +636,7 @@ export default function AboutPage() {
                     {...fadeUp(i * 0.1)}
                     className="relative z-10 flex flex-col items-center text-center flex-1 px-2"
                   >
-                    <div className="flex-shrink-0 w-16 h-16 rounded-full bg-white border-2 border-primary flex items-center justify-center shadow-md mb-4">
+                    <div className="flex-shrink-0 w-16 h-16 rounded-full bg-white border-2 border-primary flex items-center justify-center shadow-card mb-4">
                       <Icon size={26} className="text-primary" strokeWidth={1.75} />
                     </div>
                     <h3 className="font-display text-base font-bold text-primary mb-1.5 whitespace-pre-line">
@@ -681,7 +681,7 @@ export default function AboutPage() {
 
                       {/* Center column: icon bubble + connecting line segment down to the next step */}
                       <div className="relative flex flex-col items-center">
-                        <div className="flex-shrink-0 w-14 h-14 rounded-full bg-white border-2 border-primary flex items-center justify-center shadow-md z-10">
+                        <div className="flex-shrink-0 w-14 h-14 rounded-full bg-white border-2 border-primary flex items-center justify-center shadow-card z-10">
                           <Icon size={22} className="text-primary" strokeWidth={1.75} />
                         </div>
                         {!isLast && (

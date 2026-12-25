@@ -127,7 +127,7 @@ export default function ActionsMenu({ items, disabled, label = 'Actions', varian
           ref={menuRef}
           role="menu"
           style={{ position: 'fixed', top: coords.top, left: coords.left, width: MENU_WIDTH }}
-          className="z-50 bg-white rounded-lg shadow-lg border border-background-warm py-1"
+          className="z-50 bg-white rounded-lg shadow-warm-lg border border-background-warm py-1"
         >
           {/* A role can have nothing left to do on a row (e.g. a sales login on a
               booked enquiry: payments, invoices and cancellation are admin-only),

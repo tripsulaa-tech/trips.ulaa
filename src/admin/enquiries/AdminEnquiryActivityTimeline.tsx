@@ -156,7 +156,7 @@ export default function AdminEnquiryActivityTimeline({ activityLog, loading }: A
                     runs cleanly between this node and the next one and
                     never overlaps or gets clipped by node/content height. */}
                 <div className="flex flex-col items-center shrink-0">
-                  <span className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ring-4 ring-white shadow-sm ${meta.classes}`}>
+                  <span className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ring-4 ring-white shadow-card ${meta.classes}`}>
                     {meta.render(15)}
                   </span>
                   {!isLast && <span className="w-0.5 flex-1 min-h-[1.75rem] my-0.5 rounded-full bg-gradient-to-b from-[#D9C7AC] to-[#D9C7AC]/40" aria-hidden="true" />}
