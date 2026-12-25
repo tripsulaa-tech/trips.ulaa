@@ -153,7 +153,7 @@ export default function TripHero({
           </span>
         ) : isEarlyBird && (
           <span className="offer-gradient-shift inline-flex items-center gap-1.5 text-white text-xs font-button font-bold px-3 py-1.5 rounded-md shadow-warm ring-1 ring-inset ring-white/15">
-            <Fire size={14} weight="fill" className="text-yellow-300" />
+            <Fire size={14} weight="fill" className="text-gold-300" />
             Early Bird
           </span>
         ))}

@@ -266,7 +266,7 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
             </span>
           ) : isEarlyBird && (
             <span className="offer-gradient-shift inline-flex items-center max-w-[70vw] gap-1.5 text-white text-xs font-button font-bold uppercase tracking-wide px-3 py-1.5 rounded-md shadow-warm-lg ring-1 ring-inset ring-white/15">
-              <Fire size={14} weight="fill" className="text-yellow-300" />
+              <Fire size={14} weight="fill" className="text-gold-300" />
               <span className="leading-tight">
                 Early Bird{earlyBirdOffer ? ' · Limited seats' : ''}
               </span>

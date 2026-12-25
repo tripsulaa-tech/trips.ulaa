@@ -97,13 +97,13 @@ export default function TripInclusionsSection({
               {(trip.not_included_items?.length ?? 0) > 0
                 ? trip.not_included_items!.map((item: TripInclusionItem, i: number) => (
                     <span key={i} className="flex items-center gap-1.5 bg-background-warm rounded-lg px-4 py-2 text-sm text-dark">
-                      <XCircle size={14} className="text-red-400 shrink-0" />
+                      <XCircle size={14} className="text-danger-fg shrink-0" />
                       {item.description}
                     </span>
                   ))
                 : trip.not_included.map((item, i) => (
                     <span key={i} className="flex items-center gap-1.5 bg-background-warm rounded-lg px-4 py-2 text-sm text-dark">
-                      <XCircle size={14} className="text-red-400 shrink-0" />
+                      <XCircle size={14} className="text-danger-fg shrink-0" />
                       {item}
                     </span>
                   ))}

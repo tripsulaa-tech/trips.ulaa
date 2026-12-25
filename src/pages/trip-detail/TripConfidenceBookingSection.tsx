@@ -147,7 +147,7 @@ export default function TripConfidenceBookingSection({
                       </span>
                     ) : isEarlyBird && (
                       <span className="offer-gradient-shift inline-flex items-center gap-1.5 text-white text-xs font-button font-bold px-2.5 py-1 rounded-md">
-                        <Fire size={12} weight="fill" className="text-yellow-300" />
+                        <Fire size={12} weight="fill" className="text-gold-300" />
                         Early Bird
                       </span>
                     )}
@@ -204,7 +204,7 @@ export default function TripConfidenceBookingSection({
               </span>
             ) : trip.advance_amount != null ? (
               <div className="flex items-center gap-3 bg-success-bg border border-success-border rounded-lg px-4 py-3 justify-center">
-                <span className="shrink-0 w-9 h-9 rounded-full bg-green-600 flex items-center justify-center">
+                <span className="shrink-0 w-9 h-9 rounded-full bg-success-fg flex items-center justify-center">
                   <ShieldCheck size={18} className="text-white" strokeWidth={2.5} />
                 </span>
                 <div className="text-left">

@@ -209,7 +209,7 @@ export default function DatePicker({
             bottom: coords.openUp ? window.innerHeight - coords.top + 4 : undefined,
             left: coords.left,
           }}
-          className="z-[100] w-64 rounded-lg border-2 border-background-warm bg-white shadow-warm-lg p-3"
+          className="z-(--z-popover) w-64 rounded-lg border-2 border-background-warm bg-white shadow-warm-lg p-3"
         >
           {viewMode === 'days' && (
             <>

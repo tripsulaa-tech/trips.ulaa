@@ -765,13 +765,13 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
               panel's own buttons) so they're reachable without scrolling
               back up on narrower screens where the two columns stack. */}
           <div className="grid grid-cols-3 gap-2 xl:hidden">
-            <Button variant="primary" size="sm" fullWidth className="!min-h-[40px] !py-1.5" onClick={handleDownload} loading={downloading}>
+            <Button variant="primary" size="sm" fullWidth onClick={handleDownload} loading={downloading}>
               <Download size={16} aria-hidden="true" /> Download<span className="hidden sm:inline"> PDF</span>
             </Button>
-            <Button variant="outline" size="sm" fullWidth className="!min-h-[40px] !py-1.5" onClick={handlePrint} loading={printing}>
+            <Button variant="outline" size="sm" fullWidth onClick={handlePrint} loading={printing}>
               <Printer size={16} aria-hidden="true" /> Print
             </Button>
-            <Button variant="outline" size="sm" fullWidth className="!min-h-[40px] !py-1.5" onClick={handleSave} loading={saving} disabled={numberLoading || !data.invoiceNumber}>
+            <Button variant="outline" size="sm" fullWidth onClick={handleSave} loading={saving} disabled={numberLoading || !data.invoiceNumber}>
               <Save size={16} aria-hidden="true" /> Save
             </Button>
           </div>
@@ -871,13 +871,13 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
             </div>
             {previewBox}
             <div className="hidden xl:grid grid-cols-2 gap-2 mt-3">
-              <Button variant="primary" size="sm" fullWidth className="!min-h-[40px] !py-1.5 col-span-2" onClick={handleDownload} loading={downloading}>
+              <Button variant="primary" size="sm" fullWidth className="col-span-2" onClick={handleDownload} loading={downloading}>
                 <Download size={16} aria-hidden="true" /> Download PDF
               </Button>
-              <Button variant="outline" size="sm" fullWidth className="!min-h-[40px] !py-1.5" onClick={handlePrint} loading={printing}>
+              <Button variant="outline" size="sm" fullWidth onClick={handlePrint} loading={printing}>
                 <Printer size={16} aria-hidden="true" /> Print
               </Button>
-              <Button variant="outline" size="sm" fullWidth className="!min-h-[40px] !py-1.5" onClick={handleSave} loading={saving} disabled={numberLoading || !data.invoiceNumber}>
+              <Button variant="outline" size="sm" fullWidth onClick={handleSave} loading={saving} disabled={numberLoading || !data.invoiceNumber}>
                 <Save size={16} aria-hidden="true" /> Save
               </Button>
             </div>
@@ -925,13 +925,13 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
               </div>
               <div className="overflow-y-auto px-4 pb-2 min-h-0">{previewBox}</div>
               <div className="grid grid-cols-3 gap-2 px-4 pt-2 pb-4 shrink-0 border-t border-background-warm">
-                <Button variant="primary" size="sm" fullWidth className="!min-h-[40px] !py-1.5" onClick={handleDownload} loading={downloading}>
+                <Button variant="primary" size="sm" fullWidth onClick={handleDownload} loading={downloading}>
                   <Download size={16} aria-hidden="true" /> Download
                 </Button>
-                <Button variant="outline" size="sm" fullWidth className="!min-h-[40px] !py-1.5" onClick={handlePrint} loading={printing}>
+                <Button variant="outline" size="sm" fullWidth onClick={handlePrint} loading={printing}>
                   <Printer size={16} aria-hidden="true" /> Print
                 </Button>
-                <Button variant="outline" size="sm" fullWidth className="!min-h-[40px] !py-1.5" onClick={handleSave} loading={saving} disabled={numberLoading || !data.invoiceNumber}>
+                <Button variant="outline" size="sm" fullWidth onClick={handleSave} loading={saving} disabled={numberLoading || !data.invoiceNumber}>
                   <Save size={16} aria-hidden="true" /> Save
                 </Button>
               </div>

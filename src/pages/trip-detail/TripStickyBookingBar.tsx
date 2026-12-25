@@ -78,7 +78,7 @@ export default function TripStickyBookingBar({
       ref={barRef}
       data-sticky-booking-bar
       data-toast-avoid
-      className="pointer-events-auto mx-auto max-w-md rounded-2xl bg-white border border-background-warm shadow-[0_8px_30px_rgba(61,32,16,0.18)] px-3 py-2"
+      className="pointer-events-auto mx-auto max-w-md rounded-2xl bg-white border border-background-warm shadow-warm-lg px-3 py-2"
     >
       <div className="flex items-center justify-between gap-2">
         {/* Left: the price on the first line; the offer name gets the second line in full, with the saving beside it */}
@@ -96,7 +96,7 @@ export default function TripStickyBookingBar({
                   </span>
                 ) : isEarlyBird && (
                   <span className="offer-gradient-shift inline-flex items-center gap-1 text-white text-meta font-button font-bold px-1.5 py-px rounded-md shrink-0 whitespace-nowrap">
-                    <Fire size={10} weight="fill" className="text-yellow-300" />
+                    <Fire size={10} weight="fill" className="text-gold-300" />
                     Early Bird
                   </span>
                 )}

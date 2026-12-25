@@ -264,7 +264,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
       {createPortal(
         <AnimatePresence>
           {isOpen && (
-            <div className="lg:hidden fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-label="Menu">
+            <div className="lg:hidden fixed inset-0 z-(--z-menu)" role="dialog" aria-modal="true" aria-label="Menu">
               <motion.div
                 className="absolute inset-0 bg-black/45"
                 initial={{ opacity: 0 }}

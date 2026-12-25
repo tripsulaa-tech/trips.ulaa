@@ -35,7 +35,7 @@ export default function EarlyBirdSeatsPrompt({ isOpen, offer, tripTitle, advance
         <div className="offer-gradient-shift relative overflow-hidden px-5 sm:px-6 pt-8 pb-6 text-white text-center">
           <span className="pointer-events-none absolute -bottom-16 left-1/2 -translate-x-1/2 w-72 h-40 rounded-full bg-white/10 blur-2xl" />
           <span className="relative inline-flex items-center gap-1.5 rounded-full bg-white/20 ring-1 ring-inset ring-white/30 px-3 py-1 text-meta font-button font-bold uppercase tracking-widest">
-            <Fire size={13} weight="fill" className="text-yellow-300" />
+            <Fire size={13} weight="fill" className="text-gold-300" />
             Early bird · Limited seats
           </span>
           <h3 className="relative mt-3 font-display text-2xl sm:text-[26px] font-bold leading-tight">

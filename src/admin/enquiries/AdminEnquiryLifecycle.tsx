@@ -103,7 +103,7 @@ export function BookingLifecycleStepper({ enquiry, compact = false }: { enquiry:
   // orange (money kept) and a plain cancellation grey/red.
   const isNoShow = isCancelled && !!enquiry.is_no_show;
   const barGradient = isNoShow
-    ? 'from-orange-600 to-orange-400'
+    ? 'from-amber-600 to-amber-400'
     : isCancelled ? 'from-dark-muted to-dark-muted/60' : 'from-primary-dark to-primary-light';
 
   // Fully Paid is the *current* stage until the trip is completed, which
@@ -191,7 +191,7 @@ export function BookingLifecycleStepper({ enquiry, compact = false }: { enquiry:
           />
         </div>
         <div
-          className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 ${isNoShow ? 'border-gold-700' : isCancelled ? 'border-dark-muted' : 'border-primary'} shadow-[0_2px_8px_rgba(0,0,0,0.2)] transition-[left] duration-500`}
+          className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 ${isNoShow ? 'border-gold-700' : isCancelled ? 'border-dark-muted' : 'border-primary'} shadow-card transition-[left] duration-500`}
           style={{ left: `${barPercent}%` }}
           aria-hidden="true"
         />
@@ -226,7 +226,7 @@ export function BookingLifecycleStepper({ enquiry, compact = false }: { enquiry:
                   isActive && isCancelled
                     ? (isNoShow ? 'bg-gold-700 text-white' : 'bg-dark-muted text-white')
                     : isDone || isActive
-                    ? 'bg-gradient-to-br from-primary-dark to-primary text-white shadow-[0_3px_10px_-2px_rgba(168,90,42,0.5)]'
+                    ? 'bg-gradient-to-br from-primary-dark to-primary text-white shadow-warm'
                     : 'bg-dark/5 text-dark-muted'
                 }`}
               >

@@ -288,7 +288,7 @@ export default function NotificationsPanel() {
       {!isDesktop && createPortal(
         <AnimatePresence>
           {open && (
-            <div className="fixed inset-0 z-[70]">
+            <div className="fixed inset-0 z-(--z-menu)">
               <motion.div
                 className="absolute inset-0 bg-black/45"
                 initial={{ opacity: 0 }}

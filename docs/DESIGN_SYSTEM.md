@@ -32,3 +32,9 @@
 ## Guard
 - scripts/check-design-consistency.mjs runs in build and FAILS on violations
 - Consistency no exceptions, games included
+
+## Shadows
+
+Use `shadow-card`, `shadow-warm`, `shadow-warm-lg` or `shadow-card-hover`.
+
+Custom shadows are allowed only for games and game pages, toast messages (the colour shows the type) and small art details.

@@ -8,7 +8,7 @@
 //   banner 60 < menu 70 < dialog 80 < alert 200 < sheet 300
 //   < toast 310 < offline 9998
 // Nav bars sit at z-40 and the mobile menu at z-[70] (the menu tier);
-// dropdowns/popovers inside a dialog use z-[100], above the dialog tier.
+// dropdowns/popovers use the popover tier, above dialogs and bottom sheets.
 
 /** Dim + blur behind an overlay. Positioning/layout stays at the call site. */
 export const overlayBackdrop = 'bg-dark/60 backdrop-blur-sm';
@@ -35,6 +35,7 @@ export const overlayZ = {
   dialog: 'z-(--z-dialog)',
   alert: 'z-(--z-alert)',
   sheet: 'z-(--z-sheet)',
+  popover: 'z-(--z-popover)',
   toast: 'z-(--z-toast)',
   offline: 'z-(--z-offline)',
 } as const;

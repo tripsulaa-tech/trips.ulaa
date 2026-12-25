@@ -181,7 +181,7 @@ export default function AdminEnquiryJourneyCard({
                 </span>
                 <div className="min-w-0">
                   <p className="text-dark-muted text-2xs">Addons</p>
-                  <p className="text-sky-600 text-sm font-bold">{formatPrice(addonsAmount)}</p>
+                  <p className="text-info-fg text-sm font-bold">{formatPrice(addonsAmount)}</p>
                 </div>
               </div>
             )}

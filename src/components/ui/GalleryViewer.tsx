@@ -746,7 +746,7 @@ export default function GalleryViewer({
                         aria-label={`Go to photo ${i + 1}`}
                         aria-current={i === index}
                         className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 relative shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden border-2 transition-all duration-200 cursor-pointer ${
-                          i === index ? 'border-white scale-108 shadow-lg' : 'border-white/20 opacity-60 hover:opacity-100'
+                          i === index ? 'border-white scale-108 shadow-card' : 'border-white/20 opacity-60 hover:opacity-100'
                         }`}
                       >
                         <img {...thumbImgProps(img.src)} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />

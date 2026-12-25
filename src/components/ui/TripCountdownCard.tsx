@@ -637,7 +637,7 @@ export default function TripCountdownCard({
     <>
     <section
       aria-label="Time until this trip starts"
-      className="relative overflow-hidden rounded-2xl shadow-[0_24px_50px_-24px_rgba(45,33,24,0.55)] flex flex-col lg:flex-row"
+      className="relative overflow-hidden rounded-2xl shadow-card-hover flex flex-col lg:flex-row"
     >
       {/* ───────── Main: the countdown ───────── */}
       <div
@@ -674,7 +674,7 @@ export default function TripCountdownCard({
               animate={{ y: 0, opacity: 1 }}
               transition={{ duration: 0.3, ease: 'easeOut' }}
               className={`font-display font-extrabold tabular-nums tracking-tight text-6xl sm:text-7xl lg:text-8xl bg-clip-text text-transparent bg-gradient-to-b ${
-                urgent ? 'from-cream to-orange-300' : 'from-cream to-gold-soft'
+                urgent ? 'from-cream to-amber-300' : 'from-cream to-gold-soft'
               }`}
             >
               {bigNumber}
@@ -924,7 +924,7 @@ export default function TripCountdownCard({
                   <p className="flex items-center gap-1.5 text-meta font-button font-bold uppercase tracking-widest">
                     <motion.span
                       aria-hidden="true"
-                      className="inline-flex origin-bottom text-yellow-300"
+                      className="inline-flex origin-bottom text-gold-300"
                       animate={reduceMotion ? undefined : { scale: [1, 1.18, 0.95, 1.12, 1], rotate: [0, -6, 5, -4, 0] }}
                       transition={{ duration: 1.4, ease: 'easeInOut', repeat: Infinity }}
                     >

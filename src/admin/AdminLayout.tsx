@@ -868,7 +868,7 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
       {createPortal(
         <AnimatePresence>
           {sidebarOpen && (
-            <div className="lg:hidden fixed inset-0 z-[70]">
+            <div className="lg:hidden fixed inset-0 z-(--z-menu)">
               <motion.div
                 className="absolute inset-0 bg-black/45"
                 initial={{ opacity: 0 }}

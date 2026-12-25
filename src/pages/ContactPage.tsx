@@ -87,7 +87,7 @@ const WHY_ULAA = [
 const fieldClass = (hasError: boolean) => `
   block w-full rounded-md border bg-white pl-11 pr-4 py-3.5 font-body text-dark text-[15px]
   placeholder-dark-muted/75 outline-none transition-colors duration-200
-  ${hasError ? 'border-danger-border focus:border-red-400' : 'border-background-warm focus:border-primary'}
+  ${hasError ? 'border-danger-border focus:border-danger-fg' : 'border-background-warm focus:border-primary'}
 `;
 
 const iconClass = 'pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-dark-muted/50';

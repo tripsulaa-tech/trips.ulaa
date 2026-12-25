@@ -218,6 +218,7 @@
   --z-dialog: 80;
   --z-alert: 200;
   --z-sheet: 300;
+  --z-popover: 305;
   --z-toast: 310;
   --z-offline: 9998;
 }
@@ -252,6 +253,7 @@
   --z-dialog: 80;
   --z-alert: 200;
   --z-sheet: 300;
+  --z-popover: 305;
   --z-toast: 310;
   --z-offline: 9998;
 }
@@ -835,8 +837,7 @@ html.xmas :is(.bg-dark, .bg-footer, .from-dark)
   }
 }
 
-/* Phone form fields: one height everywhere (admin and sales included), the same
-   as the booking form: 26px line + 12px padding + 4px border = 42px.
+/* Phone form fields: one 44px touch height everywhere (admin and sales included).
    Only fields that draw their own border are matched, so borderless inputs inside
    a search bar or chip box don't stretch their wrapper. Textareas keep their own. */
 @media (max-width: 639px) {
@@ -845,8 +846,8 @@ html.xmas :is(.bg-dark, .bg-footer, .from-dark)
   button[role="combobox"][aria-haspopup="listbox"],
   span:has(> button[aria-haspopup="dialog"]) {
     box-sizing: border-box;
-    height: 42px;
-    min-height: 42px;
+    height: 44px;
+    min-height: 44px;
     padding-top: 0;
     padding-bottom: 0;
   }

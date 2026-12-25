@@ -175,7 +175,7 @@ export default function ColorPicker({ value, onChange, label, swatches = THEME_S
             left: coords.left,
             width: PANEL_WIDTH,
           }}
-          className="z-[100] rounded-lg border-2 border-background-warm bg-white shadow-warm-lg p-3 space-y-3"
+          className="z-(--z-popover) rounded-lg border-2 border-background-warm bg-white shadow-warm-lg p-3 space-y-3"
         >
           <div
             ref={areaRef}

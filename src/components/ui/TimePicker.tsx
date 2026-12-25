@@ -121,7 +121,7 @@ export default function TimePicker({
             bottom: coords.openUp ? window.innerHeight - coords.top + 4 : undefined,
             left: coords.left,
           }}
-          className="z-[100] w-48 rounded-lg border-2 border-background-warm bg-white shadow-warm-lg p-2"
+          className="z-(--z-popover) w-48 rounded-lg border-2 border-background-warm bg-white shadow-warm-lg p-2"
         >
           <div className="grid grid-cols-3 gap-1">
             <div ref={hourListRef} className="h-40 overflow-y-auto pr-0.5 scroll-smooth">

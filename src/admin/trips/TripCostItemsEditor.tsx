@@ -122,7 +122,7 @@ export default function TripCostItemsEditor({ items, travelerCount, options = []
                             type="button"
                             aria-pressed={on}
                             onClick={() => update(it.id, { basis: b.value })}
-                            className={`rounded-md px-2 py-2 text-xs sm:text-sm font-medium transition-colors ${on ? 'bg-primary text-white shadow-sm' : 'text-dark hover:bg-white'} min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
+                            className={`rounded-md px-2 py-2 text-xs sm:text-sm font-medium transition-colors ${on ? 'bg-primary text-white shadow-card' : 'text-dark hover:bg-white'} min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
                           >
                             {b.label}
                           </button>

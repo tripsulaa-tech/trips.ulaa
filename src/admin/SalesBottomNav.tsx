@@ -122,7 +122,7 @@ export default function SalesBottomNav({ guardNavigate, role = 'sales', onMenu }
           </linearGradient>
         </defs>
       </svg>
-      <div className={`relative mx-auto flex h-[60px] w-full max-w-md items-center rounded-full border border-background-warm bg-white p-1.5 shadow-[0_8px_30px_rgba(61,32,16,0.18)] ${hidden ? 'pointer-events-none' : 'pointer-events-auto'}`}>
+      <div className={`relative mx-auto flex h-[60px] w-full max-w-md items-center rounded-full border border-background-warm bg-white p-1.5 shadow-warm-lg ${hidden ? 'pointer-events-none' : 'pointer-events-auto'}`}>
         {/* One highlight for the whole bar; it only slides along X, so tab changes glide strictly left/right. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-1.5">
           <motion.div
