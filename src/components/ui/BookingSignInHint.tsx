@@ -27,8 +27,8 @@ export default function BookingSignInHint({ getTyped }: { getTyped: () => Rebook
 
   return (
     <div className="rounded-md border-2 border-dashed border-[#D2B986] bg-[#F3E3BF]/40 p-3">
-      <p className="text-body text-dark-muted">
-        <span className="font-semibold text-dark">Book faster next time.</span> Save your details and fill this form automatically. Optional.
+      <p className="text-sm lg:whitespace-nowrap text-dark-muted">
+        <span className="font-semibold text-dark">Book faster next time.</span> Save your details and fill this form automatically.
       </p>
       {/* Box and border match the ticket and its inputs; the G keeps Google’s own colours. */}
       <button type="button" onClick={() => void signIn()} disabled={busy}

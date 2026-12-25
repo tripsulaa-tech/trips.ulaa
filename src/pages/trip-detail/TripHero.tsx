@@ -109,7 +109,7 @@ export default function TripHero({
 
   const destination = (
     <div className="flex w-fit items-center gap-2 text-secondary text-sm font-button font-semibold mb-3">
-      <MapPin size={14} /> {trip.destination}
+      <MapPin size={14} className="text-contact-location" /> {trip.destination}
     </div>
   );
 

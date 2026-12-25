@@ -29,13 +29,13 @@ const socialItems = [
     label: 'WhatsApp',
     href: getWhatsAppLink(WHATSAPP_NUMBER),
     external: true,
-    icon: <WhatsAppIcon className="w-5 h-5" />,
+    icon: <WhatsAppIcon className="w-5 h-5 text-contact-whatsapp" />,
   },
   {
     label: 'Email',
     href: `mailto:${CONTACT_EMAIL}`,
     external: false,
-    icon: <Mail className="w-5 h-5" />,
+    icon: <Mail className="w-5 h-5 text-contact-mail" />,
   },
 ];
 
@@ -91,10 +91,10 @@ export default function Footer() {
 
           <div className="flex flex-wrap items-center justify-center gap-x-4 text-xs">
             <a href={`tel:${CONTACT_PHONE_E164}`} className="flex min-h-[36px] items-center gap-1.5">
-              <Phone className="w-3.5 h-3.5 text-secondary" />{CONTACT_PHONE_DISPLAY}
+              <Phone className="w-3.5 h-3.5 text-contact-phone" />{CONTACT_PHONE_DISPLAY}
             </a>
             <span className="flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-secondary" />{FOOTER_REGION}
+              <MapPin className="w-3.5 h-3.5 text-contact-location" />{FOOTER_REGION}
             </span>
           </div>
 
@@ -161,7 +161,7 @@ export default function Footer() {
                   href={`mailto:${CONTACT_EMAIL}`}
                   className="flex items-center gap-2.5 text-cream/90 hover:text-secondary transition-colors"
                 >
-                  <Mail className="w-4 h-4 text-secondary shrink-0" strokeWidth={1.75} />
+                  <Mail className="w-4 h-4 text-contact-mail shrink-0" strokeWidth={1.75} />
                   {CONTACT_EMAIL}
                 </a>
               </li>
@@ -170,12 +170,12 @@ export default function Footer() {
                   href={`tel:${CONTACT_PHONE_E164}`}
                   className="flex items-center gap-2.5 text-cream/90 hover:text-secondary transition-colors"
                 >
-                  <Phone className="w-4 h-4 text-secondary shrink-0" strokeWidth={1.75} />
+                  <Phone className="w-4 h-4 text-contact-phone shrink-0" strokeWidth={1.75} />
                   {CONTACT_PHONE_DISPLAY}
                 </a>
               </li>
               <li className="flex items-start gap-2.5 text-cream/90">
-                <MapPin className="w-4 h-4 text-secondary shrink-0 mt-0.5" strokeWidth={1.75} />
+                <MapPin className="w-4 h-4 text-contact-location shrink-0 mt-0.5" strokeWidth={1.75} />
                 {FOOTER_REGION_LONG}
               </li>
             </ul>

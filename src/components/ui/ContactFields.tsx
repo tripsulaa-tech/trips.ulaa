@@ -40,7 +40,6 @@ export default function ContactFields({ values, onChange, showAllErrors = false,
   const labelClass = 'mb-1 block text-xs font-semibold text-dark-muted';
   const errorClass = 'mt-1 text-xs text-danger-fg';
   const cls = (k: keyof ContactValues) => `${inputClass}${shown(k) ? ' !border-danger-border' : ''}`;
-  const optional = <span className="font-normal text-dark-muted/75"> Optional</span>;
 
   const handleCityInput = (value: string) => {
     const trimmed = value.trim().toLowerCase();
@@ -173,7 +172,7 @@ export default function ContactFields({ values, onChange, showAllErrors = false,
       </div>
 
       <div>
-        <label htmlFor={id('emergency_contact')} className={labelClass}>Emergency number{optional}</label>
+        <label htmlFor={id('emergency_contact')} className={labelClass}>Emergency number</label>
         <input
           id={id('emergency_contact')}
           className={cls('emergency_contact')}

@@ -218,7 +218,7 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
             { label: 'Open trip', icon: <ArrowRight size={20} aria-hidden="true" />, run: () => navigate(`/trips/${trip.slug}`) },
             { label: 'Share trip', icon: <Share2 size={20} aria-hidden="true" />, run: shareTrip },
             { label: 'Add to calendar', icon: <CalendarPlus size={20} aria-hidden="true" />, run: () => addToCalendar(trip) },
-            { label: 'Ask us on WhatsApp', icon: <WhatsappLogo size={20} aria-hidden="true" />, run: () => window.open(getWhatsAppLink(WHATSAPP_NUMBER, `Hi! I'd like to know more about ${trip.title}.`), '_blank', 'noopener,noreferrer') },
+            { label: 'Ask us on WhatsApp', icon: <WhatsappLogo size={20} className="text-contact-whatsapp" aria-hidden="true" />, run: () => window.open(getWhatsAppLink(WHATSAPP_NUMBER, `Hi! I'd like to know more about ${trip.title}.`), '_blank', 'noopener,noreferrer') },
           ]).map((a) => (
             <button key={a.label} type="button" onClick={() => { setQuickOpen(false); a.run(); }} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium text-dark active:bg-background-warm">
               <span className="text-primary">{a.icon}</span>{a.label}
@@ -317,7 +317,7 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
         ) : (
         <div className="absolute bottom-4 left-4 right-4">
           <div className="inline-flex items-center gap-1.5 bg-white text-dark text-xs font-button font-semibold px-3 py-1.5 rounded-md shadow-warm max-w-full">
-            <MapPin size={13} className="text-primary shrink-0" />
+            <MapPin size={13} className="text-contact-location shrink-0" />
             {/* Wider screens give the pill more room, so it can name more stops
                 before folding the rest into "+N". */}
             <span className="truncate xl:hidden">{formatDestinationDotsCompact(trip.destination)}</span>

@@ -39,7 +39,7 @@ export default function OngoingTripsStrip({ className = '' }: { className?: stri
                 <TripPhaseBadge phase={tripPhase(trip)} />
                 <p className="mt-1 truncate font-display text-base font-bold text-dark">{trip.title}</p>
                 <p className="flex items-center gap-1 truncate text-xs text-dark-muted">
-                  <MapPin size={12} className="shrink-0 text-primary" aria-hidden="true" />
+                  <MapPin size={12} className="shrink-0 text-contact-location" aria-hidden="true" />
                   <span className="truncate">{formatDestinationDotsCompact(trip.destination)}</span>
                 </p>
               </div>

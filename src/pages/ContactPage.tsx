@@ -297,7 +297,7 @@ export default function ContactPage() {
                   rel="noopener noreferrer"
                   className="group flex flex-col rounded-md border border-background-warm bg-white p-5 lg:p-4 shadow-card hover:shadow-card-hover transition-shadow"
                 >
-                  <span className="flex h-7 items-center text-primary">
+                  <span className="flex h-7 items-center text-contact-whatsapp">
                     <WhatsAppIcon className="h-7 w-7" />
                   </span>
                   <p className="font-display font-bold text-dark mt-4 lg:mt-3">WhatsApp (Fastest)</p>
@@ -313,7 +313,7 @@ export default function ContactPage() {
                   href={`mailto:${EMAIL}`}
                   className="group flex flex-col rounded-md border border-background-warm bg-white p-5 lg:p-4 shadow-card hover:shadow-card-hover transition-shadow"
                 >
-                  <span className="flex h-7 items-center text-primary">
+                  <span className="flex h-7 items-center text-contact-mail">
                     <EnvelopeSimple size={28} />
                   </span>
                   <p className="font-display font-bold text-dark mt-4 lg:mt-3">Email Us</p>
@@ -344,7 +344,7 @@ export default function ContactPage() {
 
                 {/* Based in India — informational, so it's a div, not a link */}
                 <div className="flex flex-col rounded-md border border-background-warm bg-white p-5 lg:p-4 shadow-card">
-                  <span className="flex h-7 items-center text-primary">
+                  <span className="flex h-7 items-center text-contact-location">
                     <MapPin size={28} />
                   </span>
                   <p className="font-display font-bold text-dark mt-4 lg:mt-3">Based in India</p>
@@ -455,7 +455,7 @@ export default function ContactPage() {
                         </div>
 
                         <div>
-                          <label htmlFor="contact-phone" className={labelClass}>Phone number <span className="text-xs font-normal text-dark-muted/75">Optional</span></label>
+                          <label htmlFor="contact-phone" className={labelClass}>Phone number</label>
                           <div className="relative">
                             <input
                               id="contact-phone"

@@ -86,6 +86,9 @@ function Badge({ className, children }: { className: string; children: string })
   return <span className={`inline-block rounded-md px-2.5 py-0.5 text-2xs font-button font-bold ${className}`}>{children}</span>;
 }
 
+// Half-width date fields on phones: tighter clear button, and the calendar icon makes way for it, so the date stays on one line.
+const COMPACT_DATE = 'whitespace-nowrap max-sm:!px-2 max-sm:!gap-1 max-sm:[&_button[aria-label]]:!min-w-[28px] max-sm:[&>span:last-child:has(button)>svg]:hidden';
+
 function Field({ label, htmlFor, className = '', children }: { label: string; htmlFor?: string; className?: string; children: React.ReactNode }) {
   return (
     <div className={className}>
@@ -716,7 +719,7 @@ export default function CollabTracker() {
                       placeholder="Search brand, campaign or barter item"
                       className={`${inputClass} w-full sm:w-60`}
                     />
-                    <div className="w-full sm:w-36 shrink-0">
+                    <div className="w-[calc(50%-0.25rem)] sm:w-36 shrink-0">
                       <Select
                         size="sm"
                         value={typeFilter}
@@ -724,7 +727,7 @@ export default function CollabTracker() {
                         options={[{ value: 'All', label: 'All deal types' }, ...DEAL_TYPES.map(t => ({ value: t, label: t }))]}
                       />
                     </div>
-                    <div className="w-full sm:w-40 shrink-0">
+                    <div className="w-[calc(50%-0.25rem)] sm:w-40 shrink-0">
                       <Select
                         size="sm"
                         value={statusFilter}
@@ -919,51 +922,52 @@ export default function CollabTracker() {
           </div>
         }
       >
-        <div className="space-y-4">
-          <Field label="Deal Type" htmlFor="cc-dealtype">
-            <Select
-              inputId="cc-dealtype"
-              value={form.deal_type}
-              onChange={v => setField('deal_type', v)}
-              options={DEAL_TYPES.map(t => ({ value: t, label: DEAL_TYPE_LABELS[t] }))}
-            />
-          </Field>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Field label="Brand Name *" htmlFor="cc-brand">
-              <SuggestInput id="cc-brand" value={form.brand_name} onChange={onBrandChange} items={brandNames} placeholder="e.g. Brand A" />
-            </Field>
-            <Field label="Campaign Name" htmlFor="cc-campaign">
-              <input id="cc-campaign" value={form.campaign_name} onChange={e => setField('campaign_name', e.target.value)} className={inputClass} />
-            </Field>
-            <Field label="Contact Person" htmlFor="cc-contact">
-              <input id="cc-contact" value={form.contact_person} onChange={e => setField('contact_person', e.target.value)} className={inputClass} />
-            </Field>
-            <Field label="Deliverables" htmlFor="cc-deliverables">
-              <SuggestInput id="cc-deliverables" value={form.deliverables} onChange={v => setField('deliverables', v)} items={DELIVERABLE_SUGGESTIONS} placeholder="e.g. 1 Reel + 2 Stories" />
-            </Field>
-            <Field label="Go Live Date" htmlFor="cc-golive">
-              <DatePicker id="cc-golive" value={form.go_live_date} onChange={v => setField('go_live_date', v)} placeholder="Select date" />
-            </Field>
-            <Field label="Content Link" htmlFor="cc-link">
-              <input id="cc-link" type="url" value={form.content_link} onChange={e => setField('content_link', e.target.value)} className={inputClass} placeholder="https://" />
-            </Field>
-          </div>
+        <div className="space-y-4 [&_label]:text-xs [&_label]:text-dark-muted [&_label]:truncate [&_input]:h-11 [&_input]:truncate">
+          <section className="space-y-3">
+            <h4 className="text-xs font-bold uppercase tracking-[0.12em] text-primary">Deal</h4>
+            <div className="grid grid-cols-2 gap-x-2 sm:gap-x-3 gap-y-3 items-end">
+              <Field label="Deal Type" htmlFor="cc-dealtype">
+                <Select
+                  inputId="cc-dealtype"
+                  value={form.deal_type}
+                  onChange={v => setField('deal_type', v)}
+                  options={DEAL_TYPES.map(t => ({ value: t, label: DEAL_TYPE_LABELS[t] }))}
+                />
+              </Field>
+              <Field label="Go Live Date" htmlFor="cc-golive">
+                <DatePicker className={COMPACT_DATE} id="cc-golive" value={form.go_live_date} onChange={v => setField('go_live_date', v)} placeholder="Select date" />
+              </Field>
+              <Field label="Brand Name *" htmlFor="cc-brand">
+                <SuggestInput id="cc-brand" value={form.brand_name} onChange={onBrandChange} items={brandNames} placeholder="e.g. Brand A" />
+              </Field>
+              <Field label="Campaign Name" htmlFor="cc-campaign">
+                <input id="cc-campaign" value={form.campaign_name} onChange={e => setField('campaign_name', e.target.value)} className={inputClass} />
+              </Field>
+              <Field label="Contact Person" htmlFor="cc-contact">
+                <input id="cc-contact" value={form.contact_person} onChange={e => setField('contact_person', e.target.value)} className={inputClass} />
+              </Field>
+              <Field label="Deliverables" htmlFor="cc-deliverables">
+                <SuggestInput id="cc-deliverables" value={form.deliverables} onChange={v => setField('deliverables', v)} items={DELIVERABLE_SUGGESTIONS} placeholder="e.g. 1 Reel + 2 Stories" />
+              </Field>
+            </div>
+          </section>
 
           {form.deal_type !== 'Paid' && (
-            <div className="space-y-3 bg-background-warm/50 rounded-lg p-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <section className="space-y-3 bg-background-warm/50 rounded-lg p-3">
+              <h4 className="text-xs font-bold uppercase tracking-[0.12em] text-primary">Barter</h4>
+              <div className="grid grid-cols-2 gap-x-2 sm:gap-x-3 gap-y-3 items-end">
                 <Field label="Barter Item / Service *" htmlFor="cc-baitem">
                   <SuggestInput id="cc-baitem" value={form.barter_item} onChange={v => setField('barter_item', v)} items={BARTER_ITEM_SUGGESTIONS} placeholder="e.g. 2-night resort stay" />
                 </Field>
                 <Field label="Barter Value (₹)" htmlFor="cc-bavalue">
-                  <input id="cc-bavalue" type="number" min={0} inputMode="numeric" value={form.barter_value} onChange={e => setField('barter_value', e.target.value)} className={inputClass} placeholder="Retail value, e.g. 12000" />
+                  <input id="cc-bavalue" type="number" min={0} inputMode="numeric" value={form.barter_value} onChange={e => setField('barter_value', e.target.value)} className={inputClass} placeholder="e.g. 12000" />
                 </Field>
-                <Field label="Barter Status" htmlFor="cc-bastatus">
+                <Field className={form.barter_status !== 'Received' ? 'col-span-2' : ''} label="Barter Status" htmlFor="cc-bastatus">
                   <Select inputId="cc-bastatus" value={form.barter_status} onChange={v => setField('barter_status', v)} options={opts([...BARTER_STATUSES])} />
                 </Field>
                 {form.barter_status === 'Received' && (
                   <Field label="Received / Used On" htmlFor="cc-bareceived">
-                    <DatePicker id="cc-bareceived" value={form.barter_received_date} onChange={v => setField('barter_received_date', v)} placeholder="Select date" />
+                    <DatePicker className={COMPACT_DATE} id="cc-bareceived" value={form.barter_received_date} onChange={v => setField('barter_received_date', v)} placeholder="Select date" />
                   </Field>
                 )}
               </div>
@@ -971,87 +975,99 @@ export default function CollabTracker() {
                 Barter value is tracked separately and never counted as cash income.
                 {form.deal_type === 'Barter' ? ' No cash fee or payment is recorded for a pure barter deal.' : ''}
               </p>
-            </div>
+            </section>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-background-warm">
-            {form.deal_type !== 'Barter' && (
-              <Field label="Collaboration Fee (₹)" htmlFor="cc-fee">
-                <input id="cc-fee" type="number" min={0} inputMode="numeric" value={form.collaboration_fee} onChange={e => setField('collaboration_fee', e.target.value)} className={inputClass} placeholder="0" />
-              </Field>
-            )}
-            <Field label="Ad Rights" htmlFor="cc-adrights">
-              <Select inputId="cc-adrights" value={form.ad_rights} onChange={v => setField('ad_rights', v)} options={opts(AD_RIGHTS_OPTIONS)} />
-            </Field>
-            <Field label="Exclusivity Period" htmlFor="cc-excl">
-              <input id="cc-excl" value={form.exclusivity_period} onChange={e => setField('exclusivity_period', e.target.value)} className={inputClass} placeholder="e.g. 30 days, no competing brands" />
-            </Field>
-          </div>
-
-          {form.ad_rights === 'Yes' && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-background-warm/50 rounded-lg p-3">
-              <Field label="Ad Rights Type" htmlFor="cc-adtype">
-                <Select inputId="cc-adtype" value={form.ad_rights_type} onChange={v => setField('ad_rights_type', v)} options={opts(AD_RIGHTS_TYPES)} placeholder="Select..." />
-              </Field>
-              <Field label="Ad Rights Duration" htmlFor="cc-adduration">
-                <Select inputId="cc-adduration" value={form.ad_rights_duration} onChange={v => setField('ad_rights_duration', v)} options={opts(AD_RIGHTS_DURATIONS)} placeholder="Select..." />
-              </Field>
+          <section className="space-y-3 pt-3 border-t border-background-warm">
+            <h4 className="text-xs font-bold uppercase tracking-[0.12em] text-primary">Rights &amp; content</h4>
+            <div className="grid grid-cols-2 gap-x-2 sm:gap-x-3 gap-y-3 items-end">
               {form.deal_type !== 'Barter' && (
-                <Field label="Ad Rights Fee (₹)" htmlFor="cc-adfee">
-                  <input id="cc-adfee" type="number" min={0} inputMode="numeric" value={form.ad_rights_fee} onChange={e => setField('ad_rights_fee', e.target.value)} className={inputClass} placeholder="0" />
+                <Field label="Collaboration Fee (₹)" htmlFor="cc-fee">
+                  <input id="cc-fee" type="number" min={0} inputMode="numeric" value={form.collaboration_fee} onChange={e => setField('collaboration_fee', e.target.value)} className={inputClass} placeholder="0" />
                 </Field>
               )}
-              <Field label="Usage Start Date" htmlFor="cc-adstart">
-                <DatePicker id="cc-adstart" value={form.usage_start_date} onChange={v => setField('usage_start_date', v)} placeholder="Select date" />
+              <Field label="Ad Rights" htmlFor="cc-adrights">
+                <Select inputId="cc-adrights" value={form.ad_rights} onChange={v => setField('ad_rights', v)} options={opts(AD_RIGHTS_OPTIONS)} />
               </Field>
-              <Field label="Usage Status" htmlFor="cc-adstatus">
-                <Select inputId="cc-adstatus" value={form.usage_status} onChange={v => setField('usage_status', v)} options={opts(USAGE_STATUSES)} />
+              <Field label="Exclusivity Period" htmlFor="cc-excl">
+                <input id="cc-excl" value={form.exclusivity_period} onChange={e => setField('exclusivity_period', e.target.value)} className={inputClass} placeholder="e.g. 30 days" />
               </Field>
-              <Field label="Renewal Fee (₹)" htmlFor="cc-renewal">
-                <input id="cc-renewal" type="number" min={0} inputMode="numeric" value={form.renewal_fee} onChange={e => setField('renewal_fee', e.target.value)} className={inputClass} placeholder="0" />
+              <Field label="Ad Spend (₹)" htmlFor="cc-adspend">
+                <input id="cc-adspend" type="number" min={0} inputMode="numeric" value={form.ad_spend} onChange={e => setField('ad_spend', e.target.value)} className={inputClass} placeholder="0" />
+              </Field>
+              <Field className={form.deal_type !== 'Barter' ? 'col-span-2' : ''} label="Content Link" htmlFor="cc-link">
+                <input id="cc-link" type="url" value={form.content_link} onChange={e => setField('content_link', e.target.value)} className={inputClass} placeholder="https://" />
               </Field>
             </div>
+            <p className="text-xs text-dark-muted">Ad Spend is your own boosting money. It doesn't change what the brand owes.</p>
+          </section>
+
+          {form.ad_rights === 'Yes' && (
+            <section className="space-y-3 bg-background-warm/50 rounded-lg p-3">
+              <h4 className="text-xs font-bold uppercase tracking-[0.12em] text-primary">Ad rights</h4>
+              <div className="grid grid-cols-2 gap-x-2 sm:gap-x-3 gap-y-3 items-end">
+                <Field label="Ad Rights Type" htmlFor="cc-adtype">
+                  <Select inputId="cc-adtype" value={form.ad_rights_type} onChange={v => setField('ad_rights_type', v)} options={opts(AD_RIGHTS_TYPES)} placeholder="Select..." />
+                </Field>
+                <Field label="Ad Rights Duration" htmlFor="cc-adduration">
+                  <Select inputId="cc-adduration" value={form.ad_rights_duration} onChange={v => setField('ad_rights_duration', v)} options={opts(AD_RIGHTS_DURATIONS)} placeholder="Select..." />
+                </Field>
+                {form.deal_type !== 'Barter' && (
+                  <Field label="Ad Rights Fee (₹)" htmlFor="cc-adfee">
+                    <input id="cc-adfee" type="number" min={0} inputMode="numeric" value={form.ad_rights_fee} onChange={e => setField('ad_rights_fee', e.target.value)} className={inputClass} placeholder="0" />
+                  </Field>
+                )}
+                <Field label="Usage Start Date" htmlFor="cc-adstart">
+                  <DatePicker className={COMPACT_DATE} id="cc-adstart" value={form.usage_start_date} onChange={v => setField('usage_start_date', v)} placeholder="Select date" />
+                </Field>
+                <Field label="Usage Status" htmlFor="cc-adstatus">
+                  <Select inputId="cc-adstatus" value={form.usage_status} onChange={v => setField('usage_status', v)} options={opts(USAGE_STATUSES)} />
+                </Field>
+                <Field className={form.deal_type === 'Barter' ? 'col-span-2' : ''} label="Renewal Fee (₹)" htmlFor="cc-renewal">
+                  <input id="cc-renewal" type="number" min={0} inputMode="numeric" value={form.renewal_fee} onChange={e => setField('renewal_fee', e.target.value)} className={inputClass} placeholder="0" />
+                </Field>
+              </div>
+            </section>
           )}
 
           {form.deal_type !== 'Barter' && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-background-warm">
-            <Field label="Advance Received (₹)" htmlFor="cc-advance">
-              <input id="cc-advance" type="number" min={0} inputMode="numeric" value={form.advance_received} onChange={e => setField('advance_received', e.target.value)} className={inputClass} placeholder="0" />
-            </Field>
-            <Field label="Other Payments (₹)" htmlFor="cc-other">
-              <input id="cc-other" type="number" min={0} inputMode="numeric" value={form.other_payments_received} onChange={e => setField('other_payments_received', e.target.value)} className={inputClass} placeholder="0" />
-            </Field>
-            <Field label="Payment Due Date" htmlFor="cc-due">
-              <DatePicker id="cc-due" value={form.payment_due_date} onChange={v => setField('payment_due_date', v)} placeholder="Select date" />
-            </Field>
-            <Field label="Payment Date" htmlFor="cc-paid">
-              <DatePicker id="cc-paid" value={form.payment_date} onChange={v => setField('payment_date', v)} placeholder="Select date" />
-            </Field>
-          </div>
+          <section className="space-y-3 pt-3 border-t border-background-warm">
+            <h4 className="text-xs font-bold uppercase tracking-[0.12em] text-primary">Payment</h4>
+            <div className="grid grid-cols-2 gap-x-2 sm:gap-x-3 gap-y-3 items-end">
+              <Field label="Advance Received (₹)" htmlFor="cc-advance">
+                <input id="cc-advance" type="number" min={0} inputMode="numeric" value={form.advance_received} onChange={e => setField('advance_received', e.target.value)} className={inputClass} placeholder="0" />
+              </Field>
+              <Field label="Other Payments (₹)" htmlFor="cc-other">
+                <input id="cc-other" type="number" min={0} inputMode="numeric" value={form.other_payments_received} onChange={e => setField('other_payments_received', e.target.value)} className={inputClass} placeholder="0" />
+              </Field>
+              <Field label="Payment Due Date" htmlFor="cc-due">
+                <DatePicker className={COMPACT_DATE} id="cc-due" value={form.payment_due_date} onChange={v => setField('payment_due_date', v)} placeholder="Select date" />
+              </Field>
+              <Field label="Payment Date" htmlFor="cc-paid">
+                <DatePicker className={COMPACT_DATE} id="cc-paid" value={form.payment_date} onChange={v => setField('payment_date', v)} placeholder="Select date" />
+              </Field>
+            </div>
+          </section>
           )}
 
-          <div className="pt-3 border-t border-background-warm">
-            <Field label="Ad Spend (₹)" htmlFor="cc-adspend">
-              <input id="cc-adspend" type="number" min={0} inputMode="numeric" value={form.ad_spend} onChange={e => setField('ad_spend', e.target.value)} className={inputClass} placeholder="0" />
-            </Field>
-            <p className="text-xs text-dark-muted mt-1">Your own money spent boosting this post on Instagram / Meta. It doesn't change what the brand owes.</p>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {form.deal_type !== 'Barter' && (
-              <>
-                <Kpi label="Total deal value" value={formatPrice(preview.deal)} />
-                <Kpi label="Total received" value={formatPrice(preview.received)} />
-                <Kpi label="Balance due" value={formatPrice(preview.balance)} />
-              </>
-            )}
-            {preview.spend > 0 && <Kpi label="Net after ads" value={formatPrice(preview.net)} />}
-            {form.deal_type !== 'Paid' && <Kpi label="Barter value" value={formatPrice(preview.barter)} />}
-            <div className="bg-background-warm rounded-md px-3 py-1.5 flex items-center gap-2">
-              <Badge className={PAYMENT_BADGE[preview.status]}>{preview.status}</Badge>
-              <span className="text-xs text-dark-muted">{form.deal_type === 'Barter' ? 'Barter status' : 'Payment status'}</span>
+          <section className="space-y-3 pt-3 border-t border-background-warm">
+            <h4 className="text-xs font-bold uppercase tracking-[0.12em] text-primary">Summary</h4>
+            <div className="grid grid-cols-2 gap-2 [&>*]:flex-col [&>*]:items-start [&>*]:justify-center [&>*]:gap-0.5">
+              {form.deal_type !== 'Barter' && (
+                <>
+                  <Kpi label="Total deal value" value={formatPrice(preview.deal)} />
+                  <Kpi label="Total received" value={formatPrice(preview.received)} />
+                  <Kpi label="Balance due" value={formatPrice(preview.balance)} />
+                </>
+              )}
+              {preview.spend > 0 && <Kpi label="Net after ads" value={formatPrice(preview.net)} />}
+              {form.deal_type !== 'Paid' && <Kpi label="Barter value" value={formatPrice(preview.barter)} />}
+              <div className="bg-background-warm rounded-md px-3 py-1.5 flex">
+                <Badge className={PAYMENT_BADGE[preview.status]}>{preview.status}</Badge>
+                <span className="text-xs text-dark-muted">{form.deal_type === 'Barter' ? 'Barter status' : 'Payment status'}</span>
+              </div>
             </div>
-          </div>
+          </section>
 
           <Field label="Remarks" htmlFor="cc-remarks">
             <textarea id="cc-remarks" rows={2} value={form.remarks} onChange={e => setField('remarks', e.target.value)} className={inputClass} placeholder="Agreed usage scope, platforms, restrictions, follow-ups..." />

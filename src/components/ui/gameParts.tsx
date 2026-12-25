@@ -234,7 +234,7 @@ export function NameField({ value, onChange, onEnter }: { value: string; onChang
   const id = useId();
   return (
     <div className="text-left mb-3">
-      <label htmlFor={id} className="block text-xs font-bold uppercase tracking-[0.18em] text-cream/50 mb-1.5">Your name <span className="normal-case tracking-normal font-medium text-cream/55">(optional)</span></label>
+      <label htmlFor={id} className="block text-xs font-bold uppercase tracking-[0.18em] text-cream/50 mb-1.5">Your name</label>
       <div className="flex items-center gap-2 rounded-2xl bg-white/[0.07] border border-white/15 focus-within:border-gold-300/70 focus-within:bg-white/10 px-3.5 transition-colors">
         <User size={18} weight="duotone" className="text-gold-300 shrink-0" aria-hidden="true" />
         <input

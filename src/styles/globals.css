@@ -146,6 +146,11 @@
   --color-neutral-900: #1B130E;
   --color-badge-urgent: #DC3B30;
   --color-badge-good: #23884A;
+  /* Contact icon colours (user pages): readable on both light and dark surfaces. */
+  --color-contact-whatsapp: #1DA851;
+  --color-contact-mail: #E0483B;
+  --color-contact-phone: #2F80E0;
+  --color-contact-location: #E26312;
   --color-success-fg: #1F6F3A;
   --color-success-bg: #E6F4EA;
   --color-success-border: #9CD3AC;

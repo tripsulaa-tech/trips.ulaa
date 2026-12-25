@@ -25,7 +25,7 @@ export default function GroupFriendsPicker({ friends, selectedIds, onToggle }: P
         <UsersThree size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
         <div className="min-w-0">
           <p className="text-body font-medium text-dark">
-            Travelling with <span className="text-xs font-normal text-dark-muted/75">Optional</span>
+            Travelling with
           </p>
           <p className="text-xs text-dark-muted">
             From your saved travellers. Tap a name to add them, we already have their details.{chosen > 0 ? ` ${chosen} added.` : ''}

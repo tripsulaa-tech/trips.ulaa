@@ -92,7 +92,7 @@ export default function TripDetailsSection({ trip }: TripDetailsSectionProps) {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-sm font-button font-semibold text-primary hover:text-primary-dark transition-colors"
           >
-            <MapPin size={15} /> View on map
+            <MapPin size={15} className="text-contact-location" /> View on map
           </a>
         </section>
       )}

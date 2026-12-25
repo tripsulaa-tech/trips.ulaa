@@ -27,7 +27,7 @@ import { getEmailDomainSuggestions } from '../../constants/emailDomains';
 import ChickenLegIcon from '../icons/ChickenLegIcon';
 import LeafIcon from '../icons/LeafIcon';
 import Button from './Button';
-import { inputClass, errorClass, labelClass } from './formStyles';
+import { inputClass, errorClass } from './formStyles';
 import Modal from './Modal';
 import TermsBlocks from './TermsBlocks';
 import BookingPackagePicker from './BookingPackagePicker';
@@ -741,28 +741,12 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
     <div className={isMd ? 'space-y-4' : 'space-y-4'}>
       <div>
         <label htmlFor="booking-referral" className={extraLabelClass}>
-          Referral code <span className="text-xs font-normal normal-case tracking-normal text-dark-muted/75">Optional</span>
+          Referral code
         </label>
         <ReferralInput id="booking-referral" className={inputClass} value={referral} onChange={setReferral} />
       </div>
-      {askTripCheck && ([
-        ['Passport ready?', ['Yes', 'Applying', 'Not yet'], passportReady, setPassportReady],
-        [leaveDates ? `Leave for ${leaveDates} possible?` : 'Leave possible for these dates?', ['Yes', 'Not sure'], leavePossible, setLeavePossible],
-      ] as const).map(([label, options, value, set]) => (
-        <div key={label} role="group" aria-label={label}>
-          <p className={extraLabelClass}>{label} <span className="text-xs font-normal normal-case tracking-normal text-dark-muted/75">Optional</span></p>
-          <div className="flex gap-2">
-            {options.map(o => (
-              <button key={o} type="button" aria-pressed={value === o} onClick={() => set(value === o ? '' : o)}
-                className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] rounded-md border px-3 py-1.5 text-sm ${value === o ? 'border-primary bg-primary/10 text-primary font-semibold' : 'border-background-warm text-dark-muted'}`}>
-                {o}
-              </button>
-            ))}
-          </div>
-        </div>
-      ))}
       <div>
-        <label htmlFor={ids.message} className={extraLabelClass}>Message <span className="text-xs font-normal normal-case tracking-normal text-dark-muted/75">Optional</span></label>
+        <label htmlFor={ids.message} className={extraLabelClass}>Message</label>
         <textarea
           id={ids.message}
           {...register('message')}
@@ -1100,7 +1084,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
         </div>
 
         {/* Phone */}
-        <div className="col-span-2 sm:col-span-3">
+        <div className="col-span-1 sm:col-span-3">
           <label htmlFor={ids.phone} className="block text-sm font-medium text-dark mb-1">Phone number *</label>
           <input
             id={ids.phone}
@@ -1117,7 +1101,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
         </div>
 
         {/* Email */}
-        <div className="relative col-span-2 sm:col-span-3">
+        <div className="relative col-span-2 sm:col-span-3 max-sm:order-1">
           <label htmlFor={ids.email} className="block text-sm font-medium text-dark mb-1">Email *</label>
           <div className="relative">
             <input
@@ -1139,14 +1123,14 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
         </div>
 
         {/* Emergency Contact */}
-        <div className="col-span-2 sm:col-span-3">
-          <label htmlFor={ids.emergencyContact} className="block text-sm font-medium text-dark mb-1">Emergency number <span className="text-xs font-normal text-dark-muted/75">Optional</span></label>
+        <div className="col-span-1 sm:col-span-3">
+          <label htmlFor={ids.emergencyContact} className="block text-sm font-medium text-dark mb-1">Emergency number</label>
           <input
             id={ids.emergencyContact}
             type="tel"
             inputMode="tel"
             {...register('emergency_contact', { validate: validateOptionalPhone })}
-            placeholder="Emergency phone number"
+            placeholder="Emergency phone"
             autoComplete="off"
             aria-invalid={!!errors.emergency_contact}
             aria-describedby={errors.emergency_contact ? `${ids.emergencyContact}-error` : undefined}
@@ -1154,6 +1138,24 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
           />
           {errors.emergency_contact && <p id={`${ids.emergencyContact}-error`} role="alert" className={errorClass}>{errors.emergency_contact.message}</p>}
         </div>
+
+        {/* Trip readiness: sits under Email / Emergency number */}
+        {askTripCheck && ([
+          ['Passport ready?', ['Yes', 'Applying', 'Not yet'], passportReady, setPassportReady],
+          [leaveDates ? `Leave for ${leaveDates} possible?` : 'Leave possible for these dates?', ['Yes', 'Not sure'], leavePossible, setLeavePossible],
+        ] as const).map(([label, options, value, set]) => (
+          <div key={label} role="group" aria-label={label} className="col-span-2 sm:col-span-3 max-sm:order-2">
+            <p className="block text-sm font-medium text-dark mb-1">{label}</p>
+            <div className="flex overflow-hidden rounded-md border-2 border-[#D5C29A] bg-[#F3E3BF]/40">
+              {options.map(o => (
+                <button key={o} type="button" aria-pressed={value === o} onClick={() => set(value === o ? '' : o)}
+                  className={`flex-1 min-h-[44px] px-2 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold-400 border-l-2 first:border-l-0 border-[#D5C29A] ${value === o ? 'bg-primary text-white' : 'text-dark hover:bg-[#F3E3BF]'}`}>
+                  {o}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* Group + saved travellers: names only, tap the arrow for their details */}

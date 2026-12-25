@@ -518,13 +518,13 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
 
   return (
     <AdminPageShell embedded={embedded} title="Invoice Generator" subtitle="Fill in the details below to generate a printable invoice PDF">
-      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_380px] gap-4 items-start pb-16 xl:pb-0">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_380px] gap-4 items-start pb-16 xl:pb-0 [&_label[for]]:!text-xs [&_label[for]]:!text-dark-muted [&_label[for]]:!mb-1 [&_input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range])]:h-11 [&_input]:text-ellipsis">
         {/* ---- Form ---- */}
         <div className="space-y-3 min-w-0">
           {/* Header details */}
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-lg shadow-card p-3 sm:p-4">
             <div className="flex items-center justify-between gap-3 mb-3">
-              <h3 className="font-display text-base sm:text-lg font-bold text-dark flex items-center gap-2">
+              <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-primary flex items-center gap-2">
                 <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-primary/10 shrink-0">
                   <FileText size={15} className="text-primary" aria-hidden="true" />
                 </span>
@@ -605,9 +605,8 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
               </div>
               <div className="min-w-0">
                 <label htmlFor="inv-date" className="block text-sm font-medium text-dark mb-0.5">Invoice Date</label>
-                <DatePicker
+                <DatePicker className="whitespace-nowrap max-sm:!px-2 max-sm:!gap-1 max-sm:[&_button[aria-label]]:!min-w-[28px] max-sm:[&>span:last-child:has(button)>svg]:hidden !py-1.5 sm:!px-3"
                   id="inv-date"
-                  className="!py-1.5 !px-2.5 sm:!px-3"
                   value={data.invoiceDateISO}
                   onChange={val => setField('invoiceDateISO', val)}
                 />
@@ -617,7 +616,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
 
           {/* Billing address */}
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="bg-white rounded-lg shadow-card p-3 sm:p-4">
-            <h3 className="font-display text-base sm:text-lg font-bold text-dark mb-3">Billing Address</h3>
+            <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-primary mb-3">Billing Address</h3>
             <div className="space-y-2.5">
               <div>
                 <label htmlFor="bill-name" className="block text-sm font-medium text-dark mb-0.5">Company / Client Name</label>
@@ -648,7 +647,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
           {/* Line items */}
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="bg-white rounded-lg shadow-card p-3 sm:p-4">
             <div className="flex items-center justify-between gap-3 mb-3">
-              <h3 className="font-display text-base sm:text-lg font-bold text-dark">Line Items</h3>
+              <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-primary">Line Items</h3>
               <Button variant="outline" size="sm" type="button" onClick={addItem} aria-label="Add item" title="Add item">
                 <Plus size={16} aria-hidden="true" /> <span>Add Item</span>
               </Button>
@@ -715,7 +714,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
           {/* Bank details */}
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="bg-white rounded-lg shadow-card p-3 sm:p-4">
             <div className="flex items-center justify-between gap-2 mb-3">
-              <h3 className="font-display text-base sm:text-lg font-bold text-dark">Bank Details</h3>
+              <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-primary">Bank Details</h3>
               <button
                 type="button"
                 onClick={handleClearBank}
@@ -746,7 +745,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
 
           {/* Signatory */}
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="bg-white rounded-lg shadow-card p-3 sm:p-4">
-            <h3 className="font-display text-base sm:text-lg font-bold text-dark mb-3">Signature</h3>
+            <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-primary mb-3">Signature</h3>
             <div className="max-w-sm">
               <label htmlFor="signatory" className="block text-sm font-medium text-dark mb-0.5">Signatory Name</label>
               <input
@@ -786,7 +785,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
               onClick={() => setHistoryExpanded(v => !v)}
               className="w-full flex items-center justify-between gap-3 p-3 sm:p-4 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             >
-              <h3 className="font-display text-base sm:text-lg font-bold text-dark flex items-center gap-2">
+              <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-primary flex items-center gap-2">
                 <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-primary/10 shrink-0">
                   <History size={15} className="text-primary" aria-hidden="true" />
                 </span>

@@ -711,7 +711,7 @@ export default function GalleryViewer({
                 <div className="space-y-4 text-white/80 text-sm">
                   {current.caption && <p className="text-white text-base leading-relaxed">{current.caption}</p>}
                   <div className="flex items-center gap-2">
-                    <MapPin size={15} className="text-primary shrink-0" />
+                    <MapPin size={15} className="text-contact-location shrink-0" />
                     <span>{current.location || fallbackLocation || 'Unknown location'}</span>
                   </div>
                   {current.date && <div>{current.date}</div>}

@@ -89,8 +89,8 @@ export default function TripParentsSection({ trip }: { trip: UpcomingTrip }) {
       {past && <p className="mt-4 text-body leading-relaxed text-dark-muted"><span className="font-semibold text-dark">Our past trips:</span> {past}</p>}
       <div className="mt-4 pt-4 border-t border-background-warm flex flex-wrap items-center justify-between gap-3 text-sm">
         <div className="flex flex-wrap gap-x-4 gap-y-2">
-          <a className={contact} href={`tel:${CONTACT_PHONE_E164}`}><Phone size={16} aria-hidden="true" />{CONTACT_PHONE_DISPLAY}</a>
-          <a className={contact} href={`mailto:${CONTACT_EMAIL}`}><Envelope size={16} aria-hidden="true" />{CONTACT_EMAIL}</a>
+          <a className={contact} href={`tel:${CONTACT_PHONE_E164}`}><Phone size={16} className="shrink-0 text-contact-phone" aria-hidden="true" />{CONTACT_PHONE_DISPLAY}</a>
+          <a className={contact} href={`mailto:${CONTACT_EMAIL}`}><Envelope size={16} className="shrink-0 text-contact-mail" aria-hidden="true" />{CONTACT_EMAIL}</a>
         </div>
         <Button variant="outline" size="sm" onClick={() => void download()}><DownloadSimple size={16} aria-hidden="true" /> Download parents note</Button>
       </div>

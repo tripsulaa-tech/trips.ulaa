@@ -607,11 +607,11 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
 
   return (
     <AdminPageShell embedded={embedded} title="Creator Rate Calculator" subtitle="Work out a fair commercial rate from a creator's followers, average views, and niche" scrollRestorationReady={!historyLoading}>
-      <div className="space-y-3 max-w-5xl">
+      <div className="space-y-3 max-w-5xl [&_label[for]]:!text-xs [&_label[for]]:!text-dark-muted [&_label[for]]:!mb-1 [&_input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range])]:h-11 [&_input]:text-ellipsis">
         {/* ---- Inputs ---- */}
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-lg shadow-card p-3 sm:p-4">
           <div className="flex items-center justify-between gap-3 mb-4">
-            <h3 className="font-display text-base sm:text-lg font-bold text-dark flex items-center gap-2">
+            <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-primary flex items-center gap-2">
               <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-primary/10 shrink-0">
                 <Users size={15} className="text-primary" aria-hidden="true" />
               </span>
@@ -656,7 +656,7 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
                 placeholder="e.g. @priya.travels"
               />
             </div>
-            <div>
+            <div className="col-span-2 sm:col-span-1">
               <label htmlFor="cr-phone" className="block text-sm font-medium text-dark mb-1">Phone</label>
               <input
                 id="cr-phone"
@@ -755,7 +755,7 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
           <>
             {/* ---- Calculation ---- */}
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
-              <h3 className="font-display text-base sm:text-lg font-bold text-dark flex items-center gap-2 mb-3">
+              <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-primary flex items-center gap-2 mb-3">
                 <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-primary/10 shrink-0">
                   <ChartLineUp size={15} className="text-primary" aria-hidden="true" />
                 </span>
@@ -790,7 +790,7 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
             {/* ---- Final commercials table ---- */}
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
               <div className="flex items-center justify-between gap-3 mb-3">
-                <h3 className="font-display text-base sm:text-lg font-bold text-dark">Final Commercials</h3>
+                <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-primary">Final Commercials</h3>
                 <Button variant="primary" size="sm" onClick={handleSave} loading={saving}>
                   <Save size={15} aria-hidden="true" /> Save Calculation
                 </Button>
@@ -862,7 +862,7 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
             aria-expanded={templateExpanded}
             className="w-full flex items-center justify-between gap-3 text-left cursor-pointer select-none"
           >
-            <h3 className="font-display text-base sm:text-lg font-bold text-dark flex items-center gap-2">
+            <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-primary flex items-center gap-2">
               <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-primary/10 shrink-0">
                 <TemplateIcon size={15} className="text-primary" aria-hidden="true" />
               </span>
@@ -1099,7 +1099,7 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
             aria-expanded={historyExpanded}
             className="w-full flex items-center justify-between gap-3 text-left cursor-pointer select-none"
           >
-            <h3 className="font-display text-base sm:text-lg font-bold text-dark flex items-center gap-2">
+            <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-primary flex items-center gap-2">
               <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-primary/10 shrink-0">
                 <History size={15} className="text-primary" aria-hidden="true" />
               </span>
