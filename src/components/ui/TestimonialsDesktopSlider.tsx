@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { CaretLeft as ChevronLeft, CaretRight as ChevronRight } from '@phosphor-icons/react';
 import TestimonialCard from './TestimonialCard';
 import type { Testimonial } from '../../types/types-index';
 import SlidePager from './SlidePager';
@@ -43,9 +42,6 @@ export default function TestimonialsDesktopSlider({ items, theme }: { items: Tes
     return () => ro.disconnect();
   }, [n, visible]);
 
-  const btn = theme === 'dark'
-    ? 'bg-white/10 hover:bg-primary text-white'
-    : 'bg-dark/10 hover:bg-primary hover:text-white text-dark';
   const dotOn = theme === 'dark' ? 'bg-secondary' : 'bg-primary';
   const dotOff = theme === 'dark' ? 'bg-white/30' : 'bg-dark/20';
 
@@ -90,16 +86,8 @@ export default function TestimonialsDesktopSlider({ items, theme }: { items: Tes
           ))}
         </motion.div>
       </div>
-      <div className="flex items-center justify-center gap-4 mt-8">
-        <button type="button" onClick={() => slideTo(pos - 1)} aria-label="Previous testimonial"
-          className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] w-10 h-10 rounded-full flex items-center justify-center transition-colors ${btn}`}>
-          <ChevronLeft size={20} />
-        </button>
+      <div className="mt-6">
         <SlidePager count={items.length} index={current} onSelect={slideTo} activeClass={dotOn} idleClass={dotOff} textClass="opacity-70" />
-        <button type="button" onClick={() => slideTo(pos + 1)} aria-label="Next testimonial"
-          className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] w-10 h-10 rounded-full flex items-center justify-center transition-colors ${btn}`}>
-          <ChevronRight size={20} />
-        </button>
       </div>
     </div>
   );

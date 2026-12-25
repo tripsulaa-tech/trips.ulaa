@@ -186,14 +186,14 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
           <div className="mt-3 flex gap-2">
             <button
               onClick={() => setShowIosSteps(true)}
-              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 font-button text-xs font-semibold text-white transition-colors hover:bg-primary-dark"
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 font-button text-xs font-semibold text-white transition-colors hover:bg-primary-dark"
             >
               <Download className="h-3.5 w-3.5" />
               Install
             </button>
             <button
               onClick={() => setDismissed(true)}
-              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] jini-outline rounded-lg px-3 py-1.5 font-button text-xs text-dark-muted transition-colors hover:bg-background-warm"
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] jini-outline rounded-md px-3 py-1.5 font-button text-xs text-dark-muted transition-colors hover:bg-background-warm"
             >
               Not now
             </button>
@@ -202,14 +202,14 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
           <div className="mt-3 flex gap-2">
             <button
               onClick={handleInstall}
-              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 font-button text-xs font-semibold text-white transition-colors hover:bg-primary-dark"
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 font-button text-xs font-semibold text-white transition-colors hover:bg-primary-dark"
             >
               <Download className="h-3.5 w-3.5" />
               Install
             </button>
             <button
               onClick={() => setDismissed(true)}
-              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] jini-outline rounded-lg px-3 py-1.5 font-button text-xs text-dark-muted transition-colors hover:bg-background-warm"
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] jini-outline rounded-md px-3 py-1.5 font-button text-xs text-dark-muted transition-colors hover:bg-background-warm"
             >
               Not now
             </button>
@@ -269,7 +269,7 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
                     setShowIosSteps(false);
                     setDismissed(true);
                   }}
-                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-4 w-full rounded-lg bg-primary px-3 py-2 font-button text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
+                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-4 w-full rounded-md bg-primary px-3 py-2 font-button text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
                 >
                   Got it
                 </button>

@@ -1,9 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from 'react';
 import { motion, useMotionValue, useReducedMotion, animate as animateMotionValue, type PanInfo } from 'framer-motion';
-import {
-  CaretLeft as ChevronLeft,
-  CaretRight as ChevronRight,
-} from '@phosphor-icons/react';
 import SlidePager from './SlidePager';
 
 export interface PagedCarouselHandle {
@@ -27,7 +23,7 @@ interface PagedCarouselProps<T> {
   /** Forces the horizontal drag/swipe gesture to stay enabled even when
    *  there's only a single page (i.e. items.length <= itemsPerView), so
    *  touch swipes are always available rather than only appearing once
-   *  prev/next controls show up. */
+   *  the pager shows up. */
   alwaysDrag?: boolean;
   /** When set, the carousel advances on its own every this-many milliseconds
    *  and loops back to the first card after the last. It pauses while the
@@ -216,26 +212,8 @@ function PagedCarouselInner<T>(
       </div>
 
       {showControls && (
-        <div className="flex items-center justify-center gap-4 mt-8">
-          <button
-            type="button"
-            onClick={prev}
-            disabled={index === 0}
-            aria-label="Previous"
-            className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 w-10 h-10 rounded-full bg-white hover:bg-primary hover:text-white text-dark-muted border border-background-warm flex items-center justify-center disabled:opacity-40 transition-colors"
-          >
-            <ChevronLeft size={20} />
-          </button>
+        <div className="mt-6">
           <SlidePager count={pageCount} index={index} onSelect={setIndex} />
-          <button
-            type="button"
-            onClick={next}
-            disabled={index === maxIndex}
-            aria-label="Next"
-            className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 w-10 h-10 rounded-full bg-white hover:bg-primary hover:text-white text-dark-muted border border-background-warm flex items-center justify-center disabled:opacity-40 transition-colors"
-          >
-            <ChevronRight size={20} />
-          </button>
         </div>
       )}
     </div>

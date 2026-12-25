@@ -141,7 +141,7 @@ export default function BrowseShell<T>({
                   {hasActiveFilters && (
                     <button
                       onClick={onClearFilters}
-                      className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-white font-button text-sm font-semibold hover:bg-primary-dark transition-colors"
+                      className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-primary text-white font-button text-sm font-semibold hover:bg-primary-dark transition-colors"
                     >
                       Clear filters
                     </button>

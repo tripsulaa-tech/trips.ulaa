@@ -6,11 +6,11 @@
  *  - pay       solid terracotta: the one thing that needs doing (Pay balance)
  *  - payDanger solid red: the same, when the balance is overdue
  *  - primary   solid terracotta, used inside the Travel Card sheet
- *  - tonal     soft tinted fill, no border: the "take this with you" extras (Itinerary, Travel Card)
+ *  - tonal     outlined, same as the site's outline button: the "take this with you" extras (Itinerary, Travel Card)
  *  - ghost     plain text, for low-priority rows (Need help?)
  *  - onDark    outlined, for the dark brown header (Sign out)
  */
-export type ActionTone = 'pay' | 'payDanger' | 'primary' | 'tonal' | 'ghost' | 'onDark';
+export type ActionTone = 'pay' | 'payDanger' | 'primary' | 'tonal' | 'ghost' | 'onDark' | 'whatsapp';
 
 const BASE =
   'inline-flex h-11 min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-md px-3 text-sm font-button font-semibold leading-none ' +
@@ -20,8 +20,9 @@ const TONE: Record<ActionTone, string> = {
   pay: 'bg-primary text-white shadow-warm hover:bg-primary-dark active:bg-primary-dark',
   payDanger: 'bg-danger-fg text-white shadow-warm hover:bg-danger-fg active:bg-danger-fg',
   primary: 'bg-primary text-white hover:bg-primary-dark active:bg-primary-dark',
-  tonal: 'bg-primary/10 text-primary-dark hover:bg-primary/20 active:bg-primary/20',
+  tonal: 'border-2 border-primary bg-transparent text-primary hover:bg-primary hover:text-white active:bg-primary active:text-white',
   ghost: 'bg-transparent text-dark hover:bg-background-warm active:bg-background-warm',
+  whatsapp: 'bg-[#25D366] text-[#0b2e1a] hover:bg-[#1EBE5D] active:bg-[#1EBE5D]',
   onDark: 'border border-white/30 bg-transparent text-white hover:bg-white/10 active:bg-white/10',
 };
 

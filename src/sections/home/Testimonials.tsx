@@ -2,10 +2,6 @@ import { useLiveRefresh, PUBLIC_LIVE } from '../../hooks/useLiveRefresh';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { PanInfo } from 'framer-motion';
-import {
-  CaretLeft as ChevronLeft,
-  CaretRight as ChevronRight,
-} from '@phosphor-icons/react';
 import SectionTitle from '../../components/ui/SectionTitle';
 import TestimonialCard from '../../components/ui/TestimonialCard';
 import TestimonialsDesktopSlider from '../../components/ui/TestimonialsDesktopSlider';
@@ -107,22 +103,8 @@ export default function Testimonials() {
             </AnimatePresence>
           </div>
           {/* Controls */}
-          <div className="flex items-center justify-center gap-4 mt-6">
-            <button
-              onClick={prev}
-              disabled={current === 0}
-              className="w-10 h-10 rounded-full bg-white/10 hover:bg-primary text-white flex items-center justify-center disabled:opacity-40 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] min-w-[44px]"
-            >
-              <ChevronLeft size={20} />
-            </button>
+          <div className="mt-6">
             <SlidePager count={testimonials.length} index={current} onSelect={i => { setDirection(i > current ? 1 : -1); setCurrent(i); }} activeClass="bg-secondary" idleClass="bg-white/30" textClass="text-white/70" />
-            <button
-              onClick={next}
-              disabled={current === testimonials.length - 1}
-              className="w-10 h-10 rounded-full bg-white/10 hover:bg-primary text-white flex items-center justify-center disabled:opacity-40 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] min-w-[44px]"
-            >
-              <ChevronRight size={20} />
-            </button>
           </div>
         </div>
       </div>

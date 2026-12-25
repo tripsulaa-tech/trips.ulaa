@@ -29,7 +29,7 @@ const sizes = {
   sm: 'px-4 py-2.5 text-sm rounded-md min-h-[44px]',
   md: 'px-4 py-2.5 text-sm rounded-md min-h-[44px] sm:px-6 sm:py-3 sm:text-base sm:min-h-[48px]',
   lg: 'px-4 py-2.5 text-sm rounded-md min-h-[44px] sm:px-8 sm:py-4 sm:text-lg sm:min-h-[56px]',
-  xl: 'px-4 py-2.5 text-sm rounded-md min-h-[44px] sm:px-10 sm:py-5 sm:text-xl sm:rounded-lg sm:min-h-[64px]',
+  xl: 'px-4 py-2.5 text-sm rounded-md min-h-[44px] sm:px-10 sm:py-5 sm:text-xl sm:min-h-[64px]',
 };
 
 export default function Button({

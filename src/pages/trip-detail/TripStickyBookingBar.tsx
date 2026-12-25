@@ -120,7 +120,7 @@ export default function TripStickyBookingBar({
           variant="primary"
           size="sm"
           onClick={onBook}
-          className="relative overflow-hidden !rounded-lg !px-3 !py-1.5 shrink-0 flex flex-col items-center !gap-0 leading-tight"
+          className="relative overflow-hidden !px-3 !py-1.5 shrink-0 flex flex-col items-center !gap-0 leading-tight"
         >
           {animateButton && (
             <>

@@ -31,7 +31,7 @@ export function CopyButton({ text, label = 'Copy', toastText = 'Copied' }: { tex
           window.setTimeout(() => setDone(false), 1800);
         } else toast.error("Couldn't copy. Please select and copy it by hand.");
       }}
-      className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md bg-primary/10 px-2 text-xs font-button font-semibold text-primary-dark transition-colors hover:bg-primary/20 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border-2 border-primary text-primary transition-colors hover:bg-primary hover:text-white px-2 text-xs font-button font-semibold outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       aria-label={`${label} ${text}`}
     >
       {done ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
@@ -46,7 +46,7 @@ export function MapsLink({ place, block = false }: { place: string; block?: bool
       href={mapsUrl(place)}
       target="_blank"
       rel="noopener noreferrer"
-      className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-primary/10 font-button font-semibold text-primary-dark transition-colors hover:bg-primary/20 ${block ? 'mt-2 h-10 w-full text-sm' : 'h-7 px-2 text-xs'}`}
+      className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border-2 border-primary text-primary transition-colors hover:bg-primary hover:text-white font-button font-semibold ${block ? 'mt-2 h-10 w-full text-sm' : 'h-7 px-2 text-xs'}`}
     >
       <MapPin size={14} aria-hidden="true" /> Open in Maps
     </a>

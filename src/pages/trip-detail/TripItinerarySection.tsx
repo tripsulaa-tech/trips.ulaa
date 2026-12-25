@@ -6,6 +6,7 @@ import ItineraryDayPhotos from '../../components/ui/ItineraryDayPhotos';
 import { getTripHighlightIcon, getTripHighlightPalette } from '../../constants/tripHighlightIcons';
 import type { UpcomingTrip } from '../../types/types-index';
 import SectionTitle from '../../components/ui/SectionTitle';
+import Button from '../../components/ui/Button';
 
 interface TripItinerarySectionProps {
   itinerary: UpcomingTrip['itinerary'];
@@ -60,9 +61,9 @@ export default function TripItinerarySection({
       />
       {openable.length > 1 && (
         <div className="mb-4 flex justify-center sm:mb-6">
-          <button type="button" onClick={toggleAll} className="min-h-[44px] cursor-pointer rounded-full border border-primary/25 bg-white px-5 text-sm font-semibold text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <Button variant="outline" size="sm" type="button" onClick={toggleAll}>
             {allOpen ? 'Collapse all' : 'Expand all'}
-          </button>
+          </Button>
         </div>
       )}
       {/* Desktop 3 per row, phone 1 per row; none expanded by default. Tap a day for details. */}
@@ -139,7 +140,7 @@ export default function TripItinerarySection({
                 <button
                   type="button"
                   onClick={e => showLess(i, e.currentTarget.closest('li'))}
-                  className="sticky bottom-40 z-10 mx-3 mb-3 mt-auto flex min-h-[44px] w-[calc(100%-1.5rem)] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-background-warm bg-white text-sm font-semibold text-primary shadow-card lg:bottom-3 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  className="sticky bottom-40 z-10 mx-3 mb-3 mt-auto flex min-h-[44px] w-[calc(100%-1.5rem)] cursor-pointer items-center justify-center gap-1.5 rounded-md border-2 border-primary bg-white text-sm font-button font-semibold text-primary shadow-card lg:bottom-3 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
                   Show less
                   <CaretDown size={16} weight="bold" aria-hidden="true" className="rotate-180" />

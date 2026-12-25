@@ -279,7 +279,7 @@ export default function MobileView(p: ViewProps) {
       {/* Back bar for Payments, Photos, Travellers and Profile */}
       {!isList && (
         <div className="sticky top-0 z-10 flex items-center gap-2 bg-background/95 px-4 py-3 backdrop-blur">
-          <button type="button" onClick={() => p.setTab('upcoming')} className="flex h-10 items-center gap-1 rounded-lg bg-white px-3 text-sm font-button font-semibold text-dark shadow-card outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px]">
+          <button type="button" onClick={() => p.setTab('upcoming')} className="flex h-10 items-center gap-1 rounded-md border-2 border-primary bg-white px-3 text-sm font-button font-semibold text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px]">
             <CaretLeft size={16} aria-hidden="true" /> My trips
           </button>
           <h2 className="min-w-0 flex-1 truncate font-display text-lg font-bold text-dark">{tab === 'details' ? 'Profile' : TAB_LABEL[tab]}</h2>

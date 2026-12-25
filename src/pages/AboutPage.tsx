@@ -5,8 +5,6 @@ import type { PanInfo } from 'framer-motion';
 import {
   Heart,
   ArrowRight,
-  CaretLeft as ChevronLeft,
-  CaretRight as ChevronRight,
   Compass,
   Ticket,
   Backpack,
@@ -262,7 +260,7 @@ export default function AboutPage() {
                   <Button
                     variant="primary"
                     size="sm"
-                    className="group/btn whitespace-nowrap sm:px-8 sm:py-4 sm:text-lg sm:rounded-lg"
+                    className="group/btn whitespace-nowrap sm:px-8 sm:py-4 sm:text-lg"
                   >
                     {hero.cta_label || 'Explore Trips'}
                     <ArrowRight size={16} className="transition-transform group-hover/btn:translate-x-1 sm:w-[18px] sm:h-[18px]" />
@@ -272,7 +270,7 @@ export default function AboutPage() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="whitespace-nowrap text-white border-white/40 hover:border-white hover:bg-white/10 sm:px-8 sm:py-4 sm:text-lg sm:rounded-lg"
+                    className="whitespace-nowrap text-white border-white/40 hover:border-white hover:bg-white/10 sm:px-8 sm:py-4 sm:text-lg"
                   >
                     <Play size={14} className="fill-white sm:w-4 sm:h-4" />
                     View Gallery
@@ -583,22 +581,8 @@ export default function AboutPage() {
                 </AnimatePresence>
               </div>
               {/* Controls */}
-              <div className="flex items-center justify-center gap-4 mt-6">
-                <button
-                  onClick={prevTestimonial}
-                  disabled={testimonialIndex === 0}
-                  className="w-10 h-10 rounded-full bg-dark/10 hover:bg-primary hover:text-white text-dark flex items-center justify-center disabled:opacity-40 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] min-w-[44px]"
-                >
-                  <ChevronLeft size={20} />
-                </button>
+              <div className="mt-6">
                 <SlidePager count={testimonials.length} index={testimonialIndex} onSelect={i => { setTestimonialDirection(i > testimonialIndex ? 1 : -1); setTestimonialIndex(i); }} idleClass="bg-dark/20" />
-                <button
-                  onClick={nextTestimonial}
-                  disabled={testimonialIndex === testimonials.length - 1}
-                  className="w-10 h-10 rounded-full bg-dark/10 hover:bg-primary hover:text-white text-dark flex items-center justify-center disabled:opacity-40 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] min-w-[44px]"
-                >
-                  <ChevronRight size={20} />
-                </button>
               </div>
             </div>
           </div>

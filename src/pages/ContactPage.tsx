@@ -182,7 +182,7 @@ export default function ContactPage() {
                   { label: 'Instagram', href: INSTAGRAM_URL, Icon: InstaIcon },
                 ].map(({ label, href, Icon }) => (
                   <a key={label} href={href} className="flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-background-warm bg-white text-xs font-semibold text-dark shadow-card">
-                    <Icon className="h-6 w-6 text-primary" />
+                    <Icon className={`h-6 w-6 ${label === 'WhatsApp' ? 'text-[#25D366]' : 'text-primary'}`} />
                     {label}
                   </a>
                 ))}
@@ -290,7 +290,7 @@ export default function ContactPage() {
                   rel="noopener noreferrer"
                   className="group flex flex-col rounded-md border border-background-warm bg-white p-5 lg:p-4 shadow-card hover:shadow-card-hover transition-shadow"
                 >
-                  <span className="flex h-7 items-center text-primary">
+                  <span className="flex h-7 items-center text-[#25D366]">
                     <WhatsAppIcon className="h-7 w-7" />
                   </span>
                   <p className="font-display font-bold text-dark mt-4 lg:mt-3">WhatsApp (Fastest)</p>
@@ -427,7 +427,7 @@ export default function ContactPage() {
                         href={getWhatsAppLink(WHATSAPP_NUMBER)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md font-button font-semibold text-sm text-success-fg bg-success-bg hover:bg-success-border/50 transition-colors min-h-[44px]"
+                        className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md font-button font-semibold text-sm text-[#0b2e1a] bg-[#25D366] hover:bg-[#1EBE5D] transition-colors min-h-[44px]"
                       >
                         <WhatsAppIcon className="w-4 h-4" />
                         Chat on WhatsApp instead

@@ -104,7 +104,7 @@ function PaymentsTab({ bookings }: Pick<ViewProps, 'bookings'>) {
                           type="button"
                           onClick={() => { void receipt(b, p); }}
                           disabled={busy === p.id}
-                          className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary/10 px-3 text-xs font-button font-semibold text-primary-dark hover:bg-primary/20 disabled:opacity-60 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px]"
+                          className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-md border-2 border-primary text-primary transition-colors hover:bg-primary hover:text-white px-3 text-xs font-button font-semibold disabled:opacity-60 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px]"
                         >
                           <FileArrowDown size={16} aria-hidden="true" /> {busy === p.id ? 'Preparing…' : 'Download invoice'}
                         </button>
@@ -230,8 +230,8 @@ function TravellersTab({ people, profile, updateProfile, joinedNone }: Pick<View
           {people.map((p) => row(p.key, p.full_name, `From your bookings${p.city ? ` · ${p.city}` : ''}`, () => bookWith(p)))}
           {saved.map((t) => row(t.id, t.full_name, [t.city, t.phone].filter(Boolean).join(' · ') || 'Saved traveller', () => bookWith(t), (
             <span className="flex shrink-0 gap-1">
-              <button type="button" onClick={() => setEditing(t)} className="flex h-9 w-9 items-center justify-center rounded-lg text-dark-muted hover:bg-background-warm outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] min-w-[44px]" aria-label={`Edit ${t.full_name}`}><PencilSimple size={16} aria-hidden="true" /></button>
-              <button type="button" onClick={() => { void remove(t); }} className="flex h-9 w-9 items-center justify-center rounded-lg text-dark-muted hover:bg-background-warm outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] min-w-[44px]" aria-label={`Remove ${t.full_name}`}><Trash size={16} aria-hidden="true" /></button>
+              <button type="button" onClick={() => setEditing(t)} className="flex h-9 w-9 items-center justify-center rounded-full text-dark-muted hover:bg-background-warm outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] min-w-[44px]" aria-label={`Edit ${t.full_name}`}><PencilSimple size={16} aria-hidden="true" /></button>
+              <button type="button" onClick={() => { void remove(t); }} className="flex h-9 w-9 items-center justify-center rounded-full text-dark-muted hover:bg-background-warm outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] min-w-[44px]" aria-label={`Remove ${t.full_name}`}><Trash size={16} aria-hidden="true" /></button>
             </span>
           )))}
         </ul>
@@ -258,7 +258,7 @@ function RewardsTab({ profile }: Pick<ViewProps, 'profile'>) {
               <span className="font-display text-2xl font-bold tracking-widest text-primary-dark">{code}</span>
               <CopyButton text={code} label="Copy code" toastText="Code copied" />
             </div>
-            <a href={`https://wa.me/?text=${encodeURIComponent(share)}`} target="_blank" rel="noopener noreferrer" className={`${actionClass('pay', { full: true })} mt-3`}>
+            <a href={`https://wa.me/?text=${encodeURIComponent(share)}`} target="_blank" rel="noopener noreferrer" className={`${actionClass('whatsapp', { full: true })} mt-3`}>
               <ShareNetwork size={18} aria-hidden="true" /> Share on WhatsApp
             </a>
           </>

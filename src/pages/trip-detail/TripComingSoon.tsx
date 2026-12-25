@@ -81,7 +81,7 @@ export default function TripComingSoon({ trip }: TripComingSoonProps) {
             <Button
               variant="primary"
               size="sm"
-              className="group/btn whitespace-nowrap sm:px-8 sm:py-4 sm:text-lg sm:rounded-lg"
+              className="group/btn whitespace-nowrap sm:px-8 sm:py-4 sm:text-lg"
             >
               View All Trips
               <ArrowRight size={16} className="transition-transform group-hover/btn:translate-x-1 sm:w-[18px] sm:h-[18px]" />
@@ -91,7 +91,7 @@ export default function TripComingSoon({ trip }: TripComingSoonProps) {
             <Button
               variant="outline"
               size="sm"
-              className="whitespace-nowrap sm:px-8 sm:py-4 sm:text-lg sm:rounded-lg"
+              className="whitespace-nowrap sm:px-8 sm:py-4 sm:text-lg"
             >
               <Play size={14} className="fill-current sm:w-4 sm:h-4" />
               View Gallery

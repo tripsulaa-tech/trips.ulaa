@@ -91,7 +91,7 @@ export default function EarlyBirdSeatsPrompt({ isOpen, offer, tripTitle, advance
           <button
             type="button"
             onClick={onContinue}
-            className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 group/cta mt-5 w-full flex items-center justify-center gap-2 rounded-lg bg-primary hover:bg-primary-dark active:bg-primary-dark text-white font-button font-bold text-base min-h-[52px] px-5 shadow-warm-lg transition-colors"
+            className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 group/cta mt-5 w-full flex items-center justify-center gap-2 rounded-md bg-primary hover:bg-primary-dark active:bg-primary-dark text-white font-button font-bold text-base min-h-[52px] px-5 shadow-warm-lg transition-colors"
           >
             Grab my early-bird seat
             <ArrowRight size={18} weight="bold" className="transition-transform group-hover/cta:translate-x-1" />

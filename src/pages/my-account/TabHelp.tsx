@@ -126,7 +126,7 @@ export function BottomActions({ whatsAppMessage, onSignOut }: { whatsAppMessage:
         href={getWhatsAppLink(WHATSAPP_NUMBER, whatsAppMessage)}
         target="_blank"
         rel="noopener noreferrer"
-        className={actionClass('pay', { full: true })}
+        className={actionClass('whatsapp', { full: true })}
       >
         <WhatsAppIcon className="h-5 w-5" /> Message us on WhatsApp
       </a>
