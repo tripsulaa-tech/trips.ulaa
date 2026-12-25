@@ -126,7 +126,7 @@ export function renderFormattedPreview(text: string): (string | ReactNode)[] {
     if (/^\*[^*\n]+\*$/.test(part)) return <strong key={i}>{part.slice(1, -1)}</strong>;
     if (/^_[^_\n]+_$/.test(part)) return <em key={i}>{part.slice(1, -1)}</em>;
     if (/^~[^~\n]+~$/.test(part)) return <span key={i} className="line-through">{part.slice(1, -1)}</span>;
-    if (/^```[^`]+```$/.test(part)) return <code key={i} className="font-mono text-[0.85em] bg-background-warm px-1 py-0.5 rounded">{part.slice(3, -3)}</code>;
+    if (/^```[^`]+```$/.test(part)) return <code key={i} className="font-mono text-[0.85em] bg-background-warm px-1 py-0.5 rounded-md">{part.slice(3, -3)}</code>;
     return part;
   });
 }

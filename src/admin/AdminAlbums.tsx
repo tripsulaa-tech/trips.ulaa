@@ -375,7 +375,7 @@ export default function AdminAlbums() {
                 className="w-full bg-white rounded-lg shadow-card pl-9 pr-9 py-2.5 text-sm text-dark placeholder:text-dark-muted focus:outline-none focus:ring-2 focus:ring-primary"
               />
               {query && (
-                <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded text-dark-muted hover:text-primary">
+                <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-dark-muted hover:text-primary">
                   <X size={14} aria-hidden="true" />
                 </button>
               )}
@@ -463,12 +463,12 @@ export default function AdminAlbums() {
                       onClick={() => togglePublish(album)}
                       aria-pressed={album.is_published}
                       aria-label={album.is_published ? `Unpublish ${album.title}` : `Publish ${album.title}`}
-                      className="p-2 rounded hover:bg-background text-dark-muted hover:text-primary transition-colors"
+                      className="p-2 rounded-md hover:bg-background text-dark-muted hover:text-primary transition-colors"
                     >
                       {album.is_published ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                     </button>
-                    <button onClick={() => openEdit(album)} aria-label={`Edit ${album.title}`} className="p-2 rounded hover:bg-background text-dark-muted hover:text-primary transition-colors"><Edit2 size={16} aria-hidden="true" /></button>
-                    <button onClick={() => handleDelete(album)} aria-label={`Delete ${album.title}`} className="p-2 rounded hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors"><Trash2 size={16} aria-hidden="true" /></button>
+                    <button onClick={() => openEdit(album)} aria-label={`Edit ${album.title}`} className="p-2 rounded-md hover:bg-background text-dark-muted hover:text-primary transition-colors"><Edit2 size={16} aria-hidden="true" /></button>
+                    <button onClick={() => handleDelete(album)} aria-label={`Delete ${album.title}`} className="p-2 rounded-md hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors"><Trash2 size={16} aria-hidden="true" /></button>
                   </div>
                 </motion.div>
               ))}
@@ -526,12 +526,12 @@ export default function AdminAlbums() {
                               onClick={() => togglePublish(album)}
                               aria-pressed={album.is_published}
                               aria-label={album.is_published ? `Unpublish ${album.title}` : `Publish ${album.title}`}
-                              className="p-1.5 rounded hover:bg-background text-dark-muted hover:text-primary transition-colors"
+                              className="p-1.5 rounded-md hover:bg-background text-dark-muted hover:text-primary transition-colors"
                             >
                               {album.is_published ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
                             </button>
-                            <button onClick={() => openEdit(album)} aria-label={`Edit ${album.title}`} className="p-1.5 rounded hover:bg-background text-dark-muted hover:text-primary transition-colors"><Edit2 size={15} aria-hidden="true" /></button>
-                            <button onClick={() => handleDelete(album)} aria-label={`Delete ${album.title}`} className="p-1.5 rounded hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors"><Trash2 size={15} aria-hidden="true" /></button>
+                            <button onClick={() => openEdit(album)} aria-label={`Edit ${album.title}`} className="p-1.5 rounded-md hover:bg-background text-dark-muted hover:text-primary transition-colors"><Edit2 size={15} aria-hidden="true" /></button>
+                            <button onClick={() => handleDelete(album)} aria-label={`Delete ${album.title}`} className="p-1.5 rounded-md hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors"><Trash2 size={15} aria-hidden="true" /></button>
                           </div>
                         </td>
                       </motion.tr>
@@ -784,7 +784,7 @@ export default function AdminAlbums() {
                 <p className="text-xs font-medium text-dark-muted mb-1">Gallery ({viewing.gallery_images.length})</p>
                 <div className="grid grid-cols-4 gap-2">
                   {viewing.gallery_images.slice(0, 8).map((url, i) => (
-                    <img key={i} src={url} alt="" className="w-full h-16 object-cover rounded" loading="lazy" decoding="async" />
+                    <img key={i} src={url} alt="" className="w-full h-16 object-cover rounded-md" loading="lazy" decoding="async" />
                   ))}
                 </div>
               </div>

@@ -104,7 +104,7 @@ export default function AdminMfaStep({ mfa }: Props) {
             <div className="flex flex-col items-center gap-2">
               <img src={enrol.qr} alt="QR code to add Ulaa Admin to your authenticator app" className="w-44 h-44 rounded-md border border-background-warm bg-white p-1" />
               <p className="text-xs text-dark-muted text-center">Can't scan? Enter this key in the app instead:</p>
-              <code className="text-xs break-all text-center select-all bg-background rounded px-2 py-1">{enrol.secret}</code>
+              <code className="text-xs break-all text-center select-all bg-background rounded-md px-2 py-1">{enrol.secret}</code>
             </div>
           )}
         </div>

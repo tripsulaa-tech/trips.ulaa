@@ -33,10 +33,10 @@ const TONE: Record<NonNullable<GameCardProps['status']>['tone'], { chip: string;
 };
 
 /** Shown in place of a game's tile while it can't start yet (no trip picked, too few players). */
-/** Looks like the game's own tile (same dark card, medallion and rounded Play pill) but dimmed and not tappable. */
+/** Looks like the game's own tile (same dark card, medallion and rounded-md Play pill) but dimmed and not tappable. */
 export const EmptyGame = ({ title, iconSrc, Icon, children }: { title: string; iconSrc?: string; Icon?: PhosphorIcon; children: ReactNode }) => (
   <div aria-disabled="true" className="relative w-full rounded-md overflow-hidden text-left text-cream bg-gradient-to-br from-dark to-footer border border-gold/30 p-2.5 flex items-center gap-3 opacity-60 select-none">
-    <span className="relative w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-gold-300 to-gold text-dark flex items-center justify-center" aria-hidden="true">
+    <span className="relative w-11 h-11 shrink-0 rounded-lg bg-gradient-to-br from-gold-300 to-gold text-dark flex items-center justify-center" aria-hidden="true">
       {iconSrc ? <img src={iconSrc} alt="" className="w-6 h-6 object-contain" draggable={false} /> : Icon && <Icon size={24} weight="duotone" />}
     </span>
     <span className="relative block min-w-0 flex-1">

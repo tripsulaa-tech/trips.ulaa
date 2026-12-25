@@ -324,7 +324,7 @@ export default function AdminTripLeaders() {
                         onClick={() => move(index, -1)}
                         disabled={index === 0}
                         aria-label={`Move ${t.name} up`}
-                        className="p-2 rounded text-dark-muted hover:bg-background disabled:opacity-30 disabled:pointer-events-none"
+                        className="p-2 rounded-md text-dark-muted hover:bg-background disabled:opacity-30 disabled:pointer-events-none"
                       >
                         <ChevronUp size={15} aria-hidden="true" />
                       </button>
@@ -332,17 +332,17 @@ export default function AdminTripLeaders() {
                         onClick={() => move(index, 1)}
                         disabled={index === items.length - 1}
                         aria-label={`Move ${t.name} down`}
-                        className="p-2 rounded text-dark-muted hover:bg-background disabled:opacity-30 disabled:pointer-events-none"
+                        className="p-2 rounded-md text-dark-muted hover:bg-background disabled:opacity-30 disabled:pointer-events-none"
                       >
                         <ChevronDown size={15} aria-hidden="true" />
                       </button>
                     </div>
                     <div className="flex items-center gap-1">
-                      <button onClick={() => togglePublish(t)} aria-label={t.is_published ? `Unpublish ${t.name}` : `Publish ${t.name}`} className="p-2 rounded hover:bg-background text-dark-muted hover:text-primary transition-colors">
+                      <button onClick={() => togglePublish(t)} aria-label={t.is_published ? `Unpublish ${t.name}` : `Publish ${t.name}`} className="p-2 rounded-md hover:bg-background text-dark-muted hover:text-primary transition-colors">
                         {t.is_published ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                       </button>
-                      <button onClick={() => openEdit(t)} aria-label={`Edit ${t.name}`} className="p-2 rounded hover:bg-background text-dark-muted hover:text-primary transition-colors"><Edit2 size={16} aria-hidden="true" /></button>
-                      <button onClick={() => handleDelete(t.id)} aria-label={`Delete ${t.name}`} className="p-2 rounded hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors"><Trash2 size={16} aria-hidden="true" /></button>
+                      <button onClick={() => openEdit(t)} aria-label={`Edit ${t.name}`} className="p-2 rounded-md hover:bg-background text-dark-muted hover:text-primary transition-colors"><Edit2 size={16} aria-hidden="true" /></button>
+                      <button onClick={() => handleDelete(t.id)} aria-label={`Delete ${t.name}`} className="p-2 rounded-md hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors"><Trash2 size={16} aria-hidden="true" /></button>
                     </div>
                   </div>
                 </motion.div>
@@ -368,8 +368,8 @@ export default function AdminTripLeaders() {
                         <td className="px-4 py-4 font-medium text-dark">
                           <div className="flex items-center gap-2">
                             <div className="flex flex-col">
-                              <button onClick={() => move(index, -1)} disabled={index === 0} aria-label={`Move ${t.name} up`} className="p-0.5 rounded hover:bg-background disabled:opacity-30 text-dark-muted"><ChevronUp size={12} aria-hidden="true" /></button>
-                              <button onClick={() => move(index, 1)} disabled={index === items.length - 1} aria-label={`Move ${t.name} down`} className="p-0.5 rounded hover:bg-background disabled:opacity-30 text-dark-muted"><ChevronDown size={12} aria-hidden="true" /></button>
+                              <button onClick={() => move(index, -1)} disabled={index === 0} aria-label={`Move ${t.name} up`} className="p-0.5 rounded-md hover:bg-background disabled:opacity-30 text-dark-muted"><ChevronUp size={12} aria-hidden="true" /></button>
+                              <button onClick={() => move(index, 1)} disabled={index === items.length - 1} aria-label={`Move ${t.name} down`} className="p-0.5 rounded-md hover:bg-background disabled:opacity-30 text-dark-muted"><ChevronDown size={12} aria-hidden="true" /></button>
                             </div>
                             {t.photo && <img src={t.photo} alt={t.name} className="w-8 h-8 rounded-full object-cover" loading="lazy" decoding="async" />}
                             <span className="truncate max-w-[140px]">{t.name}</span>
@@ -384,11 +384,11 @@ export default function AdminTripLeaders() {
                         </td>
                         <td className="px-4 py-4">
                           <div className="flex items-center justify-end gap-2">
-                            <button onClick={() => togglePublish(t)} aria-label={t.is_published ? `Unpublish ${t.name}` : `Publish ${t.name}`} className="p-2 rounded hover:bg-background text-dark-muted hover:text-primary transition-colors">
+                            <button onClick={() => togglePublish(t)} aria-label={t.is_published ? `Unpublish ${t.name}` : `Publish ${t.name}`} className="p-2 rounded-md hover:bg-background text-dark-muted hover:text-primary transition-colors">
                               {t.is_published ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                             </button>
-                            <button onClick={() => openEdit(t)} aria-label={`Edit ${t.name}`} className="p-2 rounded hover:bg-background text-dark-muted hover:text-primary transition-colors"><Edit2 size={16} aria-hidden="true" /></button>
-                            <button onClick={() => handleDelete(t.id)} aria-label={`Delete ${t.name}`} className="p-2 rounded hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors"><Trash2 size={16} aria-hidden="true" /></button>
+                            <button onClick={() => openEdit(t)} aria-label={`Edit ${t.name}`} className="p-2 rounded-md hover:bg-background text-dark-muted hover:text-primary transition-colors"><Edit2 size={16} aria-hidden="true" /></button>
+                            <button onClick={() => handleDelete(t.id)} aria-label={`Delete ${t.name}`} className="p-2 rounded-md hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors"><Trash2 size={16} aria-hidden="true" /></button>
                           </div>
                         </td>
                       </motion.tr>
@@ -469,7 +469,7 @@ export default function AdminTripLeaders() {
                   type="button"
                   onClick={() => removeSocial(i)}
                   aria-label={`Remove ${link.platform || `social link ${i + 1}`}`}
-                  className="p-1.5 rounded text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors flex-shrink-0"
+                  className="p-1.5 rounded-md text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors flex-shrink-0"
                 >
                   <Trash2 size={14} aria-hidden="true" />
                 </button>

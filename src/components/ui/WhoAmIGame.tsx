@@ -478,7 +478,7 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
                           role="radio"
                           aria-checked={on}
                           onClick={() => chooseSeconds(s)}
-                          className={`rounded-xl py-2 text-sm font-extrabold tabular-nums border transition active:scale-95 ${on ? 'bg-gradient-to-b from-gold-300 to-gold text-dark border-gold-300' : 'bg-white/[0.06] border-white/15 text-cream/75 hover:bg-white/10'}`}
+                          className={`rounded-lg py-2 text-sm font-extrabold tabular-nums border transition active:scale-95 ${on ? 'bg-gradient-to-b from-gold-300 to-gold text-dark border-gold-300' : 'bg-white/[0.06] border-white/15 text-cream/75 hover:bg-white/10'}`}
                         >
                           {s}s
                         </button>

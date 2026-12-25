@@ -167,7 +167,7 @@ export default function AdminEnquiriesMobileCards({
                     checked={selectedIds.has(e.id)}
                     onChange={() => toggleSelectOne(e.id)}
                     aria-label={`Select ${e.full_name}`}
-                    className="w-5 h-5 rounded border-background-warm accent-primary cursor-pointer"
+                    className="w-5 h-5 rounded-md border-background-warm accent-primary cursor-pointer"
                   />
                 </label>)}
               <button

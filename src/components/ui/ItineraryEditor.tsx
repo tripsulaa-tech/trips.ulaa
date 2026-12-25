@@ -53,10 +53,10 @@ function DayBullets({ bullets, onChange }: { bullets: string[]; onChange: (next:
           />
           {bullets.length > 1 && (
             <>
-              <button type="button" onClick={() => drag.move(bi, bi - 1)} disabled={bi === 0} className="p-0.5 rounded hover:bg-white disabled:opacity-30 text-dark-muted transition-colors shrink-0" title="Move up" aria-label={`Move bullet ${bi + 1} up`}>
+              <button type="button" onClick={() => drag.move(bi, bi - 1)} disabled={bi === 0} className="p-0.5 rounded-md hover:bg-white disabled:opacity-30 text-dark-muted transition-colors shrink-0" title="Move up" aria-label={`Move bullet ${bi + 1} up`}>
                 <ChevronUp size={13} aria-hidden="true" />
               </button>
-              <button type="button" onClick={() => drag.move(bi, bi + 1)} disabled={bi === bullets.length - 1} className="p-0.5 rounded hover:bg-white disabled:opacity-30 text-dark-muted transition-colors shrink-0" title="Move down" aria-label={`Move bullet ${bi + 1} down`}>
+              <button type="button" onClick={() => drag.move(bi, bi + 1)} disabled={bi === bullets.length - 1} className="p-0.5 rounded-md hover:bg-white disabled:opacity-30 text-dark-muted transition-colors shrink-0" title="Move down" aria-label={`Move bullet ${bi + 1} down`}>
                 <ChevronDown size={13} aria-hidden="true" />
               </button>
             </>

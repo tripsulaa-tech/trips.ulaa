@@ -245,7 +245,7 @@ export default function ColorPicker({ value, onChange, label, swatches = THEME_S
                   title={sw.name}
                   aria-label={`${sw.name} ${sw.hex.toUpperCase()}`}
                   style={{ backgroundColor: sw.hex }}
-                  className="relative flex h-7 w-7 items-center justify-center rounded border border-dark/15 outline-none hover:scale-110 focus-visible:ring-2 focus-visible:ring-primary transition-transform"
+                  className="relative flex h-7 w-7 items-center justify-center rounded-md border border-dark/15 outline-none hover:scale-110 focus-visible:ring-2 focus-visible:ring-primary transition-transform"
                 >
                   {value === sw.hex && <Check size={12} weight="bold" className={isDarkHex(sw.hex) ? 'text-white' : 'text-dark'} aria-hidden="true" />}
                 </button>

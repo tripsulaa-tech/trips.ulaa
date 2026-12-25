@@ -1018,7 +1018,7 @@ export default function TripCountdownCard({
                       return (
                         <span
                           key={i}
-                          className="flex h-5 w-5 items-center justify-center rounded bg-white text-danger-fg"
+                          className="flex h-5 w-5 items-center justify-center rounded-md bg-white text-danger-fg"
                         >
                           <User size={11} weight="fill" />
                         </span>

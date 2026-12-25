@@ -398,7 +398,7 @@ export default function TravelMatchGame({ tripId, tripSlug, tripTitle, className
 
               <div className="flex items-center justify-center gap-1.5 mb-4" aria-label="Four levels, 16 to 30 cards">
                 {LEVELS.map((l, i) => (
-                  <span key={i} className="flex flex-col items-center rounded-xl bg-white/[0.06] border border-white/10 px-3 py-1.5 min-w-[3.4rem]">
+                  <span key={i} className="flex flex-col items-center rounded-lg bg-white/[0.06] border border-white/10 px-3 py-1.5 min-w-[3.4rem]">
                     <span className="text-[9px] font-bold uppercase tracking-wider text-cream/50">Lv {i + 1}</span>
                     <span className="font-display text-sm font-extrabold text-gold-300 tabular-nums">{cardCount(l)}</span>
                   </span>
@@ -468,7 +468,7 @@ export default function TravelMatchGame({ tripId, tripSlug, tripTitle, className
               </div>
 
               {/* Board */}
-              <div className="relative my-auto md:my-0 rounded-3xl bg-black/20 border border-white/10 p-2 shadow-[inset_0_0_40px_rgba(0,0,0,0.35)]">
+              <div className="relative my-auto md:my-0 rounded-2xl bg-black/20 border border-white/10 p-2 shadow-[inset_0_0_40px_rgba(0,0,0,0.35)]">
                 <div className={`grid ${COLS_CLASS[def.cols]} gap-1.5 md:gap-2.5 mx-auto w-full md:max-w-xl`}>
                   {cards.map((c, i) => {
                     const faceUp = c.state !== 'down';
@@ -496,14 +496,14 @@ export default function TravelMatchGame({ tripId, tripSlug, tripTitle, className
                             >
                               {/* Back (face down) */}
                               <div
-                                className="absolute inset-0 rounded-xl bg-gradient-to-br from-white/[0.16] to-white/[0.05] border border-white/15 flex items-center justify-center shadow-[0_4px_10px_rgba(0,0,0,0.3)] active:scale-95 transition-transform"
+                                className="absolute inset-0 rounded-lg bg-gradient-to-br from-white/[0.16] to-white/[0.05] border border-white/15 flex items-center justify-center shadow-[0_4px_10px_rgba(0,0,0,0.3)] active:scale-95 transition-transform"
                                 style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
                               >
                                 <span className="font-display text-base font-extrabold text-gold-300/50 select-none">U</span>
                               </div>
                               {/* Front (picture) */}
                               <div
-                                className={`absolute inset-0 rounded-xl flex items-center justify-center bg-gradient-to-br from-[#FFF6DD] to-gold-300 text-primary border ${c.state === 'matched' ? 'border-emerald-300 shadow-[0_0_20px_rgba(110,231,183,0.7)]' : 'border-gold-300'}`}
+                                className={`absolute inset-0 rounded-lg flex items-center justify-center bg-gradient-to-br from-[#FFF6DD] to-gold-300 text-primary border ${c.state === 'matched' ? 'border-emerald-300 shadow-[0_0_20px_rgba(110,231,183,0.7)]' : 'border-gold-300'}`}
                                 style={{ transform: 'rotateY(180deg)', backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
                               >
                                 <c.Icon size={ICON_SIZE[def.cols]} weight="duotone" aria-hidden="true" />

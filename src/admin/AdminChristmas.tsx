@@ -37,7 +37,7 @@ export default function AdminChristmas() {
         <p className="text-sm text-dark-muted">The public website is showing the {live ? 'Christmas' : 'normal'} theme.</p>
         {OPTIONS.map(o => (
           <button key={o.value} type="button" disabled={saving} aria-pressed={mode === o.value} onClick={() => save(o.value)}
-            className={`block w-full rounded-xl border-2 p-4 text-left disabled:opacity-60 ${mode === o.value ? 'border-primary bg-white' : 'border-background-warm bg-white/60'}`}>
+            className={`block w-full rounded-lg border-2 p-4 text-left disabled:opacity-60 ${mode === o.value ? 'border-primary bg-white' : 'border-background-warm bg-white/60'}`}>
             <span className="block font-semibold text-dark">{o.label}</span>
             <span className="block text-sm text-dark-muted">{o.help}</span>
           </button>

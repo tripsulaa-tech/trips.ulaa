@@ -704,7 +704,7 @@ export default function AdminTravelCards() {
                         viewBox="0 0 297 420"
                         role="img"
                         aria-label={`A3 sheet ${sheetIndex + 1} of ${Math.max(1, badgeSheets)} with ${badgesOnPreviewSheet} badges`}
-                        className="w-full max-w-[300px] bg-white border border-background-warm rounded-sm shadow-card"
+                        className="w-full max-w-[300px] bg-white border border-background-warm rounded-md shadow-card"
                       >
                         <rect x="10" y="10" width="277" height="400" fill="none" stroke="#d8cdbd" strokeWidth="0.4" strokeDasharray="2 2" />
                         {badgeSlots.slice(0, badgesOnPreviewSheet).map((slot, i) => (

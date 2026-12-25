@@ -51,7 +51,7 @@ export default function TripRosterPanel({ roster }: { roster: TripRoster }) {
           ) : (
             <>
               <div className="flex items-start gap-3">
-                <span className="w-10 h-10 shrink-0 rounded-xl bg-primary/10 text-primary flex items-center justify-center" aria-hidden="true">
+                <span className="w-10 h-10 shrink-0 rounded-lg bg-primary/10 text-primary flex items-center justify-center" aria-hidden="true">
                   <Users size={22} weight="duotone" />
                 </span>
                 <div className="min-w-0 flex-1" role="status">
@@ -78,7 +78,7 @@ export default function TripRosterPanel({ roster }: { roster: TripRoster }) {
                 onClick={() => setOpen(o => !o)}
                 aria-expanded={open}
                 aria-controls="games-roster-list"
-                className="lg:hidden w-full flex items-center gap-3 min-h-[48px] px-3 rounded-xl border border-background-warm bg-background-warm/30 text-left active:bg-background-warm/60 transition-colors"
+                className="lg:hidden w-full flex items-center gap-3 min-h-[48px] px-3 rounded-lg border border-background-warm bg-background-warm/30 text-left active:bg-background-warm/60 transition-colors"
               >
                 <span className="flex -space-x-2 shrink-0" aria-hidden="true">
                   {preview.length === 0 && <span className="w-7 h-7 rounded-full border-2 border-white bg-background-warm" />}
@@ -102,13 +102,13 @@ export default function TripRosterPanel({ roster }: { roster: TripRoster }) {
                   const on = presentIds.has(p.id);
                   return (
                     <li key={p.id} className="min-w-0 lg:w-full">
-                      <label title={p.full_name} className={`flex items-center gap-2 h-11 lg:h-10 pl-2 pr-2.5 rounded-xl border text-sm cursor-pointer select-none transition-colors focus-within:ring-2 focus-within:ring-primary/40 ${on ? 'bg-primary/10 border-primary/40 text-dark font-medium' : 'bg-white border-background-warm text-dark-muted hover:border-primary/30'}`}>
+                      <label title={p.full_name} className={`flex items-center gap-2 h-11 lg:h-10 pl-2 pr-2.5 rounded-lg border text-sm cursor-pointer select-none transition-colors focus-within:ring-2 focus-within:ring-primary/40 ${on ? 'bg-primary/10 border-primary/40 text-dark font-medium' : 'bg-white border-background-warm text-dark-muted hover:border-primary/30'}`}>
                         <input type="checkbox" checked={on} onChange={() => roster.toggle(p.id)} className="sr-only" />
                         <span className={`w-5 h-5 shrink-0 rounded-full flex items-center justify-center transition-colors ${on ? 'bg-primary text-white' : 'border border-dark-muted/40'}`} aria-hidden="true">
                           {on && <Check size={12} weight="bold" />}
                         </span>
                         <span className="truncate min-w-0 lg:flex-1">{p.full_name}</span>
-                        {p.checked_in_at && <span className="shrink-0 text-[10px] font-semibold text-success-fg bg-success-bg rounded px-1 leading-4" title="Checked in">In</span>}
+                        {p.checked_in_at && <span className="shrink-0 text-[10px] font-semibold text-success-fg bg-success-bg rounded-md px-1 leading-4" title="Checked in">In</span>}
                       </label>
                     </li>
                   );

@@ -79,7 +79,7 @@ export default function OurStorySection({
         onChange={url => setStory('image', url)}
         bucket={STORAGE_BUCKET}
         pathPrefix="about/story"
-        hint="Landscape, min 1000×880px. Shown in a cropped rounded panel."
+        hint="Landscape, min 1000×880px. Shown in a cropped rounded-md panel."
         allowUrl
       />
     </div>

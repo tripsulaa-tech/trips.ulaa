@@ -93,7 +93,7 @@ export default function EarlyBirdSeatsPrompt({ isOpen, offer, tripTitle, advance
           )}
 
           {/* Price */}
-          <div className={`${showCount ? 'mt-4' : ''} rounded-xl bg-background border border-background-warm px-4 py-3.5 text-center`}>
+          <div className={`${showCount ? 'mt-4' : ''} rounded-lg bg-background border border-background-warm px-4 py-3.5 text-center`}>
             <div className="flex items-baseline justify-center gap-2.5 flex-wrap">
               <span className="font-display text-4xl font-bold text-primary leading-none">{formatPrice(price)}</span>
               {regularPrice != null && (

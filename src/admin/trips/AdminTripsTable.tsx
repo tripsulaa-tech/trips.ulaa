@@ -227,7 +227,7 @@ export default function AdminTripsTable({
               className="w-full bg-white rounded-lg shadow-card pl-9 pr-9 py-2.5 text-sm text-dark placeholder:text-dark-muted focus:outline-none focus:ring-2 focus:ring-primary"
             />
             {query && (
-              <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded text-dark-muted hover:text-primary">
+              <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-dark-muted hover:text-primary">
                 <X size={14} aria-hidden="true" />
               </button>
             )}
@@ -276,8 +276,8 @@ export default function AdminTripsTable({
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="flex flex-col shrink-0">
-                        <button onClick={() => onMoveTrip(index, -1)} disabled={isFiltered || index === 0} aria-label={`Move ${trip.title} up`} className="p-0.5 rounded hover:bg-background disabled:opacity-30 text-dark-muted"><ChevronUp size={14} aria-hidden="true" /></button>
-                        <button onClick={() => onMoveTrip(index, 1)} disabled={isFiltered || index === trips.length - 1} aria-label={`Move ${trip.title} down`} className="p-0.5 rounded hover:bg-background disabled:opacity-30 text-dark-muted"><ChevronDown size={14} aria-hidden="true" /></button>
+                        <button onClick={() => onMoveTrip(index, -1)} disabled={isFiltered || index === 0} aria-label={`Move ${trip.title} up`} className="p-0.5 rounded-md hover:bg-background disabled:opacity-30 text-dark-muted"><ChevronUp size={14} aria-hidden="true" /></button>
+                        <button onClick={() => onMoveTrip(index, 1)} disabled={isFiltered || index === trips.length - 1} aria-label={`Move ${trip.title} down`} className="p-0.5 rounded-md hover:bg-background disabled:opacity-30 text-dark-muted"><ChevronDown size={14} aria-hidden="true" /></button>
                       </div>
                       {trip.cover_image ? (
                         <img src={trip.cover_image} alt={trip.title} className="w-12 h-12 rounded-md object-cover flex-shrink-0" loading="lazy" decoding="async" />
@@ -314,10 +314,10 @@ export default function AdminTripsTable({
                   </div>
 
                   <div className="flex items-center justify-end gap-0.5 pt-1 border-t border-background-warm">
-                    <button onClick={() => onEdit(trip)} aria-label={`Edit ${trip.title}`} className="flex-shrink-0 p-2 rounded hover:bg-background text-dark-muted hover:text-primary transition-colors">
+                    <button onClick={() => onEdit(trip)} aria-label={`Edit ${trip.title}`} className="flex-shrink-0 p-2 rounded-md hover:bg-background text-dark-muted hover:text-primary transition-colors">
                       <Edit2 size={16} aria-hidden="true" />
                     </button>
-                    <button onClick={() => onDelete(trip)} aria-label={`Delete ${trip.title}`} className="flex-shrink-0 p-2 rounded hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors">
+                    <button onClick={() => onDelete(trip)} aria-label={`Delete ${trip.title}`} className="flex-shrink-0 p-2 rounded-md hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors">
                       <Trash2 size={16} aria-hidden="true" />
                     </button>
                     <ActionsMenu variant="plain" label={`More actions for ${trip.title}`} items={rowMenuItems(trip)} />
@@ -348,8 +348,8 @@ export default function AdminTripsTable({
                   <motion.tr key={trip.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="hover:bg-background/50">
                     <td className="px-2 py-4">
                       <div className="flex flex-col items-center">
-                        <button onClick={() => onMoveTrip(index, -1)} disabled={isFiltered || index === 0} aria-label={`Move ${trip.title} up`} title="Move up (homepage order)" className="p-0.5 rounded hover:bg-background disabled:opacity-30 text-dark-muted"><ChevronUp size={13} aria-hidden="true" /></button>
-                        <button onClick={() => onMoveTrip(index, 1)} disabled={isFiltered || index === trips.length - 1} aria-label={`Move ${trip.title} down`} title="Move down (homepage order)" className="p-0.5 rounded hover:bg-background disabled:opacity-30 text-dark-muted"><ChevronDown size={13} aria-hidden="true" /></button>
+                        <button onClick={() => onMoveTrip(index, -1)} disabled={isFiltered || index === 0} aria-label={`Move ${trip.title} up`} title="Move up (homepage order)" className="p-0.5 rounded-md hover:bg-background disabled:opacity-30 text-dark-muted"><ChevronUp size={13} aria-hidden="true" /></button>
+                        <button onClick={() => onMoveTrip(index, 1)} disabled={isFiltered || index === trips.length - 1} aria-label={`Move ${trip.title} down`} title="Move down (homepage order)" className="p-0.5 rounded-md hover:bg-background disabled:opacity-30 text-dark-muted"><ChevronDown size={13} aria-hidden="true" /></button>
                       </div>
                     </td>
                     <td className="px-4 py-4 font-medium text-dark truncate max-w-[150px] sm:max-w-none">
@@ -380,10 +380,10 @@ export default function AdminTripsTable({
                     </td>
                     <td className="pl-2 pr-2 sm:pl-4 sm:pr-3 py-4 whitespace-nowrap">
                       <div className="flex items-center justify-end gap-0.5 sm:gap-1.5">
-                        <button onClick={() => onEdit(trip)} aria-label={`Edit ${trip.title}`} className="flex-shrink-0 p-2 sm:p-1.5 rounded hover:bg-background active:bg-background text-dark-muted hover:text-primary transition-colors" title="Edit">
+                        <button onClick={() => onEdit(trip)} aria-label={`Edit ${trip.title}`} className="flex-shrink-0 p-2 sm:p-1.5 rounded-md hover:bg-background active:bg-background text-dark-muted hover:text-primary transition-colors" title="Edit">
                           <Edit2 size={15} aria-hidden="true" />
                         </button>
-                        <button onClick={() => onDelete(trip)} aria-label={`Delete ${trip.title}`} className="flex-shrink-0 p-2 sm:p-1.5 rounded hover:bg-primary/5 active:bg-primary/5 text-dark-muted hover:text-primary transition-colors" title="Delete">
+                        <button onClick={() => onDelete(trip)} aria-label={`Delete ${trip.title}`} className="flex-shrink-0 p-2 sm:p-1.5 rounded-md hover:bg-primary/5 active:bg-primary/5 text-dark-muted hover:text-primary transition-colors" title="Delete">
                           <Trash2 size={15} aria-hidden="true" />
                         </button>
                         <ActionsMenu variant="plain" label={`More actions for ${trip.title}`} items={rowMenuItems(trip)} />

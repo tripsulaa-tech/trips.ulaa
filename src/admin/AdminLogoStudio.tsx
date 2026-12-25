@@ -788,7 +788,7 @@ export default function AdminLogoStudio() {
                   <Warning size={18} className="shrink-0 mt-0.5 text-primary" aria-hidden="true" />
                   <p>
                     The logo images could not be loaded. Make sure the files in
-                    <code className="mx-1 px-1 rounded bg-background-warm">public/logo-layers</code>
+                    <code className="mx-1 px-1 rounded-md bg-background-warm">public/logo-layers</code>
                     are deployed with the site.
                   </p>
                 </div>
@@ -833,7 +833,7 @@ export default function AdminLogoStudio() {
                       }`}
                     >
                       <span
-                        className="flex h-10 items-center justify-center overflow-hidden rounded-sm border border-black/5 p-1"
+                        className="flex h-10 items-center justify-center overflow-hidden rounded-md border border-black/5 p-1"
                         style={{ backgroundColor: p.tile }}
                       >
                         <img src={p.thumb} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
@@ -886,7 +886,7 @@ export default function AdminLogoStudio() {
                           onClick={() => copyColor(f.key)}
                           aria-label={`Copy ${f.label} colour code`}
                           title="Copy colour code"
-                          className="inline-flex h-5 w-5 items-center justify-center rounded border border-background-warm text-dark hover:bg-background-warm transition-colors"
+                          className="inline-flex h-5 w-5 items-center justify-center rounded-md border border-background-warm text-dark hover:bg-background-warm transition-colors"
                         >
                           <Copy size={11} aria-hidden="true" />
                         </button>
@@ -896,7 +896,7 @@ export default function AdminLogoStudio() {
                           disabled={!canPaste}
                           aria-label={`Paste copied colour into ${f.label}`}
                           title={copiedColor ? `Paste ${copiedColor.toUpperCase()}` : 'Copy a colour first'}
-                          className="inline-flex h-5 w-5 items-center justify-center rounded border border-background-warm text-dark hover:bg-background-warm transition-colors disabled:opacity-30 disabled:hover:bg-transparent"
+                          className="inline-flex h-5 w-5 items-center justify-center rounded-md border border-background-warm text-dark hover:bg-background-warm transition-colors disabled:opacity-30 disabled:hover:bg-transparent"
                         >
                           <ClipboardText size={11} aria-hidden="true" />
                         </button>
@@ -979,7 +979,7 @@ export default function AdminLogoStudio() {
                     <label htmlFor="logo-zoom" className="w-14 shrink-0 text-xs font-medium text-dark">Zoom</label>
                     <input id="logo-zoom" type="range" min={50} max={300} step={5} value={Math.round(view.zoom * 100)} onChange={e => setView(v => ({ ...v, zoom: Number(e.target.value) / 100 }))} className="flex-1 min-w-0 accent-primary" />
                     <span className="w-9 text-right font-mono text-2xs text-dark-muted">{Math.round(view.zoom * 100)}%</span>
-                    <button type="button" onClick={() => setView(DEFAULT_VIEW)} disabled={view.zoom === 1 && view.x === 0 && view.y === 0} title="Reset zoom and position" aria-label="Reset zoom and position" className="inline-flex h-6 w-6 items-center justify-center rounded border border-background-warm text-dark hover:bg-background-warm disabled:opacity-30">
+                    <button type="button" onClick={() => setView(DEFAULT_VIEW)} disabled={view.zoom === 1 && view.x === 0 && view.y === 0} title="Reset zoom and position" aria-label="Reset zoom and position" className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-background-warm text-dark hover:bg-background-warm disabled:opacity-30">
                       <ArrowCounterClockwise size={12} aria-hidden="true" />
                     </button>
                   </div>
@@ -997,7 +997,7 @@ export default function AdminLogoStudio() {
               {(format === 'svg' || format === 'pdf') && ld && !ld.vectors && (
                 <p className="text-2xs text-dark-muted">
                   No traced vector layers yet, so this {format.toUpperCase()} holds a high-resolution picture
-                  (<code className="px-1 rounded bg-background-warm">scripts/trace-logo-layers.mjs</code> makes it true vector).
+                  (<code className="px-1 rounded-md bg-background-warm">scripts/trace-logo-layers.mjs</code> makes it true vector).
                 </p>
               )}
 

@@ -109,7 +109,7 @@ export default function AdminTravellersDesktopTable({
                             type="button"
                             onClick={() => onOpenProfile(contact)}
                             title={`Open ${contact.fullName}'s profile`}
-                            className="font-medium text-dark truncate max-w-[160px] text-left hover:text-primary hover:underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-sm"
+                            className="font-medium text-dark truncate max-w-[160px] text-left hover:text-primary hover:underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-md"
                           >
                             {contact.fullName}
                           </button>

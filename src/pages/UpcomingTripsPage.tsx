@@ -121,7 +121,7 @@ export default function UpcomingTripsPage() {
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.4 }}
-                  className="bg-gradient-to-r from-primary-dark to-primary rounded-xl px-4 sm:px-6 py-4 flex flex-wrap items-center gap-3"
+                  className="bg-gradient-to-r from-primary-dark to-primary rounded-lg px-4 sm:px-6 py-4 flex flex-wrap items-center gap-3"
                 >
                   <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/15 text-white shrink-0">
                     <Sparkle size={18} weight="fill" />

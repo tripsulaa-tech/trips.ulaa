@@ -88,7 +88,7 @@ export default function SpecialOfferPopupCard({
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.92, opacity: 0, y: 20 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="offer-border-gradient-shift relative w-full max-w-sm sm:max-w-md rounded-xl shadow-warm-lg p-[3px]"
+            className="offer-border-gradient-shift relative w-full max-w-sm sm:max-w-md rounded-lg shadow-warm-lg p-[3px]"
           >
             {/* Everything actually lives inside this inset white panel — the
                 outer motion.div is just a 3px strip of the animated
@@ -193,7 +193,7 @@ export default function SpecialOfferPopupCard({
                       // (offer-gradient-shift), and an infinitely-animating
                       // child can get promoted to its own compositing layer
                       // in some browsers — which then ignores the parent's
-                      // rounded overflow-hidden clip and renders square top
+                      // rounded-md overflow-hidden clip and renders square top
                       // corners instead. Giving it an explicit clip at the
                       // same radius keeps it visually consistent regardless.
                       <div className="offer-gradient-shift rounded-t-lg overflow-hidden flex items-center justify-center flex-wrap gap-x-1.5 gap-y-0.5 text-white py-1.5 px-3">

@@ -45,7 +45,7 @@ export default function YaaruAvanOnlineSwitch() {
   };
 
   return (
-    <div className="mt-3 rounded-xl border border-background-warm bg-background-warm/30 p-3 text-xs text-dark-muted">
+    <div className="mt-3 rounded-lg border border-background-warm bg-background-warm/30 p-3 text-xs text-dark-muted">
       <p className="font-button font-semibold text-dark text-sm">Online play for players</p>
       {open === null ? (
         <ListSkeleton rows={2} />

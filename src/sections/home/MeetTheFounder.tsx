@@ -24,7 +24,7 @@ interface MeetTheFounderProps {
 // component, same data, same design) across the Home page, About page, and
 // Upcoming Trips page, all reading the same source: the 'founder'
 // site_content row (see src/admin/AdminFounder.tsx). Design: a large
-// tilted, rounded photo frame beside a header/bio (centered on mobile,
+// tilted, rounded-md photo frame beside a header/bio (centered on mobile,
 // left-aligned from md up), plus a row of brand-colored social icon
 // buttons (one per link the admin has added, in the order they were
 // added — see getSocialIcon/getSocialBrandClasses/getSocialHref in

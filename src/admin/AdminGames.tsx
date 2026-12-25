@@ -352,7 +352,7 @@ function StringListEditor({ items, onChange, max, addLabel, placeholder, minReco
         addLabel={addLabel}
         onAdd={addOne}
       />
-      <ul className="divide-y divide-background-warm/70 border border-background-warm rounded-lg xl:grid xl:grid-cols-2 xl:gap-2 xl:divide-y-0 xl:border-0 xl:rounded-none">
+      <ul className="divide-y divide-background-warm/70 border border-background-warm rounded-lg xl:grid xl:grid-cols-2 xl:gap-2 xl:divide-y-0 xl:border-0 xl:rounded-md">
         {visible.map(({ t, i }) => {
           const label = rowPrefix ? rowPrefix(i) : `Item ${i + 1}`;
           const editing = editIdx === i;
@@ -1064,7 +1064,7 @@ function TwinEditor({ onDirty }: { onDirty: OnDirty }) {
           <span className="inline-flex items-center text-[11px] font-semibold text-dark-muted bg-background-warm rounded-full px-2.5 py-1 tabular-nums">{draft.questions.length} questions</span>
         </div>
         <Hint>Each question is a this-or-that with two options. Players answer every question, and the more answers two players share, the higher their match %. Tap a question to edit it. <strong>Importance</strong> sets how much a question counts compared with the others. Keep between {TWIN_MIN_QUESTIONS} and {TWIN_MAX_QUESTIONS} questions. <strong>Change questions between games</strong>: a game that is already running keeps working, but players who answered earlier answered the old list.</Hint>
-        <ol className="divide-y divide-background-warm/80 border border-background-warm rounded-lg lg:grid lg:grid-cols-2 lg:gap-2 lg:divide-y-0 lg:border-0 lg:rounded-none">
+        <ol className="divide-y divide-background-warm/80 border border-background-warm rounded-lg lg:grid lg:grid-cols-2 lg:gap-2 lg:divide-y-0 lg:border-0 lg:rounded-md">
           {draft.questions.map((qn, i) => {
             const open = openIdx === i;
             const err = twinRowError(qn);
@@ -1250,7 +1250,7 @@ function GamePicker({ value, onChange, dirty }: { value: EditGame; onChange: (g:
             onClick={() => onChange(g.id)}
             className={`relative flex items-center gap-2.5 min-h-[56px] px-3 py-2 rounded-md border-2 text-left transition-colors ${on ? 'bg-primary border-primary text-white shadow-card' : 'bg-white border-transparent shadow-card text-dark hover:border-primary/30'}`}
           >
-            <span className={`w-9 h-9 shrink-0 rounded-xl flex items-center justify-center ${on ? 'bg-white/20 text-white' : 'bg-primary/10 text-primary'}`} aria-hidden="true">
+            <span className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center ${on ? 'bg-white/20 text-white' : 'bg-primary/10 text-primary'}`} aria-hidden="true">
               <g.Icon size={20} weight="duotone" />
             </span>
             <span className="min-w-0 flex-1">

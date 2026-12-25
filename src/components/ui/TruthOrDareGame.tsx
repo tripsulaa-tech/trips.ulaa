@@ -403,7 +403,7 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                           enterKeyHint="next"
                           onChange={e => setName(i, e.target.value)}
                           onKeyDown={e => { if (e.key === 'Enter' && i === names.length - 1) addPlayer(); }}
-                          className="min-w-0 flex-1 rounded-xl bg-white/[0.07] border border-white/15 focus:border-gold-300/70 focus:bg-white/10 px-3 py-2.5 text-[15px] font-semibold text-white placeholder:text-cream/55 outline-none transition-colors"
+                          className="min-w-0 flex-1 rounded-lg bg-white/[0.07] border border-white/15 focus:border-gold-300/70 focus:bg-white/10 px-3 py-2.5 text-[15px] font-semibold text-white placeholder:text-cream/55 outline-none transition-colors"
                         />
                         {names.length > MIN_PLAYERS && (
                           <button type="button" onClick={() => removePlayer(i)} aria-label={`Remove player ${i + 1}`} className={iconBtn}><X size={16} /></button>
@@ -428,7 +428,7 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                         role="radio"
                         aria-checked={levelChoice === l.id}
                         onClick={() => { play('click'); setLevelChoice(l.id); }}
-                        className={`rounded-xl px-2 py-2.5 text-center border transition active:scale-95 ${levelChoice === l.id ? 'bg-gradient-to-b from-primary-light to-primary border-transparent text-white shadow-[0_6px_16px_rgba(168,90,42,0.45)]' : 'bg-white/[0.07] border-white/15 text-cream/75 hover:bg-white/10'}`}
+                        className={`rounded-lg px-2 py-2.5 text-center border transition active:scale-95 ${levelChoice === l.id ? 'bg-gradient-to-b from-primary-light to-primary border-transparent text-white shadow-[0_6px_16px_rgba(168,90,42,0.45)]' : 'bg-white/[0.07] border-white/15 text-cream/75 hover:bg-white/10'}`}
                       >
                         <span className="block font-display text-sm font-extrabold leading-tight">{l.label}{l.id === 'heatup' && ' (best)'}</span>
                         <span className="block text-[10px] leading-tight mt-0.5 opacity-75">{l.blurb}</span>
@@ -445,7 +445,7 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                         role="radio"
                         aria-checked={spinMode === o.v}
                         onClick={() => { play('click'); setSpinMode(o.v); }}
-                        className={`rounded-xl px-2 py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-1.5 border transition active:scale-95 ${spinMode === o.v ? 'bg-gradient-to-b from-primary-light to-primary border-transparent text-white shadow-[0_6px_16px_rgba(168,90,42,0.45)]' : 'bg-white/[0.07] border-white/15 text-cream/75 hover:bg-white/10'}`}
+                        className={`rounded-lg px-2 py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-1.5 border transition active:scale-95 ${spinMode === o.v ? 'bg-gradient-to-b from-primary-light to-primary border-transparent text-white shadow-[0_6px_16px_rgba(168,90,42,0.45)]' : 'bg-white/[0.07] border-white/15 text-cream/75 hover:bg-white/10'}`}
                       >
                         <o.Icon size={16} weight="duotone" /> {o.label}
                       </button>
@@ -533,11 +533,11 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                 </AnimatePresence>
 
                 <div className="grid grid-cols-2 gap-3 mb-3">
-                  <button type="button" onClick={() => choose('truth')} className="rounded-3xl bg-gradient-to-br from-gold-300 to-gold text-dark py-7 shadow-[0_12px_28px_rgba(200,150,42,0.4)] active:scale-95 transition touch-manipulation select-none">
+                  <button type="button" onClick={() => choose('truth')} className="rounded-2xl bg-gradient-to-br from-gold-300 to-gold text-dark py-7 shadow-[0_12px_28px_rgba(200,150,42,0.4)] active:scale-95 transition touch-manipulation select-none">
                     <ChatCircleDots size={36} weight="duotone" className="mx-auto" aria-hidden="true" />
                     <span className="block font-display text-2xl font-extrabold mt-1">Truth</span>
                   </button>
-                  <button type="button" onClick={() => choose('dare')} className="rounded-3xl bg-gradient-to-br from-secondary to-primary text-white py-7 shadow-[0_12px_28px_rgba(168,90,42,0.5)] active:scale-95 transition touch-manipulation select-none">
+                  <button type="button" onClick={() => choose('dare')} className="rounded-2xl bg-gradient-to-br from-secondary to-primary text-white py-7 shadow-[0_12px_28px_rgba(168,90,42,0.5)] active:scale-95 transition touch-manipulation select-none">
                     <Lightning size={36} weight="duotone" className="mx-auto" aria-hidden="true" />
                     <span className="block font-display text-2xl font-extrabold mt-1">Dare</span>
                   </button>
@@ -577,7 +577,7 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                         animate={{ rotateY: 0, opacity: 1 }}
                         exit={reduce ? undefined : { rotateY: 90, opacity: 0 }}
                         transition={{ duration: 0.22 }}
-                        className="relative w-full min-h-[18rem] rounded-3xl border border-gold/40 bg-gradient-to-br from-dark via-footer to-primary/40 flex flex-col items-center justify-center overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,0.45)] active:scale-[0.98] transition-transform"
+                        className="relative w-full min-h-[18rem] rounded-2xl border border-gold/40 bg-gradient-to-br from-dark via-footer to-primary/40 flex flex-col items-center justify-center overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,0.45)] active:scale-[0.98] transition-transform"
                         aria-label="Tap to reveal your card"
                       >
                         <span className="absolute inset-3 rounded-2xl border border-white/10" aria-hidden="true" />
@@ -598,7 +598,7 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                         initial={reduce ? false : { rotateY: -90, opacity: 0 }}
                         animate={{ rotateY: 0, opacity: 1 }}
                         transition={{ duration: 0.28, ease: 'easeOut' }}
-                        className={`rounded-3xl p-6 min-h-[18rem] flex flex-col items-center justify-center border ${accent}`}
+                        className={`rounded-2xl p-6 min-h-[18rem] flex flex-col items-center justify-center border ${accent}`}
                       >
                         <span className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-3 ${badge}`} aria-hidden="true">
                           {card.kind === 'truth' ? <ChatCircleDots size={30} weight="duotone" /> : card.kind === 'dare' ? <Lightning size={30} weight="duotone" /> : <Sparkle size={30} weight="duotone" />}
@@ -657,7 +657,7 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                   <ul className="grid grid-cols-2 gap-2.5 mb-4">
                     {awards.map(a => (
                       <li key={a.key} className={`${glass} p-3 text-center`}>
-                        <span className="w-9 h-9 mx-auto mb-1.5 rounded-xl bg-gradient-to-br from-gold-300 to-gold text-dark flex items-center justify-center" aria-hidden="true"><a.Icon size={20} weight="duotone" /></span>
+                        <span className="w-9 h-9 mx-auto mb-1.5 rounded-lg bg-gradient-to-br from-gold-300 to-gold text-dark flex items-center justify-center" aria-hidden="true"><a.Icon size={20} weight="duotone" /></span>
                         <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-cream/50">{a.label}</span>
                         <span className="block font-display text-lg font-extrabold text-white truncate">{a.win?.name}</span>
                         <span className="block text-[11px] text-cream/50">{a.win?.value} {a.unit}</span>

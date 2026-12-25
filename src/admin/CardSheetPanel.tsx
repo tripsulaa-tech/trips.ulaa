@@ -234,7 +234,7 @@ export default function CardSheetPanel({ items, copies, fileName, emptyMessage, 
                 viewBox={`0 0 ${layout.pageWidth} ${layout.pageHeight}`}
                 role="img"
                 aria-label={`${pageLabel} sheet ${sheetIndex + 1} of ${Math.max(1, sheets)} with ${onSheet} cards`}
-                className={`w-full bg-white border border-background-warm rounded-sm shadow-card ${layout.landscape ? 'max-w-[460px]' : 'max-w-[300px]'}`}
+                className={`w-full bg-white border border-background-warm rounded-md shadow-card ${layout.landscape ? 'max-w-[460px]' : 'max-w-[300px]'}`}
               >
                 <rect x="10" y="10" width={layout.pageWidth - 20} height={layout.pageHeight - 20} fill="none" stroke="#d8cdbd" strokeWidth="0.4" strokeDasharray="2 2" />
                 {sheetItems.map((item, i) => {

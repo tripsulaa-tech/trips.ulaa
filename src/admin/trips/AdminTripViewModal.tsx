@@ -141,10 +141,10 @@ export default function AdminTripViewModal({ trip, onClose, onEdit, actualRevenu
                         {d.images && d.images.length > 0 && (
                           <div className="flex gap-1.5 mt-1.5">
                             {d.images.slice(0, 6).map((url, j) => (
-                              <img key={j} src={url} alt="" className="w-10 h-10 object-cover rounded" loading="lazy" decoding="async" />
+                              <img key={j} src={url} alt="" className="w-10 h-10 object-cover rounded-md" loading="lazy" decoding="async" />
                             ))}
                             {d.images.length > 6 && (
-                              <span className="w-10 h-10 rounded bg-background-warm text-dark-muted text-xs flex items-center justify-center">
+                              <span className="w-10 h-10 rounded-md bg-background-warm text-dark-muted text-xs flex items-center justify-center">
                                 +{d.images.length - 6}
                               </span>
                             )}
@@ -253,7 +253,7 @@ export default function AdminTripViewModal({ trip, onClose, onEdit, actualRevenu
                 {(trip.accommodation_photos?.length ?? 0) > 0 && (
                   <div className="grid grid-cols-4 gap-2">
                     {trip.accommodation_photos!.slice(0, 8).map((url, i) => (
-                      <img key={i} src={url} alt="" className="w-full h-16 object-cover rounded" loading="lazy" decoding="async" />
+                      <img key={i} src={url} alt="" className="w-full h-16 object-cover rounded-md" loading="lazy" decoding="async" />
                     ))}
                   </div>
                 )}
@@ -282,7 +282,7 @@ export default function AdminTripViewModal({ trip, onClose, onEdit, actualRevenu
                 <p className="text-xs font-medium text-dark-muted mb-1">Gallery ({trip.gallery_images.length})</p>
                 <div className="grid grid-cols-4 gap-2">
                   {trip.gallery_images.slice(0, 8).map((url, i) => (
-                    <img key={i} src={url} alt="" className="w-full h-16 object-cover rounded" loading="lazy" decoding="async" />
+                    <img key={i} src={url} alt="" className="w-full h-16 object-cover rounded-md" loading="lazy" decoding="async" />
                   ))}
                 </div>
               </div>
@@ -297,7 +297,7 @@ export default function AdminTripViewModal({ trip, onClose, onEdit, actualRevenu
                 <div className="grid grid-cols-4 gap-2">
                   {trip.gallery_items!.slice(0, 8).map((item, i) => (
                     <div key={i}>
-                      {item.photo && <img src={item.photo} alt="" className="w-full h-16 object-cover rounded" loading="lazy" decoding="async" />}
+                      {item.photo && <img src={item.photo} alt="" className="w-full h-16 object-cover rounded-md" loading="lazy" decoding="async" />}
                       {item.description && <p className="text-dark-muted text-xs mt-0.5 truncate">{item.description}</p>}
                     </div>
                   ))}
@@ -313,7 +313,7 @@ export default function AdminTripViewModal({ trip, onClose, onEdit, actualRevenu
                 )}
                 <div className="grid grid-cols-4 gap-2">
                   {trip.fashion_photos!.slice(0, 8).map((url, i) => (
-                    <img key={i} src={url} alt="" className="w-full h-16 object-cover rounded" loading="lazy" decoding="async" />
+                    <img key={i} src={url} alt="" className="w-full h-16 object-cover rounded-md" loading="lazy" decoding="async" />
                   ))}
                 </div>
               </div>
@@ -324,7 +324,7 @@ export default function AdminTripViewModal({ trip, onClose, onEdit, actualRevenu
                 <p className="text-xs font-medium text-dark-muted mb-1">End Banner</p>
                 <div className="flex gap-3 items-start bg-background-warm/60 rounded-md p-3">
                   {trip.end_banner.image && (
-                    <img src={trip.end_banner.image} alt="" className="w-20 h-14 rounded object-cover flex-shrink-0" loading="lazy" decoding="async" />
+                    <img src={trip.end_banner.image} alt="" className="w-20 h-14 rounded-md object-cover flex-shrink-0" loading="lazy" decoding="async" />
                   )}
                   <div>
                     {trip.end_banner.heading && <p className="text-sm font-medium text-dark">{trip.end_banner.heading}</p>}

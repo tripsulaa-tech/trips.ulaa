@@ -82,7 +82,7 @@ export function Confetti() {
       {bits.map(b => (
         <motion.span
           key={b.id}
-          className="absolute top-0 rounded-sm"
+          className="absolute top-0 rounded-md"
           style={{ left: `${b.x}%`, width: b.size, height: b.size * 1.6, background: b.color }}
           initial={{ y: -20, opacity: 1, rotate: 0 }}
           animate={{ y: 520, opacity: [1, 1, 0], rotate: b.rot }}
@@ -154,7 +154,7 @@ export function GameTile({ onClick, compact, thumb, row, Icon, iconSrc, title, s
         whileTap={reduce ? undefined : { scale: 0.93 }}
         whileHover={reduce ? undefined : { y: -4 }}
         aria-label={`${title}. ${subtitle}`}
-        className="group relative flex flex-col items-center gap-1.5 sm:gap-3 w-full touch-manipulation [-webkit-tap-highlight-color:transparent] outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-2xl sm:rounded-3xl p-0 sm:p-1"
+        className="group relative flex flex-col items-center gap-1.5 sm:gap-3 w-full touch-manipulation [-webkit-tap-highlight-color:transparent] outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-2xl sm:rounded-2xl p-0 sm:p-1"
       >
         <span className={`relative w-full aspect-square max-w-[3.5rem] sm:max-w-[9.5rem] rounded-[26%] bg-gradient-to-br ${medallion} flex items-center justify-center overflow-hidden border border-white/25 shadow-[0_6px_14px_rgba(39,30,24,0.25)] sm:shadow-[0_14px_30px_rgba(39,30,24,0.28)] group-hover:shadow-[0_18px_38px_rgba(39,30,24,0.38)] transition-shadow`}>
           <span className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/30 to-transparent pointer-events-none" aria-hidden="true" />
@@ -174,7 +174,7 @@ export function GameTile({ onClick, compact, thumb, row, Icon, iconSrc, title, s
     return (
       <motion.button type="button" onClick={onClick} onPointerDown={press} whileTap={tapAnim} className={`${shell.replace('rounded-2xl', 'rounded-md')} p-2.5 flex items-center gap-3 touch-manipulation [-webkit-tap-highlight-color:transparent]`}>
         {glows}
-        <span className={`relative w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br ${medallion} flex items-center justify-center`} aria-hidden="true">
+        <span className={`relative w-11 h-11 shrink-0 rounded-lg bg-gradient-to-br ${medallion} flex items-center justify-center`} aria-hidden="true">
           {iconSrc ? <img src={iconSrc} alt="" className="w-6 h-6 object-contain" draggable={false} /> : Icon && <Icon size={24} weight="duotone" />}
         </span>
         <span className="relative block min-w-0 flex-1">
@@ -191,7 +191,7 @@ export function GameTile({ onClick, compact, thumb, row, Icon, iconSrc, title, s
       <motion.button type="button" onClick={onClick} onPointerDown={press} whileTap={tapAnim} whileHover={hoverAnim} className={`${shell} h-28 p-3 flex flex-col justify-between touch-manipulation [-webkit-tap-highlight-color:transparent]`}>
         {glows}
         <motion.span
-          className={`relative w-10 h-10 rounded-xl bg-gradient-to-br ${medallion} flex items-center justify-center`}
+          className={`relative w-10 h-10 rounded-lg bg-gradient-to-br ${medallion} flex items-center justify-center`}
           animate={reduce ? undefined : { y: [0, -4, 0] }}
           transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
           aria-hidden="true"

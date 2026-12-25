@@ -188,7 +188,7 @@ const Row = memo(function Row({
           disabled={isLocked(r)}
           onChange={() => onToggle(r.id)}
           aria-label={`Select ${r.full_name}`}
-          className="w-4 h-4 rounded border-background-warm accent-primary cursor-pointer disabled:opacity-30 disabled:cursor-default"
+          className="w-4 h-4 rounded-md border-background-warm accent-primary cursor-pointer disabled:opacity-30 disabled:cursor-default"
         />
       </td>
       <td className="px-3 py-3 text-dark-muted hidden md:table-cell whitespace-nowrap">{index}</td>
@@ -767,7 +767,7 @@ export default function ReferralCustomers({
                     checked={allOn}
                     onChange={() => setSelected(allOn ? new Set() : new Set(pickable.map((r) => r.id)))}
                     aria-label="Select all on this page"
-                    className="w-4 h-4 rounded border-background-warm accent-primary cursor-pointer"
+                    className="w-4 h-4 rounded-md border-background-warm accent-primary cursor-pointer"
                   />
                 </th>
                 <th className="px-3 py-3 text-left hidden md:table-cell w-[4%]">S.No</th>

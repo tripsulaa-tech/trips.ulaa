@@ -26,7 +26,7 @@ export default function OngoingTripsStrip({ className = '' }: { className?: stri
             <Link
               key={trip.id}
               to={`/trips/${trip.slug}`}
-              className="group flex items-center gap-3 rounded-xl bg-white p-3 shadow-warm transition-shadow hover:shadow-warm-lg"
+              className="group flex items-center gap-3 rounded-lg bg-white p-3 shadow-warm transition-shadow hover:shadow-warm-lg"
             >
               <img
                 src={trip.cover_image || PLACEHOLDER_IMAGE}

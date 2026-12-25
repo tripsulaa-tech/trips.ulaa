@@ -5,7 +5,7 @@ const shimmer = `relative overflow-hidden before:absolute before:inset-0 before:
 
 function TripCardSkeleton() {
   return (
-    <div className="bg-white rounded-xl shadow-card">
+    <div className="bg-white rounded-lg shadow-card">
       <div className={`h-64 bg-background-warm rounded-t-xl ${shimmer}`} />
       <div className="p-6 space-y-3">
         <div className={`h-5 bg-background-warm rounded-md w-3/4 ${shimmer}`} />
@@ -20,7 +20,7 @@ function TripCardSkeleton() {
 
 function AlbumCardSkeleton() {
   return (
-    <div className="bg-white rounded-xl shadow-card">
+    <div className="bg-white rounded-lg shadow-card">
       <div className={`h-56 md:h-64 bg-background-warm rounded-t-xl ${shimmer}`} />
       <div className="p-6 space-y-3">
         <div className={`h-4 bg-background-warm rounded-md w-full ${shimmer}`} />
@@ -57,13 +57,13 @@ export function TripDetailSkeleton() {
       <div className={`h-80 sm:h-[28rem] bg-background-warm ${shimmer}`} />
       <div className="relative isolate px-4 sm:px-6 lg:px-8 py-8 sm:py-16">
         <div className="max-w-[84rem] mx-auto space-y-9 sm:space-y-12">
-          <div className={`h-24 bg-background-warm rounded-xl ${shimmer}`} />
+          <div className={`h-24 bg-background-warm rounded-lg ${shimmer}`} />
           <div className="space-y-3">
             <div className={`h-6 bg-background-warm rounded-md w-1/3 ${shimmer}`} />
             <div className={`h-4 bg-background-warm rounded-md w-full ${shimmer}`} />
             <div className={`h-4 bg-background-warm rounded-md w-5/6 ${shimmer}`} />
           </div>
-          <div className={`h-72 bg-background-warm rounded-xl ${shimmer}`} />
+          <div className={`h-72 bg-background-warm rounded-lg ${shimmer}`} />
         </div>
       </div>
     </div>

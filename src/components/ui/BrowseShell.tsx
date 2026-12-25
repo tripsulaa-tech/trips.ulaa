@@ -107,7 +107,7 @@ export default function BrowseShell<T>({
         {/* White card holding the search box and month filters. The sticky
             strip around it stays page-coloured so cards scrolling underneath
             are covered, and the card itself floats on top. */}
-        <div className="max-w-[84rem] mx-auto bg-white rounded-xl border border-background-warm shadow-card p-2.5 sm:p-3">
+        <div className="max-w-[84rem] mx-auto bg-white rounded-lg border border-background-warm shadow-card p-2.5 sm:p-3">
           <TripSearchFilterBar
             search={filters.search}
             onSearchChange={filters.onSearchChange}

@@ -319,7 +319,7 @@ export default function AlbumPage() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.15 }}
-            className="rounded-xl bg-white ring-1 ring-black/5 shadow-warm-lg px-4 py-4 sm:w-fit sm:px-8 sm:py-5"
+            className="rounded-lg bg-white ring-1 ring-black/5 shadow-warm-lg px-4 py-4 sm:w-fit sm:px-8 sm:py-5"
           >
             <div className="grid grid-flow-col auto-cols-fr sm:auto-cols-auto divide-x divide-background-warm">
               {META_STATS.map(({ label, value, short, jumpToGallery }) => {

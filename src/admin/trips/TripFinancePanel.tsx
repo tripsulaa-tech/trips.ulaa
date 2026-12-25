@@ -82,7 +82,7 @@ export default function TripFinancePanel({ finance, summary: s, pricing }: { fin
 
       {s.totalCosts > 0 && (
         <div>
-          <div className="flex h-2.5 gap-0.5 overflow-hidden rounded" role="img"
+          <div className="flex h-2.5 gap-0.5 overflow-hidden rounded-md" role="img"
             aria-label={`Where the money went: ${segments.map(g => `${g.name} ${pct(g.amount, s.totalCosts)}%`).join(', ')}`}>
             {segments.map(g => (
               <span key={g.name} style={{ width: `${(g.amount / s.totalCosts) * 100}%`, background: g.color }} />
@@ -91,7 +91,7 @@ export default function TripFinancePanel({ finance, summary: s, pricing }: { fin
           <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-[11px] text-dark-muted">
             {segments.map(g => (
               <span key={g.name} className="inline-flex items-center gap-1">
-                <i className="inline-block h-2 w-2 rounded-sm" style={{ background: g.color }} aria-hidden="true" />
+                <i className="inline-block h-2 w-2 rounded-md" style={{ background: g.color }} aria-hidden="true" />
                 {g.name} {pct(g.amount, s.totalCosts)}% · {formatPrice(g.amount)}
               </span>
             ))}

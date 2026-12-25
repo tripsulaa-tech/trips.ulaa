@@ -132,7 +132,7 @@ function PhotosTab({ bookings }: Pick<ViewProps, 'bookings'>) {
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {unique.map((b) => (
         <Link key={b.trip_slug} to={`/completed-trips/${b.trip_slug}`} className="group overflow-hidden rounded-lg bg-white shadow-card">
-          <Thumb src={b.cover_image} crop={b.cover_image_crop} alt="" className="h-40 w-full !rounded-none" />
+          <Thumb src={b.cover_image} crop={b.cover_image_crop} alt="" className="h-40 w-full !rounded-md" />
           <div className="flex items-center gap-2 p-3">
             <Camera size={18} className="shrink-0 text-primary" aria-hidden="true" />
             <div className="min-w-0">

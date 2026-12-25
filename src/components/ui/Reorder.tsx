@@ -22,7 +22,7 @@ export function ReorderGrip({ drag, index, count, className = '' }: ReorderPartP
       {...drag.handleProps(index)}
       title="Drag to reorder"
       aria-hidden="true"
-      className={`cursor-grab active:cursor-grabbing text-dark-muted hover:text-primary p-0.5 rounded hover:bg-primary/5 transition-colors flex-shrink-0 max-sm:hidden ${className}`}
+      className={`cursor-grab active:cursor-grabbing text-dark-muted hover:text-primary p-0.5 rounded-md hover:bg-primary/5 transition-colors flex-shrink-0 max-sm:hidden ${className}`}
     >
       <DotsSixVertical size={16} />
     </span>
@@ -34,7 +34,7 @@ export function ReorderArrows({ drag, index, count, vertical = false, className 
   if (count < 2) return null;
   const Earlier = vertical ? CaretUp : CaretLeft;
   const Later = vertical ? CaretDown : CaretRight;
-  const btn = 'p-1 rounded text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed flex-shrink-0';
+  const btn = 'p-1 rounded-md text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed flex-shrink-0';
   return (
     <span className={`inline-flex items-center gap-0.5 ${className}`}>
       <button type="button" onClick={() => drag.move(index, index - 1)} disabled={index === 0} title="Move earlier" aria-label={`Move item ${index + 1} earlier`} className={btn}>

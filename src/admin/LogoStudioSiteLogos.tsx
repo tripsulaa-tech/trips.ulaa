@@ -394,7 +394,7 @@ export default function LogoStudioSiteLogos({
               <Warning size={13} className="shrink-0 mt-0.5 text-primary" aria-hidden="true" />
               <span>
                 The home-screen icon after installing Ulaa, and the image in WhatsApp/Instagram link previews, come from
-                static files in <code className="px-1 rounded bg-white">public/icons</code> and need a code update to change.
+                static files in <code className="px-1 rounded-md bg-white">public/icons</code> and need a code update to change.
               </span>
             </p>
           </div>

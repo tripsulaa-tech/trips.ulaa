@@ -79,7 +79,7 @@ export default function NotFoundScene({ label = 'Off the map', title, message, p
                   href={getWhatsAppLink(WHATSAPP_NUMBER, `Hi Ulaa! This link didn't open for me: ${SITE_ORIGIN}${requested}`)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 text-sm font-button font-semibold text-[#128C7E] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded"
+                  className="inline-flex items-center gap-2 text-sm font-button font-semibold text-[#128C7E] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-md"
                 >
                   <WhatsAppIcon size={18} aria-hidden="true" />
                   Can&apos;t find a trip? Message us on WhatsApp

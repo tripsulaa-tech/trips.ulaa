@@ -33,7 +33,7 @@ import { useTwinPromptsSync } from './useGameContentSync';
 
 const MUTE_KEY = 'ulaa:packbag:muted'; // one sound setting for all the games
 
-const inputCls = 'w-full rounded-xl bg-white/[0.07] border border-white/15 focus:border-gold-300/70 focus:bg-white/10 px-3 py-2.5 text-[15px] font-semibold text-white placeholder:text-cream/55 outline-none transition-colors';
+const inputCls = 'w-full rounded-lg bg-white/[0.07] border border-white/15 focus:border-gold-300/70 focus:bg-white/10 px-3 py-2.5 text-[15px] font-semibold text-white placeholder:text-cream/55 outline-none transition-colors';
 
 interface Audio {
   play: ReturnType<typeof useSynth>['play'];
@@ -179,7 +179,7 @@ export default function FindMyTwinOnline({ tripTitle, initialCode, onExit }: Fin
                       aria-checked={on}
                       disabled={taken}
                       onClick={() => { setName(n); setError(''); }}
-                      className={`min-h-[44px] rounded-xl border px-2.5 py-2 text-sm font-semibold text-left leading-tight transition-colors ${on ? 'bg-gold-300 border-gold-300 text-dark' : taken ? 'bg-white/[0.03] border-white/10 text-cream/30 line-through cursor-not-allowed' : 'bg-white/[0.07] border-white/15 text-white hover:border-gold-300/60'}`}
+                      className={`min-h-[44px] rounded-lg border px-2.5 py-2 text-sm font-semibold text-left leading-tight transition-colors ${on ? 'bg-gold-300 border-gold-300 text-dark' : taken ? 'bg-white/[0.03] border-white/10 text-cream/30 line-through cursor-not-allowed' : 'bg-white/[0.07] border-white/15 text-white hover:border-gold-300/60'}`}
                     >
                       <span className="block truncate">{n}</span>
                       {taken && <span className="block text-[10px] font-bold uppercase tracking-wider no-underline">Joined</span>}
@@ -340,7 +340,7 @@ function Quiz({ onSubmit, busy, play }: { onSubmit: (answers: string) => void; b
                     type="button"
                     aria-pressed={on}
                     onClick={() => choose(i as 0 | 1)}
-                    className={`touch-manipulation rounded-3xl border px-4 py-5 flex items-center gap-4 text-left transition active:scale-[0.97] ${on ? 'bg-gradient-to-br from-primary-light to-primary border-transparent text-white shadow-[0_10px_26px_rgba(var(--x-glow,168,90,42),0.5)]' : 'bg-white/[0.06] border-white/10 text-cream hover:bg-white/10'}`}
+                    className={`touch-manipulation rounded-2xl border px-4 py-5 flex items-center gap-4 text-left transition active:scale-[0.97] ${on ? 'bg-gradient-to-br from-primary-light to-primary border-transparent text-white shadow-[0_10px_26px_rgba(var(--x-glow,168,90,42),0.5)]' : 'bg-white/[0.06] border-white/10 text-cream hover:bg-white/10'}`}
                   >
                     <span className={`w-14 h-14 shrink-0 rounded-2xl flex items-center justify-center border ${on ? 'bg-white/20 border-white/30 text-white' : 'bg-gradient-to-br from-gold-300 to-gold border-white/25 text-dark shadow-[0_6px_16px_rgba(200,150,42,0.4)]'}`} aria-hidden="true"><o.Icon size={30} weight="duotone" /></span>
                     <span className="font-display text-2xl font-extrabold leading-tight">{o.label}</span>
@@ -408,7 +408,7 @@ function TwinCard({ edge, round, reduce, busy, onFound, onDone }: {
       initial={reduce ? false : { opacity: 0, scale: 0.94, y: 14 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{ type: 'spring', stiffness: 220, damping: 20 }}
-      className="rounded-3xl bg-gradient-to-b from-white/[0.09] to-white/[0.03] border border-gold/30 px-4 py-5 text-center shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
+      className="rounded-2xl bg-gradient-to-b from-white/[0.09] to-white/[0.03] border border-gold/30 px-4 py-5 text-center shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
     >
       {!bothFound && (
         <>
@@ -649,7 +649,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
         </button>
       </div>
 
-      {notice && <p role="alert" className="rounded-xl bg-rose-400/15 border border-rose-300/30 text-rose-100 text-xs font-semibold px-3 py-2 mb-3">{notice}</p>}
+      {notice && <p role="alert" className="rounded-lg bg-rose-400/15 border border-rose-300/30 text-rose-100 text-xs font-semibold px-3 py-2 mb-3">{notice}</p>}
       {hostBanner}
 
       {/* ── Lobby: questions, then waiting ── */}

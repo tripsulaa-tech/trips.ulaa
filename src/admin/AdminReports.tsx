@@ -284,7 +284,7 @@ function RevenueTrendChart({ data }: { data: { label: string; amount: number }[]
           onClick={() => setActiveIndex(cur => (cur === i ? null : i))}
           onMouseLeave={() => setActiveIndex(cur => (cur === i ? null : cur))}
         >
-          <div className={`absolute -top-7 left-1/2 -translate-x-1/2 bg-dark text-white text-2xs font-semibold px-1.5 py-0.5 rounded whitespace-nowrap transition-opacity pointer-events-none z-10 ${
+          <div className={`absolute -top-7 left-1/2 -translate-x-1/2 bg-dark text-white text-2xs font-semibold px-1.5 py-0.5 rounded-md whitespace-nowrap transition-opacity pointer-events-none z-10 ${
             activeIndex === i ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
           }`}>
             {formatPrice(d.amount)}
@@ -310,7 +310,7 @@ function RevenueTrendChart({ data }: { data: { label: string; amount: number }[]
 // the page's structure is legible immediately and nothing visually jumps
 // once the real numbers arrive.
 function SkeletonBlock({ className = '' }: { className?: string }) {
-  return <div className={`animate-pulse bg-background-warm rounded ${className}`} />;
+  return <div className={`animate-pulse bg-background-warm rounded-md ${className}`} />;
 }
 function ReportsSkeleton() {
   return (

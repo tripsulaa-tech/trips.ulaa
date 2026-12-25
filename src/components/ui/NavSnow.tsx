@@ -48,7 +48,7 @@ export default function NavSnow({ tab, hidden }: { tab: number; hidden: boolean 
     let held: { id: number; x: number; y: number; vx: number; vy: number; r: number; t: number } | null = null;
     let balls: { x: number; y: number; vx: number; vy: number; r: number }[] = [];
 
-    // Height of the pill's top edge at x, so the snow hugs the rounded ends.
+    // Height of the pill's top edge at x, so the snow hugs the rounded-md ends.
     const edge = (x: number) => {
       const d = Math.max(0, RADIUS - Math.min(x, w - x));
       return BASE + RADIUS - Math.sqrt(RADIUS * RADIUS - d * d);

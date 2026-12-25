@@ -286,7 +286,7 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                           aria-label={`Team ${i + 1} name`}
                           placeholder={`Team ${i + 1}`}
                           onChange={e => setTeamName(i, e.target.value)}
-                          className="min-w-0 flex-1 rounded-xl bg-white/[0.07] border border-white/15 focus:border-gold-300/70 focus:bg-white/10 px-3 py-2.5 text-[15px] font-semibold text-white placeholder:text-cream/55 outline-none transition-colors"
+                          className="min-w-0 flex-1 rounded-lg bg-white/[0.07] border border-white/15 focus:border-gold-300/70 focus:bg-white/10 px-3 py-2.5 text-[15px] font-semibold text-white placeholder:text-cream/55 outline-none transition-colors"
                         />
                         {teamNames.length > MIN_TEAMS && (
                           <button type="button" onClick={() => removeTeam(i)} aria-label={`Remove team ${i + 1}`} className={iconBtn}><X size={16} /></button>
@@ -397,7 +397,7 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                   initial={reduce ? false : { opacity: 0, y: 16, scale: 0.97 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ duration: 0.25 }}
-                  className="rounded-3xl p-6 min-h-[14rem] flex flex-col items-center justify-center border bg-gradient-to-br from-gold-300/20 to-gold/10 border-gold/40 mb-4"
+                  className="rounded-2xl p-6 min-h-[14rem] flex flex-col items-center justify-center border bg-gradient-to-br from-gold-300/20 to-gold/10 border-gold/40 mb-4"
                 >
                   <KindIcon size={34} weight="duotone" className="text-gold-300 mb-2" aria-hidden="true" />
                   <span className="mb-3 inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1">{KIND_LABEL[movie.kind]}</span>

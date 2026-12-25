@@ -113,7 +113,7 @@ export default function WhyUlaaSection({
             return (
               <div
                 key={index}
-                className="rounded-xl border-2 border-background-warm bg-white overflow-hidden hover:border-primary/30 transition-colors"
+                className="rounded-lg border-2 border-background-warm bg-white overflow-hidden hover:border-primary/30 transition-colors"
               >
                 <div className="flex items-center gap-2 px-4 py-2.5 bg-background-warm/40 border-b border-background-warm">
                   <span className="flex items-center justify-center w-5 h-5 rounded-full bg-primary text-white text-2xs font-bold flex-shrink-0">

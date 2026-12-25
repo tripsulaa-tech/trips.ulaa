@@ -99,7 +99,7 @@ export default function TripConfidenceBookingSection({
             {confidenceItems!.map((item, i) => {
               const pos = confidenceOrder.indexOf(i);
               return (
-              <div key={i} style={{ '--p': pos < 0 ? i : pos } as React.CSSProperties} className="order-[var(--p)] lg:order-none group relative inline-flex max-w-full items-center gap-2 rounded-xl bg-background-warm/60 py-1.5 pl-2 pr-3">
+              <div key={i} style={{ '--p': pos < 0 ? i : pos } as React.CSSProperties} className="order-[var(--p)] lg:order-none group relative inline-flex max-w-full items-center gap-2 rounded-lg bg-background-warm/60 py-1.5 pl-2 pr-3">
                 <button
                   type="button"
                   onClick={() => toggleInSet(setActiveConfidenceItems, i)}

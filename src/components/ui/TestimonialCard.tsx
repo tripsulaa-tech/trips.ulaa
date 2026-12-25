@@ -65,7 +65,7 @@ export default function TestimonialCard({ testimonial, index = 0, animateEntranc
   return (
     <motion.div
       {...entranceProps}
-      className="bg-white rounded-xl p-8 shadow-card hover:shadow-card-hover transition-all duration-300 border border-background-warm"
+      className="bg-white rounded-lg p-8 shadow-card hover:shadow-card-hover transition-all duration-300 border border-background-warm"
     >
       {/* Stars */}
       <div className="flex gap-1 mb-4">

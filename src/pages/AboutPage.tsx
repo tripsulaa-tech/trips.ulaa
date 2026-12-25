@@ -369,7 +369,7 @@ export default function AboutPage() {
               <motion.div
                 key={i}
                 {...fadeUp(i * 0.08)}
-                className="relative aspect-[4/3] rounded-lg sm:rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 group"
+                className="relative aspect-[4/3] rounded-lg sm:rounded-lg overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 group"
               >
                 {card.image ? (
                   <img

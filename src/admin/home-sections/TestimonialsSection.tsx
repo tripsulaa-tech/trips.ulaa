@@ -339,7 +339,7 @@ export default function TestimonialsSection({
                       onClick={() => move(index, -1)}
                       disabled={index === 0}
                       aria-label={`Move ${t.name}'s testimonial up`}
-                      className="p-2 rounded text-dark-muted hover:bg-background disabled:opacity-30 disabled:pointer-events-none"
+                      className="p-2 rounded-md text-dark-muted hover:bg-background disabled:opacity-30 disabled:pointer-events-none"
                     >
                       <ChevronUp size={15} aria-hidden="true" />
                     </button>
@@ -347,17 +347,17 @@ export default function TestimonialsSection({
                       onClick={() => move(index, 1)}
                       disabled={index === items.length - 1}
                       aria-label={`Move ${t.name}'s testimonial down`}
-                      className="p-2 rounded text-dark-muted hover:bg-background disabled:opacity-30 disabled:pointer-events-none"
+                      className="p-2 rounded-md text-dark-muted hover:bg-background disabled:opacity-30 disabled:pointer-events-none"
                     >
                       <ChevronDown size={15} aria-hidden="true" />
                     </button>
                   </div>
                   <div className="flex items-center gap-1">
-                    <button onClick={() => togglePublish(t)} aria-label={t.is_published ? `Unpublish ${t.name}'s testimonial` : `Publish ${t.name}'s testimonial`} className="p-2 rounded hover:bg-background text-dark-muted hover:text-primary transition-colors">
+                    <button onClick={() => togglePublish(t)} aria-label={t.is_published ? `Unpublish ${t.name}'s testimonial` : `Publish ${t.name}'s testimonial`} className="p-2 rounded-md hover:bg-background text-dark-muted hover:text-primary transition-colors">
                       {t.is_published ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                     </button>
-                    <button onClick={() => openEdit(t)} aria-label={`Edit ${t.name}'s testimonial`} className="p-2 rounded hover:bg-background text-dark-muted hover:text-primary transition-colors"><Edit2 size={16} aria-hidden="true" /></button>
-                    <button onClick={() => handleDelete(t)} aria-label={`Delete ${t.name}'s testimonial`} className="p-2 rounded hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors"><Trash2 size={16} aria-hidden="true" /></button>
+                    <button onClick={() => openEdit(t)} aria-label={`Edit ${t.name}'s testimonial`} className="p-2 rounded-md hover:bg-background text-dark-muted hover:text-primary transition-colors"><Edit2 size={16} aria-hidden="true" /></button>
+                    <button onClick={() => handleDelete(t)} aria-label={`Delete ${t.name}'s testimonial`} className="p-2 rounded-md hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors"><Trash2 size={16} aria-hidden="true" /></button>
                   </div>
                 </div>
               </motion.div>
@@ -384,8 +384,8 @@ export default function TestimonialsSection({
                       <td className="px-4 py-4 font-medium text-dark">
                         <div className="flex items-center gap-2">
                           <div className="flex flex-col">
-                            <button onClick={() => move(index, -1)} disabled={index === 0} aria-label={`Move ${t.name}'s testimonial up`} className="p-0.5 rounded hover:bg-background disabled:opacity-30 text-dark-muted"><ChevronUp size={12} aria-hidden="true" /></button>
-                            <button onClick={() => move(index, 1)} disabled={index === items.length - 1} aria-label={`Move ${t.name}'s testimonial down`} className="p-0.5 rounded hover:bg-background disabled:opacity-30 text-dark-muted"><ChevronDown size={12} aria-hidden="true" /></button>
+                            <button onClick={() => move(index, -1)} disabled={index === 0} aria-label={`Move ${t.name}'s testimonial up`} className="p-0.5 rounded-md hover:bg-background disabled:opacity-30 text-dark-muted"><ChevronUp size={12} aria-hidden="true" /></button>
+                            <button onClick={() => move(index, 1)} disabled={index === items.length - 1} aria-label={`Move ${t.name}'s testimonial down`} className="p-0.5 rounded-md hover:bg-background disabled:opacity-30 text-dark-muted"><ChevronDown size={12} aria-hidden="true" /></button>
                           </div>
                           {t.photo && <img src={t.photo} alt={t.name} className="w-8 h-8 rounded-full object-cover" loading="lazy" decoding="async" />}
                           <span className="truncate max-w-[140px]">{t.name}</span>
@@ -405,11 +405,11 @@ export default function TestimonialsSection({
                       </td>
                       <td className="px-4 py-4">
                         <div className="flex items-center justify-end gap-2">
-                          <button onClick={() => togglePublish(t)} aria-label={t.is_published ? `Unpublish ${t.name}'s testimonial` : `Publish ${t.name}'s testimonial`} className="p-2 rounded hover:bg-background text-dark-muted hover:text-primary transition-colors">
+                          <button onClick={() => togglePublish(t)} aria-label={t.is_published ? `Unpublish ${t.name}'s testimonial` : `Publish ${t.name}'s testimonial`} className="p-2 rounded-md hover:bg-background text-dark-muted hover:text-primary transition-colors">
                             {t.is_published ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                           </button>
-                          <button onClick={() => openEdit(t)} aria-label={`Edit ${t.name}'s testimonial`} className="p-2 rounded hover:bg-background text-dark-muted hover:text-primary transition-colors"><Edit2 size={16} aria-hidden="true" /></button>
-                          <button onClick={() => handleDelete(t)} aria-label={`Delete ${t.name}'s testimonial`} className="p-2 rounded hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors"><Trash2 size={16} aria-hidden="true" /></button>
+                          <button onClick={() => openEdit(t)} aria-label={`Edit ${t.name}'s testimonial`} className="p-2 rounded-md hover:bg-background text-dark-muted hover:text-primary transition-colors"><Edit2 size={16} aria-hidden="true" /></button>
+                          <button onClick={() => handleDelete(t)} aria-label={`Delete ${t.name}'s testimonial`} className="p-2 rounded-md hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors"><Trash2 size={16} aria-hidden="true" /></button>
                         </div>
                       </td>
                     </motion.tr>

@@ -69,7 +69,7 @@ export default function CollabDashboard({ collabs, onOpen, onGo }: {
 
   return (
     <div className="space-y-3 mb-4">
-      <section className="jini-hero rounded-3xl p-5 sm:p-6">
+      <section className="jini-hero rounded-2xl p-5 sm:p-6">
         <div className="relative">
           <button type="button" onClick={() => onGo({ tab: 'dashboard' })} className="block text-left rounded-md hover:bg-white/10 transition-colors">
             <span className="block text-2xs font-semibold uppercase tracking-[0.16em] text-white/75">Total deal value</span>

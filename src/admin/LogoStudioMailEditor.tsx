@@ -328,7 +328,7 @@ export default function LogoStudioMailEditor({ onDirtyChange, fit = false }: { o
               <p>Leave a line empty to use the original wording. Type these in any line and they are replaced for each traveller. Put **two stars** around words to make them bold.</p>
               <ul className="grid sm:grid-cols-2 gap-x-4 gap-y-0.5">
                 {EMAIL_TOKENS.map(t => (
-                  <li key={t.token}><code className="px-1 rounded bg-white">{t.token}</code> {t.meaning}</li>
+                  <li key={t.token}><code className="px-1 rounded-md bg-white">{t.token}</code> {t.meaning}</li>
                 ))}
               </ul>
             </div>

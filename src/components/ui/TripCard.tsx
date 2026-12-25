@@ -40,7 +40,7 @@ interface TripCardProps {
   compact?: boolean;
 }
 
-// Plump rounded shield with a solid white checkmark — matches the "Reserve
+// Plump rounded-md shield with a solid white checkmark — matches the "Reserve
 // your spot" badge reference design more closely than the angular Phosphor
 // ShieldCheck glyph. The checkmark is a real white stroke (not a knockout),
 // so it stays crisp regardless of the badge's background color.

@@ -131,9 +131,9 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md', f
             transition={sheet ? { duration: 0.32, ease: [0.32, 0.72, 0, 1] } : { type: 'spring', damping: 25, stiffness: 300 }}
             className={`relative w-full ${fullScreen ? 'max-w-none' : sizes[size]} bg-white shadow-warm-lg overflow-hidden flex flex-col outline-none ${fullScreen ? '' : 'max-sm:pb-[env(safe-area-inset-bottom)]'} ${
               fullScreen
-                ? 'h-full max-h-none rounded-none'
+                ? 'h-full max-h-none rounded-md'
                 : mobileFullScreen
-                ? 'h-full sm:h-auto max-h-none sm:max-h-[90vh] rounded-none sm:rounded-md'
+                ? 'h-full sm:h-auto max-h-none sm:max-h-[90vh] rounded-md sm:rounded-md'
                 : 'max-h-[92dvh] sm:max-h-[90vh] rounded-t-3xl sm:rounded-md'
             }`}
           >

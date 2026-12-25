@@ -507,7 +507,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
                   <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300 mb-2">Tap these · +{GOOD_POINTS}</p>
                   <div className="flex gap-1.5">
                     {profile.good.slice(0, 4).map(g => (
-                      <span key={g.label} className="w-8 h-8 rounded-xl bg-emerald-300/10 border border-emerald-300/20 text-emerald-200 flex items-center justify-center"><g.Icon size={20} weight="duotone" aria-label={g.label} /></span>
+                      <span key={g.label} className="w-8 h-8 rounded-lg bg-emerald-300/10 border border-emerald-300/20 text-emerald-200 flex items-center justify-center"><g.Icon size={20} weight="duotone" aria-label={g.label} /></span>
                     ))}
                   </div>
                 </div>
@@ -515,7 +515,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
                   <p className="text-[11px] font-bold uppercase tracking-wider text-red-300 mb-2">Skip these · {BAD_POINTS}</p>
                   <div className="flex gap-1.5">
                     {profile.bad.slice(0, 4).map(g => (
-                      <span key={g.label} className="w-8 h-8 rounded-xl bg-red-300/10 border border-danger-border/20 text-red-200 flex items-center justify-center"><g.Icon size={20} weight="duotone" aria-label={g.label} /></span>
+                      <span key={g.label} className="w-8 h-8 rounded-lg bg-red-300/10 border border-danger-border/20 text-red-200 flex items-center justify-center"><g.Icon size={20} weight="duotone" aria-label={g.label} /></span>
                     ))}
                   </div>
                 </div>
@@ -630,7 +630,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
               <motion.div
                 ref={stageRef}
                 animate={stage}
-                className="relative h-[clamp(20rem,calc(100dvh-15rem),64rem)] rounded-3xl overflow-hidden select-none touch-none bg-gradient-to-b from-[#3A2A1F] to-neutral-900 border border-white/10 shadow-[inset_0_0_60px_rgba(0,0,0,0.4)]"
+                className="relative h-[clamp(20rem,calc(100dvh-15rem),64rem)] rounded-2xl overflow-hidden select-none touch-none bg-gradient-to-b from-[#3A2A1F] to-neutral-900 border border-white/10 shadow-[inset_0_0_60px_rgba(0,0,0,0.4)]"
               >
                 {/* Trip-themed backdrop: the cover photo, darkened */}
                 {coverImage && (

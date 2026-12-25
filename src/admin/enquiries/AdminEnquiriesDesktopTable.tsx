@@ -175,7 +175,7 @@ export default function AdminEnquiriesDesktopTable({
                   checked={paginatedEnquiries.length > 0 && paginatedEnquiries.every(e => selectedIds.has(e.id))}
                   onChange={() => toggleSelectAllFiltered(paginatedEnquiries)}
                   aria-label="Select all"
-                  className="w-4 h-4 rounded border-background-warm accent-primary cursor-pointer"
+                  className="w-4 h-4 rounded-md border-background-warm accent-primary cursor-pointer"
                 />
               </th>)}
               <th className="px-3 py-3 text-left hidden md:table-cell w-[4%]">S.No</th>
@@ -214,7 +214,7 @@ export default function AdminEnquiriesDesktopTable({
                       checked={selectedIds.has(e.id)}
                       onChange={() => toggleSelectOne(e.id)}
                       aria-label={`Select ${e.full_name}`}
-                      className="w-4 h-4 rounded border-background-warm accent-primary cursor-pointer"
+                      className="w-4 h-4 rounded-md border-background-warm accent-primary cursor-pointer"
                     />
                   </td>)}
                   <td className="px-3 py-3 text-dark-muted hidden md:table-cell whitespace-nowrap">{idx + 1}</td>

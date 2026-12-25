@@ -45,7 +45,7 @@ function StatusIcon({ variant, reduceMotion }: { variant: ToastVariant; reduceMo
   const { tile } = VARIANT_CONFIG[variant];
   return (
     <motion.div
-      className={`relative shrink-0 w-10 h-10 rounded-xl flex items-center justify-center text-white ${tile}`}
+      className={`relative shrink-0 w-10 h-10 rounded-lg flex items-center justify-center text-white ${tile}`}
       initial={reduceMotion ? false : { scale: 0.4, opacity: 0 }}
       animate={
         reduceMotion
@@ -145,7 +145,7 @@ function ToastItem({
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
       style={{ originY: 1 }}
-      className={`pointer-events-auto relative w-full overflow-hidden rounded-xl border border-background-warm bg-white ${shadow} touch-pan-x`}
+      className={`pointer-events-auto relative w-full overflow-hidden rounded-lg border border-background-warm bg-white ${shadow} touch-pan-x`}
     >
       {/* A soft comet that glides around the border at a constant speed. It is drawn as a
           stroked rectangle (so the speed is the same on the long and short sides) with a

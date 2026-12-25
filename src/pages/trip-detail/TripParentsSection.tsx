@@ -81,7 +81,7 @@ export default function TripParentsSection({ trip }: { trip: UpcomingTrip }) {
       <SectionTitle variant="plain" align="left" label="Travel with peace of mind" title="For Parents and Family" titleClassName="mb-4" />
       <ul className="grid gap-2 sm:grid-cols-2">
         {points.map(p => (
-          <li key={p} className="flex items-center gap-2 rounded-xl bg-background-warm/60 px-3 py-2.5 text-sm font-medium leading-snug text-dark">
+          <li key={p} className="flex items-center gap-2 rounded-lg bg-background-warm/60 px-3 py-2.5 text-sm font-medium leading-snug text-dark">
             <CheckCircle size={18} weight="fill" aria-hidden="true" className="shrink-0 text-primary" />{p}
           </li>
         ))}

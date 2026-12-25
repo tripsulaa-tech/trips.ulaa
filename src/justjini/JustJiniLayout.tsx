@@ -175,7 +175,7 @@ export default function JustJiniLayout({ children, tabs, active, onSelect }: Jus
       <main data-slide={move.dir} className="overflow-x-clip flex-1 min-w-0 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-32 md:pb-12">
         {/* Collabs has its own dashboard, so it skips the welcome banner. */}
         {active === 'collabs' ? <h1 className="sr-only">{current.heading}</h1> : (
-        <section className="jini-hero rounded-3xl px-6 py-6 sm:px-8 sm:py-7 mb-5">
+        <section className="jini-hero rounded-2xl px-6 py-6 sm:px-8 sm:py-7 mb-5">
           <p className="relative flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-white/85">
             <Sparkle size={14} weight="fill" aria-hidden="true" />
             Welcome back, Jini

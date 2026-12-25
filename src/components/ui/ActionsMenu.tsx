@@ -30,7 +30,7 @@ const MENU_MARGIN = 4; // gap between button and menu, and menu and viewport edg
 // The dropdown itself is rendered into a portal (document.body) with
 // `position: fixed` coordinates computed from the trigger button, instead of
 // being positioned `absolute` inside the button's own wrapper. Enquiry rows
-// live inside cards with `overflow-hidden` (for their rounded corners), so
+// live inside cards with `overflow-hidden` (for their rounded-md corners), so
 // an absolutely-positioned menu near the bottom of a card was getting
 // clipped by the card's own edge — this portal approach isn't constrained
 // by any ancestor's overflow, and also flips upward automatically when

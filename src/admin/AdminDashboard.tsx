@@ -60,7 +60,7 @@ const tileVariants = {
 };
 
 function SkeletonBlock({ className = '' }: { className?: string }) {
-  return <div className={`animate-pulse bg-background-warm rounded ${className}`} />;
+  return <div className={`animate-pulse bg-background-warm rounded-md ${className}`} />;
 }
 
 function formatDate(dateStr?: string) {
@@ -452,7 +452,7 @@ export default function AdminDashboard({ deskOnly = false }: { deskOnly?: boolea
               <div className="space-y-3 py-1">
                 {[0, 1, 2].map(i => (
                   <div key={i} className="flex items-start gap-3 sm:gap-4">
-                    <SkeletonBlock className="w-12 h-12 sm:w-16 sm:h-16 rounded sm:rounded-md flex-shrink-0" />
+                    <SkeletonBlock className="w-12 h-12 sm:w-16 sm:h-16 rounded-md sm:rounded-md flex-shrink-0" />
                     <div className="flex-1 space-y-2 pt-1">
                       <SkeletonBlock className="h-4 w-3/4" />
                       <SkeletonBlock className="h-3 w-1/2" />
@@ -481,7 +481,7 @@ export default function AdminDashboard({ deskOnly = false }: { deskOnly?: boolea
                         state={{ editTripId: trip.id }}
                         className="flex items-start gap-3 sm:gap-4 group"
                       >
-                        <div className="w-12 h-12 sm:w-16 sm:h-16 rounded sm:rounded-md overflow-hidden bg-background-warm flex-shrink-0">
+                        <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-md sm:rounded-md overflow-hidden bg-background-warm flex-shrink-0">
                           {trip.cover_image && (
                             <img src={trip.cover_image} alt={trip.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                           )}
