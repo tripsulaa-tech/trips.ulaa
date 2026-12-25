@@ -212,7 +212,7 @@ export default function NotificationsPanel() {
       {unreadCount > 0 && (
         <button
           onClick={handleMarkAllRead}
-          className="flex items-center gap-1 text-xs font-medium text-primary hover:underline max-lg:min-h-[44px]"
+          className="flex items-center gap-1 text-xs font-medium text-primary hover:underline max-lg:min-h-[44px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
         >
           <MailCheck size={13} /> Mark all read
         </button>
@@ -220,7 +220,7 @@ export default function NotificationsPanel() {
       {items.length > 0 && (
         <button
           onClick={handleClearAll}
-          className="flex items-center gap-1 text-xs font-medium text-dark-muted hover:text-primary hover:underline max-lg:min-h-[44px]"
+          className="flex items-center gap-1 text-xs font-medium text-dark-muted hover:text-primary hover:underline max-lg:min-h-[44px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
         >
           <Trash size={13} /> Clear
         </button>
@@ -240,7 +240,7 @@ export default function NotificationsPanel() {
       <button
         key={n.id}
         onClick={() => handleItemClick(n)}
-        className={`w-full text-left px-4 py-3 max-lg:py-3.5 border-b border-background-warm last:border-0 hover:bg-background/60 transition-colors flex gap-2.5 ${n.is_read ? '' : 'bg-primary/5'}`}
+        className={`w-full text-left px-4 py-3 max-lg:py-3.5 border-b border-background-warm last:border-0 hover:bg-background/60 transition-colors flex gap-2.5 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 ${n.is_read ? '' : 'bg-primary/5'}`}
       >
         <span className={`mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 ${n.is_read ? 'bg-transparent' : 'bg-primary'}`} />
         <div className="min-w-0 flex-1">
@@ -256,7 +256,7 @@ export default function NotificationsPanel() {
     <div className="relative">
       <button
         onClick={handleToggle}
-        className="relative p-2.5 rounded-full bg-background-warm text-dark hover:bg-background transition-colors max-lg:min-h-[44px] max-lg:min-w-[44px] max-lg:flex max-lg:items-center max-lg:justify-center"
+        className="relative p-2.5 rounded-full bg-background-warm text-dark hover:bg-background transition-colors max-lg:min-h-[44px] max-lg:min-w-[44px] max-lg:flex max-lg:items-center max-lg:justify-center outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
         aria-label="Notifications"
         aria-expanded={open}
       >
@@ -325,7 +325,7 @@ export default function NotificationsPanel() {
                         type="button"
                         onClick={() => setOpen(false)}
                         aria-label="Close notifications"
-                        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-dark hover:bg-background"
+                        className= outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-dark hover:bg-background outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                       >
                         <X size={22} aria-hidden="true" />
                       </button>

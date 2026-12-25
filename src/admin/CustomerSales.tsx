@@ -124,7 +124,7 @@ export default function CustomerSales({
             <p className="font-display font-bold text-dark">Fully paid - claim your credit</p>
             <p className="text-xs text-dark-muted">{e.full_name} has paid in full. If you brought this traveller, send your referral claim for admin approval.</p>
           </div>
-          <button type="button" className="flex w-full items-center justify-between font-button font-semibold text-primary" aria-expanded={claimOpen} onClick={() => setClaimOpen(v => !v)}>
+          <button type="button" className="flex w-full items-center justify-between font-button font-semibold text-primary rounded-md min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1" aria-expanded={claimOpen} onClick={() => setClaimOpen(v => !v)}>
             I brought this traveller
             <CaretDown size={16} className={claimOpen ? 'rotate-180' : ''} />
           </button>

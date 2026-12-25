@@ -12,7 +12,7 @@ import { deskIconBtn, segBtn, segGroup } from './salesCredit';
 // Keeping the strip and the help popup here means every page behaves the same and can't drift apart.
 
 const helpBtn =
-  'shrink-0 inline-flex items-center justify-center gap-1.5 h-10 xl:h-9 w-10 sm:w-auto sm:px-3 rounded-md border-2 border-background-warm bg-white text-dark hover:border-primary/40 hover:text-primary transition-colors';
+  'shrink-0 inline-flex items-center justify-center gap-1.5 h-11 sm:h-9 w-11 sm:w-auto sm:px-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 border-2 border-background-warm bg-white text-dark hover:border-primary/40 hover:text-primary transition-colors';
 
 export function DeskStrip({
   caption,
@@ -147,7 +147,7 @@ export function SegTabs({
                     setOpen(false);
                     onSelect(o.key);
                   }}
-                  className={'w-full text-left px-3 py-1.5 text-xs font-button font-semibold hover:bg-background-warm/60 ' + (active === o.key ? 'text-primary' : 'text-dark')}
+                  className={'w-full text-left px-3 py-1.5 text-xs font-button font-semibold hover:bg-background-warm/60 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 ' + (active === o.key ? 'text-primary' : 'text-dark')}
                 >
                   {o.label}
                 </button>
@@ -178,7 +178,7 @@ export function FiltersButton({ count, children }: { count: number; children: Re
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border-2 text-sm font-button font-semibold transition-colors ${
+        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border-2 text-sm font-button font-semibold transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 ${
           count > 0 ? 'border-primary/40 bg-primary/5 text-primary' : 'border-background-warm text-dark hover:border-primary/40'
         }`}
       >
@@ -196,7 +196,7 @@ export function FiltersButton({ count, children }: { count: number; children: Re
           onClose={() => setOpen(false)}
           title="Filters"
           footer={
-            <button type="button" onClick={() => setOpen(false)} className="w-full h-11 rounded-lg bg-primary text-white text-sm font-button font-bold hover:bg-primary-dark">
+            <button type="button" onClick={() => setOpen(false)} className="w-full h-11 rounded-md bg-primary outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 text-white text-sm font-button font-bold hover:bg-primary-dark">
               Done
             </button>
           }
@@ -208,7 +208,7 @@ export function FiltersButton({ count, children }: { count: number; children: Re
           <p className="text-2xs font-button font-bold text-dark-muted uppercase tracking-wide">Filters</p>
           {children}
           <div className="flex justify-end pt-1">
-            <button type="button" onClick={() => setOpen(false)} className="text-xs font-button font-semibold px-3 py-1.5 rounded-md bg-primary text-white hover:bg-primary-dark">
+            <button type="button" onClick={() => setOpen(false)} className="text-xs font-button font-semibold px-3 py-1.5 rounded-md bg-primary text-white hover:bg-primary-dark min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
               Done
             </button>
           </div>
@@ -226,12 +226,12 @@ export function AppliedTags({ tags, onClearAll }: { tags: { key: string; text: s
       {tags.map((t) => (
         <span key={t.key} className="inline-flex items-center gap-1 rounded-md bg-primary/10 text-primary text-xs font-button font-semibold pl-2 pr-1 py-1">
           {t.text}
-          <button type="button" onClick={t.clear} aria-label={`Remove ${t.text}`} className="rounded-md p-0.5 hover:bg-primary/15">
+          <button type="button" onClick={t.clear} aria-label={`Remove ${t.text}`} className="rounded-full p-0.5 hover:bg-primary/15 inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
             <X size={12} aria-hidden="true" />
           </button>
         </span>
       ))}
-      <button type="button" onClick={onClearAll} className="text-xs font-button font-semibold text-dark-muted hover:text-dark underline underline-offset-2">
+      <button type="button" onClick={onClearAll} className="text-xs font-button font-semibold text-dark-muted hover:text-dark underline underline-offset-2 inline-flex items-center min-h-[44px] sm:min-h-[36px] rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
         Clear all
       </button>
     </div>

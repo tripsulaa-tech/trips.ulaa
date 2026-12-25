@@ -36,7 +36,7 @@ function getWhatsAppLink(phone: string, message: string) {
 
 const ICONS = { today: Sun, new: UserPlus, follow: PhoneCall, reminders: Bell, waitlist: ListChecks, payment: CurrencyInr };
 // Main row action: the app Button, trimmed to the 40px height of the IconButtons beside it.
-const actionBtn = 'flex-1 xl:flex-none !min-h-10 !py-1.5 !px-3 !text-xs whitespace-nowrap';
+const actionBtn = 'flex-1 xl:flex-none !min-h-[44px] sm:!min-h-[36px] !py-1.5 !px-3 !text-xs whitespace-nowrap';
 const openLink = (url: string) => window.open(url, '_blank', 'noopener,noreferrer');
 const chip = 'inline-flex items-center rounded-md px-1.5 py-0.5 text-2xs font-button font-semibold whitespace-nowrap ';
 const row = 'px-4 sm:px-5 py-3 text-sm border-t border-background-warm hover:bg-background/50 transition-colors grid gap-x-4 gap-y-2 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1.6fr)_14rem] xl:items-center';
@@ -209,7 +209,7 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
 
       {tab === 'today' && !!urgent && !loading && (
         <button type="button" onClick={() => select('waitlist')}
-          className="w-full text-left rounded-md border border-warning-border bg-warning-bg px-3 py-2 text-sm font-semibold text-warning-fg">
+          className="w-full text-left rounded-md border border-warning-border bg-warning-bg px-3 py-2 text-sm font-semibold text-warning-fg min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
           {urgent} waitlist {urgent === 1 ? 'entry needs' : 'entries need'} attention. View waitlist
         </button>
       )}
