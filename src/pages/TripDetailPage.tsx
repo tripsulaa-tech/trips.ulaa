@@ -79,9 +79,12 @@ export default function TripDetailPage() {
   const accountPrefill = useAccountPrefill();
   const { user: customer, loading: customerLoading } = useCustomerAuth();
   const [bookingDraft, setBookingDraft] = useState<BookingFormDraft | null>(rebookPrefill);
-  useEffect(() => {
-    if (accountPrefill) setBookingDraft((d) => d ?? accountPrefill);
-  }, [accountPrefill]);
+  // Fill an empty draft when the saved details arrive (adjusted during render, not in an effect).
+  const [seenPrefill, setSeenPrefill] = useState<typeof accountPrefill | null>(null);
+  if (accountPrefill && accountPrefill !== seenPrefill) {
+    setSeenPrefill(accountPrefill);
+    setBookingDraft((d) => d ?? accountPrefill);
+  }
   const [activeSection, setActiveSection] = useState('highlights');
   const [calendarMenuOpen, setCalendarMenuOpen] = useState(false);
   const accommodationCarouselRef = useRef<PagedCarouselHandle>(null);
@@ -363,12 +366,15 @@ export default function TripDetailPage() {
   // Deep-link support for "?book=1" (e.g. the downloaded itinerary PDF's
   // "Pack Your Bags" link) — opens the booking modal automatically once
   // the trip has loaded, instead of requiring the visitor to find the CTA.
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- opening the booking modal in response to a "?book=1" deep link, not syncing an external system
-    // A signed-in customer's form is opened only once their saved details have arrived, so it opens filled in.
-    if (customerLoading || (customer && !accountPrefill)) return;
-    if (trip && !isPreview && !bookingClosed && searchParams.get('book') === '1') setBookingOpen(true);
-  }, [trip, searchParams, isPreview, bookingClosed, customer, customerLoading, accountPrefill]);
+  // A signed-in customer's form opens only once their saved details have arrived, so it opens filled in.
+  // It opens once per visit, so a live refresh of the trip doesn't reopen a form the visitor closed.
+  const [deepLinkOpened, setDeepLinkOpened] = useState('');
+  const deepLinkKey = trip ? `${trip.id}:${location.key}` : '';
+  const prefillPending = customerLoading || (!!customer && !accountPrefill);
+  if (deepLinkKey && deepLinkKey !== deepLinkOpened && !prefillPending && !isPreview && !bookingClosed && searchParams.get('book') === '1') {
+    setDeepLinkOpened(deepLinkKey);
+    setBookingOpen(true);
+  }
 
   // Highlight the quick-jump tab for whichever section is currently in view.
   useEffect(() => {
