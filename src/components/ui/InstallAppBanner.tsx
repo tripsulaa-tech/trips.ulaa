@@ -12,6 +12,7 @@ import {
 } from '@phosphor-icons/react';
 import { useInstallPrompt } from '../../hooks/useInstallPrompt';
 import { useBranding, brandingImgFallback } from '../../hooks/useBranding';
+import { ICON_BUTTON_CLOSE, overlayBackdrop, overlayPanel, overlayZ } from './overlayShell';
 
 // iOS Safari (and, since they all relay to Safari's share sheet, Chrome/Edge/
 // Firefox on iOS too) never fires `beforeinstallprompt` — Apple doesn't
@@ -168,7 +169,7 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
   };
 
   return (
-    <div className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:left-auto sm:right-4 sm:w-80 z-[60] flex items-start gap-3 rounded-2xl border border-background-warm bg-white p-4 shadow-warm-lg">
+    <div className={`fixed bottom-4 inset-x-4 sm:inset-x-auto sm:left-auto sm:right-4 sm:w-80 ${overlayZ.banner} flex items-start gap-3 border border-background-warm p-4 ${overlayPanel}`}>
       <img
         src={copy.icon ?? brand.app_icon}
         onError={brandingImgFallback('app_icon')}
@@ -221,9 +222,9 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
       <button
         onClick={() => setDismissed(true)}
         aria-label="Dismiss"
-        className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] shrink-0 text-dark-muted hover:text-dark"
+        className={`${ICON_BUTTON_CLOSE} -mr-2 -mt-2 text-dark-muted hover:text-dark hover:bg-background-warm`}
       >
-        <X className="h-4 w-4" />
+        <X className="h-5 w-5" />
       </button>
 
       {ios && iosBrowser ? (
@@ -234,7 +235,7 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               className={[
-                'fixed inset-0 z-[70] flex flex-col bg-dark/70 p-4 backdrop-blur-sm',
+                `fixed inset-0 ${overlayZ.dialog} flex flex-col p-4 ${overlayBackdrop}`,
                 IOS_ANCHOR[iosBrowser].edge === 'bottom' ? 'justify-end' : 'justify-start',
                 IOS_ANCHOR[iosBrowser].align === 'end'
                   ? 'items-end'
@@ -250,7 +251,7 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
               <motion.div
                 initial={{ y: IOS_ANCHOR[iosBrowser].edge === 'bottom' ? 20 : -20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                className="my-2 w-full max-w-xs rounded-2xl bg-white p-5 shadow-warm-lg"
+                className={`my-2 w-full max-w-xs p-5 ${overlayPanel}`}
                 onClick={(e) => e.stopPropagation()}
               >
                 <p className="text-sm font-semibold text-dark">{copy.title}</p>

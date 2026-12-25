@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
 } from '@phosphor-icons/react';
+import { ICON_BUTTON_CLOSE, overlayBackdrop, overlayPanel, overlaySheetPanel, overlayZ } from './overlayShell';
 
 interface ModalProps {
   isOpen: boolean;
@@ -112,7 +113,7 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md', f
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className={`fixed inset-0 z-50 flex items-center justify-center bg-dark/60 backdrop-blur-sm ${fullScreen ? 'p-0 bg-footer' : mobileFullScreen ? 'p-0 sm:p-4' : 'p-0 sm:p-4 max-sm:items-end'}`}
+          className={`fixed inset-0 ${overlayZ.dialog} flex items-center justify-center ${overlayBackdrop} ${fullScreen ? 'p-0 bg-footer' : mobileFullScreen ? 'p-0 sm:p-4' : 'p-0 sm:p-4 max-sm:items-end'}`}
           onMouseDown={(e) => { mouseDownOnOverlay.current = e.target === overlayRef.current; }}
           onClick={(e) => {
             if (e.target === overlayRef.current && mouseDownOnOverlay.current) onClose();
@@ -129,18 +130,18 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md', f
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={sheet ? { y: '100%' } : { scale: 0.92, opacity: 0, y: 20 }}
             transition={sheet ? { duration: 0.32, ease: [0.32, 0.72, 0, 1] } : { type: 'spring', damping: 25, stiffness: 300 }}
-            className={`relative w-full ${fullScreen ? 'max-w-none' : sizes[size]} bg-white shadow-warm-lg overflow-hidden flex flex-col outline-none ${fullScreen ? '' : 'max-sm:pb-[env(safe-area-inset-bottom)]'} ${
+            className={`relative w-full ${fullScreen ? 'max-w-none' : sizes[size]} overflow-hidden flex flex-col outline-none ${fullScreen ? '' : 'max-sm:pb-[env(safe-area-inset-bottom)]'} ${
               fullScreen
-                ? 'h-full max-h-none rounded-md'
+                ? 'h-full max-h-none bg-white shadow-warm-lg'
                 : mobileFullScreen
-                ? 'h-full sm:h-auto max-h-none sm:max-h-[90vh] rounded-md sm:rounded-md'
-                : 'max-h-[92dvh] sm:max-h-[90vh] rounded-t-3xl sm:rounded-md'
+                ? `h-full sm:h-auto max-h-none sm:max-h-[90vh] ${overlayPanel} max-sm:rounded-md`
+                : `max-h-[92dvh] sm:max-h-[90vh] ${overlaySheetPanel} sm:rounded-2xl`
             }`}
           >
             {!title && (
               <button
                 onClick={onClose}
-                className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 absolute right-4 ${fullScreen ? 'top-[max(1rem,env(safe-area-inset-top))] bg-white/10 text-cream hover:bg-white/20 border border-white/15' : 'top-4 bg-background text-dark-muted hover:text-dark'} rounded-full p-3 min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors z-10`}
+                className={`${ICON_BUTTON_CLOSE} absolute right-4 ${fullScreen ? 'top-[max(1rem,env(safe-area-inset-top))] bg-white/10 text-cream hover:bg-white/20 border border-white/15' : 'top-4 bg-background text-dark-muted hover:text-dark'} z-10`}
                 aria-label="Close"
               >
                 <X size={20} />
@@ -156,9 +157,7 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md', f
                 <div className={`flex-1 min-w-0 flex justify-end ${compactHeader ? 'order-last basis-full sm:basis-auto sm:order-none' : ''}`}>{headerContent}</div>
                 <button
                   onClick={onClose}
-                  className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 text-dark-muted hover:text-dark bg-background rounded-full flex items-center justify-center transition-colors flex-shrink-0 ${
-                    compactHeader ? 'p-2.5 min-w-[40px] min-h-[40px] sm:p-3 sm:min-w-[44px] sm:min-h-[44px]' : 'p-3 min-w-[44px] min-h-[44px]'
-                  }`}
+                  className={`${ICON_BUTTON_CLOSE} text-dark-muted hover:text-dark bg-background`}
                   aria-label="Close"
                 >
                   <X size={compactHeader ? 18 : 20} />
@@ -182,7 +181,7 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md', f
                 tab-bar jump inside the body), on any browser, regardless of
                 how tall the scrollable content is. */}
             {footer && (
-              <div className={`flex-shrink-0 border-t border-background-warm bg-white ${compactHeader ? 'px-4 py-3 sm:px-6 sm:py-4' : 'px-6 py-4'} ${mobileFullScreen ? 'rounded-b-none sm:rounded-b-md' : 'rounded-b-md'}`}>
+              <div className={`flex-shrink-0 border-t border-background-warm bg-white ${compactHeader ? 'px-4 py-3 sm:px-6 sm:py-4' : 'px-6 py-4'} ${mobileFullScreen ? 'rounded-b-none sm:rounded-b-2xl' : 'rounded-b-2xl'}`}>
                 {footer}
               </div>
             )}

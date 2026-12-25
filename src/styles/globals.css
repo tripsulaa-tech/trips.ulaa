@@ -189,6 +189,16 @@
   --shadow-warm-lg: 0 8px 40px rgba(var(--x-glow,168,90,42),0.18);
   --shadow-card: 0 2px 16px rgba(45, 33, 24, 0.08);
   --shadow-card-hover: 0 12px 40px rgba(45, 33, 24, 0.15);
+
+  /* Overlay stacking scale — referenced as z-(--z-*) via overlayShell.ts.
+     banner < menu < dialog < alert < sheet < toast < offline. */
+  --z-banner: 60;
+  --z-menu: 70;
+  --z-dialog: 80;
+  --z-alert: 200;
+  --z-sheet: 300;
+  --z-toast: 310;
+  --z-offline: 9998;
 }
 
 /* Border-radius scale — pick the tier that matches the component's role,

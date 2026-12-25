@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import type { PanInfo } from 'framer-motion';
 import { X } from '@phosphor-icons/react';
 import { ToastContext, type ToastApi, type ToastOptions, type ToastVariant } from './useToast';
+import { ICON_BUTTON_CLOSE, overlayZ } from './overlayShell';
 
 // One look per variant: a solid rounded-square icon tile with a white glyph, and a soft
 // shadow-card tinted in the variant colour so the type reads at a glance. Info uses the brand
@@ -212,9 +213,9 @@ function ToastItem({
           type="button"
           onClick={() => onDismiss(toast.id)}
           aria-label="Dismiss notification"
-          className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] group shrink-0 -my-2 -mr-1.5 w-11 h-11 flex items-center justify-center cursor-pointer outline-none"
+          className={`${ICON_BUTTON_CLOSE} group -my-2 -mr-1.5 cursor-pointer`}
         >
-          <span className="w-7 h-7 rounded-md flex items-center justify-center text-dark-muted/75 group-hover:text-dark group-hover:bg-background-warm group-active:scale-90 group-focus-visible:ring-2 group-focus-visible:ring-primary transition-all">
+          <span className="w-7 h-7 rounded-full flex items-center justify-center text-dark-muted/75 group-hover:text-dark group-hover:bg-background-warm group-active:scale-90 group-focus-visible:ring-2 group-focus-visible:ring-primary transition-all">
             <X size={14} aria-hidden="true" />
           </span>
         </button>
@@ -321,7 +322,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         ref={regionRef}
         style={{ bottom: lift }}
-        className="pointer-events-none fixed left-1/2 -translate-x-1/2 z-[300] flex w-full max-w-[26rem] flex-col gap-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] transition-[bottom] duration-200 ease-out"
+        className={`pointer-events-none fixed left-1/2 -translate-x-1/2 ${overlayZ.toast} flex w-full max-w-[26rem] flex-col gap-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] transition-[bottom] duration-200 ease-out`}
       >
         <AnimatePresence initial={false}>
           {toasts.map((toast, i) => (

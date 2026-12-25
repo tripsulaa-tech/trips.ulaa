@@ -10,6 +10,7 @@ import {
 import { addOfferReminderToCalendar } from '../../utils/calendar';
 import type { UpcomingTrip } from '../../types/types-index';
 import { thumbImgProps } from '../../utils/imageUrls';
+import { ICON_BUTTON_CLOSE, overlayBackdrop, overlayZ } from '../../components/ui/overlayShell';
 
 interface SpecialOfferPopupCardProps {
   visible: boolean;
@@ -77,7 +78,7 @@ export default function SpecialOfferPopupCard({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-dark/60 backdrop-blur-sm p-4"
+          className={`fixed inset-0 ${overlayZ.dialog} flex items-center justify-center ${overlayBackdrop} p-4`}
           onClick={(e) => { if (e.target === e.currentTarget) onDismiss(); }}
         >
           <motion.div
@@ -88,19 +89,19 @@ export default function SpecialOfferPopupCard({
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.92, opacity: 0, y: 20 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="offer-border-gradient-shift relative w-full max-w-sm sm:max-w-md rounded-lg shadow-warm-lg p-[3px]"
+            className="offer-border-gradient-shift relative w-full max-w-sm sm:max-w-md rounded-2xl shadow-warm-lg p-[3px]"
           >
             {/* Everything actually lives inside this inset white panel — the
                 outer motion.div is just a 3px strip of the animated
                 green-yellow gradient showing through as a border/stroke
                 around the card, rather than filling it. */}
-            <div className="relative bg-white rounded-lg overflow-hidden">
+            <div className="relative bg-white rounded-2xl overflow-hidden">
               {/* 44x44 tap target (WCAG/Apple minimum), even though the
                   visible circle stays visually compact. */}
               <button
                 onClick={onDismiss}
                 aria-label="Close"
-                className="absolute top-2 right-2 z-10 text-white bg-dark/40 hover:bg-dark/60 rounded-full p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className={`${ICON_BUTTON_CLOSE} absolute top-2 right-2 z-10 text-white bg-dark/40 hover:bg-dark/60`}
               >
                 <X size={18} weight="bold" />
               </button>
@@ -122,7 +123,7 @@ export default function SpecialOfferPopupCard({
                   untransformed bottom of the card clips correctly. Giving
                   the image its own clip boundary at the same radius as the
                   panel keeps all four corners visually consistent. */}
-              <div className="relative h-24 sm:h-32 w-full rounded-t-lg overflow-hidden">
+              <div className="relative h-24 sm:h-32 w-full rounded-t-2xl overflow-hidden">
                 <img
                   // Thumbnail unless the crop zooms in far enough to look soft (as on trip cards).
                   {...(!trip.cover_image_crop || trip.cover_image_crop.zoom <= 1.25

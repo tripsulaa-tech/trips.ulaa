@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { UserCircle, X } from '@phosphor-icons/react';
 import Button from './Button';
+import { ICON_BUTTON_CLOSE, overlayBackdrop, overlaySheetPanel, overlayZ } from './overlayShell';
 import { useCustomerAuth } from '../../context/useCustomerAuth';
 import { currentPlace, signInPath } from '../../context/signInNext';
 import { CUSTOMER_GOOGLE_LOGIN_ENABLED } from '../../constants/features';
@@ -50,20 +51,20 @@ export default function SignInPrompt({ open, onClose }: { open: boolean; onClose
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[300] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Sign in to Ulaa">
-          <motion.div className="absolute inset-0 bg-black/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+        <div className={`fixed inset-0 ${overlayZ.sheet} flex items-end justify-center sm:items-center sm:p-4`} role="dialog" aria-modal="true" aria-label="Sign in to Ulaa">
+          <motion.div className={`absolute inset-0 ${overlayBackdrop}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
           <motion.div
-            className="relative w-full max-w-sm rounded-t-2xl bg-white px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 shadow-warm-lg sm:rounded-2xl"
+            className={`relative w-full max-w-sm ${overlaySheetPanel} px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 sm:rounded-2xl`}
             initial={reduce ? { opacity: 0 } : { y: 40, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={reduce ? { opacity: 0 } : { y: 40, opacity: 0 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
           >
-            <button type="button" onClick={onClose} aria-label="Close" className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-dark-muted hover:bg-background-warm">
+            <button type="button" onClick={onClose} aria-label="Close" className={`${ICON_BUTTON_CLOSE} absolute right-3 top-3 text-dark-muted hover:bg-background-warm`}>
               <X size={18} aria-hidden="true" />
             </button>
 
-            <div className="flex items-center gap-3 pr-8">
+            <div className="flex items-center gap-3 pr-12">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><UserCircle size={28} aria-hidden="true" /></span>
               <div className="min-w-0">
                 <h2 className="font-display text-lg font-bold leading-tight text-dark">Sign in to Ulaa</h2>

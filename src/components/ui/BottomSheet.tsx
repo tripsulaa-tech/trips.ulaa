@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import { X } from '@phosphor-icons/react';
+import { ICON_BUTTON_CLOSE, overlayBackdrop, overlaySheetPanel, overlayZ } from './overlayShell';
 
 /** The app's phone bottom sheet — slides up from the screen edge over a dimmed backdrop.
  *  Same look as the Enquiries "Filters" sheet. Every action menu, filter dropdown and
@@ -36,16 +37,16 @@ export default function BottomSheet({
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[300] flex flex-col justify-end" role="dialog" aria-modal="true" aria-label={title}>
+        <div className={`fixed inset-0 ${overlayZ.sheet} flex flex-col justify-end`} role="dialog" aria-modal="true" aria-label={title}>
           <motion.div
-            className="absolute inset-0 bg-black/40"
+            className={`absolute inset-0 ${overlayBackdrop}`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
           />
           <motion.div
-            className="relative bg-white rounded-t-2xl shadow-warm-lg flex flex-col max-h-[88%]"
+            className={`relative ${overlaySheetPanel} flex flex-col max-h-[88%]`}
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
@@ -69,7 +70,7 @@ export default function BottomSheet({
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 -mr-1.5 rounded-md text-dark-muted hover:bg-background-warm"
+                className={`${ICON_BUTTON_CLOSE} -mr-2 text-dark-muted hover:bg-background-warm`}
               >
                 <X size={18} aria-hidden="true" />
               </button>
