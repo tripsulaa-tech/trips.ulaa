@@ -99,7 +99,7 @@ export default function AssignPicker({ handler, team, onAssign, currentId, wordi
           style={{ position: 'fixed', top: pos.top, left: pos.left, width: MENU_WIDTH }}
           className="z-50 bg-white rounded-lg shadow-warm-lg border border-background-warm py-1 max-h-64 overflow-y-auto"
         >
-          <p className="px-3 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-dark-muted/80">{wording.heading}</p>
+          <p className="px-3 pt-1 pb-1 text-xs font-semibold uppercase tracking-[0.12em] text-dark-muted/80">{wording.heading}</p>
           {onTakeMe && (
             <>
               <button
@@ -122,7 +122,7 @@ export default function AssignPicker({ handler, team, onAssign, currentId, wordi
               onClick={ev => pick(ev, t.user_id)}
               className="w-full flex items-center gap-2 px-3 py-1.5 text-xs font-button font-medium text-left text-dark hover:bg-background-warm/60 transition-colors"
             >
-              <span className="w-5 h-5 shrink-0 rounded-full bg-primary/10 text-primary text-[10px] font-bold flex items-center justify-center" aria-hidden="true">
+              <span className="w-5 h-5 shrink-0 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center" aria-hidden="true">
                 {t.name.charAt(0).toUpperCase()}
               </span>
               <span className="truncate flex-1">{t.name}</span>

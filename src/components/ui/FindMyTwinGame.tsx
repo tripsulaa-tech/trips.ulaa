@@ -97,7 +97,7 @@ export default function FindMyTwinGame({ tripTitle = 'Ulaa', className = '', com
                 >
                   <Users size={46} weight="duotone" />
                 </motion.div>
-                <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">Group game · 2 to 24 players</span>
+                <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">Group game · 2 to 24 players</span>
                 <h2 className="font-display text-4xl md:text-5xl font-extrabold text-white leading-tight">Find My Twin</h2>
                 <p className="text-sm text-cream/60 mt-1 mb-4 px-4">Answer {QUESTIONS.length} quick travel questions. ULAA secretly matches you with a travel twin. Then you have to find them!</p>
                 </div>
@@ -124,7 +124,7 @@ export default function FindMyTwinGame({ tripTitle = 'Ulaa', className = '', com
                     <DeviceMobile size={18} weight="duotone" /> Host or join a room
                   </button>
                 </div>
-                <p className="mt-3 text-[11px] text-cream/55 px-4">Best played together in the same place, each on their own phone.</p>
+                <p className="mt-3 text-xs text-cream/55 px-4">Best played together in the same place, each on their own phone.</p>
                 <button type="button" onClick={toggleMute} className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
                   {muted ? <SpeakerSlash size={14} /> : <SpeakerHigh size={14} />} Sound {muted ? 'off' : 'on'}
                 </button>

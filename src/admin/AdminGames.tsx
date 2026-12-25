@@ -358,7 +358,7 @@ function StringListEditor({ items, onChange, max, addLabel, placeholder, minReco
           const editing = editIdx === i;
           return (
             <li key={i} className={`group flex items-start gap-1 pl-2 pr-1 xl:border xl:border-background-warm xl:rounded-lg ${editing ? 'bg-background-warm/40 py-2 xl:col-span-2' : ''}`}>
-              <span className={`${rowPrefix ? 'w-14' : 'w-6'} shrink-0 ${editing ? 'pt-3' : 'pt-3.5'} text-right text-[11px] text-dark-muted tabular-nums`}>{rowPrefix ? rowPrefix(i) : i + 1}</span>
+              <span className={`${rowPrefix ? 'w-14' : 'w-6'} shrink-0 ${editing ? 'pt-3' : 'pt-3.5'} text-right text-xs text-dark-muted tabular-nums`}>{rowPrefix ? rowPrefix(i) : i + 1}</span>
               <div className="flex-1 min-w-0">
                 {editing ? (
                   <>
@@ -372,7 +372,7 @@ function StringListEditor({ items, onChange, max, addLabel, placeholder, minReco
                       onBlur={() => setEditIdx(e => (e === i ? null : e))}
                       className={`${inputClass} min-h-[44px] leading-snug`}
                     />
-                    {t.length >= max * 0.8 && <p className="mt-0.5 text-right text-[11px] text-dark-muted tabular-nums">{t.length}/{max}</p>}
+                    {t.length >= max * 0.8 && <p className="mt-0.5 text-right text-xs text-dark-muted tabular-nums">{t.length}/{max}</p>}
                   </>
                 ) : (
                   <button
@@ -1061,7 +1061,7 @@ function TwinEditor({ onDirty }: { onDirty: OnDirty }) {
       <Card>
         <div className="flex items-center gap-2">
           <h3 className="font-semibold text-dark mr-auto">Questions players answer</h3>
-          <span className="inline-flex items-center text-[11px] font-semibold text-dark-muted bg-background-warm rounded-full px-2.5 py-1 tabular-nums">{draft.questions.length} questions</span>
+          <span className="inline-flex items-center text-xs font-semibold text-dark-muted bg-background-warm rounded-full px-2.5 py-1 tabular-nums">{draft.questions.length} questions</span>
         </div>
         <Hint>Each question is a this-or-that with two options. Players answer every question, and the more answers two players share, the higher their match %. Tap a question to edit it. <strong>Importance</strong> sets how much a question counts compared with the others. Keep between {TWIN_MIN_QUESTIONS} and {TWIN_MAX_QUESTIONS} questions. <strong>Change questions between games</strong>: a game that is already running keeps working, but players who answered earlier answered the old list.</Hint>
         <ol className="divide-y divide-background-warm/80 border border-background-warm rounded-lg lg:grid lg:grid-cols-2 lg:gap-2 lg:divide-y-0 lg:border-0 lg:rounded-md">
@@ -1082,7 +1082,7 @@ function TwinEditor({ onDirty }: { onDirty: OnDirty }) {
                     aria-label={`Question ${i + 1}: ${qn.left.label || 'empty'} or ${qn.right.label || 'empty'}. ${open ? 'Close' : 'Edit'}`}
                     className="flex-1 min-w-0 flex items-center gap-2.5 text-left cursor-pointer min-h-[52px] px-3 rounded-lg hover:bg-background-warm/60 transition-colors"
                   >
-                    <span className="w-5 shrink-0 text-right text-[11px] text-dark-muted tabular-nums">{i + 1}</span>
+                    <span className="w-5 shrink-0 text-right text-xs text-dark-muted tabular-nums">{i + 1}</span>
                     <span className="flex items-center -space-x-1.5 shrink-0 text-primary" aria-hidden="true">
                       <span className="w-7 h-7 rounded-full bg-background-warm border-2 border-white flex items-center justify-center"><L size={14} weight="duotone" /></span>
                       <span className="w-7 h-7 rounded-full bg-background-warm border-2 border-white flex items-center justify-center"><R size={14} weight="duotone" /></span>
@@ -1090,7 +1090,7 @@ function TwinEditor({ onDirty }: { onDirty: OnDirty }) {
                     <span className={`min-w-0 flex-1 truncate text-sm font-medium ${showErr ? 'text-danger-fg' : 'text-dark'}`}>
                       {qn.left.label || '…'} <span className="font-normal text-dark-muted text-xs">or</span> {qn.right.label || '…'}
                     </span>
-                    <span className={`hidden min-[400px]:inline shrink-0 text-[11px] font-semibold rounded-full px-2 py-0.5 ${imp === 'high' ? 'bg-primary/15 text-primary' : imp === 'low' ? 'bg-background-warm text-dark-muted' : 'bg-background-warm text-dark'}`}>
+                    <span className={`hidden min-[400px]:inline shrink-0 text-xs font-semibold rounded-full px-2 py-0.5 ${imp === 'high' ? 'bg-primary/15 text-primary' : imp === 'low' ? 'bg-background-warm text-dark-muted' : 'bg-background-warm text-dark'}`}>
                       {IMPORTANCE.find(x => x.id === imp)?.label}
                     </span>
                     <CaretDown size={14} className={`shrink-0 text-dark-muted transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -1164,7 +1164,7 @@ function TwinEditor({ onDirty }: { onDirty: OnDirty }) {
       <Card>
         <div className="flex items-center gap-2">
           <h3 className="font-semibold text-dark mr-auto">Rounds and conversation starters</h3>
-          <span className="inline-flex items-center text-[11px] font-semibold text-dark-muted bg-background-warm rounded-full px-2.5 py-1 tabular-nums">{draft.prompts.length} {draft.prompts.length === 1 ? 'round' : 'rounds'}</span>
+          <span className="inline-flex items-center text-xs font-semibold text-dark-muted bg-background-warm rounded-full px-2.5 py-1 tabular-nums">{draft.prompts.length} {draft.prompts.length === 1 ? 'round' : 'rounds'}</span>
         </div>
         <Hint>Each row below is <strong>one round</strong>, so the number of rows is the number of rounds (up to {TWIN_MAX_ROUNDS}). In every round, each player is paired with a new twin and has to find them in the room. When the two meet, that round's conversation starter unlocks for them, and once every pair has talked the next round begins. The game also stops early when nobody new is left to meet, so a small group plays fewer rounds than a big one (4 players can have at most 3 rounds).</Hint>
         <StringListEditor
@@ -1255,7 +1255,7 @@ function GamePicker({ value, onChange, dirty }: { value: EditGame; onChange: (g:
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-button font-semibold leading-tight truncate">{g.label}</span>
-              <span className={`block text-[11px] leading-tight truncate mt-0.5 ${on ? 'text-white/80' : 'text-dark-muted'}`}>{g.blurb}</span>
+              <span className={`block text-xs leading-tight truncate mt-0.5 ${on ? 'text-white/80' : 'text-dark-muted'}`}>{g.blurb}</span>
             </span>
             {dirty[g.id] && <span className="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-white" title="Unsaved changes" aria-label="Unsaved changes" />}
           </button>

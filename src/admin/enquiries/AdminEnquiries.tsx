@@ -799,7 +799,7 @@ export default function AdminEnquiries() {
                   // seats actually booked.
                   const food = foodTotals(scopedEnquiries.filter(isBooked));
                   return (
-                    <p className="text-dark-muted text-[11px] md:text-xs flex items-center flex-wrap gap-x-1 md:gap-x-1.5 gap-y-0.5 [&>span]:whitespace-nowrap">
+                    <p className="text-dark-muted text-xs md:text-xs flex items-center flex-wrap gap-x-1 md:gap-x-1.5 gap-y-0.5 [&>span]:whitespace-nowrap">
                       {activeGroup?.trip && <span>{activeGroup.trip.seats_booked}/{activeGroup.trip.total_seats} seats booked</span>}
                       {(food.veg > 0 || food.nonVeg > 0) && (
                         <>

@@ -73,7 +73,7 @@ export default function SpecialList({ on, onToggle, onSetAll, players, strangers
                 <span className="block text-sm font-bold text-white leading-tight">{def.name}</span>
                 <span className={`block text-[12px] leading-snug mt-0.5 text-cream/60`}>{SPECIAL_BLURB[def.id]}</span>
                 {isShort && (
-                  <span className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-amber-300/15 border border-warning-border/30 px-2 py-0.5 text-[10px] font-bold text-amber-100">
+                  <span className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-amber-300/15 border border-warning-border/30 px-2 py-0.5 text-xs font-bold text-amber-100">
                     <Users size={11} weight="bold" aria-hidden="true" />
                     {lackStrangers ? `Needs 2+ Strangers · you have ${strangers} (Pickpockets do not count)` : `Needs ${needs}+ players · you have ${players}`}
                   </span>

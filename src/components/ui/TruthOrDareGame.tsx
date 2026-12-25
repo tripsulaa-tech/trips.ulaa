@@ -346,7 +346,7 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
           <span className="flex items-center gap-2 min-w-0">
             <span className="w-2 h-2 rounded-full shrink-0" style={{ background: HUES[i % HUES.length] }} aria-hidden="true" />
             <span className="truncate">{p}</span>
-            {stats[i]?.streak >= 2 && <span className="inline-flex items-center gap-0.5 text-[11px] text-gold-300"><Fire size={12} weight="fill" />{stats[i].streak}</span>}
+            {stats[i]?.streak >= 2 && <span className="inline-flex items-center gap-0.5 text-xs text-gold-300"><Fire size={12} weight="fill" />{stats[i].streak}</span>}
           </span>
           <span className="tabular-nums">{stats[i]?.points ?? 0}</span>
         </li>
@@ -384,7 +384,7 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                 >
                   <img src={todBottle} alt="" className="w-12 h-12 object-contain" draggable={false} />
                 </motion.div>
-                <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">Group game · {MIN_PLAYERS} to {maxPlayers} players</span>
+                <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">Group game · {MIN_PLAYERS} to {maxPlayers} players</span>
                 <h2 className="font-display text-4xl font-extrabold text-white leading-tight">Truth or Dare</h2>
                 <p className="text-sm text-cream/60 mt-1 mb-4 px-4">Spin to pick who is next. Flip a mystery card. Earn points, build streaks, and watch the heat rise.</p>
 
@@ -431,7 +431,7 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                         className={`rounded-lg px-2 py-2.5 text-center border transition active:scale-95 ${levelChoice === l.id ? 'bg-gradient-to-b from-primary-light to-primary border-transparent text-white shadow-[0_6px_16px_rgba(168,90,42,0.45)]' : 'bg-white/[0.07] border-white/15 text-cream/75 hover:bg-white/10'}`}
                       >
                         <span className="block font-display text-sm font-extrabold leading-tight">{l.label}{l.id === 'heatup' && ' (best)'}</span>
-                        <span className="block text-[10px] leading-tight mt-0.5 opacity-75">{l.blurb}</span>
+                        <span className="block text-xs leading-tight mt-0.5 opacity-75">{l.blurb}</span>
                       </button>
                     ))}
                   </div>
@@ -456,7 +456,7 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                 <button type="button" onClick={start} disabled={!canStart} className={`${primaryBtn} disabled:opacity-50 disabled:pointer-events-none`}>
                   <Play size={18} weight="fill" /> {canStart ? 'Start the game' : `Add at least ${MIN_PLAYERS} names`}
                 </button>
-                <p className="mt-3 text-[11px] text-cream/55 px-4">Everyone gets {SKIPS_PER_PLAYER} skips. Play kind: nobody has to do anything that feels unsafe or uncomfortable.</p>
+                <p className="mt-3 text-xs text-cream/55 px-4">Everyone gets {SKIPS_PER_PLAYER} skips. Play kind: nobody has to do anything that feels unsafe or uncomfortable.</p>
                 <button type="button" onClick={toggleMute} className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
                   {muted ? <SpeakerSlash size={14} /> : <SpeakerHigh size={14} />} Sound {muted ? 'off' : 'on'}
                 </button>
@@ -543,7 +543,7 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                   </button>
                 </div>
                 <button type="button" onClick={() => choose('random')} className={ghostBtn}>
-                  <Question size={18} weight="duotone" /> Surprise me <span className="text-[11px] font-medium opacity-60">(may be a twist)</span>
+                  <Question size={18} weight="duotone" /> Surprise me <span className="text-xs font-medium opacity-60">(may be a twist)</span>
                 </button>
 
                 <div className="mt-4">{scoreboard}</div>
@@ -658,9 +658,9 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                     {awards.map(a => (
                       <li key={a.key} className={`${glass} p-3 text-center`}>
                         <span className="w-9 h-9 mx-auto mb-1.5 rounded-lg bg-gradient-to-br from-gold-300 to-gold text-dark flex items-center justify-center" aria-hidden="true"><a.Icon size={20} weight="duotone" /></span>
-                        <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-cream/50">{a.label}</span>
+                        <span className="block text-xs font-bold uppercase tracking-[0.16em] text-cream/50">{a.label}</span>
                         <span className="block font-display text-lg font-extrabold text-white truncate">{a.win?.name}</span>
-                        <span className="block text-[11px] text-cream/50">{a.win?.value} {a.unit}</span>
+                        <span className="block text-xs text-cream/50">{a.win?.value} {a.unit}</span>
                       </li>
                     ))}
                   </ul>

@@ -130,7 +130,7 @@ export default function YaaruAvanRules({ onBack }: { onBack: () => void }) {
             <div key={s.id} className={`${glass} px-3 py-2.5`}>
               <p className="font-display font-extrabold text-white">
                 <span aria-hidden="true">{s.emoji}</span> {s.name}
-                {s.pair && <span className="ml-2 text-[10px] font-bold uppercase tracking-wider text-cream/50">two players</span>}
+                {s.pair && <span className="ml-2 text-xs font-bold uppercase tracking-wider text-cream/50">two players</span>}
               </p>
               <p className={p}>{SPECIAL_BLURB[s.id]}</p>
             </div>

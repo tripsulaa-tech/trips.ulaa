@@ -1124,7 +1124,7 @@ export default function AdminReports() {
                           <td className="px-4 py-2.5 text-dark-muted text-right">{t.travelerCount}</td>
                           <td className="px-4 py-2.5 text-dark font-semibold text-right whitespace-nowrap">
                             {formatPrice(t.grossRevenue)}
-                            {t.retainedRevenue > 0 && <span className="block text-[11px] font-normal text-dark-muted">incl. {formatPrice(t.retainedRevenue)} kept from cancelled/no-show</span>}
+                            {t.retainedRevenue > 0 && <span className="block text-xs font-normal text-dark-muted">incl. {formatPrice(t.retainedRevenue)} kept from cancelled/no-show</span>}
                           </td>
                           <td className="px-4 py-2.5 text-primary font-semibold text-right whitespace-nowrap">{formatPrice(t.totalCosts)}</td>
                           <td className={`px-4 py-2.5 font-semibold text-right whitespace-nowrap ${t.netProfit < 0 ? 'text-danger-fg' : 'text-success-fg'}`}>

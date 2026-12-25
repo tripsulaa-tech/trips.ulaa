@@ -496,7 +496,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
               >
                 <Backpack size={46} weight="duotone" />
               </motion.div>
-              <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">30-second challenge</span>
+              <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">30-second challenge</span>
               <h2 className="font-display text-4xl md:text-5xl font-extrabold text-white leading-tight">Pack the bag</h2>
               <p className="text-sm text-cream/60 mt-1 mb-5 px-6 line-clamp-2">{themed ? `Packing for ${tripTitle}` : 'Pack what you would really take on a trip'}</p>
               </div>
@@ -504,7 +504,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
 
               <div className="grid grid-cols-2 gap-2 text-left mb-2">
                 <div className="rounded-2xl bg-emerald-400/[0.08] border border-success-border/20 p-3">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300 mb-2">Tap these · +{GOOD_POINTS}</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-emerald-300 mb-2">Tap these · +{GOOD_POINTS}</p>
                   <div className="flex gap-1.5">
                     {profile.good.slice(0, 4).map(g => (
                       <span key={g.label} className="w-8 h-8 rounded-lg bg-emerald-300/10 border border-success-border/20 text-emerald-200 flex items-center justify-center"><g.Icon size={20} weight="duotone" aria-label={g.label} /></span>
@@ -512,7 +512,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
                   </div>
                 </div>
                 <div className="rounded-2xl bg-red-400/[0.08] border border-danger-border/20 p-3">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-red-300 mb-2">Skip these · {BAD_POINTS}</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-red-300 mb-2">Skip these · {BAD_POINTS}</p>
                   <div className="flex gap-1.5">
                     {profile.bad.slice(0, 4).map(g => (
                       <span key={g.label} className="w-8 h-8 rounded-lg bg-red-300/10 border border-danger-border/20 text-red-200 flex items-center justify-center"><g.Icon size={20} weight="duotone" aria-label={g.label} /></span>
@@ -664,7 +664,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
                       <span className={`w-12 h-12 rounded-2xl flex items-center justify-center ${tile}`}>
                         <i.Icon size={28} weight={gold ? 'fill' : 'duotone'} aria-hidden="true" />
                       </span>
-                      <span className="whitespace-nowrap text-[10px] font-semibold text-cream/90 [text-shadow:0_1px_3px_rgba(0,0,0,0.7)]">{i.label}</span>
+                      <span className="whitespace-nowrap text-xs font-semibold text-cream/90 [text-shadow:0_1px_3px_rgba(0,0,0,0.7)]">{i.label}</span>
                     </button>
                   );
                 })}
@@ -705,7 +705,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
                   <span className="w-9 h-9 rounded-full bg-gradient-to-br from-gold-300 to-gold text-dark flex items-center justify-center">
                     <Backpack size={22} weight="duotone" />
                   </span>
-                  <span className="font-display text-sm font-extrabold text-white tabular-nums">{packed}<span className="ml-1 text-[10px] font-semibold uppercase tracking-wider text-cream/60">packed</span></span>
+                  <span className="font-display text-sm font-extrabold text-white tabular-nums">{packed}<span className="ml-1 text-xs font-semibold uppercase tracking-wider text-cream/60">packed</span></span>
                 </motion.div>
 
                 {flash && (
@@ -750,7 +750,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
           {phase === 'done' && (
             <div className="relative text-center pt-1">
               {!reduce && (r.stars >= 2 || isNewBest) && <Confetti />}
-              <span className={`inline-block text-[11px] font-bold uppercase tracking-[0.18em] rounded-full px-3 py-1 mb-3 ${isNewBest ? 'bg-gradient-to-r from-gold-300 to-gold text-dark' : 'bg-white/10 text-cream/70 border border-white/15'}`}>
+              <span className={`inline-block text-xs font-bold uppercase tracking-[0.18em] rounded-full px-3 py-1 mb-3 ${isNewBest ? 'bg-gradient-to-r from-gold-300 to-gold text-dark' : 'bg-white/10 text-cream/70 border border-white/15'}`}>
                 {isNewBest ? 'New best!' : "Time's up"}
               </span>
 
@@ -785,7 +785,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
                 ].map(s => (
                   <div key={s.l} className={`${glass} py-2.5`}>
                     <p className="font-display text-xl font-extrabold text-white tabular-nums">{s.v}</p>
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-cream/50">{s.l}</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-cream/50">{s.l}</p>
                   </div>
                 ))}
               </div>

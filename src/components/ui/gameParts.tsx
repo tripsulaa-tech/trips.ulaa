@@ -51,7 +51,7 @@ export function ScoreRing({ score, reduce, max = 180 }: { score: number; reduce:
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center" aria-label={`${score} points`}>
         <span className={`font-display ${score >= 1000 ? 'text-5xl' : 'text-6xl'} font-extrabold leading-none tabular-nums ${GOLD_GRAD_TEXT}`}><CountUp to={score} reduce={reduce} /></span>
-        <span className="mt-1.5 text-[10px] font-bold uppercase tracking-[0.22em] text-cream/50">Points</span>
+        <span className="mt-1.5 text-xs font-bold uppercase tracking-[0.22em] text-cream/50">Points</span>
       </div>
     </div>
   );
@@ -163,7 +163,7 @@ export function GameTile({ onClick, compact, thumb, row, Icon, iconSrc, title, s
             : Icon && <Icon className="relative w-[54%] h-[54%]" weight="duotone" aria-hidden="true" />}
         </span>
         <span className="block text-center">
-          <span className="block font-display text-[11px] sm:text-lg font-extrabold leading-tight text-dark">{title}</span>
+          <span className="block font-display text-xs sm:text-lg font-extrabold leading-tight text-dark">{title}</span>
           <span className="block text-[9px] leading-tight sm:text-xs text-dark-muted mt-0.5">{subtitle}</span>
         </span>
       </motion.button>
@@ -179,7 +179,7 @@ export function GameTile({ onClick, compact, thumb, row, Icon, iconSrc, title, s
         </span>
         <span className="relative block min-w-0 flex-1">
           <span className="block font-display text-[15px] font-extrabold leading-tight text-white">{title}</span>
-          <span className="block text-[11px] text-cream/60 truncate">{subtitle}</span>
+          <span className="block text-xs text-cream/60 truncate">{subtitle}</span>
         </span>
         <span className="relative shrink-0 rounded-full bg-white/10 border border-white/20 px-3.5 py-1.5 text-xs font-bold text-gold-300">Play</span>
       </motion.button>
@@ -200,7 +200,7 @@ export function GameTile({ onClick, compact, thumb, row, Icon, iconSrc, title, s
         </motion.span>
         <span className="relative block min-w-0">
           <span className="block font-display text-sm font-extrabold leading-tight text-white">{title}</span>
-          <span className="block text-[11px] text-cream/60 truncate">{subtitle}</span>
+          <span className="block text-xs text-cream/60 truncate">{subtitle}</span>
         </span>
       </motion.button>
     );
@@ -218,7 +218,7 @@ export function GameTile({ onClick, compact, thumb, row, Icon, iconSrc, title, s
         {iconSrc ? <img src={iconSrc} alt="" className="w-7 h-7 object-contain" draggable={false} /> : Icon && <Icon size={28} weight="duotone" />}
       </motion.span>
       <span className="relative flex-1 min-w-0">
-        <span className="inline-flex items-center whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.14em] bg-gold/20 text-gold-300 border border-gold/40 rounded-full px-2 py-0.5 mb-1">{chip}</span>
+        <span className="inline-flex items-center whitespace-nowrap text-xs font-bold uppercase tracking-[0.14em] bg-gold/20 text-gold-300 border border-gold/40 rounded-full px-2 py-0.5 mb-1">{chip}</span>
         <span className="block font-display text-lg font-extrabold leading-tight text-white">{title}</span>
         <span className="block text-xs text-cream/60 truncate">{subtitle}</span>
       </span>
@@ -234,7 +234,7 @@ export function NameField({ value, onChange, onEnter }: { value: string; onChang
   const id = useId();
   return (
     <div className="text-left mb-3">
-      <label htmlFor={id} className="block text-[10px] font-bold uppercase tracking-[0.18em] text-cream/50 mb-1.5">Your name <span className="normal-case tracking-normal font-medium text-cream/55">(optional)</span></label>
+      <label htmlFor={id} className="block text-xs font-bold uppercase tracking-[0.18em] text-cream/50 mb-1.5">Your name <span className="normal-case tracking-normal font-medium text-cream/55">(optional)</span></label>
       <div className="flex items-center gap-2 rounded-2xl bg-white/[0.07] border border-white/15 focus-within:border-gold-300/70 focus-within:bg-white/10 px-3.5 transition-colors">
         <User size={18} weight="duotone" className="text-gold-300 shrink-0" aria-hidden="true" />
         <input
@@ -250,7 +250,7 @@ export function NameField({ value, onChange, onEnter }: { value: string; onChang
           className="w-full bg-transparent py-3 text-[15px] font-semibold text-white placeholder:text-cream/55 outline-none"
         />
       </div>
-      <p className="mt-1.5 text-[11px] text-cream/55">Shown on the score card you share. Stays on this device.</p>
+      <p className="mt-1.5 text-xs text-cream/55">Shown on the score card you share. Stays on this device.</p>
     </div>
   );
 }

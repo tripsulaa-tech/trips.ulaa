@@ -45,7 +45,7 @@ const HEADING: Record<Tab, string> = {
 function Meta({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="min-w-0">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-dark-muted">{label}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-dark-muted">{label}</p>
       <p className="truncate text-sm font-medium text-dark">{value}</p>
     </div>
   );

@@ -548,7 +548,7 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
           ];
           return (
             <div role="group" aria-label="Sales" className={collapsed ? 'pt-1.5 mt-1.5 border-t border-background-warm space-y-0.5' : roomy ? 'pt-3' : 'pt-2.5'}>
-              {!collapsed && <p className={`${roomy ? 'px-3 pb-1 text-xs' : 'px-2.5 pb-1 text-[10px]'} font-semibold uppercase tracking-[0.14em] text-dark-muted`}>Sales</p>}
+              {!collapsed && <p className={`${roomy ? 'px-3 pb-1 text-xs' : 'px-2.5 pb-1 text-xs'} font-semibold uppercase tracking-[0.14em] text-dark-muted`}>Sales</p>}
               <div className="space-y-0.5">
                 {links.map(({ to, label, Icon, count, what, tone }) => (
                   <NavLink key={to} to={to} title={label} aria-label={badgeLabel(label, count, what)}
@@ -584,7 +584,7 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
           const expanded = !foldable || openSections.includes(group.id) || draggedLabel !== null;
           // Folded sections hide their rows, so the heading carries the sum of their badges.
           const groupCount = items.reduce((n, l) => n + badgeFor(l), 0);
-          const headingClass = `${roomy ? 'px-3 pb-1 text-xs' : 'px-2.5 pb-1 text-[10px]'} font-semibold uppercase tracking-[0.14em] text-dark-muted`;
+          const headingClass = `${roomy ? 'px-3 pb-1 text-xs' : 'px-2.5 pb-1 text-xs'} font-semibold uppercase tracking-[0.14em] text-dark-muted`;
 
           return (
             <div key={group.id} role="group" aria-labelledby={`admin-nav-group-${group.id}`} className={foldable ? (roomy ? 'pt-1' : 'pt-1') : roomy ? 'pt-3' : 'pt-2.5'}>
@@ -595,7 +595,7 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
                   aria-expanded={expanded}
                   aria-controls={`admin-nav-items-${group.id}`}
                   onClick={() => toggleSection(group.id)}
-                  className={`w-full flex items-center justify-between gap-2 rounded-md ${roomy ? 'px-3 py-2 text-xs' : 'px-2.5 py-1.5 text-[11px]'} font-semibold uppercase tracking-[0.14em] transition-colors hover:bg-background-warm hover:text-primary ${expanded ? 'text-dark' : 'text-dark-muted'}`}
+                  className={`w-full flex items-center justify-between gap-2 rounded-md ${roomy ? 'px-3 py-2 text-xs' : 'px-2.5 py-1.5 text-xs'} font-semibold uppercase tracking-[0.14em] transition-colors hover:bg-background-warm hover:text-primary ${expanded ? 'text-dark' : 'text-dark-muted'}`}
                 >
                   <span>{group.label}</span>
                   <span className="flex items-center gap-1.5">
@@ -649,7 +649,7 @@ function SidebarContent({ userEmail, salesName, initial, onNavigate, collapsed =
           </div>
           {!collapsed && (
             <div className="min-w-0 flex-1">
-              <p className={`${roomy ? 'text-xs' : 'text-[11px]'} leading-tight text-dark-muted`}>{role === 'sales' ? 'Sales' : 'Admin'}</p>
+              <p className={`${roomy ? 'text-xs' : 'text-xs'} leading-tight text-dark-muted`}>{role === 'sales' ? 'Sales' : 'Admin'}</p>
               <p className={`${roomy ? 'text-sm' : 'text-xs'} font-semibold leading-tight text-dark truncate`}>{salesName ?? userEmail}</p>
             </div>
           )}

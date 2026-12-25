@@ -34,7 +34,7 @@ export default function TripRosterPanel({ roster }: { roster: TripRoster }) {
           <p className="text-sm text-dark-muted">There are no upcoming or in-progress trips right now.</p>
         ) : (
           <div>
-            <label htmlFor="games-trip" className="block text-[11px] font-bold uppercase tracking-[0.14em] text-dark-muted mb-1.5">Trip <span className="font-medium normal-case tracking-normal">· upcoming and in progress</span></label>
+            <label htmlFor="games-trip" className="block text-xs font-bold uppercase tracking-[0.14em] text-dark-muted mb-1.5">Trip <span className="font-medium normal-case tracking-normal">· upcoming and in progress</span></label>
             <Select inputId="games-trip" size="sm" value={tripId} onChange={roster.pickTrip} options={options} placeholder="Select a trip…" />
           </div>
         )}
@@ -83,10 +83,10 @@ export default function TripRosterPanel({ roster }: { roster: TripRoster }) {
                 <span className="flex -space-x-2 shrink-0" aria-hidden="true">
                   {preview.length === 0 && <span className="w-7 h-7 rounded-full border-2 border-white bg-background-warm" />}
                   {preview.map(p => (
-                    <span key={p.id} className="w-7 h-7 rounded-full border-2 border-white bg-primary/15 text-primary text-[10px] font-bold flex items-center justify-center">{initials(p.full_name)}</span>
+                    <span key={p.id} className="w-7 h-7 rounded-full border-2 border-white bg-primary/15 text-primary text-xs font-bold flex items-center justify-center">{initials(p.full_name)}</span>
                   ))}
                   {present.length > preview.length && (
-                    <span className="w-7 h-7 rounded-full border-2 border-white bg-dark text-white text-[10px] font-bold flex items-center justify-center tabular-nums">+{present.length - preview.length}</span>
+                    <span className="w-7 h-7 rounded-full border-2 border-white bg-dark text-white text-xs font-bold flex items-center justify-center tabular-nums">+{present.length - preview.length}</span>
                   )}
                 </span>
                 <span className="flex-1 min-w-0 text-sm font-semibold text-dark truncate">{open ? 'Hide the list' : 'Choose who’s playing'}</span>
@@ -108,7 +108,7 @@ export default function TripRosterPanel({ roster }: { roster: TripRoster }) {
                           {on && <Check size={12} weight="bold" />}
                         </span>
                         <span className="truncate min-w-0 lg:flex-1">{p.full_name}</span>
-                        {p.checked_in_at && <span className="shrink-0 text-[10px] font-semibold text-success-fg bg-success-bg rounded-md px-1 leading-4" title="Checked in">In</span>}
+                        {p.checked_in_at && <span className="shrink-0 text-xs font-semibold text-success-fg bg-success-bg rounded-md px-1 leading-4" title="Checked in">In</span>}
                       </label>
                     </li>
                   );

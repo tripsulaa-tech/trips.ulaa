@@ -270,7 +270,7 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                 >
                   <FilmSlate size={46} weight="duotone" />
                 </motion.div>
-                <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">Teams · {MIN_TEAMS} to {MAX_TEAMS}</span>
+                <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">Teams · {MIN_TEAMS} to {MAX_TEAMS}</span>
                 <h2 className="font-display text-4xl font-extrabold text-white leading-tight">Dumb Charades</h2>
                 <p className="text-sm text-cream/60 mt-1 mb-4 px-4">Act out Tamil movies, dialogues and songs without a word. Your team guesses before the clock runs out.</p>
 
@@ -324,7 +324,7 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                       ))}
                     </div>
                   )}
-                  <p className="mt-2.5 text-[11px] text-cream/50">
+                  <p className="mt-2.5 text-xs text-cream/50">
                     {category !== 'all' && !value ? `Choose a ${CATEGORY_LABELS[category].toLowerCase()} to continue.` : `${pool.length} ${nounPlural} in this pack.`}
                   </p>
                 </div>
@@ -347,7 +347,7 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                 <button type="button" onClick={start} disabled={!poolOk} className={`${primaryBtn} disabled:opacity-50 disabled:pointer-events-none`}>
                   <Play size={18} weight="fill" /> Start the game
                 </button>
-                <p className="mt-3 text-[11px] text-cream/55 px-4">{RULES[mode]}</p>
+                <p className="mt-3 text-xs text-cream/55 px-4">{RULES[mode]}</p>
                 <button type="button" onClick={toggleMute} className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">
                   {muted ? <SpeakerSlash size={14} /> : <SpeakerHigh size={14} />} Sound {muted ? 'off' : 'on'}
                 </button>
@@ -400,7 +400,7 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                   className="rounded-2xl p-6 min-h-[14rem] flex flex-col items-center justify-center border bg-gradient-to-br from-gold-300/20 to-gold/10 border-gold/40 mb-4"
                 >
                   <KindIcon size={34} weight="duotone" className="text-gold-300 mb-2" aria-hidden="true" />
-                  <span className="mb-3 inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1">{KIND_LABEL[movie.kind]}</span>
+                  <span className="mb-3 inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1">{KIND_LABEL[movie.kind]}</span>
                   <h2 className={`font-display font-extrabold leading-tight text-white break-words ${movie.kind === 'dialogue' ? 'text-2xl' : movie.kind === 'song' ? 'text-3xl' : 'text-4xl'}`} aria-live="polite">{movie.kind === 'dialogue' ? `“${movie.title}”` : movie.title}</h2>
                   {hint
                     ? <>

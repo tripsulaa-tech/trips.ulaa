@@ -859,7 +859,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
               >
                 <img src={yaaruAvanCat} alt="" className="w-12 h-12 object-contain" draggable={false} />
               </motion.div>
-              <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-md px-3 py-1 mb-2">Group game · {MIN_PLAYERS} to {MAX_PLAYERS} players</span>
+              <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-md px-3 py-1 mb-2">Group game · {MIN_PLAYERS} to {MAX_PLAYERS} players</span>
               <h2 className="font-display text-4xl md:text-5xl font-extrabold text-white leading-tight">Yaaru Avan?</h2>
               <p className="text-sm text-cream/60 mt-1 mb-4 px-4">Play on one phone, or online with a room code. Someone is faking it. Can you spot them?</p>
               </div>
@@ -944,7 +944,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
               <p className={eyebrow}>Step 2</p>
               <div className="flex items-center justify-between mb-2">
                 <h3 className="font-display text-lg font-extrabold text-white">Pick the roles</h3>
-                <button type="button" onClick={useRecommended} disabled={playerCount < MIN_PLAYERS} className="inline-flex items-center gap-1 rounded-md bg-gold/15 border border-gold/30 text-gold-300 text-[11px] font-bold px-2.5 py-1 hover:bg-gold/25 disabled:opacity-40 transition-colors">
+                <button type="button" onClick={useRecommended} disabled={playerCount < MIN_PLAYERS} className="inline-flex items-center gap-1 rounded-md bg-gold/15 border border-gold/30 text-gold-300 text-xs font-bold px-2.5 py-1 hover:bg-gold/25 disabled:opacity-40 transition-colors">
                   <MagicWand size={12} weight="fill" /> Recommended
                 </button>
               </div>
@@ -953,7 +953,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                   <span className="w-8 h-8 rounded-lg bg-emerald-400/20 text-emerald-300 flex items-center justify-center"><Eye size={16} weight="duotone" /></span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-white leading-tight">Tourists</p>
-                    <p className="text-[11px] text-cream/50">Same word. Always the majority.</p>
+                    <p className="text-xs text-cream/50">Same word. Always the majority.</p>
                   </div>
                   <span className="font-display text-xl font-extrabold text-white tabular-nums w-8 text-center">{playerCount >= MIN_PLAYERS ? counts.tourists : '-'}</span>
                 </div>
@@ -961,7 +961,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                   <span className="w-8 h-8 rounded-lg bg-gold/20 text-gold-300 flex items-center justify-center"><Ticket size={16} weight="duotone" /></span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-white leading-tight">Strangers</p>
-                    <p className="text-[11px] text-cream/50">A similar but different word.</p>
+                    <p className="text-xs text-cream/50">A similar but different word.</p>
                   </div>
                   <button type="button" className={stepBtn} aria-label="Fewer Strangers" disabled={playerCount < MIN_PLAYERS || strangers <= (pickpockets > 0 ? 0 : 1)} onClick={() => setStrangers(s => s - 1)}><Minus size={14} weight="bold" /></button>
                   <span className="font-display text-xl font-extrabold text-white tabular-nums w-6 text-center">{strangers}</span>
@@ -971,7 +971,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                   <span className="w-8 h-8 rounded-lg bg-rose-400/20 text-rose-300 flex items-center justify-center"><Question size={16} weight="duotone" /></span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-white leading-tight">Pickpocket</p>
-                    <p className="text-[11px] text-cream/50">No word at all. Blends in.</p>
+                    <p className="text-xs text-cream/50">No word at all. Blends in.</p>
                   </div>
                   <button type="button" className={stepBtn} aria-label="Fewer Pickpockets" disabled={playerCount < MIN_PLAYERS || pickpockets <= (strangers > 0 ? 0 : 1)} onClick={() => setPickpockets(l => l - 1)}><Minus size={14} weight="bold" /></button>
                   <span className="font-display text-xl font-extrabold text-white tabular-nums w-6 text-center">{pickpockets}</span>
@@ -994,7 +994,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                   >{l.label}</button>
                 ))}
               </div>
-              <p className="text-[11px] text-cream/50 mb-4">{LEVELS.find(l => l.id === level)?.hint}.</p>
+              <p className="text-xs text-cream/50 mb-4">{LEVELS.find(l => l.id === level)?.hint}.</p>
 
               <div className={`${glass} divide-y divide-white/10 mb-4`}>
                 {[
@@ -1006,7 +1006,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                   <button key={o.k} type="button" role="switch" aria-checked={o.on} onClick={() => o.set(!o.on)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left">
                     <span className="flex-1 min-w-0">
                       <span className="block text-sm font-bold text-white leading-tight">{o.t}</span>
-                      <span className="block text-[11px] text-cream/50">{o.d}</span>
+                      <span className="block text-xs text-cream/50">{o.d}</span>
                     </span>
                     <span className={`relative w-10 h-6 rounded-full transition-colors ${o.on ? 'bg-primary' : 'bg-white/15'}`} aria-hidden="true">
                       <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all ${o.on ? 'left-[1.15rem]' : 'left-0.5'}`} />
@@ -1068,10 +1068,10 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                 <div className="rounded-lg bg-gradient-to-br from-[#FFF6DD] to-gold-300 text-dark shadow-[0_18px_40px_rgba(0,0,0,0.45)] overflow-hidden">
                   <div className="flex items-center justify-between px-4 pt-3 pb-2">
                     <span className="font-display text-sm font-extrabold tracking-wider text-primary-dark">ULAA AIR</span>
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-dark/70">{tripTitle.length > 20 ? `${tripTitle.slice(0, 19)}…` : tripTitle}</span>
+                    <span className="text-xs font-bold uppercase tracking-widest text-dark/70">{tripTitle.length > 20 ? `${tripTitle.slice(0, 19)}…` : tripTitle}</span>
                   </div>
                   <div className="px-4 pb-3">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-dark/70">Passenger</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-dark/70">Passenger</p>
                     <p className="font-display text-xl font-extrabold leading-tight">{passSeat.name}</p>
                   </div>
                   <div className="relative border-t-2 border-dashed border-dark/25 px-4 py-4 bg-white/40 text-center min-h-[7.5rem] flex flex-col items-center justify-center">
@@ -1080,7 +1080,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                     <AnimatePresence mode="wait">
                       {holding ? (
                         <motion.div key="word" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}>
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-dark/70">Your destination</p>
+                          <p className="text-xs font-bold uppercase tracking-widest text-dark/70">Your destination</p>
                           {passSeat.word
                             ? <p className="font-display text-3xl font-extrabold text-primary-dark leading-tight break-words">{passSeat.word}</p>
                             : <>
@@ -1089,7 +1089,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                               </>}
                           {passSeat.special && describeSpecial(passSeat) && (
                             <div className="mt-3 pt-3 border-t border-dark/15">
-                              <p className="text-[10px] font-bold uppercase tracking-widest text-dark/70">Special role</p>
+                              <p className="text-xs font-bold uppercase tracking-widest text-dark/70">Special role</p>
                               <p className="font-display text-lg font-extrabold text-primary-dark leading-tight">{specialLabel(passSeat)}{passSeat.partner ? ` · with ${passSeat.partner}` : ''}</p>
                               <p className="text-xs font-semibold text-dark/70 leading-snug mt-0.5">{describeSpecial(passSeat)}</p>
                             </div>
@@ -1104,7 +1104,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                     </AnimatePresence>
                   </div>
                   <div className="flex items-center justify-between px-4 py-2.5 bg-dark/90 text-cream">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-cream/60">Seat</span>
+                    <span className="text-xs font-bold uppercase tracking-widest text-cream/60">Seat</span>
                     <span className="font-display text-lg font-extrabold text-gold-300 tabular-nums">{passSeat.seat}</span>
                   </div>
                 </div>
@@ -1126,7 +1126,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
               <button type="button" onClick={passOn} disabled={!seen || holding} className={`${primaryBtn} mt-3 disabled:opacity-40 disabled:pointer-events-none`}>
                 {passIdx + 1 >= seats.length ? 'Everyone has boarded. Start' : 'Hidden. Pass it on'} <ArrowRight size={16} weight="bold" />
               </button>
-              <p className="mt-2 text-center text-[11px] text-cream/55">Remember it. You cannot look again.</p>
+              <p className="mt-2 text-center text-xs text-cream/55">Remember it. You cannot look again.</p>
               <button type="button" disabled={holding} onClick={() => void repickFromPass()} className="mt-3 mx-auto flex items-center justify-center gap-1.5 text-xs font-semibold text-cream/60 hover:text-cream transition-colors disabled:opacity-40">
                 <ArrowCounterClockwise size={14} weight="bold" /> Pick a new word
               </button>
@@ -1145,7 +1145,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
               <motion.div key={descPos} initial={reduce ? false : { scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
                 className="rounded-lg bg-gradient-to-br from-[#FFF6DD] to-gold-300 text-dark px-5 py-5 shadow-[0_18px_40px_rgba(0,0,0,0.4)]">
                 <span className="mx-auto w-11 h-11 rounded-lg bg-dark/90 text-gold-300 flex items-center justify-center mb-2" aria-hidden="true"><ChatCircleDots size={24} weight="duotone" /></span>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-dark/70">{descPos === 0 ? 'Starts' : `Speaker ${descPos + 1} of ${descOrder.length}`}</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-dark/70">{descPos === 0 ? 'Starts' : `Speaker ${descPos + 1} of ${descOrder.length}`}</p>
                 <p className="font-display text-3xl font-extrabold leading-tight break-words">{seats[descOrder[descPos]].name}</p>
                 <p className="text-xs font-bold text-dark/70 mt-1">Seat {seats[descOrder[descPos]].seat}</p>
                 {memeIdx !== null && descOrder[descPos] === memeIdx && (
@@ -1161,7 +1161,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
               )}
               <ol className="flex flex-wrap justify-center gap-1.5 mt-4" aria-label="Speaking order">
                 {descOrder.map((i, k) => (
-                  <li key={i} className={`rounded-md px-2.5 py-1 text-[11px] font-bold border ${k === descPos ? 'bg-gold/25 border-gold/60 text-gold-300' : k < descPos ? 'bg-emerald-400/15 border-success-border/40 text-emerald-200' : 'bg-white/[0.06] border-white/15 text-cream/60'}`}>
+                  <li key={i} className={`rounded-md px-2.5 py-1 text-xs font-bold border ${k === descPos ? 'bg-gold/25 border-gold/60 text-gold-300' : k < descPos ? 'bg-emerald-400/15 border-success-border/40 text-emerald-200' : 'bg-white/[0.06] border-white/15 text-cream/60'}`}>
                     {k < descPos && <CheckCircle size={11} weight="fill" className="inline -mt-0.5 mr-1" />}{seats[i].name}
                   </li>
                 ))}
@@ -1194,7 +1194,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                     className={`rounded-md border px-3 py-3 text-left transition ${selected === i ? 'bg-gradient-to-br from-primary-light to-primary border-transparent text-white shadow-[0_8px_20px_rgba(168,90,42,0.5)]' : 'bg-white/[0.06] border-white/10 text-cream hover:bg-white/10'}`}
                   >
                     <span className="block font-display text-base font-extrabold leading-tight truncate">{seats[i].name}</span>
-                    <span className="block text-[10px] uppercase tracking-wider opacity-60">Seat {seats[i].seat}</span>
+                    <span className="block text-xs uppercase tracking-wider opacity-60">Seat {seats[i].seat}</span>
                   </button>
                 ))}
               </div>
@@ -1205,7 +1205,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                   <div className="flex flex-wrap gap-1.5">
                     {voterIdx.filter(i => i !== selected && !(tiedIdx && !bounce && tiedIdx.includes(i))).map(i => (
                       <button key={i} type="button" onClick={() => toggleVoter(i)} aria-pressed={voters.includes(i)}
-                        className={`rounded-md px-2.5 py-1 text-[11px] font-bold border transition-colors ${voters.includes(i) ? 'bg-gold/25 border-gold/60 text-gold-300' : 'bg-white/[0.06] border-white/15 text-cream/70'}`}>
+                        className={`rounded-md px-2.5 py-1 text-xs font-bold border transition-colors ${voters.includes(i) ? 'bg-gold/25 border-gold/60 text-gold-300' : 'bg-white/[0.06] border-white/15 text-cream/70'}`}>
                         {seats[i].name}
                       </button>
                     ))}
@@ -1239,7 +1239,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                           {candidateIdx.map(i => (
                             <button key={i} type="button" aria-pressed={tickTied.includes(i)}
                               onClick={() => setTickTied(t => (t.includes(i) ? t.filter(x => x !== i) : [...t, i]))}
-                              className={`rounded-md px-2.5 py-1 text-[11px] font-bold border transition-colors ${tickTied.includes(i) ? 'bg-gold/25 border-gold/60 text-gold-300' : 'bg-white/[0.06] border-white/15 text-cream/70'}`}>
+                              className={`rounded-md px-2.5 py-1 text-xs font-bold border transition-colors ${tickTied.includes(i) ? 'bg-gold/25 border-gold/60 text-gold-300' : 'bg-white/[0.06] border-white/15 text-cream/70'}`}>
                               {seats[i].name}
                             </button>
                           ))}
@@ -1281,7 +1281,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                   <button key={i} type="button" onClick={() => (sniperShooter === null ? pickShooter(i) : confirmShot(i))}
                     className="rounded-md border px-3 py-3 text-left transition bg-white/[0.06] border-white/10 text-cream hover:bg-white/10 active:scale-[0.98]">
                     <span className="block font-display text-base font-extrabold leading-tight truncate">{seats[i].name}</span>
-                    <span className="block text-[10px] uppercase tracking-wider opacity-60">Seat {seats[i].seat}</span>
+                    <span className="block text-xs uppercase tracking-wider opacity-60">Seat {seats[i].seat}</span>
                   </button>
                 ))}
               </div>
@@ -1310,7 +1310,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                 transition={{ delay: reduce ? 0 : REVEAL_MS / 1000 * 0.55, type: 'spring', stiffness: 240, damping: 14 }}
                 className={`inline-block rounded-lg bg-gradient-to-br ${ROLE_TONE[out.role]} px-6 py-3 shadow-[0_12px_30px_rgba(0,0,0,0.4)]`}
               >
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] opacity-70">Was a</p>
+                <p className="text-xs font-bold uppercase tracking-[0.2em] opacity-70">Was a</p>
                 <p className="font-display text-3xl font-extrabold leading-tight">{ROLE_LABEL[out.role]}</p>
                 {out.special && describeSpecial(out) && <p className="text-xs font-bold mt-1 opacity-80">and {specialLabel(out)}</p>}
               </motion.div>
@@ -1360,7 +1360,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
               >
                 <Question size={46} weight="bold" />
               </motion.div>
-              <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-rose-200 bg-rose-400/15 border border-danger-border/30 rounded-md px-3 py-1 mb-2">Last chance</span>
+              <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-rose-200 bg-rose-400/15 border border-danger-border/30 rounded-md px-3 py-1 mb-2">Last chance</span>
               <h2 className="font-display text-3xl font-extrabold text-white leading-tight">{out.name} was the Pickpocket</h2>
               {activeSpecial(out) === 'lovers' && <p className="text-xs font-bold text-gold-300 mt-1">They left with their Lover, and still get a last guess.</p>}
               <p className="text-sm text-cream/65 mt-2 mb-4 px-4">{out.name}, type your guess for the Tourists' word. One box per word.</p>
@@ -1404,7 +1404,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                   <button key={i} type="button" onClick={() => confirmRevenge(i)}
                     className="rounded-md border px-3 py-3 text-left transition bg-white/[0.06] border-white/10 text-cream hover:bg-white/10 active:scale-[0.98]">
                     <span className="block font-display text-base font-extrabold leading-tight truncate">{seats[i].name}</span>
-                    <span className="block text-[10px] uppercase tracking-wider opacity-60">Seat {seats[i].seat}</span>
+                    <span className="block text-xs uppercase tracking-wider opacity-60">Seat {seats[i].seat}</span>
                   </button>
                 ))}
               </div>
@@ -1416,7 +1416,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
             <div className="relative text-center pt-2">
               {!reduce && outcome !== 'tourists' && <Confetti />}
               {!reduce && outcome === 'tourists' && <Confetti />}
-              <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-md px-3 py-1 mb-2">Round {roundNo} over</span>
+              <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-md px-3 py-1 mb-2">Round {roundNo} over</span>
               <h2 className={`font-display text-3xl font-extrabold leading-tight ${GOLD_GRAD_TEXT}`}>
                 {outcomeTitle(outcome, seats.filter(s => s.alive).map(s => s.role))}
               </h2>
@@ -1426,15 +1426,15 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
 
               <div className="grid grid-cols-2 gap-2 mb-3">
                 <div className={`${glass} py-2.5`}>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-cream/50">Tourists had</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-cream/50">Tourists had</p>
                   <p className="font-display text-lg font-extrabold text-white leading-tight px-2">{round.touristWord}</p>
                 </div>
                 <div className={`${glass} py-2.5`}>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-cream/50">Strangers had</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-cream/50">Strangers had</p>
                   <p className="font-display text-lg font-extrabold text-gold-300 leading-tight px-2">{round.strangerWord}</p>
                 </div>
               </div>
-              <p className="text-[11px] text-cream/55 mb-3">{CATEGORY_LABEL[round.pair.category]} · {seats.filter(s => s.role === 'pickpocket').length > 0 ? `${seats.filter(s => s.role === 'pickpocket').map(s => s.name).join(' & ')} ${seats.filter(s => s.role === 'pickpocket').length > 1 ? 'were' : 'was'} the Pickpocket` : 'No Pickpocket this round'}</p>
+              <p className="text-xs text-cream/55 mb-3">{CATEGORY_LABEL[round.pair.category]} · {seats.filter(s => s.role === 'pickpocket').length > 0 ? `${seats.filter(s => s.role === 'pickpocket').map(s => s.name).join(' & ')} ${seats.filter(s => s.role === 'pickpocket').length > 1 ? 'were' : 'was'} the Pickpocket` : 'No Pickpocket this round'}</p>
 
               <ul className={`${glass} text-left divide-y divide-white/10 mb-3`}>
                 {[...seats].sort((x, y) => (gained[y.name] ?? 0) - (gained[x.name] ?? 0)).map(s => (
@@ -1443,7 +1443,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                       {s.role === 'tourist' ? <Eye size={13} weight="bold" /> : s.role === 'stranger' ? <Ticket size={13} weight="bold" /> : <Skull size={13} weight="bold" />}
                     </span>
                     <span className="flex-1 min-w-0 text-sm font-bold text-white truncate">{s.name}</span>
-                    <span className="text-[11px] text-cream/50">{ROLE_LABEL[s.role]}{s.special && describeSpecial(s) ? ` · ${specialLabel(s)}` : ''}</span>
+                    <span className="text-xs text-cream/50">{ROLE_LABEL[s.role]}{s.special && describeSpecial(s) ? ` · ${specialLabel(s)}` : ''}</span>
                     <span className={`w-9 text-right font-display font-extrabold tabular-nums ${(gained[s.name] ?? 0) > 0 ? 'text-emerald-300' : 'text-cream/50'}`}>{(gained[s.name] ?? 0) >= 0 ? '+' : ''}{gained[s.name] ?? 0}</span>
                   </li>
                 ))}
@@ -1451,12 +1451,12 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
 
               {dare && (
                 <div className="rounded-lg bg-gradient-to-br from-primary/40 to-secondary/25 border border-gold/30 px-3.5 py-3 mb-3 text-left">
-                  <p className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.18em] text-gold-300"><Gift size={11} weight="fill" /> Trip dare for the {outcome === 'tourists' ? 'Strangers' : 'Tourists'}</p>
+                  <p className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-[0.18em] text-gold-300"><Gift size={11} weight="fill" /> Trip dare for the {outcome === 'tourists' ? 'Strangers' : 'Tourists'}</p>
                   <p className="text-sm font-bold text-white mt-0.5">{dare}</p>
                 </div>
               )}
 
-              <p className="text-[11px] text-cream/55 mb-3">Points: Tourists +{POINTS.touristWin}, a winning Stranger +{POINTS.strangerSurvive}, a winning Pickpocket +{POINTS.pickpocketSurvive} (lasting to the end or guessing the Tourists' word).{seats.some(s => s.special) ? ' Special-role bonuses are added on top.' : ''}</p>
+              <p className="text-xs text-cream/55 mb-3">Points: Tourists +{POINTS.touristWin}, a winning Stranger +{POINTS.strangerSurvive}, a winning Pickpocket +{POINTS.pickpocketSurvive} (lasting to the end or guessing the Tourists' word).{seats.some(s => s.special) ? ' Special-role bonuses are added on top.' : ''}</p>
 
               <button type="button" onClick={nextRound} className={`${primaryBtn} mb-2.5`}><Play size={18} weight="fill" /> Play next round</button>
               <button type="button" onClick={openTweak} className={`${ghostBtn} mb-2.5`}><Sliders size={16} weight="bold" /> Change players or settings</button>
@@ -1468,7 +1468,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
           {phase === 'final' && (
             <div className="relative text-center pt-1">
               {!reduce && <Confetti />}
-              <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-md px-3 py-1 mb-2">{roundNo} round{roundNo === 1 ? '' : 's'} played</span>
+              <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-md px-3 py-1 mb-2">{roundNo} round{roundNo === 1 ? '' : 's'} played</span>
               <div className="w-16 h-16 mx-auto mb-2 rounded-[22px] bg-gradient-to-br from-gold-300 to-gold text-dark flex items-center justify-center shadow-[0_12px_30px_rgba(200,150,42,0.45)]" aria-hidden="true">
                 <Crown size={36} weight="fill" />
               </div>
@@ -1490,9 +1490,9 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                 <div className="grid grid-cols-2 gap-2 mb-3">
                   {awards.map(aw => (
                     <div key={aw.id} className={`${glass} px-2.5 py-2.5`}>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-gold-300">{aw.title}</p>
+                      <p className="text-xs font-bold uppercase tracking-wider text-gold-300">{aw.title}</p>
                       <p className="font-display text-base font-extrabold text-white leading-tight truncate">{aw.winner}</p>
-                      <p className="text-[10px] text-cream/50 leading-snug">{aw.blurb}</p>
+                      <p className="text-xs text-cream/50 leading-snug">{aw.blurb}</p>
                     </div>
                   ))}
                 </div>

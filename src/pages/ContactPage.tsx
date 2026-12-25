@@ -157,7 +157,7 @@ export default function ContactPage() {
         <div className="max-w-[84rem] mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-8 items-center">
             <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-              <p className="font-button text-primary text-[11px] sm:text-xs font-semibold uppercase tracking-[0.3em]">
+              <p className="font-button text-primary text-xs sm:text-xs font-semibold uppercase tracking-[0.3em]">
                 Let's stay connected
               </p>
 

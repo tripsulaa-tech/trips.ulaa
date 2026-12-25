@@ -505,7 +505,7 @@ export default function AdminTripFinance() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-sm font-medium text-dark">{r.title}</span>
-                        <span className={`text-[11px] font-medium px-2 py-0.5 rounded-md ${r.status === 'completed' ? 'bg-success-bg text-success-fg' : 'bg-primary/10 text-primary'}`}>
+                        <span className={`text-xs font-medium px-2 py-0.5 rounded-md ${r.status === 'completed' ? 'bg-success-bg text-success-fg' : 'bg-primary/10 text-primary'}`}>
                           {r.status === 'completed' ? 'Completed' : 'Upcoming'}
                         </span>
                       </div>
@@ -516,13 +516,13 @@ export default function AdminTripFinance() {
                     {s ? (
                       <>
                         <div className="hidden md:grid grid-cols-3 gap-8 text-right">
-                          <div><p className="text-sm text-dark">{formatPrice(s.grossRevenue)}</p><p className="text-[11px] text-dark-muted">Revenue{s.retainedRevenue > 0 ? ' (incl. kept)' : ''}</p></div>
-                          <div><p className="text-sm text-dark">{formatPrice(s.totalCosts)}</p><p className="text-[11px] text-dark-muted">Costs</p></div>
-                          <div><p className={`text-sm font-semibold ${profitTone}`}>{formatPrice(s.netProfit)}</p><p className="text-[11px] text-dark-muted">{s.grossRevenue > 0 ? `${Math.round((s.netProfit / s.grossRevenue) * 100)}% margin` : 'Net profit'}</p></div>
+                          <div><p className="text-sm text-dark">{formatPrice(s.grossRevenue)}</p><p className="text-xs text-dark-muted">Revenue{s.retainedRevenue > 0 ? ' (incl. kept)' : ''}</p></div>
+                          <div><p className="text-sm text-dark">{formatPrice(s.totalCosts)}</p><p className="text-xs text-dark-muted">Costs</p></div>
+                          <div><p className={`text-sm font-semibold ${profitTone}`}>{formatPrice(s.netProfit)}</p><p className="text-xs text-dark-muted">{s.grossRevenue > 0 ? `${Math.round((s.netProfit / s.grossRevenue) * 100)}% margin` : 'Net profit'}</p></div>
                         </div>
                         <div className="md:hidden text-right">
                           <p className={`text-sm font-semibold ${profitTone}`}>{formatPrice(s.netProfit)}</p>
-                          <p className="text-[11px] text-dark-muted">Net profit</p>
+                          <p className="text-xs text-dark-muted">Net profit</p>
                         </div>
                       </>
                     ) : (

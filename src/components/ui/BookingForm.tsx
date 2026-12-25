@@ -743,7 +743,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
 
   const tripDateShort = tripDate ? formatDate(tripDate, { day: 'numeric', month: 'short', year: 'numeric' }) : null;
   const extraLabelClass = isMd
-    ? 'block text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-muted/80 mb-1.5'
+    ? 'block text-xs font-semibold uppercase tracking-[0.14em] text-dark-muted/80 mb-1.5'
     : 'block text-sm font-medium text-dark mb-1';
   const extraFields = (
     <div className={isMd ? 'space-y-4' : 'space-y-4'}>
@@ -809,7 +809,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
 
         {tripTitle && (
           <div>
-            <p className="text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-muted/80 mb-1">Booking for</p>
+            <p className="text-xs md:text-xs font-semibold uppercase tracking-[0.14em] text-dark-muted/80 mb-1">Booking for</p>
             <p className="font-display text-lg font-bold leading-snug text-dark">
               {tripTitle}
               {tripDateShort && <span className="text-sm font-medium text-dark-muted"> · {tripDateShort}</span>}
@@ -824,7 +824,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
         <div className={bookingMode === 'solo' ? 'grid grid-cols-2 md:grid-cols-1 gap-2 md:gap-5 items-stretch' : 'contents'}>
         {/* Solo vs Group */}
         <div className="flex flex-col">
-          <label id={ids.bookingType} className="block text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-muted/80 mb-1.5">Booking type</label>
+          <label id={ids.bookingType} className="block text-xs md:text-xs font-semibold uppercase tracking-[0.14em] text-dark-muted/80 mb-1.5">Booking type</label>
           <div className="flex flex-1 rounded-md border-2 border-[#D2B986] overflow-hidden" role="group" aria-labelledby={ids.bookingType}>
             <button
               type="button"
@@ -861,7 +861,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
       {bookingMode === 'group' && (
         <div>
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-1.5">
-            <label htmlFor={ids.groupSize} className="text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-muted/80">Number of people *</label>
+            <label htmlFor={ids.groupSize} className="text-xs md:text-xs font-semibold uppercase tracking-[0.14em] text-dark-muted/80">Number of people *</label>
             <Stepper
               id={ids.groupSize}
               value={groupSizeInput}
@@ -916,7 +916,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
         <div>
           {bookingMode === 'solo' ? (
             <>
-              <label id={ids.foodPreference} className="block text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-muted/80 mb-1.5">Food preference *</label>
+              <label id={ids.foodPreference} className="block text-xs md:text-xs font-semibold uppercase tracking-[0.14em] text-dark-muted/80 mb-1.5">Food preference *</label>
               <div
                 className={`flex gap-1.5 md:gap-2 rounded-lg transition-shadow ${foodPreferenceError ? 'ring-2 ring-danger-fg/60 ring-offset-2 ring-offset-cream' : ''}`}
                 role="group"
@@ -929,7 +929,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
                   type="button"
                   onClick={() => { setFoodPreference('veg'); setFoodPreferenceError(''); }}
                   aria-pressed={foodPreference === 'veg'}
-                  className={`relative flex-1 min-w-0 h-10 md:h-auto flex items-center justify-center gap-1 md:gap-1.5 px-0.5 md:px-1 md:py-2 rounded-md border-2 text-[11px] min-[380px]:text-xs md:text-sm whitespace-nowrap transition-colors ${
+                  className={`relative flex-1 min-w-0 h-10 md:h-auto flex items-center justify-center gap-1 md:gap-1.5 px-0.5 md:px-1 md:py-2 rounded-md border-2 text-xs min-[380px]:text-xs md:text-sm whitespace-nowrap transition-colors ${
                     foodPreference === 'veg'
                       ? 'border-green-600 bg-[#EBD7A8] text-dark font-bold'
                       : 'border-[#D2B986] text-dark font-medium hover:border-[#B89B5E]'
@@ -952,7 +952,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
                   type="button"
                   onClick={() => { setFoodPreference('non_veg'); setFoodPreferenceError(''); }}
                   aria-pressed={foodPreference === 'non_veg'}
-                  className={`relative flex-1 min-w-0 h-10 md:h-auto flex items-center justify-center gap-1 md:gap-1.5 px-0.5 md:px-1 md:py-2 rounded-md border-2 text-[11px] min-[380px]:text-xs md:text-sm whitespace-nowrap transition-colors ${
+                  className={`relative flex-1 min-w-0 h-10 md:h-auto flex items-center justify-center gap-1 md:gap-1.5 px-0.5 md:px-1 md:py-2 rounded-md border-2 text-xs min-[380px]:text-xs md:text-sm whitespace-nowrap transition-colors ${
                     foodPreference === 'non_veg'
                       ? 'border-red-600 bg-[#EBD7A8] text-dark font-bold'
                       : 'border-[#D2B986] text-dark font-medium hover:border-[#B89B5E]'
@@ -977,7 +977,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
           ) : (
             <>
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-1.5">
-                <label htmlFor={ids.vegCount} className="text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-muted/80">How many prefer Veg? *</label>
+                <label htmlFor={ids.vegCount} className="text-xs md:text-xs font-semibold uppercase tracking-[0.14em] text-dark-muted/80">How many prefer Veg? *</label>
                 <Stepper
                   id={ids.vegCount}
                   value={vegCountInput}

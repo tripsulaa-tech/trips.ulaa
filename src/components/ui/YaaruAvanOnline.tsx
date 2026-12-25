@@ -210,10 +210,10 @@ function BoardingPass({ name, seat, word, tripTitle, holding, special }: {
       <div className="rounded-lg bg-gradient-to-br from-[#FFF6DD] to-gold-300 text-dark shadow-[0_18px_40px_rgba(0,0,0,0.45)] overflow-hidden">
         <div className="flex items-center justify-between px-4 pt-3 pb-2">
           <span className="font-display text-sm font-extrabold tracking-wider text-primary-dark">ULAA AIR</span>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-dark/70">{tripTitle.length > 20 ? `${tripTitle.slice(0, 19)}…` : tripTitle}</span>
+          <span className="text-xs font-bold uppercase tracking-widest text-dark/70">{tripTitle.length > 20 ? `${tripTitle.slice(0, 19)}…` : tripTitle}</span>
         </div>
         <div className="px-4 pb-3">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-dark/70">Passenger</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-dark/70">Passenger</p>
           <p className="font-display text-xl font-extrabold leading-tight">{name}</p>
         </div>
         <div className="relative border-t-2 border-dashed border-dark/25 px-4 py-4 bg-white/40 text-center min-h-[7.5rem] flex flex-col items-center justify-center">
@@ -222,7 +222,7 @@ function BoardingPass({ name, seat, word, tripTitle, holding, special }: {
           <AnimatePresence mode="wait">
             {holding ? (
               <motion.div key="word" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-dark/70">Your destination</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-dark/70">Your destination</p>
                 {word
                   ? <p className="font-display text-3xl font-extrabold text-primary-dark leading-tight break-words">{word}</p>
                   : <>
@@ -231,7 +231,7 @@ function BoardingPass({ name, seat, word, tripTitle, holding, special }: {
                     </>}
                 {special && (
                   <div className="mt-3 pt-3 border-t border-dark/15">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-dark/70">Special role</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-dark/70">Special role</p>
                     <p className="font-display text-lg font-extrabold text-primary-dark leading-tight">{special.label}</p>
                     <p className="text-xs font-semibold text-dark/70 leading-snug mt-0.5">{special.text}</p>
                   </div>
@@ -246,7 +246,7 @@ function BoardingPass({ name, seat, word, tripTitle, holding, special }: {
           </AnimatePresence>
         </div>
         <div className="flex items-center justify-between px-4 py-2.5 bg-dark/90 text-cream">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-cream/60">Seat</span>
+          <span className="text-xs font-bold uppercase tracking-widest text-cream/60">Seat</span>
           <span className="font-display text-lg font-extrabold text-gold-300 tabular-nums">{seat ?? '-'}</span>
         </div>
       </div>
@@ -280,7 +280,7 @@ function Toggle({ on, onChange, title, desc, disabled }: {
     <button type="button" role="switch" aria-checked={on} disabled={disabled} onClick={() => onChange(!on)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left disabled:opacity-70">
       <span className="flex-1 min-w-0">
         <span className="block text-sm font-bold text-white leading-tight">{title}</span>
-        <span className="block text-[11px] text-cream/50">{desc}</span>
+        <span className="block text-xs text-cream/50">{desc}</span>
       </span>
       <span className={`relative w-10 h-6 rounded-full transition-colors ${on ? 'bg-primary' : 'bg-white/15'}`} aria-hidden="true">
         <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all ${on ? 'left-[1.15rem]' : 'left-0.5'}`} />
@@ -585,7 +585,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
   const bounceNames = (room.last_result?.bounce_names ?? []).join(' and ');
   const boomerangBanner = boomerangName && (
     <div className="rounded-lg bg-gradient-to-br from-primary/40 to-secondary/25 border border-gold/30 px-3.5 py-2.5 mb-3 text-left">
-      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gold-300">The Boomerang</p>
+      <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold-300">The Boomerang</p>
       <p className="text-sm font-bold text-white">
         {boomerangName} stays aboard. The votes bounced back onto {bounceNames || 'the voters'}{bounceNames ? `, so ${bounceNames} are now tied.` : '. Vote again.'}
       </p>
@@ -620,10 +620,10 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
     <div className="relative">
       {/* Top bar */}
       <div className="flex items-center gap-2 pr-12 mb-3">
-        <span className="inline-flex items-center gap-1.5 rounded-md bg-white/10 border border-white/15 px-2.5 py-1 text-[11px] font-bold text-cream/80">
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-white/10 border border-white/15 px-2.5 py-1 text-xs font-bold text-cream/80">
           <Hash size={12} weight="bold" /> <span className="font-display tracking-[0.2em] text-gold-300">{room.code}</span>
         </span>
-        {offline && <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-300"><WifiSlash size={13} weight="bold" /> Reconnecting…</span>}
+        {offline && <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-300"><WifiSlash size={13} weight="bold" /> Reconnecting…</span>}
         <span className="flex-1" />
         <button type="button" onClick={toggleMute} className={`${iconBtn} !w-8 !h-8`} aria-label={muted ? 'Turn sound on' : 'Turn sound off'}>
           {muted ? <SpeakerSlash size={14} /> : <SpeakerHigh size={14} />}
@@ -661,7 +661,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
           <div className={`${glass} text-center py-4 mb-3`}>
             <p className={eyebrow}>Room code</p>
             <p className={`font-display text-5xl font-extrabold tracking-[0.3em] pl-[0.3em] leading-tight ${GOLD_GRAD_TEXT}`} aria-label={`Room code ${room.code.split('').join(' ')}`}>{room.code}</p>
-            <p className="text-[11px] text-cream/50 mt-1">Friends open the link, or tap Join with code.</p>
+            <p className="text-xs text-cream/50 mt-1">Friends open the link, or tap Join with code.</p>
             <div className="grid grid-cols-2 gap-2 mt-3 px-3">
               <a href={getWhatsAppLink('', shareText)} target="_blank" rel="noopener noreferrer" className={`${primaryBtn} !py-2.5 !text-sm`}>
                 <WhatsAppIcon size={16} /> WhatsApp
@@ -684,8 +684,8 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
             {players.map(p => (
               <li key={p.id} className="flex items-center gap-2.5 px-3 py-2">
                 <span className={`w-2 h-2 rounded-full shrink-0 ${p.away ? 'bg-cream/25' : 'bg-emerald-400'}`} aria-hidden="true" />
-                <span className="flex-1 min-w-0 text-sm font-bold text-white truncate">{p.name}{p.id === me.id && <span className="ml-1.5 text-[10px] font-semibold text-cream/55">you</span>}</span>
-                {p.id === room.host_id && <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-gold-300"><Crown size={12} weight="fill" /> Host</span>}
+                <span className="flex-1 min-w-0 text-sm font-bold text-white truncate">{p.name}{p.id === me.id && <span className="ml-1.5 text-xs font-semibold text-cream/55">you</span>}</span>
+                {p.id === room.host_id && <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-gold-300"><Crown size={12} weight="fill" /> Host</span>}
                 {isHost && p.id !== me.id && (
                   <button type="button" onClick={() => void act(() => online.kick(room.code, p.id))} className="w-7 h-7 rounded-md text-cream/60 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors" aria-label={`Remove ${p.name}`} title={room.round_no > 0 ? 'Remove (keeps their points)' : 'Remove'}>
                     <X size={13} weight="bold" />
@@ -706,11 +706,11 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                   </li>
                 ))}
               </ul>
-              <p className="text-[11px] text-cream/50 mt-1.5">They keep their points. They can join again with the same name{isHost ? ' (unlock the room if it is locked)' : ''}.</p>
+              <p className="text-xs text-cream/50 mt-1.5">They keep their points. They can join again with the same name{isHost ? ' (unlock the room if it is locked)' : ''}.</p>
             </div>
           )}
           {isHost && room.round_no > 0 && sittingOut.length === 0 && (
-            <p className="text-[11px] text-cream/50 mb-3">Removing someone keeps their points. They can join again later with the same name.</p>
+            <p className="text-xs text-cream/50 mb-3">Removing someone keeps their points. They can join again later with the same name.</p>
           )}
 
           {isHost ? (
@@ -721,7 +721,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
 
               <div className="flex items-center justify-between mb-2">
                 <h3 className="font-display text-lg font-extrabold text-white">Pick the roles</h3>
-                <button type="button" disabled={n < MIN_PLAYERS} onClick={() => { const r = recommendedRoles(n); void saveSettings({ strangers: r.strangers, pickpockets: r.pickpockets }); }} className="inline-flex items-center gap-1 rounded-md bg-gold/15 border border-gold/30 text-gold-300 text-[11px] font-bold px-2.5 py-1 hover:bg-gold/25 disabled:opacity-40 transition-colors">
+                <button type="button" disabled={n < MIN_PLAYERS} onClick={() => { const r = recommendedRoles(n); void saveSettings({ strangers: r.strangers, pickpockets: r.pickpockets }); }} className="inline-flex items-center gap-1 rounded-md bg-gold/15 border border-gold/30 text-gold-300 text-xs font-bold px-2.5 py-1 hover:bg-gold/25 disabled:opacity-40 transition-colors">
                   <MagicWand size={12} weight="fill" /> Recommended
                 </button>
               </div>
@@ -730,7 +730,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                   <span className="w-8 h-8 rounded-lg bg-emerald-400/20 text-emerald-300 flex items-center justify-center"><Eye size={16} weight="duotone" /></span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-white leading-tight">Tourists</p>
-                    <p className="text-[11px] text-cream/50">Same word. Always the majority.</p>
+                    <p className="text-xs text-cream/50">Same word. Always the majority.</p>
                   </div>
                   <span className="font-display text-xl font-extrabold text-white tabular-nums w-8 text-center">{n >= MIN_PLAYERS ? tourists : '-'}</span>
                 </div>
@@ -738,7 +738,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                   <span className="w-8 h-8 rounded-lg bg-gold/20 text-gold-300 flex items-center justify-center"><Ticket size={16} weight="duotone" /></span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-white leading-tight">Strangers</p>
-                    <p className="text-[11px] text-cream/50">A similar but different word.</p>
+                    <p className="text-xs text-cream/50">A similar but different word.</p>
                   </div>
                   <button type="button" className={stepBtn} aria-label="Fewer Strangers" disabled={busy || n < MIN_PLAYERS || eff.strangers <= (eff.pickpockets > 0 ? 0 : 1)} onClick={() => void saveSettings({ strangers: eff.strangers - 1 })}><Minus size={14} weight="bold" /></button>
                   <span className="font-display text-xl font-extrabold text-white tabular-nums w-6 text-center">{eff.strangers}</span>
@@ -748,7 +748,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                   <span className="w-8 h-8 rounded-lg bg-rose-400/20 text-rose-300 flex items-center justify-center"><Question size={16} weight="duotone" /></span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-white leading-tight">Pickpocket</p>
-                    <p className="text-[11px] text-cream/50">No word at all. Blends in.</p>
+                    <p className="text-xs text-cream/50">No word at all. Blends in.</p>
                   </div>
                   <button type="button" className={stepBtn} aria-label="Fewer Pickpockets" disabled={busy || n < MIN_PLAYERS || eff.pickpockets <= (eff.strangers > 0 ? 0 : 1)} onClick={() => void saveSettings({ pickpockets: eff.pickpockets - 1 })}><Minus size={14} weight="bold" /></button>
                   <span className="font-display text-xl font-extrabold text-white tabular-nums w-6 text-center">{eff.pickpockets}</span>
@@ -764,7 +764,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                     className={`rounded-md border py-2 text-sm font-bold transition-colors ${room.level === l.id ? 'bg-gradient-to-b from-primary-light to-primary border-transparent text-white' : 'bg-white/[0.06] border-white/10 text-cream/70 hover:bg-white/10'}`}>{l.label}</button>
                 ))}
               </div>
-              <p className="text-[11px] text-cream/50 mb-4">{LEVELS.find(l => l.id === room.level)?.hint}.</p>
+              <p className="text-xs text-cream/50 mb-4">{LEVELS.find(l => l.id === room.level)?.hint}.</p>
 
               <div className={`${glass} divide-y divide-white/10 mb-4`}>
                 <Toggle on={room.hide_counts} onChange={v => void saveSettings({ hideCounts: v })} disabled={busy} title="Hide the counts" desc="Only you can see the role split. Nobody else knows if a Pickpocket exists." />
@@ -773,7 +773,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                 <button type="button" onClick={() => { ensure(); setPickingSpecials(true); }} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-white/[0.04] transition-colors">
                   <span className="flex-1 min-w-0">
                     <span className="block text-sm font-bold text-white leading-tight">Special roles</span>
-                    <span className="block text-[11px] text-cream/50">
+                    <span className="block text-xs text-cream/50">
                       {pickedSpecials(room).length === 0
                         ? 'Off. Tap to choose which ones.'
                         : pickedSpecials(room).length === ALL_SPECIAL_IDS.length
@@ -820,11 +820,11 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
           ) : (
             <p className="mt-3 text-sm font-bold text-emerald-300"><CheckCircle size={16} weight="fill" className="inline -mt-0.5 mr-1" />You are ready</p>
           )}
-          <p className="mt-2 text-[11px] text-cream/55">Only you can see this. Look away from other screens.</p>
+          <p className="mt-2 text-xs text-cream/55">Only you can see this. Look away from other screens.</p>
 
           <ul className="flex flex-wrap justify-center gap-1.5 mt-4" aria-label="Who is ready">
             {players.map(p => (
-              <li key={p.id} className={`rounded-md px-2.5 py-1 text-[11px] font-bold border ${p.ready ? 'bg-emerald-400/15 border-success-border/40 text-emerald-200' : 'bg-white/[0.06] border-white/15 text-cream/60'}`}>
+              <li key={p.id} className={`rounded-md px-2.5 py-1 text-xs font-bold border ${p.ready ? 'bg-emerald-400/15 border-success-border/40 text-emerald-200' : 'bg-white/[0.06] border-white/15 text-cream/60'}`}>
                 {p.ready && <CheckCircle size={11} weight="fill" className="inline -mt-0.5 mr-1" />}{p.name}
               </li>
             ))}
@@ -872,7 +872,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
             </div>
             {tieRedo && (
               <div className="rounded-lg bg-gradient-to-br from-primary/40 to-secondary/25 border border-gold/30 px-3.5 py-2.5 mb-3 text-left">
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gold-300">Tie-break</p>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold-300">Tie-break</p>
                 <p className="text-sm font-bold text-white">{boomerangName ? `The Boomerang's votes bounced back onto ${tieNames}, so they are tied.` : `${tieNames} got the same number of votes.`} {iAmTied ? 'You each' : 'They each'} describe once more, then the other players vote again.</p>
               </div>
             )}
@@ -880,14 +880,14 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
               <motion.div key={room.describe_pos} initial={reduce ? false : { scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
                 className="rounded-lg bg-gradient-to-br from-[#FFF6DD] to-gold-300 text-dark px-5 py-5 shadow-[0_18px_40px_rgba(0,0,0,0.4)]">
                 <span className="mx-auto w-11 h-11 rounded-lg bg-dark/90 text-gold-300 flex items-center justify-center mb-2" aria-hidden="true"><ChatCircleDots size={24} weight="duotone" /></span>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-dark/70">{room.describe_pos === 0 ? 'Starts' : `Speaker ${room.describe_pos + 1} of ${order.length}`}</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-dark/70">{room.describe_pos === 0 ? 'Starts' : `Speaker ${room.describe_pos + 1} of ${order.length}`}</p>
                 <p className="font-display text-3xl font-extrabold leading-tight break-words">{myTurn ? 'You' : speaker.name}</p>
                 <p className="text-xs font-bold text-dark/70 mt-1">Seat {speaker.seat}</p>
               </motion.div>
             )}
             <ol className="flex flex-wrap justify-center gap-1.5 mt-4" aria-label="Speaking order">
               {order.map((id, k) => (
-                <li key={id} className={`rounded-md px-2.5 py-1 text-[11px] font-bold border ${k === room.describe_pos ? 'bg-gold/25 border-gold/60 text-gold-300' : k < room.describe_pos ? 'bg-emerald-400/15 border-success-border/40 text-emerald-200' : 'bg-white/[0.06] border-white/15 text-cream/60'}`}>
+                <li key={id} className={`rounded-md px-2.5 py-1 text-xs font-bold border ${k === room.describe_pos ? 'bg-gold/25 border-gold/60 text-gold-300' : k < room.describe_pos ? 'bg-emerald-400/15 border-success-border/40 text-emerald-200' : 'bg-white/[0.06] border-white/15 text-cream/60'}`}>
                   {k < room.describe_pos && <CheckCircle size={11} weight="fill" className="inline -mt-0.5 mr-1" />}{byId.get(id)?.name ?? '...'}
                 </li>
               ))}
@@ -954,7 +954,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
 
           {room.last_result?.tie && (
             <div className="rounded-lg bg-gradient-to-br from-primary/40 to-secondary/25 border border-gold/30 px-3.5 py-2.5 mb-3">
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gold-300">It was a tie</p>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold-300">It was a tie</p>
               <p className="text-sm font-bold text-white">
                 {tieRedo
                   ? `${tieNames} described once more. The other players vote again, and only ${tieNames} can be voted out.`
@@ -981,7 +981,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                       <button key={p.id} type="button" aria-pressed={sniperPick === p.id} onClick={() => { setSniperPick(p.id); play('flip'); }}
                         className={`rounded-lg border px-3 py-3 text-left transition ${sniperPick === p.id ? 'bg-gradient-to-br from-red-400 to-rose-600 border-transparent text-white' : 'bg-white/[0.06] border-white/10 text-cream hover:bg-white/10'}`}>
                         <span className="block font-display text-base font-extrabold leading-tight truncate">{p.name}</span>
-                        <span className="block text-[10px] uppercase tracking-wider opacity-60">Seat {p.seat}</span>
+                        <span className="block text-xs uppercase tracking-wider opacity-60">Seat {p.seat}</span>
                       </button>
                     ))}
                   </div>
@@ -1002,7 +1002,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                   <button key={p.id} type="button" aria-pressed={pickId === p.id} onClick={() => { setPick({ key: voteKey, id: p.id }); play('flip'); }}
                     className={`rounded-lg border px-3 py-3 text-left transition ${pickId === p.id ? 'bg-gradient-to-br from-primary-light to-primary border-transparent text-white shadow-[0_8px_20px_rgba(var(--x-glow,168,90,42),0.5)]' : 'bg-white/[0.06] border-white/10 text-cream hover:bg-white/10'}`}>
                     <span className="block font-display text-base font-extrabold leading-tight truncate">{p.name}</span>
-                    <span className="block text-[10px] uppercase tracking-wider opacity-60">Seat {p.seat}</span>
+                    <span className="block text-xs uppercase tracking-wider opacity-60">Seat {p.seat}</span>
                   </button>
                 ))}
               </div>
@@ -1012,12 +1012,12 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
               {meP?.voted && <p className="mt-2 text-center text-xs font-bold text-emerald-300"><CheckCircle size={14} weight="fill" className="inline -mt-0.5 mr-1" />Your vote is in</p>}
             </>
           ) : waiting(iAmTied && meP?.alive ? 'You were tied, so the other players decide this vote. Watch them choose.' : 'You are offboard, so you cannot vote. Watch the others decide.')}
-          {me.can_vote && !meP?.alive && <p className="-mt-2 mb-3 text-center text-[11px] text-cream/50">You are offboard, but as the Ghost your vote still counts.</p>}
+          {me.can_vote && !meP?.alive && <p className="-mt-2 mb-3 text-center text-xs text-cream/50">You are offboard, but as the Ghost your vote still counts.</p>}
 
           <p className={`${eyebrow} mt-4 mb-1.5`}>{voters.filter(p => p.voted).length} of {voters.length} voted</p>
           <ul className="flex flex-wrap gap-1.5">
             {voters.map(p => (
-              <li key={p.id} className={`rounded-md px-2.5 py-1 text-[11px] font-bold border ${p.voted ? 'bg-emerald-400/15 border-success-border/40 text-emerald-200' : 'bg-white/[0.06] border-white/15 text-cream/60'}`}>
+              <li key={p.id} className={`rounded-md px-2.5 py-1 text-xs font-bold border ${p.voted ? 'bg-emerald-400/15 border-success-border/40 text-emerald-200' : 'bg-white/[0.06] border-white/15 text-cream/60'}`}>
                 {p.voted && <CheckCircle size={11} weight="fill" className="inline -mt-0.5 mr-1" />}{p.name}
               </li>
             ))}
@@ -1051,7 +1051,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                 <button key={p.id} type="button" disabled={busy} onClick={() => void act(() => online.tiebreak(room.code, p.id))}
                   className="rounded-lg border px-3 py-3 text-left transition bg-white/[0.06] border-white/10 text-cream hover:bg-white/10 active:scale-[0.98] disabled:opacity-50">
                   <span className="block font-display text-base font-extrabold leading-tight truncate">{p.name}</span>
-                  <span className="block text-[10px] uppercase tracking-wider opacity-60">Seat {p.seat}</span>
+                  <span className="block text-xs uppercase tracking-wider opacity-60">Seat {p.seat}</span>
                 </button>
               ))}
             </div>
@@ -1094,7 +1094,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
           </div>
           <motion.div initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: reduce ? 0 : 1, type: 'spring', stiffness: 240, damping: 14 }}
             className={`inline-block rounded-lg bg-gradient-to-br ${ROLE_TONE[room.last_result.role]} px-6 py-3 shadow-[0_12px_30px_rgba(0,0,0,0.4)]`}>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] opacity-70">Was a</p>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] opacity-70">Was a</p>
             <p className="font-display text-3xl font-extrabold leading-tight">{roleName(room.last_result.role)}</p>
             {outSpecial && <p className="text-xs font-bold mt-1 opacity-80">and {outSpecial}</p>}
           </motion.div>
@@ -1128,7 +1128,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
             className="w-20 h-20 mx-auto mb-4 rounded-[28px] bg-gradient-to-br from-rose-300 to-rose-500 text-rose-950 flex items-center justify-center shadow-[0_14px_36px_rgba(244,63,94,0.4)]" aria-hidden="true">
             <Question size={46} weight="bold" />
           </motion.div>
-          <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-rose-200 bg-rose-400/15 border border-danger-border/30 rounded-md px-3 py-1 mb-2">Last chance</span>
+          <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-rose-200 bg-rose-400/15 border border-danger-border/30 rounded-md px-3 py-1 mb-2">Last chance</span>
           <h2 className="font-display text-3xl font-extrabold text-white leading-tight">
             {iAmOut ? 'You were the Pickpocket' : `${out.name} was the Pickpocket`}
           </h2>
@@ -1175,7 +1175,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                 <button key={p.id} type="button" disabled={busy} onClick={() => void act(() => online.revenge(room.code, p.id))}
                   className="rounded-lg border px-3 py-3 text-left transition bg-white/[0.06] border-white/10 text-cream hover:bg-white/10 active:scale-[0.98] disabled:opacity-50">
                   <span className="block font-display text-base font-extrabold leading-tight truncate">{p.name}</span>
-                  <span className="block text-[10px] uppercase tracking-wider opacity-60">Seat {p.seat}</span>
+                  <span className="block text-xs uppercase tracking-wider opacity-60">Seat {p.seat}</span>
                 </button>
               ))}
             </div>
@@ -1187,7 +1187,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
       {phase === 'roundEnd' && summary && (
         <div className="text-center pt-1">
           {!reduce && <Confetti />}
-          <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-md px-3 py-1 mb-2">Round {room.round_no} over</span>
+          <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-md px-3 py-1 mb-2">Round {room.round_no} over</span>
           <h2 className={`font-display text-3xl font-extrabold leading-tight ${GOLD_GRAD_TEXT}`}>
             {outcomeTitle(summary.outcome, summary.players.filter(s => byId.get(s.id)?.alive).map(s => s.role))}
           </h2>
@@ -1197,15 +1197,15 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
 
           <div className="grid grid-cols-2 gap-2 mb-3">
             <div className={`${glass} py-2.5`}>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-cream/50">Tourists had</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-cream/50">Tourists had</p>
               <p className="font-display text-lg font-extrabold text-white leading-tight px-2">{summary.tourist_word}</p>
             </div>
             <div className={`${glass} py-2.5`}>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-cream/50">Strangers had</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-cream/50">Strangers had</p>
               <p className="font-display text-lg font-extrabold text-gold-300 leading-tight px-2">{summary.stranger_word}</p>
             </div>
           </div>
-          <p className="text-[11px] text-cream/55 mb-3">{CATEGORY_LABEL[summary.category as Category] ?? summary.category}</p>
+          <p className="text-xs text-cream/55 mb-3">{CATEGORY_LABEL[summary.category as Category] ?? summary.category}</p>
 
           <ul className={`${glass} text-left divide-y divide-white/10 mb-3`}>
             {[...summary.players].sort((x, y) => y.gained - x.gained).map(s => (
@@ -1213,8 +1213,8 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                 <span className={`w-6 h-6 shrink-0 rounded-md bg-gradient-to-br ${ROLE_TONE[s.role]} flex items-center justify-center`} aria-hidden="true">
                   {s.role === 'tourist' ? <Eye size={13} weight="bold" /> : s.role === 'stranger' ? <Ticket size={13} weight="bold" /> : <Skull size={13} weight="bold" />}
                 </span>
-                <span className="flex-1 min-w-0 text-sm font-bold text-white truncate">{byId.get(s.id)?.name ?? '...'}{s.id === me.id && <span className="ml-1.5 text-[10px] font-semibold text-cream/55">you</span>}</span>
-                <span className="text-[11px] text-cream/50">{ROLE_LABEL[s.role]}{s.special ? ` · ${specialDisplayName(s.special, !!s.dip)}` : ''}</span>
+                <span className="flex-1 min-w-0 text-sm font-bold text-white truncate">{byId.get(s.id)?.name ?? '...'}{s.id === me.id && <span className="ml-1.5 text-xs font-semibold text-cream/55">you</span>}</span>
+                <span className="text-xs text-cream/50">{ROLE_LABEL[s.role]}{s.special ? ` · ${specialDisplayName(s.special, !!s.dip)}` : ''}</span>
                 <span className={`w-9 text-right font-display font-extrabold tabular-nums ${s.gained > 0 ? 'text-emerald-300' : 'text-cream/50'}`}>{s.gained >= 0 ? '+' : ''}{s.gained}</span>
               </li>
             ))}
@@ -1222,12 +1222,12 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
 
           {room.dare && (
             <div className="rounded-lg bg-gradient-to-br from-primary/40 to-secondary/25 border border-gold/30 px-3.5 py-3 mb-3 text-left">
-              <p className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.18em] text-gold-300"><Gift size={11} weight="fill" /> Trip dare for the {summary.outcome === 'tourists' ? 'Strangers' : 'Tourists'}</p>
+              <p className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-[0.18em] text-gold-300"><Gift size={11} weight="fill" /> Trip dare for the {summary.outcome === 'tourists' ? 'Strangers' : 'Tourists'}</p>
               <p className="text-sm font-bold text-white mt-0.5">{room.dare}</p>
             </div>
           )}
 
-          <p className="text-[11px] text-cream/55 mb-3">Points: Tourists +{POINTS.touristWin}, a winning Stranger +{POINTS.strangerSurvive}, a winning Pickpocket +{POINTS.pickpocketSurvive} (lasting to the end or guessing the Tourists' word).{summary.players.some(p => p.special) ? ' Special-role bonuses are added on top.' : ''}</p>
+          <p className="text-xs text-cream/55 mb-3">Points: Tourists +{POINTS.touristWin}, a winning Stranger +{POINTS.strangerSurvive}, a winning Pickpocket +{POINTS.pickpocketSurvive} (lasting to the end or guessing the Tourists' word).{summary.players.some(p => p.special) ? ' Special-role bonuses are added on top.' : ''}</p>
 
           {isHost ? (
             <>
@@ -1243,7 +1243,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
       {phase === 'final' && (
         <div className="text-center pt-1">
           {!reduce && <Confetti />}
-          <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-md px-3 py-1 mb-2">{room.round_no} round{room.round_no === 1 ? '' : 's'} played</span>
+          <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-md px-3 py-1 mb-2">{room.round_no} round{room.round_no === 1 ? '' : 's'} played</span>
           <div className="w-16 h-16 mx-auto mb-2 rounded-[22px] bg-gradient-to-br from-gold-300 to-gold text-dark flex items-center justify-center shadow-[0_12px_30px_rgba(200,150,42,0.45)]" aria-hidden="true"><Crown size={36} weight="fill" /></div>
           <p className={eyebrow}>Champion</p>
           <p className={`font-display text-4xl font-extrabold leading-tight ${GOLD_GRAD_TEXT}`}>{ranking[0]?.name}</p>
@@ -1263,9 +1263,9 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
             <div className="grid grid-cols-2 gap-2 mb-3">
               {awards.map(aw => (
                 <div key={aw.id} className={`${glass} px-2.5 py-2.5`}>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-gold-300">{aw.title}</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-gold-300">{aw.title}</p>
                   <p className="font-display text-base font-extrabold text-white leading-tight truncate">{aw.winner}</p>
-                  <p className="text-[10px] text-cream/50 leading-snug">{aw.blurb}</p>
+                  <p className="text-xs text-cream/50 leading-snug">{aw.blurb}</p>
                 </div>
               ))}
             </div>
@@ -1311,7 +1311,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
 
       {isHost && phase !== 'lobby' && phase !== 'roundEnd' && phase !== 'final' && players.length > 1 && (
         <div className="mt-4">
-          <button type="button" onClick={() => setManaging(v => !v)} aria-expanded={managing} className="w-full inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold text-cream/70 hover:text-cream transition-colors">
+          <button type="button" onClick={() => setManaging(v => !v)} aria-expanded={managing} className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-cream/70 hover:text-cream transition-colors">
             <UserMinus size={14} weight="bold" /> {managing ? 'Close player list' : 'Someone leaving? Remove a player'}
           </button>
           {managing && (
@@ -1319,8 +1319,8 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
               {players.filter(p => p.id !== me.id).map(p => (
                 <li key={p.id} className="flex items-center gap-2.5 px-3 py-2">
                   <span className={`w-2 h-2 rounded-full shrink-0 ${p.away ? 'bg-cream/25' : 'bg-emerald-400'}`} aria-hidden="true" />
-                  <span className="flex-1 min-w-0 text-sm font-bold text-white truncate">{p.name}{p.away && <span className="ml-1.5 text-[10px] font-semibold text-cream/55">away</span>}</span>
-                  <button type="button" disabled={busy} onClick={() => void removeMidGame(p)} className="rounded-md px-2.5 py-1 text-[11px] font-bold text-rose-200 border border-danger-border/30 hover:bg-rose-400/15 transition-colors disabled:opacity-40">Remove</button>
+                  <span className="flex-1 min-w-0 text-sm font-bold text-white truncate">{p.name}{p.away && <span className="ml-1.5 text-xs font-semibold text-cream/55">away</span>}</span>
+                  <button type="button" disabled={busy} onClick={() => void removeMidGame(p)} className="rounded-md px-2.5 py-1 text-xs font-bold text-rose-200 border border-danger-border/30 hover:bg-rose-400/15 transition-colors disabled:opacity-40">Remove</button>
                 </li>
               ))}
             </ul>
@@ -1329,7 +1329,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
       )}
 
       {phase !== 'lobby' && (
-        <button type="button" onClick={() => void leave()} className="mt-4 w-full text-[11px] font-semibold text-cream/55 hover:text-cream transition-colors">Leave game</button>
+        <button type="button" onClick={() => void leave()} className="mt-4 w-full text-xs font-semibold text-cream/55 hover:text-cream transition-colors">Leave game</button>
       )}
     </div>
   );

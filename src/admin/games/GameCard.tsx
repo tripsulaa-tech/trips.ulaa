@@ -41,7 +41,7 @@ export const EmptyGame = ({ title, iconSrc, Icon, children }: { title: string; i
     </span>
     <span className="relative block min-w-0 flex-1">
       <span className="block font-display text-[15px] font-extrabold leading-tight text-white">{title}</span>
-      <span className="block text-[11px] text-cream/60 truncate">{children}</span>
+      <span className="block text-xs text-cream/60 truncate">{children}</span>
     </span>
     <span className="relative shrink-0 rounded-full bg-white/10 border border-white/20 px-3.5 py-1.5 text-xs font-bold text-gold-300">Play</span>
   </div>

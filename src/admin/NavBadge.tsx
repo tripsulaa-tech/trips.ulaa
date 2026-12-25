@@ -21,7 +21,7 @@ export default function NavBadge({
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-button font-bold leading-none tracking-normal tabular-nums ${TONE[tone]} ${className}`}
+      className={`pointer-events-none inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-xs font-button font-bold leading-none tracking-normal tabular-nums ${TONE[tone]} ${className}`}
     >
       {count > 99 ? '99+' : count}
     </span>

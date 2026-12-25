@@ -328,7 +328,7 @@ export default function AlbumPage() {
                 const inner = (
                   <>
                     <span className="leading-tight sm:text-left">
-                      <span className="block text-[11px] sm:text-xs font-button font-semibold uppercase tracking-[0.1em] text-dark-muted/75">
+                      <span className="block text-xs sm:text-xs font-button font-semibold uppercase tracking-[0.1em] text-dark-muted/75">
                         {label}
                       </span>
                       <span className="mt-0.5 flex items-center justify-center sm:justify-start gap-1 font-bold text-dark group-hover:text-primary transition-colors text-[15px] sm:text-base whitespace-nowrap">

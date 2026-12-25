@@ -157,10 +157,10 @@ export default function BottomNav() {
                     : <Icon size={24} weight="regular" className="text-dark-muted transition-colors duration-150" />
                 )}
                 {showPhoto && updates > 0 && (
-                  <span role="status" aria-label={`${updates} new update${updates === 1 ? '' : 's'}`} className="absolute -right-0.5 -top-0.5 z-20 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white">{updates > 9 ? '9+' : updates}</span>
+                  <span role="status" aria-label={`${updates} new update${updates === 1 ? '' : 's'}`} className="absolute -right-0.5 -top-0.5 z-20 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-xs font-bold leading-none text-white ring-2 ring-white">{updates > 9 ? '9+' : updates}</span>
                 )}
               </div>
-              <span aria-hidden="true" className={`max-w-full truncate text-[11px] leading-tight ${isActive ? 'font-semibold text-primary' : 'font-medium text-dark-muted'}`}>{label}</span>
+              <span aria-hidden="true" className={`max-w-full truncate text-xs leading-tight ${isActive ? 'font-semibold text-primary' : 'font-medium text-dark-muted'}`}>{label}</span>
             </NavLink>
           );
         })}

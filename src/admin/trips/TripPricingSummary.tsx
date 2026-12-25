@@ -64,7 +64,7 @@ export default function TripPricingSummary({ pricing: p, totalSeats, optionCount
             return (
               <div key={pkg.id} className="flex justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-dark">{pkg.name || 'Unnamed package'}{pkg.highlight ? <span className="ml-1.5 text-[10px] uppercase tracking-wide text-primary">Most popular</span> : null}</p>
+                  <p className="text-dark">{pkg.name || 'Unnamed package'}{pkg.highlight ? <span className="ml-1.5 text-xs uppercase tracking-wide text-primary">Most popular</span> : null}</p>
                   <p className="text-xs text-dark-muted">{opts.length ? opts.map(o => o.name).join(', ') : 'Base trip only'}</p>
                 </div>
                 <div className="text-right flex-shrink-0">

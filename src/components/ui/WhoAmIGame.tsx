@@ -443,7 +443,7 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
                   >
                     <Question size={46} weight="duotone" />
                   </motion.div>
-                  <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">Party game</span>
+                  <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">Party game</span>
                   <h2 className="font-display text-4xl md:text-5xl font-extrabold text-white leading-tight">Who am I?</h2>
                   <p className="text-sm text-cream/60 mt-1 mb-4 px-6 line-clamp-2">{themed ? `A party game while ${tripTitle} gets ready` : 'Phone on your forehead. Your friends give the clues.'}</p>
                 </div>
@@ -519,7 +519,7 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
             {phase === 'done' && (
               <div className="relative text-center pt-1">
                 {!reduce && (r.stars >= 2 || isNewBest) && <Confetti />}
-                <span className={`inline-block text-[11px] font-bold uppercase tracking-[0.18em] rounded-full px-3 py-1 mb-3 ${isNewBest ? 'bg-gradient-to-r from-gold-300 to-gold text-dark' : 'bg-white/10 text-cream/70 border border-white/15'}`}>
+                <span className={`inline-block text-xs font-bold uppercase tracking-[0.18em] rounded-full px-3 py-1 mb-3 ${isNewBest ? 'bg-gradient-to-r from-gold-300 to-gold text-dark' : 'bg-white/10 text-cream/70 border border-white/15'}`}>
                   {isNewBest ? 'New best!' : "Time's up"}
                 </span>
 
@@ -555,7 +555,7 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
                   ].map(s => (
                     <div key={s.l} className={`${glass} py-2.5`}>
                       <p className="font-display text-xl font-extrabold text-white tabular-nums">{s.v}</p>
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-cream/50">{s.l}</p>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-cream/50">{s.l}</p>
                     </div>
                   ))}
                 </div>
@@ -620,10 +620,10 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
             {/* Top bar */}
             <div className="relative z-10 shrink-0 flex items-center gap-3 px-3 pt-2 pb-1">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="rounded-full bg-gold/15 border border-gold/30 text-gold-300 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 truncate">{deckLabel}</span>
+                <span className="rounded-full bg-gold/15 border border-gold/30 text-gold-300 text-xs font-bold uppercase tracking-wider px-2.5 py-1 truncate">{deckLabel}</span>
                 {phase === 'playing' && (
                   <span className="font-display text-sm font-extrabold text-white tabular-nums" aria-live="polite">
-                    <span className="text-cream/50 font-bold text-[10px] uppercase tracking-wider mr-1.5">Correct</span>{correct}
+                    <span className="text-cream/50 font-bold text-xs uppercase tracking-wider mr-1.5">Correct</span>{correct}
                   </span>
                 )}
               </div>
