@@ -11,10 +11,10 @@
 // prefix, so the same VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY used by
 // the app work here too — no separate script-only env vars to manage.
 //
-// Safe by design: if Supabase is unreachable or credentials are missing
-// (e.g. a local build without a .env file), this logs a warning and
-// falls back to writing just the static pages rather than failing the
-// build.
+// Safeguard: in CI/Vercel (VERCEL or CI env set) missing credentials or
+// zero dynamic pages FAIL the build, so a static-only sitemap can never
+// deploy unnoticed and drop trip pages from Google. Local builds without
+// a .env still warn and write static pages only.
 
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -75,8 +75,10 @@ async function main() {
   const supabaseUrl = process.env.VITE_SUPABASE_URL;
   const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY;
 
+  const isCI = Boolean(process.env.VERCEL || process.env.CI);
   if (!supabaseUrl || !supabaseAnonKey) {
-    console.warn('[generate-sitemap] VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY not set — writing static pages only.');
+    if (isCI) throw new Error('VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY not set in CI — refusing to deploy a static-only sitemap. Set them in Vercel env vars.');
+    console.warn('[generate-sitemap] VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY not set — writing static pages only (local build).');
   } else {
     const supabase = createClient(supabaseUrl, supabaseAnonKey);
     const [trips, albums] = await Promise.all([
@@ -84,6 +86,7 @@ async function main() {
       fetchSlugs(supabase, 'completed_trips', '/completed-trips', q => q.eq('is_published', true)),
     ]);
     dynamicEntries = [...trips, ...albums];
+    if (isCI && dynamicEntries.length === 0) throw new Error('Supabase returned zero dynamic trip pages in CI — refusing to deploy a sitemap without trip pages.');
   }
 
   const allEntries = [...STATIC_PAGES, ...dynamicEntries];
@@ -101,7 +104,7 @@ async function main() {
 }
 
 main().catch(err => {
-  console.error('[generate-sitemap] Failed, falling back to existing sitemap.xml:', err);
-  // Non-fatal — don't block the build over a sitemap regeneration failure.
-  process.exit(0);
+  console.error('[generate-sitemap] Failed:', err.message ?? err);
+  // Fatal in CI/Vercel so a broken sitemap never deploys; local builds continue.
+  process.exit(process.env.VERCEL || process.env.CI ? 1 : 0);
 });
