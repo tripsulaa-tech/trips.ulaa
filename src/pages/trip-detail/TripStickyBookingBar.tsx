@@ -1,8 +1,6 @@
-import { WhatsAppIcon } from '../../components/icons/WhatsAppIcon';
-import { WHATSAPP_NUMBER } from '../../constants/site';
 import Button from '../../components/ui/Button';
 import type { UpcomingTrip, ButtonLabelsConfig } from '../../types/types-index';
-import { formatPrice, getWhatsAppLink } from '../../utils/utils-index';
+import { formatPrice } from '../../utils/utils-index';
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Fire } from '@phosphor-icons/react';
@@ -47,8 +45,15 @@ export default function TripStickyBookingBar({
     ? strikeThroughPrice - activePrice
     : null;
 
-  // A Christmas offer is shown as one line with the amount, in place of its name badge.
-  const isFestivalOffer = isSpecialOffer && saveAmount != null && saveAmount > 0 && /christmas|xmas/i.test(trip.special_offer_name ?? '');
+  // A live special offer with a saving reads "Flat ₹X off" (badge) "· Ends 1st Jan", from the trip's offer settings.
+  const showOfferLine = isSpecialOffer && saveAmount != null && saveAmount > 0;
+  let offerEnd: string | null = null;
+  if (trip.special_offer_end_date) {
+    const end = new Date(`${trip.special_offer_end_date.slice(0, 10)}T00:00:00`);
+    const day = end.getDate();
+    const suffix = day % 100 >= 11 && day % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][day % 10] ?? 'th';
+    offerEnd = `${day}${suffix} ${end.toLocaleDateString('en-GB', { month: 'short' })}`;
+  }
 
   // Tell the rest of the page how tall this bar is (--sticky-bar-lift on <body>), so the floating
   // WhatsApp / back-to-top buttons ride above it and the page end leaves room for it (see Layout).
@@ -85,7 +90,7 @@ export default function TripStickyBookingBar({
                 {strikeThroughPrice != null && <span className="text-dark-muted line-through text-2xs">{formatPrice(strikeThroughPrice)}</span>}
               </div>
               <div className="mt-1 flex min-w-0 items-center gap-1.5">
-                {isFestivalOffer ? null : isSpecialOffer ? (
+                {showOfferLine ? null : isSpecialOffer ? (
                   <span className="offer-badge-gradient-shift inline-flex min-w-0 items-center gap-1 text-white text-2xs font-button font-bold px-1.5 py-px rounded-md">
                     <span className="whitespace-nowrap">{trip.special_offer_name || 'Special Offer'}</span>
                   </span>
@@ -97,8 +102,11 @@ export default function TripStickyBookingBar({
                 )}
                 {saveAmount != null && saveAmount > 0 && (
                   <span className="bg-success-bg border border-success-border text-success-fg text-2xs font-button font-semibold px-1.5 py-px rounded-md shrink-0 whitespace-nowrap">
-                    {isFestivalOffer ? `${formatPrice(saveAmount)} festival offer` : `Save ${formatPrice(saveAmount)}`}
+                    {showOfferLine ? `Flat ${formatPrice(saveAmount)} off` : `Save ${formatPrice(saveAmount)}`}
                   </span>
+                )}
+                {showOfferLine && offerEnd && (
+                  <span className="text-dark-muted text-2xs shrink-0 whitespace-nowrap">· Ends {offerEnd}</span>
                 )}
               </div>
             </>
@@ -106,16 +114,6 @@ export default function TripStickyBookingBar({
             <span className="text-sm text-dark-muted">Enquire for pricing</span>
           )}
         </div>
-
-        <a
-          href={getWhatsAppLink(WHATSAPP_NUMBER, `Hi Ulaa! I have a question about "${trip.title}".`)}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Chat on WhatsApp"
-          className="shrink-0 rounded-lg border border-background-warm p-2 text-primary"
-        >
-          <WhatsAppIcon size={18} aria-hidden="true" />
-        </a>
 
         {/* Right: booking CTA */}
         <Button
@@ -145,7 +143,7 @@ export default function TripStickyBookingBar({
             </>
           )}
           <span className="relative text-sm font-bold whitespace-nowrap">
-            {isFull ? buttonLabels.waitlistCta : trip.advance_amount != null ? `Reserve ${formatPrice(trip.advance_amount)}` : buttonLabels.primaryCta}
+            {isFull ? buttonLabels.waitlistCta : !isSpecialOffer ? 'Enquire' : trip.advance_amount != null ? `Reserve ${formatPrice(trip.advance_amount)}` : buttonLabels.primaryCta}
           </span>
           {isAlmostFull && (
             <span className="relative text-2xs font-normal text-white/85 mt-0.5">

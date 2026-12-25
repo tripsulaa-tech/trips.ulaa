@@ -9,6 +9,9 @@ import type { PagedCarouselHandle } from '../components/ui/PagedCarousel';
 import { useCloseOnOutsideClick } from '../hooks/useCloseOnOutsideClick';
 import { useScrollRestoration } from '../hooks/useScrollRestoration';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { setAccountWhatsAppMessage } from '../utils/accountWhatsApp';
+import { SITE_ORIGIN } from '../constants/site';
+import { formatDateRange } from '../utils/utils-index';
 import { getUpcomingTripBySlug, getUpcomingTripByIdAdmin, getUpcomingTripRedirectSlug, getSiteContent } from '../services/api';
 import { subscribeToTable } from '../services/realtime';
 import type { UpcomingTrip, ButtonLabelsConfig, BookingFormDraft } from '../types/types-index';
@@ -158,6 +161,13 @@ export default function TripDetailPage() {
   // loading (or if the slug doesn't resolve), then swaps in the trip's own
   // once it arrives — so sharing a trip link renders that trip's title and
   // cover photo instead of the site-wide default.
+  // The floating WhatsApp button opens a chat that already names this trip.
+  useEffect(() => {
+    if (!trip) return;
+    setAccountWhatsAppMessage(`Hi Ulaa! I'm interested in "${trip.title}" (${formatDateRange(trip.start_date, trip.end_date)}). Could you share more details?\n${SITE_ORIGIN}/trips/${trip.slug}`);
+    return () => setAccountWhatsAppMessage(null);
+  }, [trip]);
+
   usePageMeta({
     title: pageTitle(trip ? trip.title : 'Upcoming Trips'),
     description: trip?.description,
