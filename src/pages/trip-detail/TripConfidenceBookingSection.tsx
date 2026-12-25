@@ -16,7 +16,7 @@ import {
   ShareNetwork as Share2,
   SealCheck as BadgeCheck,
   ShieldCheck,
-  Sparkle,
+  
   Gift,
   Fire,
 } from '@phosphor-icons/react';
@@ -143,7 +143,6 @@ export default function TripConfidenceBookingSection({
                     )}
                     {isSpecialOffer && trip.special_offer_name ? (
                       <span className="offer-badge-gradient-shift inline-flex items-center gap-1.5 text-white text-xs font-button font-bold px-2.5 py-1 rounded-md">
-                        <Sparkle size={12} weight="fill" />
                         {trip.special_offer_name}
                       </span>
                     ) : isEarlyBird && (

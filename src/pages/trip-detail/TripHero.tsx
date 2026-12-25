@@ -4,7 +4,7 @@ import Button from '../../components/ui/Button';
 import PdfDownloadMenu from '../../components/ui/PdfDownloadMenu';
 import type { UpcomingTrip, ButtonLabelsConfig } from '../../types/types-index';
 import { PLACEHOLDER_IMAGE, formatDateRange, getCoverImageStyle, formatDuration } from '../../utils/utils-index';
-import { ArrowLeft, ArrowRight, CaretDown, MapPin, Calendar, Clock, Users, Sparkle, Fire } from '@phosphor-icons/react';
+import { ArrowLeft, ArrowRight, CaretDown, MapPin, Calendar, Clock, Users, Fire } from '@phosphor-icons/react';
 import { useIsPhone } from '../../hooks/useIsPhone';
 
 interface TripHeroProps {
@@ -149,7 +149,6 @@ export default function TripHero({
         )}
         {desktop && (isSpecialOffer && trip.special_offer_name ? (
           <span className="offer-badge-gradient-shift flex items-center gap-1.5 text-white text-xs font-button font-bold uppercase tracking-wide px-3 py-1.5 rounded-md shadow-warm">
-            <Sparkle size={14} weight="fill" />
             {trip.special_offer_name}
           </span>
         ) : isEarlyBird && (

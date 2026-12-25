@@ -5,7 +5,7 @@ import type { UpcomingTrip, ButtonLabelsConfig } from '../../types/types-index';
 import { formatPrice, getWhatsAppLink } from '../../utils/utils-index';
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Sparkle, Fire } from '@phosphor-icons/react';
+import { Fire } from '@phosphor-icons/react';
 
 interface TripStickyBookingBarProps {
   trip: UpcomingTrip;
@@ -42,6 +42,14 @@ export default function TripStickyBookingBar({
   }, []);
   const animateButton = planeLanded && !reduceMotion;
 
+  // Save = strikeThroughPrice - activePrice (the marketing "was ₹X" price vs what they pay).
+  const saveAmount = strikeThroughPrice != null && activePrice != null
+    ? strikeThroughPrice - activePrice
+    : null;
+
+  // A Christmas offer is shown as one line with the amount, in place of its name badge.
+  const isFestivalOffer = isSpecialOffer && saveAmount != null && saveAmount > 0 && /christmas|xmas/i.test(trip.special_offer_name ?? '');
+
   // Tell the rest of the page how tall this bar is (--sticky-bar-lift on <body>), so the floating
   // WhatsApp / back-to-top buttons ride above it and the page end leaves room for it (see Layout).
   const barRef = useRef<HTMLDivElement>(null);
@@ -54,11 +62,6 @@ export default function TripStickyBookingBar({
     ro.observe(el);
     return () => { ro.disconnect(); document.body.style.removeProperty('--sticky-bar-lift'); };
   }, []);
-
-  // Save = strikeThroughPrice - activePrice (the marketing "was ₹X" price vs what they pay).
-  const saveAmount = strikeThroughPrice != null && activePrice != null
-    ? strikeThroughPrice - activePrice
-    : null;
 
   return (
     // Phones and tablets. A floating card that matches the bottom nav pill: it rides just above the nav, and when
@@ -82,9 +85,8 @@ export default function TripStickyBookingBar({
                 {strikeThroughPrice != null && <span className="text-dark-muted line-through text-2xs">{formatPrice(strikeThroughPrice)}</span>}
               </div>
               <div className="mt-1 flex min-w-0 items-center gap-1.5">
-                {isSpecialOffer ? (
+                {isFestivalOffer ? null : isSpecialOffer ? (
                   <span className="offer-badge-gradient-shift inline-flex min-w-0 items-center gap-1 text-white text-2xs font-button font-bold px-1.5 py-px rounded-md">
-                    <Sparkle size={9} weight="fill" className="shrink-0" />
                     <span className="whitespace-nowrap">{trip.special_offer_name || 'Special Offer'}</span>
                   </span>
                 ) : isEarlyBird && (
@@ -94,8 +96,8 @@ export default function TripStickyBookingBar({
                   </span>
                 )}
                 {saveAmount != null && saveAmount > 0 && (
-                  <span className="text-success-fg text-2xs font-button font-semibold shrink-0 whitespace-nowrap">
-                    Save {formatPrice(saveAmount)}
+                  <span className="bg-success-bg border border-success-border text-success-fg text-2xs font-button font-semibold px-1.5 py-px rounded-md shrink-0 whitespace-nowrap">
+                    {isFestivalOffer ? `${formatPrice(saveAmount)} festival offer` : `Save ${formatPrice(saveAmount)}`}
                   </span>
                 )}
               </div>

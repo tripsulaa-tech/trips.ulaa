@@ -9,7 +9,7 @@ import {
   ShareNetwork as Share2,
   Timer,
   Fire,
-  Sparkle,
+  
   CaretRight,
   Gift,
   Hourglass,
@@ -262,7 +262,6 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
           ) : null}
           {closed ? null : showSpecialOfferPromo && (trip.special_offer_name || trip.special_offer_date) ? (
             <span className="offer-badge-gradient-shift inline-flex items-center gap-1 text-white text-2xs font-button font-bold uppercase tracking-wide px-2 py-1 rounded-md shadow-warm-lg ring-1 ring-inset ring-white/15">
-              <Sparkle size={12} weight="fill" />
               {trip.special_offer_name || 'Special offer'}
             </span>
           ) : isEarlyBird && (
