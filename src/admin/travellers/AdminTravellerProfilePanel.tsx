@@ -107,7 +107,7 @@ function ContactRow({ label, children, copy }: { label: string; children: ReactN
 }
 
 const OUTCOME_DOT: Record<ProfileTrip['outcome'], string> = {
-  joined: 'bg-success-bg0',
+  joined: 'bg-success-fg',
   cancelled: 'bg-danger-border',
   enquiry: 'bg-background-warm',
 };
@@ -148,7 +148,7 @@ function TripItem({ trip }: { trip: ProfileTrip }) {
                 aria-valuenow={pct}
                 className="h-1.5 rounded-full bg-background-warm overflow-hidden"
               >
-                <div className={`h-full rounded-full ${trip.balance > 0 ? 'bg-primary' : 'bg-success-bg0'}`} style={{ width: `${pct}%` }} />
+                <div className={`h-full rounded-full ${trip.balance > 0 ? 'bg-primary' : 'bg-success-fg'}`} style={{ width: `${pct}%` }} />
               </div>
             )}
             <div className="mt-1.5 flex items-baseline justify-between gap-2 text-xs tabular-nums">

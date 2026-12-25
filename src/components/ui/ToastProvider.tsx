@@ -10,8 +10,8 @@ import { ICON_BUTTON_CLOSE, overlayZ } from './overlayShell';
 // shadow-card tinted in the variant colour so the type reads at a glance. Info uses the brand
 // colour; the rest are fixed semantic colours (gold is the theme's own amber).
 const VARIANT_CONFIG: Record<ToastVariant, { tile: string; shadow: string; edge: [string, string] }> = {
-  success: { tile: 'bg-success-bg0', shadow: 'shadow-[0_10px_28px_-8px_rgba(34,197,94,0.40),0_2px_8px_rgba(45,33,24,0.06)]', edge: ['#22c55e', '#2dd4bf'] },
-  error: { tile: 'bg-danger-bg0', shadow: 'shadow-[0_10px_28px_-8px_rgba(239,68,68,0.38),0_2px_8px_rgba(45,33,24,0.06)]', edge: ['#ef4444', '#fb923c'] },
+  success: { tile: 'bg-success-fg', shadow: 'shadow-[0_10px_28px_-8px_rgba(34,197,94,0.40),0_2px_8px_rgba(45,33,24,0.06)]', edge: ['#22c55e', '#2dd4bf'] },
+  error: { tile: 'bg-danger-fg', shadow: 'shadow-[0_10px_28px_-8px_rgba(239,68,68,0.38),0_2px_8px_rgba(45,33,24,0.06)]', edge: ['#ef4444', '#fb923c'] },
   info: { tile: 'bg-primary', shadow: 'shadow-[0_10px_28px_-8px_rgba(var(--x-glow,168,90,42),0.42),0_2px_8px_rgba(45,33,24,0.06)]', edge: ['var(--color-primary-600)', 'var(--color-amber-300)'] },
   warning: { tile: 'bg-gold-700', shadow: 'shadow-[0_10px_28px_-8px_rgba(200,150,42,0.45),0_2px_8px_rgba(45,33,24,0.06)]', edge: ['#C8962A', '#F0643C'] },
 };

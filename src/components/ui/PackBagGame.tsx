@@ -709,7 +709,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
                 </motion.div>
 
                 {flash && (
-                  <div className={`absolute inset-0 pointer-events-none ${flash === 'bad' ? 'bg-danger-bg0/25' : 'bg-emerald-400/10'}`} aria-hidden="true" />
+                  <div className={`absolute inset-0 pointer-events-none ${flash === 'bad' ? 'bg-danger-fg/25' : 'bg-emerald-400/10'}`} aria-hidden="true" />
                 )}
 
                 {/* First-play tip */}

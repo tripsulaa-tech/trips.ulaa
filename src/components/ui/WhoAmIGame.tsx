@@ -694,7 +694,7 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
                   data-nofx
                   onPointerDown={e => { e.preventDefault(); mark(false); }}
                   onKeyDown={e => { if (e.key === 'Enter') mark(false); }}
-                  className="min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] flex-1 relative bg-danger-bg0/[0.07] active:bg-danger-bg0/25 transition-colors flex items-end justify-start p-4 outline-none focus-visible:ring-2 focus-visible:ring-red-300/70 focus-visible:ring-inset"
+                  className="min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] flex-1 relative bg-danger-fg/[0.07] active:bg-danger-fg/25 transition-colors flex items-end justify-start p-4 outline-none focus-visible:ring-2 focus-visible:ring-red-300/70 focus-visible:ring-inset"
                   aria-label="Pass this word"
                 >
                   <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.16em] text-red-200/70"><ArrowLeft size={14} weight="bold" /> Pass</span>
@@ -720,7 +720,7 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
                         animate={{ opacity: 0 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.35 }}
-                        className={`absolute top-0 bottom-0 w-1/2 pointer-events-none ${flash.ok ? 'right-0 bg-emerald-400' : 'left-0 bg-danger-bg0'}`}
+                        className={`absolute top-0 bottom-0 w-1/2 pointer-events-none ${flash.ok ? 'right-0 bg-emerald-400' : 'left-0 bg-danger-fg'}`}
                         aria-hidden="true"
                       />
                     )}

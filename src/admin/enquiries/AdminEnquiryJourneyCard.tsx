@@ -148,7 +148,7 @@ export default function AdminEnquiryJourneyCard({
                   {paidPercent}% <span className="text-primary">Paid</span>
                 </p>
                 <div className="h-2 rounded-full bg-dark/10 overflow-hidden">
-                  <div className="h-full rounded-full bg-success-bg0 transition-[width] duration-500" style={{ width: `${paidPercent}%` }} />
+                  <div className="h-full rounded-full bg-success-fg transition-[width] duration-500" style={{ width: `${paidPercent}%` }} />
                 </div>
               </div>
             )}

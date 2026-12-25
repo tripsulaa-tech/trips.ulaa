@@ -39,7 +39,7 @@ export default function TripHighlightsSection({
       </p>
       <h2 className="font-display text-2xl sm:text-3xl font-bold text-dark mb-2 flex items-center justify-center gap-2 text-center">
         Why You'll Love This Trip
-        <button className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        <button
           type="button"
           onClick={() => onHeartLove(highlightCards.length)}
           aria-pressed={heartLoved}
@@ -96,7 +96,7 @@ export default function TripHighlightsSection({
               transition={isDesktop ? { delay: i * 0.07, duration: 0.5 } : undefined}
               className="group flex flex-col items-center text-center gap-1.5 sm:gap-3 px-1.5 sm:px-4 py-2.5 sm:py-5 w-1/3 lg:w-1/6"
             >
-              <button className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              <button
                 type="button"
                 onClick={() => toggleHighlight(i)}
                 aria-expanded={isOpen}

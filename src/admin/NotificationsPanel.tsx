@@ -325,7 +325,7 @@ export default function NotificationsPanel() {
                         type="button"
                         onClick={() => setOpen(false)}
                         aria-label="Close notifications"
-                        className= outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-dark hover:bg-background outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-dark hover:bg-background outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                       >
                         <X size={22} aria-hidden="true" />
                       </button>

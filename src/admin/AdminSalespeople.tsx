@@ -66,7 +66,7 @@ const statusOf = (p: Salesperson) => (!p.active ? 'Disabled' : p.onboarded_at ? 
 
 const STATUS_STYLE = {
   Active: { dot: 'bg-success-fg', pill: 'bg-success-bg text-success-fg' },
-  'Setup pending': { dot: 'bg-warning-bg0', pill: 'bg-warning-bg text-warning-fg' },
+  'Setup pending': { dot: 'bg-warning-fg', pill: 'bg-warning-bg text-warning-fg' },
   Disabled: { dot: 'bg-neutral-400', pill: 'bg-neutral-200 text-neutral-700' },
 };
 

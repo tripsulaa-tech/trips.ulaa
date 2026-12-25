@@ -179,7 +179,7 @@ export default function AdminTripsTable({
           <div className="flex items-center gap-2 flex-wrap">
             <ClipboardList size={18} className="text-primary shrink-0" aria-hidden="true" />
             <button type="button" aria-pressed={statusFilter === 'published'} onClick={() => toggleStatus('published')} title="Show only Published trips" className={pillClass('published', 'bg-success-bg text-success-fg')}>
-              <span className="w-1.5 h-1.5 rounded-full bg-success-bg0 shrink-0" aria-hidden="true" />
+              <span className="w-1.5 h-1.5 rounded-full bg-success-fg shrink-0" aria-hidden="true" />
               {publishedCount} Published
             </button>
             <button type="button" aria-pressed={statusFilter === 'coming_soon'} onClick={() => toggleStatus('coming_soon')} title="Show only Coming Soon trips" className={pillClass('coming_soon', 'bg-warning-bg text-warning-fg')}>

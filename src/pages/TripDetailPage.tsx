@@ -182,7 +182,7 @@ export default function TripDetailPage() {
         url: `${SITE_ORIGIN}/trips/${trip.slug}`, image: trip.cover_image || undefined,
         itinerary: { '@type': 'ItemList', itemListElement: (trip.itinerary ?? []).map((d, i) => ({ '@type': 'ListItem', position: i + 1, name: (d as { title?: string }).title || `Day ${i + 1}` })) },
         provider: organizationJsonLd(),
-        offers: seoPrice ? { '@type': 'Offer', price: seoPrice, priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: `${SITE_ORIGIN}/trips/${trip.slug}`, validFrom: trip.start_date } : undefined,
+        offers: seoPrice ? { '@type': 'Offer', price: seoPrice, priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: `${SITE_ORIGIN}/trips/${trip.slug}` } : undefined,
         startDate: trip.start_date, endDate: trip.end_date },
       ...(trip.faqs?.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: trip.faqs.map(f => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })) }] : []),
       breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Upcoming girls-only trips', path: '/trips' }, { name: trip.title, path: `/trips/${trip.slug}` }]),

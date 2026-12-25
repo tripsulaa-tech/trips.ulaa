@@ -252,7 +252,7 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
           {closed ? (
             <TripPhaseBadge phase={phase} />
           ) : isFull ? (
-            <span className="bg-danger-bg0 text-white text-xs font-button font-semibold px-3 py-1 rounded-md">
+            <span className="bg-danger-fg text-white text-xs font-button font-semibold px-3 py-1 rounded-md">
               Sold Out
             </span>
           ) : isAlmostFull ? (
