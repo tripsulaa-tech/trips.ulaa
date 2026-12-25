@@ -19,7 +19,8 @@ import { WhatsAppIcon } from '../components/icons/WhatsAppIcon';
 import type { Enquiry, UpcomingTrip, WaitlistEntry } from '../types/types-index';
 import { salesQueues, localDay, localClock, daysAway, waitlistTasks, tabs, type Tab } from './salesQueues';
 import { whatsAppUrl } from '../utils/formatPhone';
-import { whatsAppTemplates } from '../utils/whatsappTemplates';
+import { whatsAppTemplates, fillTemplate } from '../utils/whatsappTemplates';
+import MyTemplatesModal, { useSavedTemplates } from './MyTemplatesModal';
 
 import { useConfirm } from '../components/ui/useConfirm';
 import { useEnquiryStatusActions } from './enquiries/useEnquiryStatusActions';
@@ -57,6 +58,8 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
   const [now, setNow] = useState(() => new Date());
   const navigate = useNavigate();
   const confirm = useConfirm();
+  const saved = useSavedTemplates();
+  const [templatesOpen, setTemplatesOpen] = useState(false);
   const open = (e: Enquiry) => navigate('/admin/enquiries/' + e.id);
   const actions = useEnquiryStatusActions({
     load: reload, setUpdating, openPayment: open, handleCheckIn: open, handleMarkCompleted: open,
@@ -298,6 +301,8 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
                   </>}
                   <ActionsMenu variant="plain" size="lg" label={'More actions for ' + e.full_name} disabled={!!updating} items={[
                     { label: 'View details', icon: Eye, onClick: () => open(e) },
+                    ...(e.phone ? saved.templates.map(t => ({ label: 'WhatsApp: ' + t.title, icon: WhatsappLogo, onClick: () => openLink(getWhatsAppLink(e.phone, fillTemplate(t.body, trip, e.full_name, e.trip_title || 'your trip'))) })) : []),
+                    { label: 'My templates (add or edit)', icon: NotePencil, onClick: () => setTemplatesOpen(true) },
                     ...templates.map(t => ({ label: 'WhatsApp: ' + t.label, icon: WhatsappLogo, onClick: () => openLink(getWhatsAppLink(e.phone, t.text)) })),
                     { label: callbackLabel, icon: PhoneCall, hidden: !callback || !log, onClick: () => actions.openFollowUpModal(e) },
                     { label: reminderLabel, icon: NotePencil, hidden: !booking || (!log && !callback), onClick: () => actions.setBookingFollowUpTarget(e) },
@@ -312,6 +317,7 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
         {!loading && <TablePagination currentPage={current} totalPages={pages} onPageChange={setPage} />}
       </div>
 
+      <MyTemplatesModal isOpen={templatesOpen} onClose={() => setTemplatesOpen(false)} templates={saved.templates} reload={saved.reload} />
       <ContactOutcomeModal target={actions.contactOutcomeTarget} onClose={() => actions.setContactOutcomeTarget(null)}
         onSave={actions.handleSaveContactOutcome} saving={actions.savingContactOutcome} />
       <FollowUpModal target={actions.followUpTarget} onClose={() => actions.setFollowUpTarget(null)}

@@ -5,6 +5,31 @@ import { PARENTS_TRIP_ID } from './parentsInfo';
 
 const longDate = (d: string) => new Date(`${d.slice(0, 10)}T12:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 
+export const TEMPLATE_FIELDS = ['name', 'trip', 'dates', 'price', 'normal_price', 'reserve', 'balance', 'deadline', 'link'] as const;
+
+/** Fills {name}, {price} and so on in a saved template. A detail with no value stays as typed, so it is noticed before sending. */
+export function fillTemplate(body: string, trip: UpcomingTrip | undefined, fullName: string, tripTitle: string): string {
+  const values: Partial<Record<string, string>> = { name: fullName.trim().split(/\s+/)[0], trip: tripTitle, ...(trip && templateValues(trip)) };
+  return body.replace(/\{(\w+)\}/g, (token, key: string) => values[key] || token);
+}
+
+function templateValues(trip: UpcomingTrip): Record<string, string> {
+  const early = [trip.early_bird_price, trip.early_bird_deadline] as const;
+  const now = getActivePrice(trip.price, ...early, trip.special_offer_price, trip.special_offer_date, trip.special_offer_end_date, trip.early_bird_seats, trip.early_bird_seats_taken);
+  const end = now.isSpecialOffer ? trip.special_offer_end_date || trip.special_offer_date
+    : now.isEarlyBird && now.earlyBirdSeatsLeft === null ? trip.early_bird_deadline : null;
+  const money = (n?: number | null) => (n != null ? formatPrice(n) : '');
+  return {
+    dates: formatDateRange(trip.start_date, trip.end_date),
+    link: `${SITE_ORIGIN}/trips/${trip.slug}`,
+    price: money(now.activePrice),
+    normal_price: money(trip.price),
+    reserve: money(trip.advance_amount),
+    balance: trip.advance_amount != null && now.activePrice != null ? money(now.activePrice - trip.advance_amount) : '',
+    deadline: end ? longDate(end) : '',
+  };
+}
+
 /** Ready-to-send Sales Desk messages. Prices come from the trip, so an ended sale is never quoted. Never mention seats booked. */
 export function whatsAppTemplates(trip: UpcomingTrip, fullName: string): { label: string; text: string }[] {
   const name = fullName.trim().split(/\s+/)[0];
