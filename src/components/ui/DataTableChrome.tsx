@@ -264,7 +264,7 @@ export function TablePagination({ currentPage, totalPages, onPageChange }: Table
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
         aria-label="Previous page"
-        className="shrink-0 inline-flex items-center gap-1 text-xs font-button font-semibold pl-2 pr-2.5 sm:px-3 h-9 rounded-md border-2 border-background-warm text-dark hover:border-primary/30 disabled:text-dark-muted/40 disabled:hover:border-background-warm disabled:cursor-default transition-colors"
+        className="shrink-0 inline-flex items-center gap-1 text-xs font-button font-semibold pl-2 pr-2.5 sm:px-3 h-9 rounded-md border-2 border-background-warm text-dark hover:border-primary/30 disabled:text-dark-muted/75 disabled:hover:border-background-warm disabled:cursor-default transition-colors"
       >
         <CaretLeft size={12} weight="bold" aria-hidden="true" />
         <span className="hidden sm:inline">Prev</span>
@@ -299,7 +299,7 @@ export function TablePagination({ currentPage, totalPages, onPageChange }: Table
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
         aria-label="Next page"
-        className="shrink-0 inline-flex items-center gap-1 text-xs font-button font-semibold pr-2 pl-2.5 sm:px-3 h-9 rounded-md border-2 border-background-warm text-dark hover:border-primary/30 disabled:text-dark-muted/40 disabled:hover:border-background-warm disabled:cursor-default transition-colors"
+        className="shrink-0 inline-flex items-center gap-1 text-xs font-button font-semibold pr-2 pl-2.5 sm:px-3 h-9 rounded-md border-2 border-background-warm text-dark hover:border-primary/30 disabled:text-dark-muted/75 disabled:hover:border-background-warm disabled:cursor-default transition-colors"
       >
         <span className="hidden sm:inline">Next</span>
         <CaretRight size={12} weight="bold" aria-hidden="true" />

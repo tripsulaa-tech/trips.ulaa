@@ -635,7 +635,7 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
             disabled={p.activeCount === 0}
             className={`shrink-0 inline-flex items-center justify-center gap-1.5 text-xs font-button font-semibold rounded-md border-2 px-3 h-[38px] transition-colors whitespace-nowrap ${
               p.activeCount === 0
-                ? 'border-background-warm text-dark-muted/40 cursor-default'
+                ? 'border-background-warm text-dark-muted/75 cursor-default'
                 : 'border-background-warm text-dark hover:border-primary/30'
             }`}
           >

@@ -118,7 +118,7 @@ function GuessBoxes({ answer, onSubmit }: { answer: string; onSubmit: (correct: 
           <input key={i} type="text" value={v} autoComplete="off" autoCapitalize="none" spellCheck={false}
             onChange={e => setVals(prev => prev.map((x, k) => (k === i ? e.target.value : x)))}
             placeholder={count > 1 ? `Word ${i + 1}` : 'Type your guess'} aria-label={count > 1 ? `Word ${i + 1} of ${count}` : 'Your guess'}
-            className="w-full rounded-lg bg-white/10 border border-white/20 px-4 py-3 text-center text-lg font-bold text-white placeholder:text-cream/40 focus:outline-none focus:border-gold-300" />
+            className="w-full rounded-lg bg-white/10 border border-white/20 px-4 py-3 text-center text-lg font-bold text-white placeholder:text-cream/60 focus:outline-none focus:border-gold-300" />
         ))}
       </div>
       <button type="submit" disabled={!filled} className={`${primaryBtn} disabled:opacity-50 disabled:pointer-events-none`}>Submit guess</button>
@@ -928,7 +928,7 @@ export default function YaaruAvanGame({ tripSlug = '', tripTitle = 'Ulaa', class
                       onBlur={onNameBlur}
                       className="flex-1 min-w-0 rounded-lg bg-white/[0.07] border border-white/15 focus:border-gold-300/70 focus:bg-white/10 px-3 py-2.5 text-[15px] font-semibold text-white placeholder:text-cream/55 outline-none transition-colors"
                     />
-                    <button type="button" onClick={() => removePlayer(i)} className="w-8 h-8 shrink-0 rounded-md text-cream/40 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors" aria-label={`Remove traveller ${i + 1}`}>
+                    <button type="button" onClick={() => removePlayer(i)} className="w-8 h-8 shrink-0 rounded-md text-cream/60 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors" aria-label={`Remove traveller ${i + 1}`}>
                       <X size={14} weight="bold" />
                     </button>
                   </div>

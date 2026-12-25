@@ -126,7 +126,7 @@ export default function AdminWaitlistMobileCards({
                         <span className="inline-flex items-center gap-1 text-success-fg">
                           <FoodMark type="veg" size={11} /> {foodBreakdown(e)![1]} veg
                         </span>
-                        <span className="text-dark-muted/40">/</span>
+                        <span className="text-dark-muted/75">/</span>
                         <span className="inline-flex items-center gap-1 text-danger-fg">
                           <FoodMark type="non_veg" size={11} /> {foodBreakdown(e)![2]} non-veg
                         </span>

@@ -179,7 +179,7 @@ export default function FindMyTwinOnline({ tripTitle, initialCode, onExit }: Fin
                       aria-checked={on}
                       disabled={taken}
                       onClick={() => { setName(n); setError(''); }}
-                      className={`min-h-[44px] rounded-lg border px-2.5 py-2 text-sm font-semibold text-left leading-tight transition-colors ${on ? 'bg-gold-300 border-gold-300 text-dark' : taken ? 'bg-white/[0.03] border-white/10 text-cream/30 line-through cursor-not-allowed' : 'bg-white/[0.07] border-white/15 text-white hover:border-gold-300/60'}`}
+                      className={`min-h-[44px] rounded-lg border px-2.5 py-2 text-sm font-semibold text-left leading-tight transition-colors ${on ? 'bg-gold-300 border-gold-300 text-dark' : taken ? 'bg-white/[0.03] border-white/10 text-cream/60 line-through cursor-not-allowed' : 'bg-white/[0.07] border-white/15 text-white hover:border-gold-300/60'}`}
                     >
                       <span className="block truncate">{n}</span>
                       {taken && <span className="block text-[10px] font-bold uppercase tracking-wider no-underline">Joined</span>}

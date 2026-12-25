@@ -164,7 +164,7 @@ export default function AdminWaitlistFilterBar({
             disabled={activeFilterCount === 0}
             className={`w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 text-xs font-button font-semibold rounded-md border-2 px-3 py-2 transition-colors whitespace-nowrap ${
               activeFilterCount === 0
-                ? 'border-background-warm text-dark-muted/40 cursor-default'
+                ? 'border-background-warm text-dark-muted/75 cursor-default'
                 : 'border-background-warm text-dark hover:border-primary/30'
             }`}
           >

@@ -140,7 +140,7 @@ export default function Footer() {
                     <Icon className="w-4 h-4 text-secondary shrink-0" strokeWidth={1.75} />
                     {label}
                     <ChevronRight
-                      className="w-4 h-4 text-cream/40 group-hover:text-secondary group-hover:translate-x-0.5 transition-all"
+                      className="w-4 h-4 text-cream/60 group-hover:text-secondary group-hover:translate-x-0.5 transition-all"
                       strokeWidth={2}
                     />
                   </Link>

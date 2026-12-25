@@ -287,7 +287,7 @@ export function JourneyLifecycleLegend() {
                 <cfg.icon size={11} className="shrink-0" aria-hidden="true" /> {cfg.label}
               </span>
               {i < LIFECYCLE_FLOW_STAGES.length - 1 && (
-                <span className="text-dark-muted/50 text-xs" aria-hidden="true">→</span>
+                <span className="text-dark-muted/75 text-xs" aria-hidden="true">→</span>
               )}
             </div>
           );

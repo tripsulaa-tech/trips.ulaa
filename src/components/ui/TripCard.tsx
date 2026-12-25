@@ -375,7 +375,7 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
                   <span className="bg-success-bg border border-success-border text-success-fg text-2xs font-button font-medium px-2 py-0.5 rounded-md whitespace-nowrap">
                     Save {formatPrice(saveAmount)}
                   </span>
-                  <span className="text-dark/15">|</span>
+                  <span className="text-dark/70">|</span>
                   <span className="inline-flex items-center gap-1 bg-pink-50 border border-pink-200 text-pink-600 text-2xs font-button font-bold px-2 py-0.5 rounded-md whitespace-nowrap">
                     <Gift size={12} weight="fill" className="shrink-0" />
                     PLUS {formatPrice(plusOfferAmount as number)} OFFER

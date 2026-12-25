@@ -803,7 +803,7 @@ export default function AdminEnquiries() {
                       {activeGroup?.trip && <span>{activeGroup.trip.seats_booked}/{activeGroup.trip.total_seats} seats booked</span>}
                       {(food.veg > 0 || food.nonVeg > 0) && (
                         <>
-                          {activeGroup?.trip && <span className="text-dark-muted/40" aria-hidden="true">|</span>}
+                          {activeGroup?.trip && <span className="text-dark-muted/75" aria-hidden="true">|</span>}
                           <span className="inline-flex items-center gap-1 text-success-fg"><FoodMark type="veg" size={9} /> {food.veg} Veg</span>
                           <span className="inline-flex items-center gap-1 text-danger-fg"><FoodMark type="non_veg" size={9} /> {food.nonVeg} Non-veg</span>
                         </>
@@ -1161,7 +1161,7 @@ export default function AdminEnquiries() {
                       <button
                         disabled
                         aria-label="Bulk Edit - disabled because the selection spans more than one trip"
-                        className="inline-flex items-center gap-1 text-xs font-button font-semibold px-3 py-2 rounded-md border border-background-warm text-dark-muted/40 cursor-default"
+                        className="inline-flex items-center gap-1 text-xs font-button font-semibold px-3 py-2 rounded-md border border-background-warm text-dark-muted/75 cursor-default"
                       >
                         <Pencil size={14} aria-hidden="true" /> Bulk Edit
                       </button>

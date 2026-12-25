@@ -214,7 +214,7 @@ function ToastItem({
           aria-label="Dismiss notification"
           className="group shrink-0 -my-2 -mr-1.5 w-11 h-11 flex items-center justify-center cursor-pointer outline-none"
         >
-          <span className="w-7 h-7 rounded-md flex items-center justify-center text-dark-muted/60 group-hover:text-dark group-hover:bg-background-warm group-active:scale-90 group-focus-visible:ring-2 group-focus-visible:ring-primary transition-all">
+          <span className="w-7 h-7 rounded-md flex items-center justify-center text-dark-muted/75 group-hover:text-dark group-hover:bg-background-warm group-active:scale-90 group-focus-visible:ring-2 group-focus-visible:ring-primary transition-all">
             <X size={14} aria-hidden="true" />
           </span>
         </button>

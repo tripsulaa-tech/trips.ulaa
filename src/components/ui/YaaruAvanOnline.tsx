@@ -687,7 +687,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                 <span className="flex-1 min-w-0 text-sm font-bold text-white truncate">{p.name}{p.id === me.id && <span className="ml-1.5 text-[10px] font-semibold text-cream/55">you</span>}</span>
                 {p.id === room.host_id && <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-gold-300"><Crown size={12} weight="fill" /> Host</span>}
                 {isHost && p.id !== me.id && (
-                  <button type="button" onClick={() => void act(() => online.kick(room.code, p.id))} className="w-7 h-7 rounded-md text-cream/40 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors" aria-label={`Remove ${p.name}`} title={room.round_no > 0 ? 'Remove (keeps their points)' : 'Remove'}>
+                  <button type="button" onClick={() => void act(() => online.kick(room.code, p.id))} className="w-7 h-7 rounded-md text-cream/60 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors" aria-label={`Remove ${p.name}`} title={room.round_no > 0 ? 'Remove (keeps their points)' : 'Remove'}>
                     <X size={13} weight="bold" />
                   </button>
                 )}
@@ -781,7 +781,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                           : `${pickedSpecials(room).length} of ${ALL_SPECIAL_IDS.length} on. Tap to choose.`}
                     </span>
                   </span>
-                  <CaretRight size={16} weight="bold" className="text-cream/40" aria-hidden="true" />
+                  <CaretRight size={16} weight="bold" className="text-cream/60" aria-hidden="true" />
                 </button>
               </div>
 
@@ -1111,7 +1111,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                 {room.last_result.votes.map((v, i) => (
                   <li key={i} className="flex items-center gap-2 px-3 py-1.5 text-[13px]">
                     <span className="flex-1 min-w-0 font-bold text-white truncate">{v.from}</span>
-                    <ArrowRight size={12} weight="bold" className="text-cream/40 shrink-0" />
+                    <ArrowRight size={12} weight="bold" className="text-cream/60 shrink-0" />
                     <span className="flex-1 min-w-0 text-right font-bold text-gold-300 truncate">{v.to}</span>
                   </li>
                 ))}

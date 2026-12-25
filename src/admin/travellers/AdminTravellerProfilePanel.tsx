@@ -87,7 +87,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
           () => toast.error('Could not copy.'),
         );
       }}
-      className="p-1.5 -m-1 rounded-md text-dark-muted/60 hover:text-primary hover:bg-background transition-colors shrink-0"
+      className="p-1.5 -m-1 rounded-md text-dark-muted/75 hover:text-primary hover:bg-background transition-colors shrink-0"
     >
       <Copy size={14} aria-hidden="true" />
     </button>
