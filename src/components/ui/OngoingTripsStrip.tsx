@@ -30,7 +30,7 @@ export default function OngoingTripsStrip({ className = '' }: { className?: stri
             >
               <img
                 src={trip.cover_image || PLACEHOLDER_IMAGE}
-                alt=""
+                alt={`${trip.destination} girls-only trip`}
                 loading="lazy"
                 decoding="async"
                 className="h-16 w-16 shrink-0 rounded-lg object-cover"

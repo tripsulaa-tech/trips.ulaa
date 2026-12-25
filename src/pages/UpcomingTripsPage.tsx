@@ -18,7 +18,7 @@ import { getActivePrice, specialOfferDaysLeft } from '../utils/utils-index';
 import type { UpcomingTrip } from '../types/types-index';
 
 
-import { pageTitle } from '../constants/site';
+import { SEO_TRIPS_TITLE, SEO_TRIPS_DESCRIPTION, breadcrumbJsonLd } from '../constants/site';
 import { SleighRow } from '../components/ui/Christmas';
 const HERO_IMAGE = 'https://images.unsplash.com/photo-1488085061387-422e29b40080?w=1600&q=80';
 
@@ -58,11 +58,8 @@ export default function UpcomingTripsPage() {
   // tab switch, browser back), they land where they left off.
   useScrollRestoration('/trips', !loading);
 
-  usePageMeta({
-    title: pageTitle('Upcoming Trips'),
-    description: 'Curated girls-only trips, in India and beyond. Browse upcoming trips and book your seat.',
-    path: '/trips',
-  });
+  usePageMeta({ title: SEO_TRIPS_TITLE, description: SEO_TRIPS_DESCRIPTION, path: '/trips',
+    jsonLd: [breadcrumbJsonLd([{name:'Home',path:'/'},{name:'Upcoming girls-only trips',path:'/trips'}])] });
 
   // Live publish/draft + coming-soon status — re-pulls the public list the
   // moment an admin publishes a trip, unpublishes/deletes one, or flips

@@ -55,7 +55,7 @@ export default function UpcomingTripsPreview() {
           <SectionTitle
             label="What's Coming"
             title="Upcoming adventures."
-            subtitle="Curated trips to India's most stunning hidden destinations."
+            subtitle="Curated girls-only trips, in India and beyond."
             align="left"
           />
           <Link to="/trips" className="shrink-0">

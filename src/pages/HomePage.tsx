@@ -5,7 +5,7 @@ import SpecialOfferPopup from '../sections/home/SpecialOfferPopup';
 import { useScrollRestoration } from '../hooks/useScrollRestoration';
 import { usePageMeta } from '../hooks/usePageMeta';
 
-import { SITE_NAME, BRAND_MOTTO, SITE_DESCRIPTION } from '../constants/site';
+import { SEO_HOME_TITLE, SEO_HOME_DESCRIPTION, organizationJsonLd } from '../constants/site';
 const WhyULAA = lazy(() => import('../sections/home/WhyULAA'));
 const UpcomingTripsPreview = lazy(() => import('../sections/home/UpcomingTripsPreview'));
 const CompletedTripsPreview = lazy(() => import('../sections/home/CompletedTripsPreview'));
@@ -22,11 +22,7 @@ export default function HomePage() {
   // stable from first paint and there's no async "ready" gate to wait on.
   useScrollRestoration('/', true);
 
-  usePageMeta({
-    title: `${SITE_NAME} - ${BRAND_MOTTO}`,
-    description: `${SITE_NAME} - ${BRAND_MOTTO} ${SITE_DESCRIPTION}`,
-    path: '/',
-  });
+  usePageMeta({ title: SEO_HOME_TITLE, description: SEO_HOME_DESCRIPTION, path: '/', jsonLd: [organizationJsonLd()] });
 
   return (
     <Layout>

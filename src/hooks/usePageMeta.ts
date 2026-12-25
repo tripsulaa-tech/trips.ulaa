@@ -16,6 +16,8 @@ interface PageMetaOptions {
   /** Route path (not the live URL) used to build the canonical link and og:url,
    *  e.g. '/trips' or `/trips/${slug}`. Defaults to the current location. */
   path?: string;
+  /** JSON-LD objects injected as ld+json scripts, removed on unmount. */
+  jsonLd?: Record<string, unknown>[];
 }
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
@@ -68,7 +70,7 @@ const ORIGINAL = {
  * route that doesn't call this hook never leaves a previous page's meta
  * behind.
  */
-export function usePageMeta({ title, description, image, path }: PageMetaOptions) {
+export function usePageMeta({ title, description, image, path, jsonLd }: PageMetaOptions) {
   useEffect(() => {
     const resolvedDescription = description || ORIGINAL.description;
     const resolvedImage = image || DEFAULT_IMAGE;
@@ -84,8 +86,14 @@ export function usePageMeta({ title, description, image, path }: PageMetaOptions
     upsertMeta('name', 'twitter:title', title);
     upsertMeta('name', 'twitter:description', resolvedDescription);
     upsertMeta('name', 'twitter:image', resolvedImage);
+    upsertMeta('property', 'og:type', 'website');
+    upsertMeta('property', 'og:site_name', 'Ulaa Trips');
+    upsertMeta('property', 'og:locale', 'en_IN');
+    upsertMeta('name', 'twitter:card', 'summary_large_image');
+    const ldScripts = (jsonLd ?? []).map((obj) => { const s=document.createElement('script'); s.type='application/ld+json'; s.dataset.pageMeta='1'; s.textContent=JSON.stringify(obj); document.head.appendChild(s); return s; });
 
     return () => {
+      ldScripts.forEach((s) => s.remove());
       document.title = ORIGINAL.title;
       upsertMeta('name', 'description', ORIGINAL.description);
       upsertCanonical(ORIGINAL.canonical);
@@ -97,5 +105,5 @@ export function usePageMeta({ title, description, image, path }: PageMetaOptions
       upsertMeta('name', 'twitter:description', ORIGINAL.twitterDescription);
       upsertMeta('name', 'twitter:image', ORIGINAL.twitterImage);
     };
-  }, [title, description, image, path]);
+  }, [title, description, image, path, JSON.stringify(jsonLd ?? [])]);
 }

@@ -36,7 +36,7 @@ import type {
   CompletedTrip,
 } from '../types/types-index';
 
-import { BRAND_MOTTO, SITE_SHORT_NAME, pageTitle } from '../constants/site';
+import { SEO_ABOUT_TITLE, SEO_ABOUT_DESCRIPTION, organizationJsonLd, breadcrumbJsonLd } from '../constants/site';
 import { localSiteImage, siteThumbImgProps } from '../utils/imageUrls';
 import SlidePager from '../components/ui/SlidePager';
 const MeetTheFounder = lazy(() => import('../sections/home/MeetTheFounder'));
@@ -52,11 +52,8 @@ export default function AboutPage() {
   // "ready" gate needed.
   useScrollRestoration('/about', true);
 
-  usePageMeta({
-    title: pageTitle('About Us'),
-    description: `${BRAND_MOTTO} - a girls-only travel revolution. Learn who we are and why women travel with ${SITE_SHORT_NAME}.`,
-    path: '/about',
-  });
+  usePageMeta({ title: SEO_ABOUT_TITLE, description: SEO_ABOUT_DESCRIPTION, path: '/about',
+    jsonLd: [organizationJsonLd(), breadcrumbJsonLd([{name:'Home',path:'/'},{name:'About Ulaa Trips',path:'/about'}])] });
 
   // Start from the last-known copy (if this visitor has been here before) so
   // the hero and photos begin downloading on the very first render instead of

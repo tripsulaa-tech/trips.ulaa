@@ -10,7 +10,7 @@ import { useCloseOnOutsideClick } from '../hooks/useCloseOnOutsideClick';
 import { useScrollRestoration } from '../hooks/useScrollRestoration';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { setAccountWhatsAppMessage } from '../utils/accountWhatsApp';
-import { SITE_ORIGIN } from '../constants/site';
+import { SITE_ORIGIN, SEO_VIETNAM_TITLE, SEO_VIETNAM_DESCRIPTION, breadcrumbJsonLd, organizationJsonLd } from '../constants/site';
 import { formatDateRange } from '../utils/utils-index';
 import { getUpcomingTripBySlug, getUpcomingTripByIdAdmin, getUpcomingTripRedirectSlug, getSiteContent } from '../services/api';
 import { subscribeToTable } from '../services/realtime';
@@ -170,11 +170,23 @@ export default function TripDetailPage() {
     return () => setAccountWhatsAppMessage(null);
   }, [trip]);
 
+  const isVietnam = !!trip && /vietnam/i.test(`${trip.title} ${trip.destination} ${trip.slug}`);
+  const seoPrice = trip ? getActivePrice(trip.price, trip.early_bird_price, trip.early_bird_deadline, trip.special_offer_price, trip.special_offer_date, trip.special_offer_end_date, trip.early_bird_seats, trip.early_bird_seats_taken).activePrice : undefined;
   usePageMeta({
-    title: pageTitle(trip ? trip.title : 'Upcoming Trips'),
-    description: trip?.description,
+    title: isVietnam ? SEO_VIETNAM_TITLE : pageTitle(trip ? `${trip.destination} Girls-Only Trip${seoPrice ? ` – ${formatPrice(seoPrice)}` : ''}` : 'Upcoming Trips'),
+    description: isVietnam ? SEO_VIETNAM_DESCRIPTION : trip?.description,
     image: trip?.cover_image,
     path: isPreview ? `/admin/trips/${previewId}/preview` : `/trips/${slug ?? ''}`,
+    jsonLd: trip && !isPreview ? [
+      { '@context': 'https://schema.org', '@type': 'TouristTrip', name: trip.title, description: isVietnam ? SEO_VIETNAM_DESCRIPTION : trip.description,
+        url: `${SITE_ORIGIN}/trips/${trip.slug}`, image: trip.cover_image || undefined,
+        itinerary: { '@type': 'ItemList', itemListElement: (trip.itinerary ?? []).map((d, i) => ({ '@type': 'ListItem', position: i + 1, name: (d as { title?: string }).title || `Day ${i + 1}` })) },
+        provider: organizationJsonLd(),
+        offers: seoPrice ? { '@type': 'Offer', price: seoPrice, priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: `${SITE_ORIGIN}/trips/${trip.slug}`, validFrom: trip.start_date } : undefined,
+        startDate: trip.start_date, endDate: trip.end_date },
+      ...(trip.faqs?.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: trip.faqs.map(f => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })) }] : []),
+      breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Upcoming girls-only trips', path: '/trips' }, { name: trip.title, path: `/trips/${trip.slug}` }]),
+    ] : undefined,
   });
   const toggleHighlight = (i: number) => {
     setExpandedHighlights(prev => {

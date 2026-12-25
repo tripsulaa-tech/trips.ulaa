@@ -34,6 +34,16 @@ export const DEFAULT_SITE_DESCRIPTION = 'Curated girls-only trips, in India and 
 const SALE_DESCRIPTION = 'Girls-only Vietnam trip, 14–20 March 2027. Christmas sale on until 1 January 2027.';
 export const SITE_DESCRIPTION = Date.now() < Date.parse('2027-01-02T00:00:00+05:30') ? SALE_DESCRIPTION : DEFAULT_SITE_DESCRIPTION;
 
+export const SEO_HOME_TITLE='Girls-Only Trips from Tamil Nadu | Ulaa Trips – Women-Only Travel with Tamil Host';
+export const SEO_HOME_DESCRIPTION='Ulaa Trips runs safe girls-only group trips for women from Coimbatore, Chennai & Tamil Nadu. Small groups, Tamil female host, 115+ happy travellers. Vietnam Mar 2027 from ₹51,999.';
+export const SEO_TRIPS_TITLE='Upcoming Girls-Only Trips 2027 | Ulaa Trips';
+export const SEO_TRIPS_DESCRIPTION='Book upcoming women-only group trips with Ulaa: Vietnam 14–20 Mar 2027 from ₹51,999, reserve ₹19,999. Girls only, max 15, Tamil host. No payment to enquire.';
+export const SEO_ABOUT_TITLE='About Ulaa Trips – Girls-Only Travel Community from Tamil Nadu | Ulaa Trips';
+export const SEO_ABOUT_DESCRIPTION='Meet Ulaa Trips, the girls-only travel community from Coimbatore, Tamil Nadu. 115+ women travellers, small groups and a Tamil female host on every trip.';
+export const SEO_VIETNAM_TITLE='Vietnam Girls-Only Trip 14–20 Mar 2027 – ₹51,999 | Ulaa Trips';
+export const SEO_VIETNAM_DESCRIPTION='7-day women-only Vietnam trip: Hanoi, Ha Long Bay cruise, Hoi An, Da Nang, Ba Na Hills. Tamil host, premium stays, e-visa included. Reserve ₹19,999. Offer ends 1 Jan.';
+export const organizationJsonLd=()=>({'@context':'https://schema.org','@type':['TravelAgency','LocalBusiness'],'name':SITE_NAME,'url':SITE_ORIGIN+'/','logo':LOGO_URL,'image':SHARE_IMAGE_URL,'description':SEO_HOME_DESCRIPTION,'email':CONTACT_EMAIL,'telephone':CONTACT_PHONE_E164,'address':{'@type':'PostalAddress','addressLocality':'Coimbatore','addressRegion':'Tamil Nadu','addressCountry':'IN'},'areaServed':['Coimbatore','Chennai','Tamil Nadu','India'],'sameAs':[INSTAGRAM_URL]});
+export const breadcrumbJsonLd=(items:{name:string;path:string}[])=>({'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':items.map((it,i)=>({'@type':'ListItem','position':i+1,'name':it.name,'item':SITE_ORIGIN+it.path}))});
 /** "About Us" -> "About Us | Ulaa Trips"; no argument -> "Ulaa Trips". */
 export const pageTitle = (name?: string): string => (name ? `${name} | ${SITE_NAME}` : SITE_NAME);
 

@@ -39,7 +39,7 @@ export default function AlbumCard({ trip, index = 0 }: AlbumCardProps) {
       >
         <img
           {...thumbImgProps(trip.cover_image || PLACEHOLDER_IMAGE)}
-          alt={trip.destination}
+          alt={`${trip.destination} girls-only trip with Ulaa Trips`}
           loading="lazy"
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
         />
