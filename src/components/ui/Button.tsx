@@ -16,7 +16,7 @@ const variants = {
   // fills solid on hover) but in red — used for urgent/overdue states like
   // the Overdue follow-up CTA, so it reads as "needs attention" rather than
   // the routine amber "secondary" fill non-overdue follow-ups get.
-  outlineDanger: 'bg-transparent text-danger-fg border-2 border-red-600 hover:bg-red-600 hover:text-white active:bg-red-600 active:text-white',
+  outlineDanger: 'bg-transparent text-danger-fg border-2 border-danger-fg hover:bg-danger-fg hover:text-white active:bg-danger-fg active:text-white',
   ghost: 'bg-transparent text-dark border-2 border-transparent hover:bg-background-warm active:bg-background-warm',
   dark: 'bg-dark text-white hover:bg-dark-muted active:bg-dark-muted border-2 border-dark',
 };
@@ -50,7 +50,7 @@ export default function Button({
       className={`
         inline-flex items-center justify-center gap-2
         font-button font-semibold tracking-wide
-        transition-all duration-200 ease-out
+        transition-all duration-200 ease-out outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2
         disabled:opacity-60 disabled:cursor-not-allowed
         ${variants[variant]}
         ${sizes[size]}
