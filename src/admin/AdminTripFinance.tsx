@@ -475,7 +475,7 @@ export default function AdminTripFinance() {
               <button
                 type="button"
                 onClick={() => { setSearch(''); document.getElementById('trip-finance-search')?.focus(); }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-dark-muted hover:text-dark hover:bg-background-warm transition-colors"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-dark-muted hover:text-dark hover:bg-background-warm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[36px] min-w-[36px]"
                 aria-label="Clear search"
               >
                 <X size={14} />
@@ -500,7 +500,7 @@ export default function AdminTripFinance() {
                     type="button"
                     onClick={() => setOpenId(open ? null : r.id)}
                     aria-expanded={open}
-                    className="w-full text-left p-4 flex items-center gap-3 hover:bg-background/60 transition-colors"
+                    className="w-full text-left p-4 flex items-center gap-3 hover:bg-background/60 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-h-[44px] sm:min-h-[36px]"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -611,7 +611,7 @@ export default function AdminTripFinance() {
               <button
                 type="button"
                 onClick={() => { setModalSearch(''); document.getElementById('finance-field-search')?.focus(); }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-dark-muted hover:text-dark hover:bg-background-warm transition-colors"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-dark-muted hover:text-dark hover:bg-background-warm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[36px] min-w-[36px]"
                 aria-label="Clear search"
               >
                 <X size={14} />

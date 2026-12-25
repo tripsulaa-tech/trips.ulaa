@@ -250,7 +250,7 @@ export default function AdminSalesTrips() {
                     </p>
                     {!!pipeline[trip.id]?.open && (
                       <button type="button" onClick={() => navigate(`/admin/enquiries?trip=${trip.id}`)}
-                        className="shrink-0 rounded-md bg-background-warm px-2 py-0.5 text-2xs font-button font-semibold text-dark hover:bg-stone-200">
+                        className="shrink-0 rounded-md bg-background-warm px-2 py-0.5 text-2xs font-button font-semibold text-dark hover:bg-primary/10 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px]">
                         {pipeline[trip.id].open} open · {pipeline[trip.id].mine} yours
                       </button>
                     )}

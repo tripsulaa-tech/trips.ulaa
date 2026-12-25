@@ -91,7 +91,7 @@ async function fetchWorkload(): Promise<Record<string, Workload[]>> {
   return byPerson;
 }
 
-const ICON_BUTTON = 'h-9 min-w-9 px-2 inline-flex items-center justify-center gap-1.5 rounded-md text-sm font-button font-semibold text-primary hover:bg-background-warm active:bg-background-warm disabled:opacity-50 transition-colors';
+const ICON_BUTTON = 'min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-9 px-2 inline-flex items-center justify-center gap-1.5 rounded-md text-sm font-button font-semibold text-primary hover:bg-background-warm active:bg-background-warm disabled:opacity-50 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1';
 
 async function fetchLastActive(): Promise<Record<string, string>> {
   const { data, error } = await supabase.rpc('admin_salesperson_last_active');
@@ -288,7 +288,7 @@ export default function AdminSalespeople() {
                             {trips.map(t => (
                               <Link key={t.trip_id} to={`/admin/enquiries?trip=${t.trip_id}`}
                                 title={`${t.handled_open} open and ${t.handled_total} handled in total, ${t.referred} referred`}
-                                className="inline-flex items-center gap-1 rounded-md bg-background-warm px-2 py-0.5 font-button font-semibold text-dark hover:bg-stone-200">
+                                className="inline-flex items-center gap-1 rounded-md bg-background-warm px-2 py-0.5 font-button font-semibold text-dark hover:bg-primary/10">
                                 <span className="truncate max-w-[14rem]">{t.trip_title ?? 'Trip'}</span>
                                 <span className="tabular-nums text-primary">{t.handled_open} open</span>
                                 {t.referred > 0 && <span className="tabular-nums text-success-fg">· {t.referred} referred</span>}
@@ -376,7 +376,7 @@ export default function AdminSalespeople() {
                 onChange={e => setEditing({ ...editing, code: e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '') })} />
               <p className="text-xs text-dark-muted mt-1">
                 Easy to remember, e.g.{' '}
-                <button type="button" className="font-mono font-semibold text-primary hover:underline"
+                <button type="button" className="font-mono font-semibold text-primary hover:underline outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center min-h-[44px] sm:min-h-[36px] rounded-md"
                   onClick={() => setEditing({ ...editing, code: `ULAA-${(editing.name.trim().split(/\s+/)[0] || 'SALES').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12)}` })}>
                   ULAA-{(editing.name.trim().split(/\s+/)[0] || 'SALES').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12)}
                 </button>

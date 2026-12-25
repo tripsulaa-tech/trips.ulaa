@@ -81,7 +81,7 @@ export default function AdminChangeRequests() {
       <div className="space-y-4">
         <div className="flex gap-2" role="group" aria-label="Request status">
           {TABS.map((t) => (
-            <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)} className={`rounded-md border-2 px-4 py-1.5 text-sm font-button font-semibold transition-colors ${tab === t.id ? 'border-primary bg-primary text-white' : 'border-background-warm text-dark-muted hover:border-primary/30'}`}>{t.label}</button>
+            <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)} className={`rounded-md border-2 px-4 py-1.5 text-sm font-button font-semibold transition-colors ${tab === t.id ? 'border-primary bg-primary text-white' : 'border-background-warm text-dark-muted hover:border-primary/30'} outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px]`}>{t.label}</button>
           ))}
         </div>
 

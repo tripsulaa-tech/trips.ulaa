@@ -131,7 +131,7 @@ function SendTripsDialog({ account, onClose }: { account: CustomerAccount; onClo
 
         {chosen.length > 0 && (
           <div>
-            <button type="button" onClick={() => setShowPreview(v => !v)} aria-expanded={showPreview} className="flex min-h-[44px] items-center gap-2 text-sm font-semibold text-primary hover:underline">
+            <button type="button" onClick={() => setShowPreview(v => !v)} aria-expanded={showPreview} className="flex min-h-[44px] sm:min-h-[36px] items-center gap-2 rounded-md text-sm font-semibold text-primary hover:underline outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
               {showPreview ? <EyeSlash size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
               {showPreview ? 'Hide preview' : 'Preview email'}
             </button>

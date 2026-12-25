@@ -134,7 +134,7 @@ export default function AdminAccounts() {
               </label>
               <div className="flex flex-wrap gap-2" role="group" aria-label="Filter accounts">
                 {FILTERS.map((f) => (
-                  <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)} className={`rounded-lg border-2 px-3 py-1.5 text-xs font-button font-semibold transition-colors ${filter === f.id ? 'border-primary bg-primary text-white' : 'border-background-warm text-dark-muted hover:border-primary/30'}`}>{f.label}</button>
+                  <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)} className={`rounded-md border-2 px-3 py-1.5 text-xs font-button font-semibold transition-colors ${filter === f.id ? 'border-primary bg-primary text-white' : 'border-background-warm text-dark-muted hover:border-primary/30'} outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-h-[44px] sm:min-h-[36px]`}>{f.label}</button>
                 ))}
               </div>
             </div>
@@ -156,8 +156,8 @@ export default function AdminAccounts() {
                         </div>
                         <div className="mt-3"><Status a={a} /></div>
                         <Trips a={a} />
-                        <button type="button" onClick={() => setSendTo(a)} className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border-2 border-primary text-sm font-button font-semibold text-primary hover:bg-primary/5"><PaperPlaneTilt size={16} aria-hidden="true" /> Send upcoming trips</button>
-                        <button type="button" onClick={() => void remove(a)} disabled={deleting !== null} className="mt-2 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border-2 border-background-warm text-sm font-button font-semibold text-dark-muted hover:border-primary/30 disabled:opacity-50"><Trash size={16} aria-hidden="true" /> Delete account</button>
+                        <button type="button" onClick={() => setSendTo(a)} className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border-2 border-primary text-sm font-button font-semibold text-primary hover:bg-primary/5 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 sm:min-h-[36px]"><PaperPlaneTilt size={16} aria-hidden="true" /> Send upcoming trips</button>
+                        <button type="button" onClick={() => void remove(a)} disabled={deleting !== null} className="mt-2 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border-2 border-background-warm text-sm font-button font-semibold text-dark-muted hover:border-primary/30 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 sm:min-h-[36px]"><Trash size={16} aria-hidden="true" /> Delete account</button>
                         <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
                           <div><dt className="text-dark-muted">Joined</dt><dd className="font-medium text-dark">{formatDate(a.created_at, { month: 'short' })}</dd></div>
                           <div><dt className="text-dark-muted">Last sign-in</dt><dd className="font-medium text-dark">{ago(a.last_sign_in_at)}</dd></div>
@@ -183,7 +183,7 @@ export default function AdminAccounts() {
                             <td className="whitespace-nowrap px-4 py-3 text-dark">{ago(a.last_sign_in_at)}</td>
                             <td className="whitespace-nowrap px-4 py-3 text-dark">{providerLabel(a.provider)}</td>
                             <td className="whitespace-nowrap px-4 py-3 text-right font-medium text-dark">{a.booking_count > 0 ? formatPrice(a.amount_paid) : '-'}</td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right"><button type="button" onClick={() => setSendTo(a)} className="inline-flex items-center gap-1.5 rounded-lg border-2 border-primary px-3 py-1.5 text-xs font-button font-semibold text-primary hover:bg-primary/5"><PaperPlaneTilt size={14} aria-hidden="true" /> Send trips</button><button type="button" onClick={() => void remove(a)} disabled={deleting !== null} title="Delete account" aria-label={`Delete account ${a.email}`} className="ml-2 inline-flex items-center rounded-lg border-2 border-background-warm p-1.5 align-middle text-dark-muted hover:border-primary/30 hover:text-primary disabled:opacity-50"><Trash size={16} aria-hidden="true" /></button></td>
+                            <td className="whitespace-nowrap px-4 py-3 text-right"><button type="button" onClick={() => setSendTo(a)} className="inline-flex items-center gap-1.5 rounded-md border-2 border-primary px-3 py-1.5 text-xs font-button font-semibold text-primary hover:bg-primary/5 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-h-[44px] sm:min-h-[36px]"><PaperPlaneTilt size={14} aria-hidden="true" /> Send trips</button><button type="button" onClick={() => void remove(a)} disabled={deleting !== null} title="Delete account" aria-label={`Delete account ${a.email}`} className="ml-2 inline-flex items-center rounded-md border-2 border-background-warm p-1.5 align-middle text-dark-muted hover:border-primary/30 hover:text-primary disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"><Trash size={16} aria-hidden="true" /></button></td>
                           </tr>
                         ))}
                       </tbody>

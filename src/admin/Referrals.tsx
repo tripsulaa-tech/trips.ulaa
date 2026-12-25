@@ -700,7 +700,7 @@ function Stat({
         <button
           type="button"
           onClick={onClick}
-          className="font-semibold tabular-nums text-primary hover:underline"
+          className="font-semibold tabular-nums text-primary hover:underline outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center min-h-[44px] sm:min-h-[36px] rounded-md"
         >
           {value}
         </button>
@@ -746,7 +746,7 @@ function Team({
         disabled={!unassigned}
         className={
           card +
-          ' !space-y-0 w-full text-left border-2 ' +
+          ' !space-y-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 w-full text-left border-2 ' +
           (unassigned ? 'border-warning-border hover:border-primary/40' : 'border-transparent')
         }
       >
@@ -835,7 +835,7 @@ function Team({
                     <Link
                       key={w.trip_id}
                       to={`/admin/enquiries?trip=${w.trip_id}`}
-                      className="inline-flex items-center gap-1 rounded-md bg-background-warm px-2 py-0.5 font-button font-semibold hover:bg-stone-200"
+                      className="inline-flex items-center gap-1 rounded-md bg-background-warm px-2 py-0.5 font-button font-semibold hover:bg-primary/10"
                     >
                       <span className="truncate max-w-[14rem]">{w.trip_title ?? 'Trip'}</span>
                       <span className="tabular-nums text-primary">{w.handled_open} open</span>
@@ -1335,7 +1335,7 @@ export default function Referrals() {
 }
 function FinanceLine({ f }: { f: NonNullable<Credit['finance']> }) {
   return (
-    <div className="rounded-md bg-stone-50 p-3 leading-6">
+    <div className="rounded-md bg-background-warm p-3 leading-6">
       <strong>
         {f.final ? 'Final' : 'Estimate'} ·{' '}
         {new Date(f.published).toLocaleDateString('en-IN')}

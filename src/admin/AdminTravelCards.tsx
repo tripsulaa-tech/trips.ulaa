@@ -581,15 +581,15 @@ export default function AdminTravelCards() {
                                 maxLength={60}
                                 className={`${inputClass} !py-1.5`}
                               />
-                              <button type="button" onClick={() => commitEdit(p)} aria-label="Save name" title="Save name" className="p-1.5 rounded-md text-primary hover:bg-primary/10"><Check size={16} weight="bold" aria-hidden="true" /></button>
-                              <button type="button" onClick={() => setEditingKey(null)} aria-label="Cancel" title="Cancel" className="p-1.5 rounded-md text-dark-muted hover:bg-background-warm"><X size={16} aria-hidden="true" /></button>
+                              <button type="button" onClick={() => commitEdit(p)} aria-label="Save name" title="Save name" className="p-1.5 rounded-full text-primary hover:bg-primary/10 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"><Check size={16} weight="bold" aria-hidden="true" /></button>
+                              <button type="button" onClick={() => setEditingKey(null)} aria-label="Cancel" title="Cancel" className="p-1.5 rounded-full text-dark-muted hover:bg-background-warm outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"><X size={16} aria-hidden="true" /></button>
                             </div>
                           ) : (
                             <>
                               <button
                                 type="button"
                                 onClick={() => setPreviewKey(p.key)}
-                                className="min-w-0 flex-1 text-left text-sm text-dark hover:text-primary"
+                                className="min-w-0 flex-1 text-left text-sm text-dark hover:text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-h-[44px] sm:min-h-[36px]"
                                 title="Show this card in the preview"
                               >
                                 <span className="block truncate">
@@ -599,9 +599,9 @@ export default function AdminTravelCards() {
                                 {edited && <span className="block truncate text-2xs text-dark-muted">Original: {p.name}</span>}
                               </button>
                               {edited && (
-                                <button type="button" onClick={() => resetName(p)} aria-label={`Reset ${p.name}'s name`} title="Use the original name again" className="p-1.5 rounded-md text-dark-muted hover:text-primary hover:bg-primary/10 shrink-0"><ArrowCounterClockwise size={15} aria-hidden="true" /></button>
+                                <button type="button" onClick={() => resetName(p)} aria-label={`Reset ${p.name}'s name`} title="Use the original name again" className="p-1.5 rounded-full text-dark-muted hover:text-primary hover:bg-primary/10 shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"><ArrowCounterClockwise size={15} aria-hidden="true" /></button>
                               )}
-                              <button type="button" onClick={() => startEdit(p)} aria-label={`Edit name on ${p.name}'s card`} title="Edit the name shown on the card" className="p-1.5 rounded-md text-dark-muted hover:text-primary hover:bg-primary/10 shrink-0"><PencilSimple size={15} aria-hidden="true" /></button>
+                              <button type="button" onClick={() => startEdit(p)} aria-label={`Edit name on ${p.name}'s card`} title="Edit the name shown on the card" className="p-1.5 rounded-full text-dark-muted hover:text-primary hover:bg-primary/10 shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"><PencilSimple size={15} aria-hidden="true" /></button>
                             </>
                           )}
                           <button
@@ -609,7 +609,7 @@ export default function AdminTravelCards() {
                             onClick={() => downloadOne(p)}
                             disabled={!!busyKey || bulkBusy}
                             aria-label={`Download ${displayName(p)}'s card`}
-                            className="shrink-0 inline-flex items-center gap-1.5 text-xs font-button font-semibold px-3 py-1.5 rounded-md bg-primary/10 text-primary hover:bg-primary hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="shrink-0 inline-flex items-center gap-1.5 text-xs font-button font-semibold px-3 py-1.5 rounded-md bg-primary/10 text-primary hover:bg-primary hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-h-[44px] sm:min-h-[36px]"
                           >
                             {busyKey === p.key ? <CircleNotch size={14} weight="bold" className="animate-spin" aria-hidden="true" /> : <Download size={14} aria-hidden="true" />}
                             Download
@@ -692,11 +692,11 @@ export default function AdminTravelCards() {
                         <p className="text-sm font-medium text-dark">Sheet preview</p>
                         <div className="flex items-center gap-1 text-xs text-dark-muted">
                           {badgeSheets > 1 && (
-                            <button type="button" onClick={() => setPreviewSheet(Math.max(0, sheetIndex - 1))} disabled={sheetIndex === 0} aria-label="Previous sheet" className="p-1.5 rounded-md hover:bg-background-warm disabled:opacity-40 disabled:cursor-not-allowed"><CaretLeft size={14} weight="bold" aria-hidden="true" /></button>
+                            <button type="button" onClick={() => setPreviewSheet(Math.max(0, sheetIndex - 1))} disabled={sheetIndex === 0} aria-label="Previous sheet" className="p-1.5 rounded-full hover:bg-background-warm disabled:opacity-40 disabled:cursor-not-allowed outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"><CaretLeft size={14} weight="bold" aria-hidden="true" /></button>
                           )}
                           <span>Sheet {sheetIndex + 1} of {Math.max(1, badgeSheets)} · {badgesOnPreviewSheet} badge{badgesOnPreviewSheet === 1 ? '' : 's'}</span>
                           {badgeSheets > 1 && (
-                            <button type="button" onClick={() => setPreviewSheet(Math.min(badgeSheets - 1, sheetIndex + 1))} disabled={sheetIndex >= badgeSheets - 1} aria-label="Next sheet" className="p-1.5 rounded-md hover:bg-background-warm disabled:opacity-40 disabled:cursor-not-allowed"><CaretRight size={14} weight="bold" aria-hidden="true" /></button>
+                            <button type="button" onClick={() => setPreviewSheet(Math.min(badgeSheets - 1, sheetIndex + 1))} disabled={sheetIndex >= badgeSheets - 1} aria-label="Next sheet" className="p-1.5 rounded-full hover:bg-background-warm disabled:opacity-40 disabled:cursor-not-allowed outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"><CaretRight size={14} weight="bold" aria-hidden="true" /></button>
                           )}
                         </div>
                       </div>
@@ -725,7 +725,7 @@ export default function AdminTravelCards() {
                       <span className="ml-2">{badgeBusy === 'sheets' ? 'Preparing…' : 'Download A3 print sheets (PDF)'}</span>
                     </Button>
                     {badgeSettings.quantity && badgePlan.perSheet > 0 && (
-                      <button type="button" onClick={() => setBadgeField('quantity', '')} className="text-xs font-button font-semibold text-dark-muted hover:text-primary">Fill one sheet</button>
+                      <button type="button" onClick={() => setBadgeField('quantity', '')} className="text-xs font-button font-semibold text-dark-muted hover:text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px]">Fill one sheet</button>
                     )}
                   </div>
                   <p className="text-xs text-dark-muted">A3 is 297 × 420 mm with a 10 mm unprinted border. Print at 100% (actual size) so the badges come out the size you set. Badges are packed as tightly as fits, and the last sheet holds the remainder.</p>
@@ -742,7 +742,7 @@ export default function AdminTravelCards() {
                       type="button"
                       onClick={resetBack}
                       disabled={backIsDefault}
-                      className="inline-flex items-center gap-1.5 text-xs font-button font-semibold px-3 py-1.5 rounded-md text-dark-muted hover:text-primary hover:bg-primary/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="inline-flex items-center gap-1.5 text-xs font-button font-semibold px-3 py-1.5 rounded-md text-dark-muted hover:text-primary hover:bg-primary/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-h-[44px] sm:min-h-[36px]"
                     >
                       <ArrowCounterClockwise size={14} aria-hidden="true" /> Reset
                     </button>

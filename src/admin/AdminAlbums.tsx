@@ -375,7 +375,7 @@ export default function AdminAlbums() {
                 className="w-full bg-white rounded-lg shadow-card pl-9 pr-9 py-2.5 text-sm text-dark placeholder:text-dark-muted focus:outline-none focus:ring-2 focus:ring-primary"
               />
               {query && (
-                <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-dark-muted hover:text-primary">
+                <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-dark-muted hover:text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[36px] min-w-[36px]">
                   <X size={14} aria-hidden="true" />
                 </button>
               )}
@@ -434,7 +434,7 @@ export default function AdminAlbums() {
                       <div className="min-w-0">
                         <button
                           onClick={() => setViewing(album)}
-                          className="text-sm font-medium text-dark text-left leading-snug w-full line-clamp-2 break-words hover:text-primary hover:underline underline-offset-2 block"
+                          className="text-sm font-medium text-dark text-left leading-snug w-full line-clamp-2 break-words hover:text-primary hover:underline underline-offset-2 block outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-h-[44px] sm:min-h-[36px]"
                           aria-label={`View details for ${album.title}`}
                         >
                           {album.title}
@@ -463,12 +463,12 @@ export default function AdminAlbums() {
                       onClick={() => togglePublish(album)}
                       aria-pressed={album.is_published}
                       aria-label={album.is_published ? `Unpublish ${album.title}` : `Publish ${album.title}`}
-                      className="p-2 rounded-md hover:bg-background text-dark-muted hover:text-primary transition-colors"
+                      className="p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"
                     >
                       {album.is_published ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                     </button>
-                    <button onClick={() => openEdit(album)} aria-label={`Edit ${album.title}`} className="p-2 rounded-md hover:bg-background text-dark-muted hover:text-primary transition-colors"><Edit2 size={16} aria-hidden="true" /></button>
-                    <button onClick={() => handleDelete(album)} aria-label={`Delete ${album.title}`} className="p-2 rounded-md hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors"><Trash2 size={16} aria-hidden="true" /></button>
+                    <button onClick={() => openEdit(album)} aria-label={`Edit ${album.title}`} className="p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"><Edit2 size={16} aria-hidden="true" /></button>
+                    <button onClick={() => handleDelete(album)} aria-label={`Delete ${album.title}`} className="p-2 rounded-full hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"><Trash2 size={16} aria-hidden="true" /></button>
                   </div>
                 </motion.div>
               ))}
@@ -496,7 +496,7 @@ export default function AdminAlbums() {
                           <div className="flex items-center gap-1.5 min-w-0">
                             <button
                               onClick={() => setViewing(album)}
-                              className="text-left break-words line-clamp-2 hover:text-primary hover:underline underline-offset-2"
+                              className="text-left break-words line-clamp-2 hover:text-primary hover:underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center min-h-[44px] sm:min-h-[36px] rounded-md"
                               aria-label={`View details for ${album.title}`}
                             >
                               {album.title}
@@ -526,12 +526,12 @@ export default function AdminAlbums() {
                               onClick={() => togglePublish(album)}
                               aria-pressed={album.is_published}
                               aria-label={album.is_published ? `Unpublish ${album.title}` : `Publish ${album.title}`}
-                              className="p-1.5 rounded-md hover:bg-background text-dark-muted hover:text-primary transition-colors"
+                              className="p-1.5 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"
                             >
                               {album.is_published ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
                             </button>
-                            <button onClick={() => openEdit(album)} aria-label={`Edit ${album.title}`} className="p-1.5 rounded-md hover:bg-background text-dark-muted hover:text-primary transition-colors"><Edit2 size={15} aria-hidden="true" /></button>
-                            <button onClick={() => handleDelete(album)} aria-label={`Delete ${album.title}`} className="p-1.5 rounded-md hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors"><Trash2 size={15} aria-hidden="true" /></button>
+                            <button onClick={() => openEdit(album)} aria-label={`Edit ${album.title}`} className="p-1.5 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"><Edit2 size={15} aria-hidden="true" /></button>
+                            <button onClick={() => handleDelete(album)} aria-label={`Delete ${album.title}`} className="p-1.5 rounded-full hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"><Trash2 size={15} aria-hidden="true" /></button>
                           </div>
                         </td>
                       </motion.tr>
@@ -586,7 +586,7 @@ export default function AdminAlbums() {
               onClick={() => void switchAlbum(visibleAlbums[position - 1])}
               disabled={saving || position <= 0}
               aria-label="Previous album"
-              className="p-2.5 rounded-full text-dark-muted hover:bg-background hover:text-dark transition-colors disabled:opacity-30 disabled:pointer-events-none"
+              className="p-2.5 rounded-full text-dark-muted hover:bg-background hover:text-dark transition-colors disabled:opacity-30 disabled:pointer-events-none outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"
             >
               <CaretLeft size={18} aria-hidden="true" />
             </button>
@@ -596,7 +596,7 @@ export default function AdminAlbums() {
               onClick={() => void switchAlbum(visibleAlbums[position + 1])}
               disabled={saving || position < 0 || position === visibleAlbums.length - 1}
               aria-label="Next album"
-              className="p-2.5 rounded-full text-dark-muted hover:bg-background hover:text-dark transition-colors disabled:opacity-30 disabled:pointer-events-none"
+              className="p-2.5 rounded-full text-dark-muted hover:bg-background hover:text-dark transition-colors disabled:opacity-30 disabled:pointer-events-none outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"
             >
               <CaretRight size={18} aria-hidden="true" />
             </button>
@@ -610,7 +610,7 @@ export default function AdminAlbums() {
               id="album-title"
               value={form.title}
               onChange={e => { setForm(f => ({ ...f, title: e.target.value })); setErrors(err => ({ ...err, title: undefined })); }}
-              className={`${inputClass} ${errors.title ? '!border-red-400' : ''}`}
+              className={`${inputClass} ${errors.title ? '!border-danger-border' : ''}`}
               placeholder="e.g. Magical Meghalaya"
             />
             {errors.title && <p role="alert" className="text-xs text-danger-fg mt-1">{errors.title}</p>}
@@ -621,7 +621,7 @@ export default function AdminAlbums() {
               id="album-trip-date"
               value={form.trip_date}
               onChange={trip_date => { setForm(f => ({ ...f, trip_date })); setErrors(err => ({ ...err, trip_date: undefined })); }}
-              className={errors.trip_date ? '!border-red-400' : ''}
+              className={errors.trip_date ? '!border-danger-border' : ''}
             />
             {errors.trip_date && <p role="alert" className="text-xs text-danger-fg mt-1">{errors.trip_date}</p>}
           </div>
@@ -632,7 +632,7 @@ export default function AdminAlbums() {
                 id="album-destination"
                 value={form.destination}
                 onChange={e => { setForm(f => ({ ...f, destination: e.target.value })); setErrors(err => ({ ...err, destination: undefined })); }}
-                className={`${inputClass} ${errors.destination ? '!border-red-400' : ''}`}
+                className={`${inputClass} ${errors.destination ? '!border-danger-border' : ''}`}
               />
               <a
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(form.destination)}`}
@@ -671,7 +671,7 @@ export default function AdminAlbums() {
           <div className="md:col-span-2 lg:col-span-1 grid grid-cols-2 gap-4 content-start">
             <div>
               <label htmlFor="album-batch" className="block text-sm font-medium text-dark mb-1">Batch (optional)</label>
-              <input id="album-batch" value={form.batch} onChange={e => setForm(f => ({ ...f, batch: e.target.value }))} className={`${inputClass} ${duplicateAlbum ? '!border-red-400' : ''}`} placeholder="e.g. 1 (shows as 'Batch 1')" />
+              <input id="album-batch" value={form.batch} onChange={e => setForm(f => ({ ...f, batch: e.target.value }))} className={`${inputClass} ${duplicateAlbum ? '!border-danger-border' : ''}`} placeholder="e.g. 1 (shows as 'Batch 1')" />
               <p className="text-xs text-dark-muted mt-1">Use when the same trip ran in more than one batch.</p>
               {duplicateAlbum && (
                 <p role="alert" className="text-xs text-danger-fg mt-1">
@@ -722,7 +722,7 @@ export default function AdminAlbums() {
               value={form.description}
               onChange={e => { setForm(f => ({ ...f, description: e.target.value })); setErrors(err => ({ ...err, description: undefined })); }}
               rows={3}
-              className={`${inputClass} resize-none ${errors.description ? '!border-red-400' : ''}`}
+              className={`${inputClass} resize-none ${errors.description ? '!border-danger-border' : ''}`}
             />
             {errors.description && <p role="alert" className="text-xs text-danger-fg mt-1">{errors.description}</p>}
           </div>
