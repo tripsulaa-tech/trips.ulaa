@@ -60,8 +60,8 @@ export default function CancellationPolicyDisplay({ policy }: CancellationPolicy
         <div className="space-y-3">
           {policy.tiers.map((tier, i) => (
             <div key={i} className="bg-background-warm rounded-lg p-4">
-              <p className="font-button font-semibold text-dark text-sm mb-1">{tierLabel(tier)}</p>
-              <p className="text-dark-muted text-sm leading-relaxed">{tier.description}</p>
+              <p className="font-button font-semibold text-dark text-body mb-1">{tierLabel(tier)}</p>
+              <p className="text-dark-muted text-body leading-relaxed">{tier.description}</p>
             </div>
           ))}
         </div>

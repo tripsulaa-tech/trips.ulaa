@@ -75,10 +75,10 @@ function BookingCard({ b, onOpen }: { b: MyBooking; onOpen: () => void }) {
           <h3 className="truncate font-display text-xl font-bold text-dark">
             <button type="button" onClick={onOpen} className="text-left hover:text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{b.trip_title ?? 'Ulaa trip'}</button>
           </h3>
-          <p className="mt-0.5 text-sm text-dark-muted">{dateLine(b)}{b.destination ? ` · ${b.destination}` : ''}</p>
+          <p className="mt-0.5 text-body text-dark-muted">{dateLine(b)}{b.destination ? ` · ${b.destination}` : ''}</p>
 
           {cancelled ? (
-            <p className="mt-3 text-sm text-dark">
+            <p className="mt-3 text-body text-dark">
               Cancelled{b.cancelled_at ? ` on ${formatDate(b.cancelled_at, { month: 'short' })}` : ''} · Refunded <span className="font-semibold">{money(b.refund_amount)}</span>
             </p>
           ) : (
@@ -93,7 +93,7 @@ function BookingCard({ b, onOpen }: { b: MyBooking; onOpen: () => void }) {
             </div>
           )}
           {isActiveUpcoming(b) && b.meeting_point && (
-            <p className="mt-3 flex items-center gap-2 text-sm text-dark"><span className="min-w-0 truncate"><span className="font-semibold">Meeting point:</span> {b.meeting_point}{b.meeting_time ? ` · ${b.meeting_time}` : ''}</span><MapsLink place={b.meeting_point} /></p>
+            <p className="mt-3 flex items-center gap-2 text-body text-dark"><span className="min-w-0 truncate"><span className="font-semibold">Meeting point:</span> {b.meeting_point}{b.meeting_time ? ` · ${b.meeting_time}` : ''}</span><MapsLink place={b.meeting_point} /></p>
           )}
         </div>
         <div className="flex w-52 shrink-0 flex-col gap-2">
@@ -115,8 +115,8 @@ function WaitlistCard({ w, onOpen }: { w: MyWaitlistSpot; onOpen: () => void }) 
       <div className="min-w-0 flex-1">
         {live ? <Pill tone="success">Seat available for you</Pill> : passed ? <Pill tone="warning">Offer time passed</Pill> : <Pill tone="info">On the waitlist</Pill>}
         <h3 className="mt-1.5 truncate font-display text-xl font-bold text-dark">{w.trip_title ?? 'Ulaa trip'}</h3>
-        {w.start_date && <p className="text-sm text-dark-muted">{formatDate(w.start_date, { month: 'short' })}</p>}
-        {!live && !passed && <p className="mt-2 text-sm text-dark">Your place in the queue: <span className="font-semibold">{w.position}</span></p>}
+        {w.start_date && <p className="text-body text-dark-muted">{formatDate(w.start_date, { month: 'short' })}</p>}
+        {!live && !passed && <p className="mt-2 text-body text-dark">Your place in the queue: <span className="font-semibold">{w.position}</span></p>}
       </div>
       <div className="flex w-52 shrink-0 flex-col gap-2">
         {(live || passed) && (

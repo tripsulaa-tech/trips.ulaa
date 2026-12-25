@@ -132,12 +132,12 @@ export default function BrowseShell<T>({
               {items.length === 0 ? (
                 <div className="text-center py-24">
                   <p className="font-display text-2xl text-dark-muted">{emptyState.title}</p>
-                  <p className="text-sm text-dark-muted mt-2">{emptyState.message}</p>
+                  <p className="text-body text-dark-muted mt-2">{emptyState.message}</p>
                 </div>
               ) : filteredItems.length === 0 ? (
                 <div className="text-center py-24">
                   <p className="font-display text-2xl text-dark-muted">{noResultsState.title}</p>
-                  <p className="text-sm text-dark-muted mt-2">{noResultsState.message}</p>
+                  <p className="text-body text-dark-muted mt-2">{noResultsState.message}</p>
                   {hasActiveFilters && (
                     <button
                       onClick={onClearFilters}

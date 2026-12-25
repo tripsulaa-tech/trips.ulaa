@@ -131,11 +131,11 @@ export default function FindMyTwinOnline({ tripTitle, initialCode, onExit }: Fin
       <div className="w-16 h-16 mx-auto mb-3 rounded-[22px] bg-gradient-to-br from-gold-300 to-gold text-dark flex items-center justify-center shadow-[0_14px_36px_rgba(200,150,42,0.45)]" aria-hidden="true">
         <Users size={36} weight="duotone" />
       </div>
-      <h2 className="font-display text-3xl font-extrabold text-white leading-tight">Find My Twin</h2>
+      <h2 className="font-display text-3xl font-bold text-white leading-tight">Find My Twin</h2>
 
       {view === 'menu' && (
         <>
-          <p className="text-sm text-cream/60 mt-1 mb-4 px-4">Everyone uses their own phone and sits in the same room. Answer {QUESTIONS.length} quick travel questions, then go and find your travel twin.</p>
+          <p className="text-body text-cream/60 mt-1 mb-4 px-4">Everyone uses their own phone and sits in the same room. Answer {QUESTIONS.length} quick travel questions, then go and find your travel twin.</p>
           <div className="space-y-2.5">
             <button type="button" onClick={() => { ensure(); setView('host'); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`}><Crown size={18} weight="fill" /> Host a room</button>
             <button type="button" onClick={() => { ensure(); setView('join'); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn}`}><Hash size={18} weight="bold" /> Join with a code</button>
@@ -328,7 +328,7 @@ function Quiz({ onSubmit, busy, play }: { onSubmit: (answers: string) => void; b
             exit={reduce ? undefined : { opacity: 0, x: -24 }}
             transition={{ duration: 0.18 }}
           >
-            <h2 className="font-display text-3xl font-extrabold text-white leading-tight mb-4">
+            <h2 className="font-display text-3xl font-bold text-white leading-tight mb-4">
               {q.left.label} <span className="text-cream/55 text-2xl">or</span> {q.right.label}?
             </h2>
             <div className="grid gap-3">
@@ -356,8 +356,8 @@ function Quiz({ onSubmit, busy, play }: { onSubmit: (answers: string) => void; b
           </motion.div>
         ) : (
           <motion.div key="review" initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-            <h2 className="font-display text-3xl font-extrabold text-white leading-tight mb-1">Your travel style</h2>
-            <p className="text-sm text-cream/60 mb-4">Lock it in and ULAA will quietly work out who your twin is.</p>
+            <h2 className="font-display text-3xl font-bold text-white leading-tight mb-1">Your travel style</h2>
+            <p className="text-body text-cream/60 mb-4">Lock it in and ULAA will quietly work out who your twin is.</p>
             <ul className="flex flex-wrap justify-center gap-2 mb-5">
               {QUESTIONS.map((qq, i) => {
                 const o = picks[i] === 1 ? qq.right : qq.left;
@@ -413,7 +413,7 @@ function TwinCard({ edge, round, reduce, busy, onFound, onDone }: {
       {!bothFound && (
         <>
           <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">👯 Your travel twin</span>
-          <h3 className="font-display text-3xl font-extrabold text-white leading-tight">You + <span className={GOLD_GRAD_TEXT}>{first}</span></h3>
+          <h3 className="font-display text-3xl font-bold text-white leading-tight">You + <span className={GOLD_GRAD_TEXT}>{first}</span></h3>
           <div className="my-3"><MatchRing score={edge.score} reduce={reduce} /></div>
           <p className="font-display text-xl font-extrabold text-white">{edge.score}% Match <span aria-hidden="true">💗</span></p>
           <p className="text-xs text-cream/55 mb-4">{matchTitle(edge.score)}</p>
@@ -434,7 +434,7 @@ function TwinCard({ edge, round, reduce, busy, onFound, onDone }: {
               <HandWaving size={18} weight="fill" /> I found {first}!
             </button>
           ) : (
-            <p className="text-sm font-bold text-cream/70" role="status">
+            <p className="text-body font-bold text-cream/70" role="status">
               <CheckCircle size={16} weight="fill" className="inline -mt-0.5 mr-1 text-emerald-300" />
               Waiting for {first} to tap "I found you" too…
             </p>
@@ -446,9 +446,9 @@ function TwinCard({ edge, round, reduce, busy, onFound, onDone }: {
         <>
           <div className="flex items-center justify-center gap-3 mb-2">
             <div className="w-16"><MatchRing score={edge.score} reduce={reduce} size="sm" /></div>
-            <h3 className="font-display text-2xl font-extrabold text-white leading-tight text-left">You + <span className={GOLD_GRAD_TEXT}>{first}</span></h3>
+            <h3 className="font-display text-2xl font-bold text-white leading-tight text-left">You + <span className={GOLD_GRAD_TEXT}>{first}</span></h3>
           </div>
-          <p className="text-sm font-bold text-emerald-300 mb-3"><CheckCircle size={16} weight="fill" className="inline -mt-0.5 mr-1" />You found each other!</p>
+          <p className="text-body font-bold text-emerald-300 mb-3"><CheckCircle size={16} weight="fill" className="inline -mt-0.5 mr-1" />You found each other!</p>
 
           <div className="rounded-2xl bg-gradient-to-br from-primary/45 to-secondary/25 border border-gold/35 px-4 py-4 mb-4 text-left">
             <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-gold-300"><ChatCircleDots size={13} weight="fill" /> Ask each other</p>
@@ -460,7 +460,7 @@ function TwinCard({ edge, round, reduce, busy, onFound, onDone }: {
               <CheckCircle size={18} weight="fill" /> We talked
             </button>
           ) : (
-            <p className="text-sm font-bold text-cream/70" role="status">Waiting for {first} to finish the chat…</p>
+            <p className="text-body font-bold text-cream/70" role="status">Waiting for {first} to finish the chat…</p>
           )}
           <p className="text-xs text-cream/55 mt-2">Both of you answer, then tap. It unlocks the next round for everyone.</p>
         </>
@@ -593,8 +593,8 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
     return (
       <div className="relative text-center pt-8">
         <div className="w-16 h-16 mx-auto mb-3 rounded-[22px] bg-white/10 border border-white/15 text-cream/70 flex items-center justify-center" aria-hidden="true"><Question size={34} weight="bold" /></div>
-        <h2 className="font-display text-2xl font-extrabold text-white">This room has ended</h2>
-        <p className="text-sm text-cream/60 mt-1 mb-5 px-4">Rooms close a few hours after they open, or when the host removes you.</p>
+        <h2 className="font-display text-2xl font-bold text-white">This room has ended</h2>
+        <p className="text-body text-cream/60 mt-1 mb-5 px-4">Rooms close a few hours after they open, or when the host removes you.</p>
         <button type="button" onClick={onLeft} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`}>Start or join another</button>
         <button type="button" onClick={onExit} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-3 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Back</button>
       </div>
@@ -603,7 +603,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
   if (!state || !room || !me) {
     return (
       <div className="relative text-center pt-16 pb-10" role="status">
-        <p className="text-sm text-cream/60">{offline ? 'Cannot reach the game. Retrying…' : 'Joining room…'}</p>
+        <p className="text-body text-cream/60">{offline ? 'Cannot reach the game. Retrying…' : 'Joining room…'}</p>
         {offline && <button type="button" onClick={onLeft} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-4 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Leave</button>}
       </div>
     );
@@ -663,7 +663,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
             <div className="w-14 h-14 mx-auto mb-2 rounded-[20px] bg-gradient-to-br from-emerald-300 to-emerald-500 text-emerald-950 flex items-center justify-center shadow-[0_10px_26px_rgba(16,185,129,0.35)]" aria-hidden="true">
               <LockKey size={30} weight="fill" />
             </div>
-            <h2 className="font-display text-2xl font-extrabold text-white leading-tight">Answers locked in</h2>
+            <h2 className="font-display text-2xl font-bold text-white leading-tight">Answers locked in</h2>
             <p className="text-xs text-cream/60 mt-0.5">ULAA is keeping them secret. Wait for everyone, then the twins are revealed.</p>
           </div>
 
@@ -724,7 +724,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
           <div className="flex items-end justify-between mb-3">
             <div>
               <p className={eyebrow}>Round {room.round_no} of {maxRounds}</p>
-              <h2 className="font-display text-2xl font-extrabold text-white leading-tight">{edges.length > 0 ? 'Go find your twin' : 'Sit tight'}</h2>
+              <h2 className="font-display text-2xl font-bold text-white leading-tight">{edges.length > 0 ? 'Go find your twin' : 'Sit tight'}</h2>
             </div>
             <span className="inline-flex items-center rounded-full bg-white/10 border border-white/15 px-2.5 py-1 text-xs font-bold text-cream/80 tabular-nums">
               {progress.done}/{progress.total} connected
@@ -781,7 +781,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
           {!reduce && <Confetti />}
           <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">Round {room.round_no} complete</span>
           <h2 className={`font-display text-3xl font-extrabold leading-tight ${GOLD_GRAD_TEXT}`}>Everyone found their twin!</h2>
-          <p className="text-sm text-cream/60 mt-1 mb-4">{progress.total} new connection{progress.total === 1 ? '' : 's'} made in this room.</p>
+          <p className="text-body text-cream/60 mt-1 mb-4">{progress.total} new connection{progress.total === 1 ? '' : 's'} made in this room.</p>
 
           {edges.length > 0 && (
             <ul className={`${glass} text-left divide-y divide-white/10 mb-4`}>
@@ -797,7 +797,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
 
           <div className="rounded-2xl bg-gradient-to-br from-primary/40 to-secondary/25 border border-gold/30 px-3.5 py-3 mb-4 text-left">
             <p className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-[0.18em] text-gold-300"><LockSimpleOpen size={11} weight="fill" /> Unlocked</p>
-            <p className="text-sm font-bold text-white mt-0.5">{isLast ? 'The wrap-up: your whole twin story.' : `Round ${room.round_no + 1}: a new twin and a new question.`}</p>
+            <p className="text-body font-bold text-white mt-0.5">{isLast ? 'The wrap-up: your whole twin story.' : `Round ${room.round_no + 1}: a new twin and a new question.`}</p>
           </div>
 
           <button type="button" disabled={busy} onClick={() => void act(() => twin.nextRound(room.code, room.round_no))} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} mb-2.5 disabled:opacity-60`}>
@@ -821,7 +821,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
             <>
               <p className={eyebrow}>Your best twin</p>
               <p className={`font-display text-4xl font-extrabold leading-tight ${GOLD_GRAD_TEXT}`}>{best.partner_name}</p>
-              <p className="text-sm text-cream/60 mb-3">{best.score}% match · {history.length} new connection{history.length === 1 ? '' : 's'}</p>
+              <p className="text-body text-cream/60 mb-3">{best.score}% match · {history.length} new connection{history.length === 1 ? '' : 's'}</p>
             </>
           ) : (
             <p className="font-display text-2xl font-extrabold text-white mb-3">Thanks for playing!</p>
@@ -844,7 +844,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
               <p className={`${eyebrow} mb-1.5`}>Best matches in the room</p>
               <ol className="space-y-1">
                 {state.all_pairs.slice(0, 5).map((p, i) => (
-                  <li key={i} className="flex items-center gap-2 text-sm text-cream/80">
+                  <li key={i} className="flex items-center gap-2 text-body text-cream/80">
                     <span className="flex-1 min-w-0 truncate"><strong className="text-white">{p.a_name}</strong> + <strong className="text-white">{p.b_name}</strong></span>
                     <span className="font-display font-extrabold text-gold-300 tabular-nums">{p.score}%</span>
                   </li>

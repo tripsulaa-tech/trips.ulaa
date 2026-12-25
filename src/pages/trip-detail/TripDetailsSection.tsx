@@ -32,7 +32,7 @@ export default function TripDetailsSection({ trip }: TripDetailsSectionProps) {
       {hasThingsToCarry && (
         <section className="scroll-mt-44">
           <SectionTitle variant="plain" align="left" size="sm" label="Before you go" title="Things to Carry" titleClassName="mb-2" />
-          <p className="text-dark-muted text-sm mb-3 sm:mb-4">Pack smart. Travel light. Stay ready.</p>
+          <p className="text-dark-muted text-body mb-3 sm:mb-4">Pack smart. Travel light. Stay ready.</p>
           <div ref={carryRef} className="flex flex-wrap gap-2">
             {carryOrder.map(i => {
               const item: TripInclusionItem = carryItems[i];
@@ -62,7 +62,7 @@ export default function TripDetailsSection({ trip }: TripDetailsSectionProps) {
           />
           <p className="text-dark font-semibold mb-1">{trip.meeting_point}</p>
           {trip.meeting_address && (
-            <p className="text-dark-muted text-sm mb-3">{trip.meeting_address}</p>
+            <p className="text-dark-muted text-body mb-3">{trip.meeting_address}</p>
           )}
           {(trip.meeting_time || trip.meeting_terminal || trip.meeting_details) && (
             <dl className="mb-3 space-y-1 text-sm">
@@ -116,7 +116,7 @@ export default function TripDetailsSection({ trip }: TripDetailsSectionProps) {
                 </div>
               )}
               {leader!.name && <h3 className="font-display text-xl font-bold text-white mb-0.5">{leader!.name}</h3>}
-              {leader!.designation && <p className="text-primary text-sm font-semibold">{leader!.designation}</p>}
+              {leader!.designation && <p className="text-primary text-body font-semibold">{leader!.designation}</p>}
             </div>
             <div className="min-w-0">
               <SectionTitle
@@ -163,7 +163,7 @@ export default function TripDetailsSection({ trip }: TripDetailsSectionProps) {
                 <h3 className="font-display text-lg sm:text-xl font-bold text-white mb-0.5">{leader!.name}</h3>
               )}
               {leader!.designation && (
-                <p className="text-primary text-sm font-semibold">{leader!.designation}</p>
+                <p className="text-primary text-body font-semibold">{leader!.designation}</p>
               )}
             </div>
             {leader!.description && (

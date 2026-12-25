@@ -1033,7 +1033,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
           <svg viewBox="0 0 200 48" preserveAspectRatio="none" className="w-full h-12 text-dark">
             {bars.map((b, i) => <rect key={i} x={b.x} y={0} width={b.w} height={48} fill="currentColor" />)}
           </svg>
-          <p className="text-2xs tracking-[0.2em] text-dark-muted mt-1">{barcodeCaption}</p>
+          <p className="text-meta tracking-[0.2em] text-dark-muted mt-1">{barcodeCaption}</p>
         </div>
       </aside>
 
@@ -1215,7 +1215,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
       {status === 'error' && (
         <div role="alert" className="flex items-start gap-2 text-danger-fg bg-danger-bg rounded-lg p-3">
           <AlertCircle size={18} className="shrink-0 mt-0.5" aria-hidden="true" />
-          <p className="text-sm">{errorMsg}</p>
+          <p className="text-body">{errorMsg}</p>
         </div>
       )}
 
@@ -1295,7 +1295,7 @@ export default function BookingForm({ tripId, tripTitle, terms, onSuccess, remai
               )}
             </div>
           )) : (
-            <p className="text-sm text-dark whitespace-pre-line">{termsText}</p>
+            <p className="text-body text-dark whitespace-pre-line">{termsText}</p>
           )}
         </div>
         {/* Fade hint so it's clear the panel scrolls */}

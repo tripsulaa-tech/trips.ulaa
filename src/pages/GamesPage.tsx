@@ -32,7 +32,7 @@ export default function GamesPage() {
           >
             <GameController size={36} weight="duotone" />
           </motion.span>
-          <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-white">Ulaa Games</h1>
+          <h1 className="font-display text-4xl sm:text-5xl font-bold text-white">Ulaa Games</h1>
           <p className="mt-3 text-cream/70 text-sm sm:text-base max-w-md mx-auto">
             Short, satisfying games for the wait before your next adventure. Best with sound and vibration on.
           </p>

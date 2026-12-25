@@ -182,7 +182,7 @@ export default function MyAccountPage() {
     return (
       <Layout darkHeader>
         <section className="flex min-h-[70vh] items-center justify-center bg-background px-4 pt-28">
-          <p className="text-sm text-dark-muted" role="status">Loading your account…</p>
+          <p className="text-body text-dark-muted" role="status">Loading your account…</p>
         </section>
       </Layout>
     );

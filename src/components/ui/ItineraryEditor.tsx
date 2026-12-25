@@ -117,7 +117,7 @@ export default function ItineraryEditor({ value, onChange, tripSlug }: Itinerary
       <p className="text-xs text-dark-muted mb-3">Each day shows as its own card on the trip page.</p>
 
       {value.length === 0 ? (
-        <p className="text-sm text-dark-muted bg-background-warm rounded-lg px-4 py-3">No itinerary days yet. Click "Add Day" to build a day-by-day plan.</p>
+        <p className="text-body text-dark-muted bg-background-warm rounded-lg px-4 py-3">No itinerary days yet. Click "Add Day" to build a day-by-day plan.</p>
       ) : (
         <div className="space-y-3">
           {value.map((day, index) => (
@@ -180,12 +180,12 @@ export default function ItineraryEditor({ value, onChange, tripSlug }: Itinerary
                       rows={2}
                       className={`${inputClass} resize-none`}
                     />
-                    <p className="text-2xs text-dark-muted mt-1">Paste a list. Each paragraph (blank line between) becomes a bullet.</p>
+                    <p className="text-meta text-dark-muted mt-1">Paste a list. Each paragraph (blank line between) becomes a bullet.</p>
                   </div>
                 </div>
               </div>
               {!day.icon && (
-                <p className="text-2xs text-dark-muted">No icon set. The page shows "Day {day.day}".</p>
+                <p className="text-meta text-dark-muted">No icon set. The page shows "Day {day.day}".</p>
               )}
 
               {(day.bullets?.length || 0) > 0 && (

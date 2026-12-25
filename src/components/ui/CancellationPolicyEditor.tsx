@@ -93,7 +93,7 @@ export default function CancellationPolicyEditor({ value, onChange }: Cancellati
       </div>
 
       {value.tiers.length === 0 ? (
-        <p className="text-sm text-dark-muted bg-background-warm rounded-lg px-4 py-3">No refund tiers yet. Click "Add Tier" to build the cancellation schedule.</p>
+        <p className="text-body text-dark-muted bg-background-warm rounded-lg px-4 py-3">No refund tiers yet. Click "Add Tier" to build the cancellation schedule.</p>
       ) : (
         <div className="space-y-3">
           {value.tiers.map((tier, index) => (
@@ -114,7 +114,7 @@ export default function CancellationPolicyEditor({ value, onChange }: Cancellati
               </div>
               <div className="flex gap-2 items-center">
                 <div className="flex-1">
-                  <label htmlFor={`cancellation-tier-${index}-from`} className="block text-2xs text-dark-muted mb-0.5">From (min days before departure)</label>
+                  <label htmlFor={`cancellation-tier-${index}-from`} className="block text-meta text-dark-muted mb-0.5">From (min days before departure)</label>
                   <input
                     id={`cancellation-tier-${index}-from`}
                     type="number"
@@ -126,7 +126,7 @@ export default function CancellationPolicyEditor({ value, onChange }: Cancellati
                   />
                 </div>
                 <div className="flex-1">
-                  <label htmlFor={`cancellation-tier-${index}-to`} className="block text-2xs text-dark-muted mb-0.5">To (max days before departure)</label>
+                  <label htmlFor={`cancellation-tier-${index}-to`} className="block text-meta text-dark-muted mb-0.5">To (max days before departure)</label>
                   <input
                     id={`cancellation-tier-${index}-to`}
                     type="number"

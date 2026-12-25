@@ -87,26 +87,26 @@ export default function TripStickyBookingBar({
             <>
               <div className="flex items-baseline gap-1.5 whitespace-nowrap overflow-hidden">
                 <span className="font-display text-lg font-bold leading-none text-dark">{formatPrice(activePrice)}</span>
-                {strikeThroughPrice != null && <span className="text-dark-muted line-through text-2xs">{formatPrice(strikeThroughPrice)}</span>}
+                {strikeThroughPrice != null && <span className="text-dark-muted line-through text-meta">{formatPrice(strikeThroughPrice)}</span>}
               </div>
               <div className="mt-1 flex min-w-0 items-center gap-1.5">
                 {showOfferLine ? null : isSpecialOffer ? (
-                  <span className="offer-badge-gradient-shift inline-flex min-w-0 items-center gap-1 text-white text-2xs font-button font-bold px-1.5 py-px rounded-md">
+                  <span className="offer-badge-gradient-shift inline-flex min-w-0 items-center gap-1 text-white text-meta font-button font-bold px-1.5 py-px rounded-md">
                     <span className="whitespace-nowrap">{trip.special_offer_name || 'Special Offer'}</span>
                   </span>
                 ) : isEarlyBird && (
-                  <span className="offer-gradient-shift inline-flex items-center gap-1 text-white text-2xs font-button font-bold px-1.5 py-px rounded-md shrink-0 whitespace-nowrap">
+                  <span className="offer-gradient-shift inline-flex items-center gap-1 text-white text-meta font-button font-bold px-1.5 py-px rounded-md shrink-0 whitespace-nowrap">
                     <Fire size={10} weight="fill" className="text-yellow-300" />
                     Early Bird
                   </span>
                 )}
                 {saveAmount != null && saveAmount > 0 && (
-                  <span className="bg-success-bg border border-success-border text-success-fg text-2xs font-button font-semibold px-1.5 py-px rounded-md shrink-0 whitespace-nowrap">
+                  <span className="bg-success-bg border border-success-border text-success-fg text-meta font-button font-semibold px-1.5 py-px rounded-md shrink-0 whitespace-nowrap">
                     {showOfferLine ? `Flat ${formatPrice(saveAmount)} off` : `Save ${formatPrice(saveAmount)}`}
                   </span>
                 )}
                 {showOfferLine && offerEnd && (
-                  <span className="text-dark-muted text-2xs shrink-0 whitespace-nowrap">· Ends {offerEnd}</span>
+                  <span className="text-dark-muted text-meta shrink-0 whitespace-nowrap">· Ends {offerEnd}</span>
                 )}
               </div>
             </>
@@ -146,7 +146,7 @@ export default function TripStickyBookingBar({
             {isFull ? buttonLabels.waitlistCta : !isSpecialOffer ? 'Enquire' : trip.advance_amount != null ? `Reserve ${formatPrice(trip.advance_amount)}` : buttonLabels.primaryCta}
           </span>
           {isAlmostFull && (
-            <span className="relative text-2xs font-normal text-white/85 mt-0.5">
+            <span className="relative text-meta font-normal text-white/85 mt-0.5">
               Filling fast
             </span>
           )}

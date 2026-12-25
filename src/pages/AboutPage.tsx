@@ -642,7 +642,7 @@ export default function AboutPage() {
                     <h3 className="font-display text-base font-bold text-primary mb-1.5 whitespace-pre-line">
                       {step.heading}
                     </h3>
-                    <p className="text-dark-muted text-sm leading-snug whitespace-pre-line max-w-[200px]">
+                    <p className="text-dark-muted text-body leading-snug whitespace-pre-line max-w-[200px]">
                       {step.description}
                     </p>
                   </motion.div>
@@ -672,7 +672,7 @@ export default function AboutPage() {
                             <h3 className="font-display text-base font-bold text-primary mb-1.5 whitespace-pre-line">
                               {step.heading}
                             </h3>
-                            <p className="text-dark-muted text-sm leading-snug whitespace-pre-line">
+                            <p className="text-dark-muted text-body leading-snug whitespace-pre-line">
                               {step.description}
                             </p>
                           </>
@@ -696,7 +696,7 @@ export default function AboutPage() {
                             <h3 className="font-display text-base font-bold text-primary mb-1.5 whitespace-pre-line">
                               {step.heading}
                             </h3>
-                            <p className="text-dark-muted text-sm leading-snug whitespace-pre-line">
+                            <p className="text-dark-muted text-body leading-snug whitespace-pre-line">
                               {step.description}
                             </p>
                           </>

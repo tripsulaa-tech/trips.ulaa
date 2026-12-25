@@ -134,7 +134,7 @@ export default function SpecialOfferPopupCard({
                   style={getCoverImageStyle(trip.cover_image_crop)}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-dark/50 via-dark/5 to-transparent" />
-                <span className="offer-badge-gradient-shift absolute top-3 left-3 inline-flex items-center gap-1.5 text-white text-2xs font-button font-bold uppercase tracking-wide px-3 py-1.5 rounded-md shadow-warm-lg ring-1 ring-inset ring-white/15 max-w-[calc(100%-3.5rem)]">
+                <span className="offer-badge-gradient-shift absolute top-3 left-3 inline-flex items-center gap-1.5 text-white text-meta font-button font-bold uppercase tracking-wide px-3 py-1.5 rounded-md shadow-warm-lg ring-1 ring-inset ring-white/15 max-w-[calc(100%-3.5rem)]">
                   <Sparkle size={13} weight="fill" className="shrink-0" />
                   <span className="truncate">{trip.special_offer_name || 'Limited Time Offer'}</span>
                 </span>
@@ -167,7 +167,7 @@ export default function SpecialOfferPopupCard({
                       wrapping; whitespace-nowrap + ellipsis is a safety net
                       for an unusually long offer name. Heart sits after the
                       copy, not before it. */}
-                  <p className="flex items-center justify-start gap-1.5 text-primary-dark text-2xs font-semibold mt-1.5">
+                  <p className="flex items-center justify-start gap-1.5 text-primary-dark text-meta font-semibold mt-1.5">
                     <span className="whitespace-nowrap overflow-hidden text-ellipsis">
                       {trip.special_offer_name
                         ? `Celebrate ${trip.special_offer_name} with a getaway!`
@@ -209,7 +209,7 @@ export default function SpecialOfferPopupCard({
                             case, since the "ends today" copy above already
                             says "grab it before it's gone" itself. */}
                         {daysLeft > 1 && (
-                          <span className="text-2xs font-medium normal-case tracking-normal text-white/85">
+                          <span className="text-meta font-medium normal-case tracking-normal text-white/85">
                             Grab before it's gone!
                           </span>
                         )}
@@ -222,7 +222,7 @@ export default function SpecialOfferPopupCard({
                           on one line at normal widths. */}
                       <div className="flex items-center justify-center flex-wrap gap-x-2 gap-y-0.5">
                         <span className="font-display text-2xl sm:text-3xl font-bold text-primary">{formatPrice(activePrice)}</span>
-                        <span className="text-dark-muted text-2xs">per person</span>
+                        <span className="text-dark-muted text-meta">per person</span>
                         {strikeThroughPrice != null && (
                           <span className="text-dark-muted line-through text-sm sm:text-base">{formatPrice(strikeThroughPrice)}</span>
                         )}
@@ -233,14 +233,14 @@ export default function SpecialOfferPopupCard({
                           saveAmount/plusOfferAmount above. */}
                       {saveAmount != null && (
                         <div className="flex items-center justify-center gap-2 mt-2">
-                          <span className="inline-flex items-center gap-1 bg-success-bg border border-success-border text-success-fg text-2xs font-button font-semibold px-2.5 py-1 rounded-md">
+                          <span className="inline-flex items-center gap-1 bg-success-bg border border-success-border text-success-fg text-meta font-button font-semibold px-2.5 py-1 rounded-md">
                             <Tag size={13} weight="fill" className="shrink-0" />
                             Save {formatPrice(saveAmount)}
                           </span>
                           {showPlusOffer && (
                             <>
                               <span className="text-dark/70">|</span>
-                              <span className="inline-flex items-center gap-1 bg-danger-bg border border-danger-border text-danger-fg text-2xs font-button font-bold px-2.5 py-1 rounded-md">
+                              <span className="inline-flex items-center gap-1 bg-danger-bg border border-danger-border text-danger-fg text-meta font-button font-bold px-2.5 py-1 rounded-md">
                                 <Gift size={13} weight="fill" className="shrink-0" />
                                 PLUS {formatPrice(plusOfferAmount as number)} OFFER
                               </span>
@@ -257,7 +257,7 @@ export default function SpecialOfferPopupCard({
                           plenty of seats left) without leaving a stray
                           divider behind. */}
                       {((trip.special_offer_date && daysLeft > 1) || isAlmostFull) && (
-                        <div className="flex items-center justify-center flex-wrap gap-x-2 gap-y-1 text-2xs mt-2 pt-2 border-t border-dark/10">
+                        <div className="flex items-center justify-center flex-wrap gap-x-2 gap-y-1 text-meta mt-2 pt-2 border-t border-dark/10">
                           {trip.special_offer_date && daysLeft > 1 && (
                             <span className="flex items-center gap-1 text-primary-dark font-medium">
                               <CalendarBlank size={12} className="shrink-0" />
@@ -282,7 +282,7 @@ export default function SpecialOfferPopupCard({
                 {/* Short, upbeat reassurance line to close the gap between
                     "interested" and "tapping the CTA" — sits right above the
                     button where it's most likely to be read. */}
-                <p className="text-center text-dark-muted text-2xs mb-2">
+                <p className="text-center text-dark-muted text-meta mb-2">
                   Handpicked experiences, trusted by fellow travellers
                 </p>
 

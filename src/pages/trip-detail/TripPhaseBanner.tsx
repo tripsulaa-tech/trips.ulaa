@@ -18,7 +18,7 @@ export default function TripPhaseBanner({ phase }: { phase: TripPhase }) {
     <div role="status" className="border-b border-success-border bg-success-bg px-4 py-3 sm:px-6 lg:px-8">
       <div className="mx-auto flex max-w-[84rem] flex-wrap items-center gap-x-4 gap-y-2">
         <TripPhaseBadge phase={phase} />
-        <p className="min-w-0 flex-1 text-sm text-dark">{message}</p>
+        <p className="min-w-0 flex-1 text-body text-dark">{message}</p>
         <Link
           to="/trips"
           className="inline-flex shrink-0 items-center gap-1.5 text-sm font-button font-semibold text-primary hover:underline"

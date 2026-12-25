@@ -106,7 +106,7 @@ export default function TermsEditor({ value, onChange }: TermsEditorProps) {
       </p>
 
       {sections.length === 0 ? (
-        <p className="text-sm text-dark-muted bg-background-warm rounded-lg px-4 py-3">No terms yet. Click "Add Section" to build the policy.</p>
+        <p className="text-body text-dark-muted bg-background-warm rounded-lg px-4 py-3">No terms yet. Click "Add Section" to build the policy.</p>
       ) : (
         <div className="space-y-3">
           {sections.map((section, index) => (

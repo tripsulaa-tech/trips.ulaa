@@ -69,7 +69,7 @@ export default function EarlyBirdSeatsPrompt({ isOpen, offer, tripTitle, advance
         {/* Hero band */}
         <div className="offer-gradient-shift relative overflow-hidden px-5 sm:px-6 pt-8 pb-6 text-white text-center">
           <span className="pointer-events-none absolute -bottom-16 left-1/2 -translate-x-1/2 w-72 h-40 rounded-full bg-white/10 blur-2xl" />
-          <span className="relative inline-flex items-center gap-1.5 rounded-full bg-white/20 ring-1 ring-inset ring-white/30 px-3 py-1 text-2xs font-button font-bold uppercase tracking-widest">
+          <span className="relative inline-flex items-center gap-1.5 rounded-full bg-white/20 ring-1 ring-inset ring-white/30 px-3 py-1 text-meta font-button font-bold uppercase tracking-widest">
             <Fire size={13} weight="fill" className="text-yellow-300" />
             Early bird · Limited seats
           </span>
@@ -112,17 +112,17 @@ export default function EarlyBirdSeatsPrompt({ isOpen, offer, tripTitle, advance
           <ol className="mt-4 grid grid-cols-3 gap-2 text-center">
             <li className="flex flex-col items-center gap-1">
               <span className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center"><Wallet size={16} weight="fill" /></span>
-              <span className="text-2xs leading-tight text-dark">
+              <span className="text-meta leading-tight text-dark">
                 Pay {hasAdvance ? <strong>{formatPrice(advanceAmount as number)}</strong> : 'a small'} advance
               </span>
             </li>
             <li className="flex flex-col items-center gap-1">
               <span className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center"><Lock size={16} weight="fill" /></span>
-              <span className="text-2xs leading-tight text-dark">Seat locked at <strong>{formatPrice(price)}</strong></span>
+              <span className="text-meta leading-tight text-dark">Seat locked at <strong>{formatPrice(price)}</strong></span>
             </li>
             <li className="flex flex-col items-center gap-1">
               <span className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center"><CheckCircle size={16} weight="fill" /></span>
-              <span className="text-2xs leading-tight text-dark">
+              <span className="text-meta leading-tight text-dark">
                 {balance != null ? <>Balance <strong>{formatPrice(balance)}</strong> later</> : 'Pay the rest later'}
               </span>
             </li>

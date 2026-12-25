@@ -69,7 +69,7 @@ export default function TripFashionSection({ photos, description, tripTitle }: T
     <section className="scroll-mt-44">
       <SectionTitle variant="plain" align="left" label="What to wear" title="Fashion Aesthetics" titleClassName="mb-2" />
       {description && (
-        <p className="text-dark-muted text-sm mb-4">{description}</p>
+        <p className="text-dark-muted text-body mb-4">{description}</p>
       )}
       <div className="flex gap-2 items-start">
         {columns.map((col, c) => (

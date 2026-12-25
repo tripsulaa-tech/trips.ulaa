@@ -271,8 +271,8 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                   <FilmSlate size={46} weight="duotone" />
                 </motion.div>
                 <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">Teams · {MIN_TEAMS} to {MAX_TEAMS}</span>
-                <h2 className="font-display text-4xl font-extrabold text-white leading-tight">Dumb Charades</h2>
-                <p className="text-sm text-cream/60 mt-1 mb-4 px-4">Act out Tamil movies, dialogues and songs without a word. Your team guesses before the clock runs out.</p>
+                <h2 className="font-display text-4xl font-bold text-white leading-tight">Dumb Charades</h2>
+                <p className="text-body text-cream/60 mt-1 mb-4 px-4">Act out Tamil movies, dialogues and songs without a word. Your team guesses before the clock runs out.</p>
 
                 <div className={`${glass} text-left p-3 mb-3`}>
                   <p className={`${eyebrow} mb-2`}>Teams</p>
@@ -369,7 +369,7 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                     </li>
                   ))}
                 </ul>
-                <p className="mb-4 text-sm text-cream/60 flex items-center justify-center gap-2">
+                <p className="mb-4 text-body text-cream/60 flex items-center justify-center gap-2">
                   <DeviceMobile size={18} weight="duotone" className="text-gold-300" aria-hidden="true" />
                   Pass the phone to one actor. Guessers, look away!
                 </p>
@@ -404,8 +404,8 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                   <h2 className={`font-display font-extrabold leading-tight text-white break-words ${movie.kind === 'dialogue' ? 'text-2xl' : movie.kind === 'song' ? 'text-3xl' : 'text-4xl'}`} aria-live="polite">{movie.kind === 'dialogue' ? `“${movie.title}”` : movie.title}</h2>
                   {hint
                     ? <>
-                        {movie.kind === 'song' && movie.clue && <p className="mt-3 text-sm text-cream/90 italic break-words">{movie.clue}</p>}
-                        <p className="mt-3 text-sm text-gold-300">{hintText}</p>
+                        {movie.kind === 'song' && movie.clue && <p className="mt-3 text-body text-cream/90 italic break-words">{movie.clue}</p>}
+                        <p className="mt-3 text-body text-gold-300">{hintText}</p>
                       </>
                     : <button type="button" onClick={() => { play('click'); setHint(true); }} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-cream/60 hover:text-white transition-colors"><Lightbulb size={14} weight="duotone" /> Show hint for your team</button>}
                 </motion.div>
@@ -420,11 +420,11 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
             {phase === 'turnEnd' && (
               <div className="relative text-center">
                 <h2 className={`font-display text-4xl font-extrabold ${GOLD_GRAD_TEXT}`}>Time's up!</h2>
-                <p className="text-sm text-cream/60 mt-1 mb-4">{teams[team]} got <strong className="text-white">{gotThisTurn}</strong> {gotThisTurn === 1 ? noun : nounPlural}.</p>
+                <p className="text-body text-cream/60 mt-1 mb-4">{teams[team]} got <strong className="text-white">{gotThisTurn}</strong> {gotThisTurn === 1 ? noun : nounPlural}.</p>
                 {results.length > 0 && (
                   <ul className={`${glass} divide-y divide-white/10 text-left mb-4 max-h-60 overflow-y-auto`}>
                     {results.map((r, i) => (
-                      <li key={i} className="flex items-center gap-3 px-3.5 py-2.5 text-sm">
+                      <li key={i} className="flex items-center gap-3 px-3.5 py-2.5 text-body">
                         <span className={`w-6 h-6 shrink-0 rounded-full flex items-center justify-center ${r.got ? 'bg-success-bg0/25 text-emerald-300' : 'bg-white/10 text-cream/50'}`}>
                           {r.got ? <Check size={14} weight="bold" /> : <X size={14} weight="bold" />}
                         </span>
@@ -448,7 +448,7 @@ export default function DumbCharadesGame({ className = '', compact = false, thum
                 <h2 className={`font-display text-4xl font-extrabold leading-tight ${GOLD_GRAD_TEXT}`}>
                   {topScore === 0 ? 'Good game!' : winners.length > 1 ? "It's a tie!" : `${winners[0]} wins!`}
                 </h2>
-                <p className="text-sm text-cream/60 mt-1 mb-4">Final scores</p>
+                <p className="text-body text-cream/60 mt-1 mb-4">Final scores</p>
                 <ul className={`${glass} divide-y divide-white/10 text-left mb-4`}>
                   {teams.map((t, i) => (
                     <li key={t} className="flex items-center justify-between gap-3 px-3.5 py-3">

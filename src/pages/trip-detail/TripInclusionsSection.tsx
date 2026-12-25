@@ -55,7 +55,7 @@ export default function TripInclusionsSection({
                     </div>
                     <ul className="space-y-1.5">
                       {group.bullets.map((bullet, bi) => (
-                        <li key={bi} className="flex items-start gap-2 text-sm text-dark">
+                        <li key={bi} className="flex items-start gap-2 text-body text-dark">
                           <span className="mt-2 w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
                           <span>{bullet}</span>
                         </li>

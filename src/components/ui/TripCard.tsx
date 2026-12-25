@@ -261,7 +261,7 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
             </span>
           ) : null}
           {closed ? null : showSpecialOfferPromo && (trip.special_offer_name || trip.special_offer_date) ? (
-            <span className="offer-badge-gradient-shift inline-flex items-center gap-1 text-white text-2xs font-button font-bold uppercase tracking-wide px-2 py-1 rounded-md shadow-warm-lg ring-1 ring-inset ring-white/15">
+            <span className="offer-badge-gradient-shift inline-flex items-center gap-1 text-white text-meta font-button font-bold uppercase tracking-wide px-2 py-1 rounded-md shadow-warm-lg ring-1 ring-inset ring-white/15">
               {trip.special_offer_name || 'Special offer'}
             </span>
           ) : isEarlyBird && (
@@ -362,7 +362,7 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
                 {/* Normal cards (no live PLUS OFFER): Save stays inline on
                     the price row, same as before. */}
                 {!showPlusOffer && saveAmount != null && (
-                  <span className="bg-success-bg border border-success-border text-success-fg text-2xs font-button font-medium px-2 py-0.5 rounded-md whitespace-nowrap">
+                  <span className="bg-success-bg border border-success-border text-success-fg text-meta font-button font-medium px-2 py-0.5 rounded-md whitespace-nowrap">
                     Save {formatPrice(saveAmount)}
                   </span>
                 )}
@@ -372,11 +372,11 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
                   divider. */}
               {showPlusOffer && saveAmount != null && (
                 <div className="flex items-center gap-2 flex-wrap mt-1.5">
-                  <span className="bg-success-bg border border-success-border text-success-fg text-2xs font-button font-medium px-2 py-0.5 rounded-md whitespace-nowrap">
+                  <span className="bg-success-bg border border-success-border text-success-fg text-meta font-button font-medium px-2 py-0.5 rounded-md whitespace-nowrap">
                     Save {formatPrice(saveAmount)}
                   </span>
                   <span className="text-dark/70">|</span>
-                  <span className="inline-flex items-center gap-1 bg-danger-bg border border-danger-border text-danger-fg text-2xs font-button font-bold px-2 py-0.5 rounded-md whitespace-nowrap">
+                  <span className="inline-flex items-center gap-1 bg-danger-bg border border-danger-border text-danger-fg text-meta font-button font-bold px-2 py-0.5 rounded-md whitespace-nowrap">
                     <Gift size={12} weight="fill" className="shrink-0" />
                     PLUS {formatPrice(plusOfferAmount as number)} OFFER
                   </span>
@@ -416,7 +416,7 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
                       <TagIcon size={13} weight="regular" aria-hidden="true" />
                     </span>
                   )}
-                  <span className="min-w-0 text-2xs font-semibold text-dark leading-tight line-clamp-2 break-words">{tag.label}</span>
+                  <span className="min-w-0 text-meta font-semibold text-dark leading-tight line-clamp-2 break-words">{tag.label}</span>
                 </div>
               );
             })}
@@ -434,7 +434,7 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
                 <p className="text-success-fg text-xs font-button font-semibold leading-tight">
                   Reserve your spot from {formatPrice(trip.advance_amount)}
                 </p>
-                <p className="text-dark text-2xs leading-tight mt-0.5">
+                <p className="text-dark text-meta leading-tight mt-0.5">
                   Secure your trip with a small advance
                 </p>
               </div>
@@ -448,7 +448,7 @@ export default function TripCard({ trip, index = 0, compact = false }: TripCardP
             // shown on cards; this plain countdown only renders for date-based offers.)
             <div className="offer-gradient-shift flex items-center gap-1.5 rounded-lg px-3 py-2 mb-5 shadow-warm-lg ring-1 ring-inset ring-white/15">
               <Timer size={14} className="text-white shrink-0" />
-              <p className="text-white text-2xs leading-tight">
+              <p className="text-white text-meta leading-tight">
                 Early bird ends in{' '}
                 <span className="font-bold">
                   {daysUntil(trip.early_bird_deadline)} {daysUntil(trip.early_bird_deadline) === 1 ? 'day' : 'days'}

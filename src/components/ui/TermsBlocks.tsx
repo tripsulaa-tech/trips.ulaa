@@ -12,7 +12,7 @@ export default function TermsBlocks({ blocks }: TermsBlocksProps) {
       {blocks.map((block, i) => {
         if (block.type === 'paragraph') {
           return (
-            <p key={i} className="text-sm text-dark-muted leading-relaxed">
+            <p key={i} className="text-body text-dark-muted leading-relaxed">
               {block.text}
             </p>
           );
@@ -27,7 +27,7 @@ export default function TermsBlocks({ blocks }: TermsBlocksProps) {
         return (
           <ul key={i} className="space-y-1.5">
             {block.items.map((item, j) => (
-              <li key={j} className="flex items-start gap-2 text-sm text-dark-muted leading-relaxed">
+              <li key={j} className="flex items-start gap-2 text-body text-dark-muted leading-relaxed">
                 <span className="shrink-0 w-1.5 h-1.5 rounded-full bg-primary/50 mt-1.5" />
                 <span>{item}</span>
               </li>

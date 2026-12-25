@@ -38,7 +38,7 @@ function NavMock({ signedIn }: { signedIn: boolean }) {
           return (
             <div key={id} className="flex min-w-0 flex-1 flex-col items-center gap-0.5 py-1">
               <span className={`flex h-8 w-8 items-center justify-center rounded-full ${isAccount ? 'bg-primary text-white ring-4 ring-primary/20' : 'text-dark-muted'}`}><Icon size={18} /></span>
-              <span className={`truncate text-2xs ${isAccount ? 'font-bold text-primary' : 'text-dark-muted'}`}>{isAccount ? (signedIn ? 'Account' : 'Sign in') : label}</span>
+              <span className={`truncate text-meta ${isAccount ? 'font-bold text-primary' : 'text-dark-muted'}`}>{isAccount ? (signedIn ? 'Account' : 'Sign in') : label}</span>
             </div>
           );
         })}
@@ -82,7 +82,7 @@ export default function AccountGuide({ open, onClose, signedIn = false }: Props)
         <div className="space-y-3 text-center">
           <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary"><UserCircle size={40} aria-hidden="true" /></span>
           <h3 className="font-display text-2xl font-bold text-dark">Meet My Account</h3>
-          <p className="text-sm text-dark-muted">
+          <p className="text-body text-dark-muted">
             {signedIn
               ? 'Everything about your Ulaa trips lives here: bookings, payments, documents and photos.'
               : 'Your own corner of Ulaa. See your trips, payments, documents and photos in one place, and rebook faster.'}
@@ -107,16 +107,16 @@ export default function AccountGuide({ open, onClose, signedIn = false }: Props)
           <h3 className="text-center font-display text-xl font-bold text-dark">Finding your way around</h3>
           <NavMock signedIn />
           <ul className="space-y-2">
-            <li className="flex items-start gap-2 text-sm text-dark"><UserCircle size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" /><span><b>Account</b> in the bottom bar always brings you back here. On a computer, use <b>My account</b> in the top menu.</span></li>
-            <li className="flex items-start gap-2 text-sm text-dark"><HandTap size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" /><span>Tap <b>Payments, Photos, Travellers or Profile</b> under your header. Tap <b>My trips</b> to come back.</span></li>
-            <li className="flex items-start gap-2 text-sm text-dark"><ArrowsLeftRight size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" /><span><b>Swipe</b> left or right to move between trips (Upcoming, Past, Cancelled, Waitlist) and between those four sections.</span></li>
+            <li className="flex items-start gap-2 text-body text-dark"><UserCircle size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" /><span><b>Account</b> in the bottom bar always brings you back here. On a computer, use <b>My account</b> in the top menu.</span></li>
+            <li className="flex items-start gap-2 text-body text-dark"><HandTap size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" /><span>Tap <b>Payments, Photos, Travellers or Profile</b> under your header. Tap <b>My trips</b> to come back.</span></li>
+            <li className="flex items-start gap-2 text-body text-dark"><ArrowsLeftRight size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" /><span><b>Swipe</b> left or right to move between trips (Upcoming, Past, Cancelled, Waitlist) and between those four sections.</span></li>
           </ul>
         </div>
       )}
       {((signedIn && step === 3) || (!signedIn && step === 2)) && (signedIn ? (
         <div>
           <h3 className="mb-3 text-center font-display text-xl font-bold text-dark">Quick tips</h3>
-          <ul className="space-y-2">{TIPS.map((t) => <li key={t} className="flex items-start gap-2 text-sm text-dark"><MapPin size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />{t}</li>)}</ul>
+          <ul className="space-y-2">{TIPS.map((t) => <li key={t} className="flex items-start gap-2 text-body text-dark"><MapPin size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />{t}</li>)}</ul>
         </div>
       ) : (
         <div className="space-y-3">
@@ -124,14 +124,14 @@ export default function AccountGuide({ open, onClose, signedIn = false }: Props)
           <NavMock signedIn={false} />
           <p className="text-center text-xs text-dark-muted">On your phone, tap <b>Sign in</b> in the bottom bar. On a computer, use <b>Sign in</b> at the top right. Or just continue with Google below.</p>
           <div className="rounded-lg bg-background p-3">
-            <p className="text-sm font-semibold text-dark">New to Ulaa?</p>
+            <p className="text-body font-semibold text-dark">New to Ulaa?</p>
             <p className="text-xs text-dark-muted">Continue with Google. Your account is created the first time you sign in.</p>
           </div>
           <div className="rounded-lg bg-background p-3">
-            <p className="text-sm font-semibold text-dark">Already travelled or booked with us?</p>
+            <p className="text-body font-semibold text-dark">Already travelled or booked with us?</p>
             <p className="text-xs text-dark-muted">Use the Google account with the same email you booked with. Your trips and payments appear automatically.</p>
           </div>
-          {err && <p role="alert" className="text-sm text-danger-fg">{err}</p>}
+          {err && <p role="alert" className="text-body text-danger-fg">{err}</p>}
         </div>
       ))}
       <div className="mt-4 flex justify-center gap-1.5" aria-hidden="true">

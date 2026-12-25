@@ -76,7 +76,7 @@ export default function TripPackagesSection({ trip, buttonLabels, onChoose }: Tr
                 </span>
               )}
               <h3 className="font-display text-xl font-bold text-dark">{pkg.name}</h3>
-              {pkg.description && <p className="text-sm text-dark-muted mt-1">{pkg.description}</p>}
+              {pkg.description && <p className="text-body text-dark-muted mt-1">{pkg.description}</p>}
               <p className="mt-3 font-display text-3xl font-bold text-primary">
                 {soldOut && wasPrice != null ? (
                   <span className="line-through decoration-2">{formatPrice(wasPrice)}</span>

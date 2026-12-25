@@ -81,12 +81,12 @@ export default function TripParentsSection({ trip }: { trip: UpcomingTrip }) {
       <SectionTitle variant="plain" align="left" label="Travel with peace of mind" title="For Parents and Family" titleClassName="mb-4" />
       <ul className="grid gap-2 sm:grid-cols-2">
         {points.map(p => (
-          <li key={p} className="flex items-center gap-2 rounded-lg bg-background-warm/60 px-3 py-2.5 text-sm font-medium leading-snug text-dark">
+          <li key={p} className="flex items-center gap-2 rounded-lg bg-background-warm/60 px-3 py-2.5 text-body font-medium leading-snug text-dark">
             <CheckCircle size={18} weight="fill" aria-hidden="true" className="shrink-0 text-primary" />{p}
           </li>
         ))}
       </ul>
-      {past && <p className="mt-4 text-sm leading-relaxed text-dark-muted"><span className="font-semibold text-dark">Our past trips:</span> {past}</p>}
+      {past && <p className="mt-4 text-body leading-relaxed text-dark-muted"><span className="font-semibold text-dark">Our past trips:</span> {past}</p>}
       <div className="mt-4 pt-4 border-t border-background-warm flex flex-wrap items-center justify-between gap-3 text-sm">
         <div className="flex flex-wrap gap-x-4 gap-y-2">
           <a className={contact} href={`tel:${CONTACT_PHONE_E164}`}><Phone size={16} aria-hidden="true" />{CONTACT_PHONE_DISPLAY}</a>

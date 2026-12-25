@@ -178,7 +178,7 @@ function BookingDetail({ b, profile, updateProfile }: { b: MyBooking; profile: M
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5"><Pill tone={st.tone}>{st.label}</Pill><Countdown b={b} /></div>
           <p className="mt-1.5 font-display text-lg font-bold leading-snug text-dark">{b.trip_title ?? 'Ulaa trip'}</p>
-          <p className="text-sm text-dark-muted">{dateLine(b)}</p>
+          <p className="text-body text-dark-muted">{dateLine(b)}</p>
         </div>
       </div>
 
@@ -226,7 +226,7 @@ function BookingDetail({ b, profile, updateProfile }: { b: MyBooking; profile: M
           <h4 className="mb-2 text-sm font-bold text-dark">Payments</h4>
           <ul className="divide-y divide-background-warm rounded-lg border border-background-warm">
             {b.payments.map((p) => (
-              <li key={p.id} className="flex items-start justify-between gap-3 px-3 py-2.5 text-sm">
+              <li key={p.id} className="flex items-start justify-between gap-3 px-3 py-2.5 text-body">
                 <div className="min-w-0">
                   <p className="font-medium text-dark">
                     {PAYMENT_LABEL[p.payment_type] ?? p.payment_type}
@@ -285,10 +285,10 @@ function WaitlistDetail({ w }: { w: MyWaitlistSpot }) {
         <Thumb src={w.cover_image} crop={w.cover_image_crop} alt={w.trip_title ?? ''} className="h-20 w-24 sm:h-24 sm:w-32" />
         <div className="min-w-0">
           <p className="font-display text-lg font-bold leading-snug text-dark">{w.trip_title ?? 'Ulaa trip'}</p>
-          {w.start_date && <p className="text-sm text-dark-muted">{formatDate(w.start_date, { month: 'short' })}</p>}
+          {w.start_date && <p className="text-body text-dark-muted">{formatDate(w.start_date, { month: 'short' })}</p>}
         </div>
       </div>
-      <p className="text-sm text-dark">
+      <p className="text-body text-dark">
         {live
           ? `A seat has opened up for you${w.offer_expiry ? `. Please confirm before ${formatDate(w.offer_expiry, { month: 'short', hour: 'numeric', minute: '2-digit' })}` : ''}. Message us on WhatsApp to take it.`
           : passed
@@ -349,7 +349,7 @@ export function MotivationCard({ k, browse = true, flat = false }: { k: Motivati
       <div className="flex items-start gap-3 rounded-lg bg-primary/5 p-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary" aria-hidden="true"><Compass size={20} weight="duotone" /></span>
         <div className="min-w-0">
-          <p className="text-sm font-bold text-dark">{m.title}</p>
+          <p className="text-body font-bold text-dark">{m.title}</p>
           <p className="text-xs text-dark-muted">{m.text}</p>
         </div>
       </div>
@@ -359,7 +359,7 @@ export function MotivationCard({ k, browse = true, flat = false }: { k: Motivati
     <div className="rounded-lg bg-white p-6 text-center shadow-card sm:p-10">
       <span className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary" aria-hidden="true"><Compass size={24} weight="duotone" /></span>
       <p className="font-display text-lg font-bold text-dark">{m.title}</p>
-      <p className="mx-auto mt-1.5 max-w-md text-sm text-dark-muted">{m.text}</p>
+      <p className="mx-auto mt-1.5 max-w-md text-body text-dark-muted">{m.text}</p>
       {browse && <Link to="/trips" className="mt-4 inline-block"><Button variant="primary" size="md">Find your first trip</Button></Link>}
     </div>
   );
@@ -381,7 +381,7 @@ export function EmptyTab({ text, browse, motivate }: { text: string; browse?: bo
   if (motivate) return <MotivationCard k={motivate} />;
   return (
     <div className="rounded-lg bg-white p-6 text-center shadow-card sm:p-10">
-      <p className="text-sm text-dark-muted">{text}</p>
+      <p className="text-body text-dark-muted">{text}</p>
       {browse && <Link to="/trips" className="mt-3 inline-block"><Button variant="primary" size="sm">Browse trips</Button></Link>}
     </div>
   );

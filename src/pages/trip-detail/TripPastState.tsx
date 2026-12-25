@@ -34,7 +34,7 @@ export default function TripPastState({ trip }: { trip: PastTrip }) {
           <div>
             <p className="font-script text-3xl md:text-4xl text-primary">{running ? 'They’re on the road' : 'That’s a wrap'}</p>
             <h1 className="mt-3 font-display font-bold text-dark text-balance text-3xl sm:text-4xl">{trip.title}</h1>
-            {when && <p className="mt-2 text-sm font-semibold text-dark-muted">{when}</p>}
+            {when && <p className="mt-2 text-body font-semibold text-dark-muted">{when}</p>}
             <p className="mt-4 text-dark-muted leading-relaxed sm:text-lg">
               {running ? 'This trip is happening right now, so booking is closed.' : 'You just missed this one. This trip is already complete.'}
               {' '}Your next adventure is waiting.

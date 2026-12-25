@@ -235,7 +235,7 @@ export default function ColorPicker({ value, onChange, label, swatches = THEME_S
           </div>
 
           <div>
-            <p className="text-2xs font-medium text-dark-muted mb-1.5">{swatchesLabel}</p>
+            <p className="text-meta font-medium text-dark-muted mb-1.5">{swatchesLabel}</p>
             <div className="flex flex-wrap gap-1.5">
               {swatches.map(sw => (
                 <button

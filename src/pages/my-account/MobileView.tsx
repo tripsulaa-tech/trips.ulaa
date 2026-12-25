@@ -113,7 +113,7 @@ function BookingRow({ b, onOpen, onQuick }: { b: MyBooking; onOpen: () => void; 
           <div className="flex flex-wrap items-center gap-1.5"><Pill tone={st.tone}>{st.label}</Pill>{active && <Countdown b={b} />}</div>
           <h3 className="mt-1.5 line-clamp-2 break-words font-display text-base font-bold leading-snug text-dark">{b.trip_title ?? 'Ulaa trip'}</h3>
           <p className="text-xs text-dark-muted">{dateLine(b)}</p>
-          <p className="mt-1 text-sm text-dark">
+          <p className="mt-1 text-body text-dark">
             {cancelled
               ? <>Refunded <span className="font-semibold">{money(b.refund_amount)}</span></>
               : past
@@ -137,8 +137,8 @@ function BookingRow({ b, onOpen, onQuick }: { b: MyBooking; onOpen: () => void; 
           )}
           {b.meeting_point && (
             <div className="rounded-lg bg-background p-2.5">
-              <p className="text-2xs font-semibold uppercase tracking-wide text-dark-muted">Meeting point</p>
-              <p className="break-words text-sm font-medium text-dark">{b.meeting_point}{b.meeting_time ? ` · ${b.meeting_time}` : ''}</p>
+              <p className="text-meta font-semibold uppercase tracking-wide text-dark-muted">Meeting point</p>
+              <p className="break-words text-body font-medium text-dark">{b.meeting_point}{b.meeting_time ? ` · ${b.meeting_time}` : ''}</p>
               <MapsLink place={b.meeting_point} block />
             </div>
           )}
@@ -160,7 +160,7 @@ function WaitlistRow({ w, onOpen }: { w: MyWaitlistSpot; onOpen: () => void }) {
           {live ? <Pill tone="success">Seat available for you</Pill> : passed ? <Pill tone="warning">Offer time passed</Pill> : <Pill tone="info">On the waitlist</Pill>}
           <h3 className="mt-1.5 line-clamp-2 break-words font-display text-base font-bold leading-snug text-dark">{w.trip_title ?? 'Ulaa trip'}</h3>
           {w.start_date && <p className="text-xs text-dark-muted">{formatDate(w.start_date, { month: 'short' })}</p>}
-          {!live && !passed && <p className="mt-1 text-sm text-dark">Your place in the queue: <span className="font-semibold">{w.position}</span></p>}
+          {!live && !passed && <p className="mt-1 text-body text-dark">Your place in the queue: <span className="font-semibold">{w.position}</span></p>}
         </div>
         <CaretRight size={18} className="shrink-0 text-dark-muted" aria-hidden="true" />
       </button>
@@ -199,7 +199,7 @@ function Stat({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="min-w-0 flex-1 px-2 text-center">
       <p className="truncate font-display text-lg font-bold leading-tight text-white">{value}</p>
-      <p className="truncate text-2xs font-medium uppercase tracking-wide text-white/65">{label}</p>
+      <p className="truncate text-meta font-medium uppercase tracking-wide text-white/65">{label}</p>
     </div>
   );
 }
@@ -318,10 +318,10 @@ export default function MobileView(p: ViewProps) {
         {tab === 'waitlist' && p.waitlist.map((w) => <WaitlistRow key={w.id} w={w} onOpen={() => p.onOpen({ kind: 'waitlist', w })} />)}
 
         {!isList && data && (
-          <p className="pt-1 text-center text-2xs text-dark-muted">Swipe left or right to switch between Payments, Photos, Travellers and Profile</p>
+          <p className="pt-1 text-center text-meta text-dark-muted">Swipe left or right to switch between Payments, Photos, Travellers and Profile</p>
         )}
         {tab === 'upcoming' && hasUpcoming && (
-          <p className="pt-1 text-center text-2xs text-dark-muted">Press and hold a trip for quick actions · swipe to switch tabs</p>
+          <p className="pt-1 text-center text-meta text-dark-muted">Press and hold a trip for quick actions · swipe to switch tabs</p>
         )}
       </motion.div>
 

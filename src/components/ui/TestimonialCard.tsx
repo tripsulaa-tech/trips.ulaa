@@ -91,7 +91,7 @@ export default function TestimonialCard({ testimonial, index = 0, animateEntranc
         <div>
           <p className="font-semibold text-dark">{testimonial.name}</p>
           {testimonial.destination && (
-            <p className="text-sm text-primary">{testimonial.destination}</p>
+            <p className="text-body text-primary">{testimonial.destination}</p>
           )}
         </div>
       </div>

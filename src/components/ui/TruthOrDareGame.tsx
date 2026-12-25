@@ -385,8 +385,8 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                   <img src={todBottle} alt="" className="w-12 h-12 object-contain" draggable={false} />
                 </motion.div>
                 <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">Group game · {MIN_PLAYERS} to {maxPlayers} players</span>
-                <h2 className="font-display text-4xl font-extrabold text-white leading-tight">Truth or Dare</h2>
-                <p className="text-sm text-cream/60 mt-1 mb-4 px-4">Spin to pick who is next. Flip a mystery card. Earn points, build streaks, and watch the heat rise.</p>
+                <h2 className="font-display text-4xl font-bold text-white leading-tight">Truth or Dare</h2>
+                <p className="text-body text-cream/60 mt-1 mb-4 px-4">Spin to pick who is next. Flip a mystery card. Earn points, build streaks, and watch the heat rise.</p>
 
                 <div className={`${glass} text-left p-3 mb-3`}>
                   <p className={`${eyebrow} mb-2`}>Players</p>
@@ -466,7 +466,7 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
             {phase === 'spin' && (
               <div className="relative text-center">
                 <p className={eyebrow}>Round {round} · <HeatDots level={level} /></p>
-                <h2 className="font-display text-3xl font-extrabold text-white mt-1 mb-4">Who's next?</h2>
+                <h2 className="font-display text-3xl font-bold text-white mt-1 mb-4">Who's next?</h2>
 
                 <div className="relative mx-auto w-[18rem] h-[18rem] max-w-full">
                   <span className="absolute inset-2 rounded-full border border-white/10 bg-white/[0.04]" aria-hidden="true" />
@@ -499,7 +499,7 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                   </span>
                 </div>
 
-                <p className="mt-4 h-6 text-sm text-cream/70" aria-live="polite">
+                <p className="mt-4 h-6 text-body text-cream/70" aria-live="polite">
                   {spinning ? 'Spinning…' : stats[current]?.turns ? `${players[current]} just went. Spin again!` : 'Tap spin and let fate decide.'}
                 </p>
                 <button type="button" onClick={spin} disabled={spinning} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} mt-3 disabled:opacity-60`}>
@@ -526,7 +526,7 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
                   >
                     <span className="block text-sm text-cream/60">It's your turn,</span>
                     <h2 className={`font-display text-5xl font-extrabold leading-tight break-words ${GOLD_GRAD_TEXT}`}>{players[current]}</h2>
-                    <p className="mt-2 text-sm text-cream/60">
+                    <p className="mt-2 text-body text-cream/60">
                       {st?.streak >= 2 ? `${st.streak} in a row! Keep it going.` : `Pass the phone to ${players[current]}, then choose.`}
                     </p>
                   </motion.div>
@@ -652,7 +652,7 @@ export default function TruthOrDareGame({ className = '', compact = false, thumb
               <div className="relative text-center pt-3">
                 {!reduce && awards.length > 0 && <Confetti />}
                 <h2 className={`font-display text-4xl font-extrabold ${GOLD_GRAD_TEXT}`}>Good game!</h2>
-                <p className="text-sm text-cream/60 mt-1 mb-4">{awards.length ? 'Here are the awards.' : 'No turns played yet.'}</p>
+                <p className="text-body text-cream/60 mt-1 mb-4">{awards.length ? 'Here are the awards.' : 'No turns played yet.'}</p>
                 {awards.length > 0 && (
                   <ul className="grid grid-cols-2 gap-2.5 mb-4">
                     {awards.map(a => (

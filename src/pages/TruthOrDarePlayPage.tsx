@@ -74,14 +74,14 @@ export default function TruthOrDarePlayPage() {
           >
             <img src={todBottle} alt="" className="w-9 h-9 object-contain" draggable={false} />
           </motion.span>
-          <h1 className="font-display text-4xl font-extrabold text-white">Truth or Dare</h1>
-          <p className="mt-3 mb-8 text-cream/70 text-sm">Pass the phone around, spin to pick who is next, and flip a card if you dare.{players ? ` ${players.length} players are ready.` : ''}</p>
+          <h1 className="font-display text-4xl font-bold text-white">Truth or Dare</h1>
+          <p className="mt-3 mb-8 text-cream/70 text-body">Pass the phone around, spin to pick who is next, and flip a card if you dare.{players ? ` ${players.length} players are ready.` : ''}</p>
           {loading ? (
-            <p role="status" className="text-sm text-cream/70">Getting your game ready…</p>
+            <p role="status" className="text-body text-cream/70">Getting your game ready…</p>
           ) : (
             <>
               {codeMissing && (
-                <p role="status" className="mb-4 text-sm text-gold-300">This link has expired or isn't right, so type your names in to play.</p>
+                <p role="status" className="mb-4 text-body text-gold-300">This link has expired or isn't right, so type your names in to play.</p>
               )}
               {/* Opens on the setup screen; closing it leaves this tile to start again. */}
               <TruthOrDareGame key={`${code ?? ''}${hash}`} defaultOpen players={players} maxPlayers={MAX_SHARED_PLAYERS} />

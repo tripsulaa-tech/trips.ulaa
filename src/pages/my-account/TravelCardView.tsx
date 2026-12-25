@@ -140,7 +140,7 @@ function CardSheet({ name, onClose }: { name: string; onClose: () => void }) {
           <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-dark-muted">
             <ArrowsClockwise size={14} aria-hidden="true" /> Tap or swipe the card to flip it
           </p>
-          {failed && <p className="mt-2 text-center text-sm text-danger-fg" role="alert">Couldn't create your Travel Card. Please try again.</p>}
+          {failed && <p className="mt-2 text-center text-body text-danger-fg" role="alert">Couldn't create your Travel Card. Please try again.</p>}
         </div>
 
         <div className="grid grid-cols-2 gap-2 border-t border-background-warm px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">

@@ -177,7 +177,7 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
         className="h-10 w-10 shrink-0 rounded-lg"
       />
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-dark">{copy.title}</p>
+        <p className="text-body font-semibold text-dark">{copy.title}</p>
         <p className="mt-0.5 text-xs text-dark-muted">
           {ios || canInstall ? copy.description : copy.shortcutHint}
         </p>
@@ -254,7 +254,7 @@ export default function InstallAppBanner({ variant }: { variant?: InstallVariant
                 className={`my-2 w-full max-w-xs p-5 ${overlayPanel}`}
                 onClick={(e) => e.stopPropagation()}
               >
-                <p className="text-sm font-semibold text-dark">{copy.title}</p>
+                <p className="text-body font-semibold text-dark">{copy.title}</p>
                 <ol className="mt-3 space-y-3">
                   {IOS_STEPS[iosBrowser].map((step) => (
                     <li key={step.text} className="flex items-start gap-3">

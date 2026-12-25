@@ -104,12 +104,12 @@ export default function TripItinerarySection({
                         <ItineraryDayPhotos images={day.images || []} label={day.title} className="h-40 sm:h-48" />
                       )}
                       {day.description && (
-                        <p className="text-sm leading-relaxed text-dark-muted">{day.description}</p>
+                        <p className="text-body leading-relaxed text-dark-muted">{day.description}</p>
                       )}
                       {hasBullets && (
                         <ul className="space-y-1">
                           {day.bullets!.map((bullet, bi) => (
-                            <li key={bi} className="flex items-start gap-2 text-sm leading-relaxed text-dark-muted">
+                            <li key={bi} className="flex items-start gap-2 text-body leading-relaxed text-dark-muted">
                               <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-primary" />
                               <span>{bullet}</span>
                             </li>

@@ -45,7 +45,7 @@ export default function BookingPackagePicker({
     const chosen = packageId ?? config.packages[0].id;
     return (
       <div>
-        <p id="package-picker-label" className="block text-sm font-medium text-dark mb-1">Package *</p>
+        <p id="package-picker-label" className="block text-body font-medium text-dark mb-1">Package *</p>
         <div role="radiogroup" aria-labelledby="package-picker-label" className="grid gap-2 sm:grid-cols-2">
           {config.packages.map((pkg, i) => {
             const selected = chosen === pkg.id;
@@ -105,7 +105,7 @@ export default function BookingPackagePicker({
 
   return (
     <div>
-      <p className="block text-sm font-medium text-dark mb-1">Package - how many people for each? *</p>
+      <p className="block text-body font-medium text-dark mb-1">Package - how many people for each? *</p>
       <div className="grid gap-2">
         <div className={`flex items-center justify-between gap-3 rounded-lg border-2 px-4 py-2.5 ${isGold(first) ? 'premium-gold-border' : 'border-background-warm'}`}>
           <div>

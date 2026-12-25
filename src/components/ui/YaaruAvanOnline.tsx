@@ -144,11 +144,11 @@ export default function YaaruAvanOnline({ tripTitle, initialCode, onExit }: Yaar
       <div className="w-16 h-16 mx-auto mb-3 rounded-[22px] bg-gradient-to-br from-secondary to-primary text-white flex items-center justify-center shadow-[0_14px_36px_rgba(var(--x-glow,168,90,42),0.5)]" aria-hidden="true">
         <DeviceMobile size={36} weight="duotone" />
       </div>
-      <h2 className="font-display text-3xl font-extrabold text-white leading-tight">Play online</h2>
+      <h2 className="font-display text-3xl font-bold text-white leading-tight">Play online</h2>
 
       {view === 'menu' && (
         <>
-          <p className="text-sm text-cream/60 mt-1 mb-4 px-4">Everyone uses their own phone. Talk it out aloud, in person or on a call. Your word stays private on your screen.</p>
+          <p className="text-body text-cream/60 mt-1 mb-4 px-4">Everyone uses their own phone. Talk it out aloud, in person or on a call. Your word stays private on your screen.</p>
           <div className="space-y-2.5">
             <button type="button" onClick={() => { ensure(); setView('host'); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`}><Crown size={18} weight="fill" /> Host a room</button>
             <button type="button" onClick={() => { ensure(); setView('join'); }} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn}`}><Hash size={18} weight="bold" /> Join with a code</button>
@@ -227,7 +227,7 @@ function BoardingPass({ name, seat, word, tripTitle, holding, special }: {
                   ? <p className="font-display text-3xl font-extrabold text-primary-dark leading-tight break-words">{word}</p>
                   : <>
                       <p className="font-display text-3xl font-extrabold text-danger-fg leading-tight">No destination</p>
-                      <p className="text-sm font-bold text-dark/70 mt-1">Blend in.</p>
+                      <p className="text-body font-bold text-dark/70 mt-1">Blend in.</p>
                     </>}
                 {special && (
                   <div className="mt-3 pt-3 border-t border-dark/15">
@@ -240,7 +240,7 @@ function BoardingPass({ name, seat, word, tripTitle, holding, special }: {
             ) : (
               <motion.div key="hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-center gap-1 text-dark/70">
                 <EyeSlash size={28} weight="duotone" />
-                <p className="text-sm font-bold">Hidden</p>
+                <p className="text-body font-bold">Hidden</p>
               </motion.div>
             )}
           </AnimatePresence>
@@ -313,7 +313,7 @@ function SpecialPicker({ initial, players, strangers, busy, onSave, onCancel }: 
       <button type="button" onClick={onCancel} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1 text-xs font-semibold text-cream/60 hover:text-white mb-2 transition-colors">
         <ArrowLeft size={14} weight="bold" /> Back
       </button>
-      <h3 className="font-display text-2xl font-extrabold text-white leading-tight">Special roles</h3>
+      <h3 className="font-display text-2xl font-bold text-white leading-tight">Special roles</h3>
       <p className="text-xs text-cream/60 mt-1 mb-3">
         Tick the ones you want in play. Every ticked role is dealt each round, as long as there is room: at most half the players can hold one
         {players >= 3 ? ` (${slots} with ${players} players)` : ''}. Duelists and Lovers use two players.
@@ -507,8 +507,8 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
     return (
       <div className="relative text-center pt-8">
         <div className="w-16 h-16 mx-auto mb-3 rounded-[22px] bg-white/10 border border-white/15 text-cream/70 flex items-center justify-center" aria-hidden="true"><Question size={34} weight="bold" /></div>
-        <h2 className="font-display text-2xl font-extrabold text-white">This room has ended</h2>
-        <p className="text-sm text-cream/60 mt-1 mb-5 px-4">Rooms close a few hours after they open. If the host removed you, join again with the same name to get your points back.</p>
+        <h2 className="font-display text-2xl font-bold text-white">This room has ended</h2>
+        <p className="text-body text-cream/60 mt-1 mb-5 px-4">Rooms close a few hours after they open. If the host removed you, join again with the same name to get your points back.</p>
         <button type="button" onClick={onLeft} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn}`}>Start or join another</button>
         <button type="button" onClick={onExit} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-3 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Back</button>
       </div>
@@ -517,7 +517,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
   if (!state || !room || !me) {
     return (
       <div className="relative text-center pt-16 pb-10" role="status">
-        <p className="text-sm text-cream/60">{offline ? 'Cannot reach the game. Retrying…' : 'Joining room…'}</p>
+        <p className="text-body text-cream/60">{offline ? 'Cannot reach the game. Retrying…' : 'Joining room…'}</p>
         {offline && <button type="button" onClick={onLeft} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] mt-4 text-xs font-semibold text-cream/50 hover:text-cream transition-colors">Leave</button>}
       </div>
     );
@@ -586,7 +586,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
   const boomerangBanner = boomerangName && (
     <div className="rounded-lg bg-gradient-to-br from-primary/40 to-secondary/25 border border-gold/30 px-3.5 py-2.5 mb-3 text-left">
       <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold-300">The Boomerang</p>
-      <p className="text-sm font-bold text-white">
+      <p className="text-body font-bold text-white">
         {boomerangName} stays aboard. The votes bounced back onto {bounceNames || 'the voters'}{bounceNames ? `, so ${bounceNames} are now tied.` : '. Vote again.'}
       </p>
     </div>
@@ -700,7 +700,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
               <p className={eyebrow}>Sitting out</p>
               <ul className="mt-1 space-y-0.5">
                 {sittingOut.map(s => (
-                  <li key={s.name} className="flex items-center justify-between gap-2 text-sm text-cream/70">
+                  <li key={s.name} className="flex items-center justify-between gap-2 text-body text-cream/70">
                     <span className="min-w-0 truncate font-semibold">{s.name}</span>
                     <span className="tabular-nums text-xs text-cream/50">{s.points} pt{s.points === 1 ? '' : 's'}</span>
                   </li>
@@ -720,7 +720,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
               </button>
 
               <div className="flex items-center justify-between mb-2">
-                <h3 className="font-display text-lg font-extrabold text-white">Pick the roles</h3>
+                <h3 className="font-display text-lg font-bold text-white">Pick the roles</h3>
                 <button type="button" disabled={n < MIN_PLAYERS} onClick={() => { const r = recommendedRoles(n); void saveSettings({ strangers: r.strangers, pickpockets: r.pickpockets }); }} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1 rounded-md bg-gold/15 border border-gold/30 text-gold-300 text-xs font-bold px-2.5 py-1 hover:bg-gold/25 disabled:opacity-40 transition-colors">
                   <MagicWand size={12} weight="fill" /> Recommended
                 </button>
@@ -729,7 +729,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                 <div className="flex items-center gap-3 px-3 py-2.5">
                   <span className="w-8 h-8 rounded-lg bg-emerald-400/20 text-emerald-300 flex items-center justify-center"><Eye size={16} weight="duotone" /></span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-white leading-tight">Tourists</p>
+                    <p className="text-body font-bold text-white leading-tight">Tourists</p>
                     <p className="text-xs text-cream/50">Same word. Always the majority.</p>
                   </div>
                   <span className="font-display text-xl font-extrabold text-white tabular-nums w-8 text-center">{n >= MIN_PLAYERS ? tourists : '-'}</span>
@@ -737,7 +737,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                 <div className="flex items-center gap-3 px-3 py-2.5">
                   <span className="w-8 h-8 rounded-lg bg-gold/20 text-gold-300 flex items-center justify-center"><Ticket size={16} weight="duotone" /></span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-white leading-tight">Strangers</p>
+                    <p className="text-body font-bold text-white leading-tight">Strangers</p>
                     <p className="text-xs text-cream/50">A similar but different word.</p>
                   </div>
                   <button type="button" className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${stepBtn}`} aria-label="Fewer Strangers" disabled={busy || n < MIN_PLAYERS || eff.strangers <= (eff.pickpockets > 0 ? 0 : 1)} onClick={() => void saveSettings({ strangers: eff.strangers - 1 })}><Minus size={14} weight="bold" /></button>
@@ -747,7 +747,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
                 <div className="flex items-center gap-3 px-3 py-2.5">
                   <span className="w-8 h-8 rounded-lg bg-rose-400/20 text-rose-300 flex items-center justify-center"><Question size={16} weight="duotone" /></span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-white leading-tight">Pickpocket</p>
+                    <p className="text-body font-bold text-white leading-tight">Pickpocket</p>
                     <p className="text-xs text-cream/50">No word at all. Blends in.</p>
                   </div>
                   <button type="button" className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] ${stepBtn}`} aria-label="Fewer Pickpockets" disabled={busy || n < MIN_PLAYERS || eff.pickpockets <= (eff.strangers > 0 ? 0 : 1)} onClick={() => void saveSettings({ pickpockets: eff.pickpockets - 1 })}><Minus size={14} weight="bold" /></button>
@@ -757,7 +757,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
               </div>
               {n < MIN_PLAYERS && <p className="text-xs text-gold-300 mb-2">Waiting for at least {MIN_PLAYERS} travellers.</p>}
 
-              <h3 className="font-display text-lg font-extrabold text-white mt-4 mb-2">How tricky?</h3>
+              <h3 className="font-display text-lg font-bold text-white mt-4 mb-2">How tricky?</h3>
               <div className="grid grid-cols-3 gap-1.5 mb-1" role="radiogroup" aria-label="Difficulty">
                 {LEVELS.map(l => (
                   <button key={l.id} type="button" role="radio" aria-checked={room.level === l.id} disabled={busy} onClick={() => void saveSettings({ level: l.id })}
@@ -806,7 +806,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
       {phase === 'deal' && (
         <div className="text-center">
           <p className={eyebrow}>Round {room.round_no} · Boarding passes</p>
-          <h2 className="font-display text-2xl font-extrabold text-white leading-tight mb-3">Check your pass</h2>
+          <h2 className="font-display text-2xl font-bold text-white leading-tight mb-3">Check your pass</h2>
           <BoardingPass name={meP?.name ?? ''} seat={meP?.seat ?? null} word={me.word} tripTitle={room.trip_title} holding={holding} special={mySpecial} />
           <HoldButton
             holding={holding}
@@ -818,7 +818,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
               Hidden. I am ready <ArrowRight size={16} weight="bold" />
             </button>
           ) : (
-            <p className="mt-3 text-sm font-bold text-emerald-300"><CheckCircle size={16} weight="fill" className="inline -mt-0.5 mr-1" />You are ready</p>
+            <p className="mt-3 text-body font-bold text-emerald-300"><CheckCircle size={16} weight="fill" className="inline -mt-0.5 mr-1" />You are ready</p>
           )}
           <p className="mt-2 text-xs text-cream/55">Only you can see this. Look away from other screens.</p>
 
@@ -866,14 +866,14 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
           <div className="text-center">
             <div className="mb-3 text-left">
               <p className={eyebrow}>Round {room.round_no} · Stop {room.stop_no}</p>
-              <h2 className="font-display text-2xl font-extrabold text-white leading-tight">Describe your word</h2>
+              <h2 className="font-display text-2xl font-bold text-white leading-tight">Describe your word</h2>
               <p className="text-xs text-cream/60">Say one word or a short phrase about your word, aloud. Be truthful, but do not give it away.</p>
               <p className="text-xs text-cream/70 leading-snug mt-1">{countLine}</p>
             </div>
             {tieRedo && (
               <div className="rounded-lg bg-gradient-to-br from-primary/40 to-secondary/25 border border-gold/30 px-3.5 py-2.5 mb-3 text-left">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold-300">Tie-break</p>
-                <p className="text-sm font-bold text-white">{boomerangName ? `The Boomerang's votes bounced back onto ${tieNames}, so they are tied.` : `${tieNames} got the same number of votes.`} {iAmTied ? 'You each' : 'They each'} describe once more, then the other players vote again.</p>
+                <p className="text-body font-bold text-white">{boomerangName ? `The Boomerang's votes bounced back onto ${tieNames}, so they are tied.` : `${tieNames} got the same number of votes.`} {iAmTied ? 'You each' : 'They each'} describe once more, then the other players vote again.</p>
               </div>
             )}
             {speaker && (
@@ -926,7 +926,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
         <div>
           <div className="mb-3">
             <p className={eyebrow}>Round {room.round_no} · Stop {room.stop_no}</p>
-            <h2 className="font-display text-2xl font-extrabold text-white leading-tight">Who goes offboard?</h2>
+            <h2 className="font-display text-2xl font-bold text-white leading-tight">Who goes offboard?</h2>
             <p className="text-xs text-cream/60">Discuss who is bluffing. Votes are private and revealed together.</p>
             <p className="text-xs text-cream/70 leading-snug mt-1">{countLine}</p>
             {publicRoles.map(p => (
@@ -955,7 +955,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
           {room.last_result?.tie && (
             <div className="rounded-lg bg-gradient-to-br from-primary/40 to-secondary/25 border border-gold/30 px-3.5 py-2.5 mb-3">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold-300">It was a tie</p>
-              <p className="text-sm font-bold text-white">
+              <p className="text-body font-bold text-white">
                 {tieRedo
                   ? `${tieNames} described once more. The other players vote again, and only ${tieNames} can be voted out.`
                   : `${(room.last_result.names ?? []).join(' and ')} got the same number of votes. Talk again, then vote again.`}
@@ -1033,7 +1033,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
         <div>
           <div className="mb-3">
             <p className={eyebrow}>It was a tie</p>
-            <h2 className="font-display text-2xl font-extrabold text-white leading-tight">
+            <h2 className="font-display text-2xl font-bold text-white leading-tight">
               {hostPick
                 ? (goddessId === me.id ? 'Still tied. You decide' : `Still tied. ${goddess?.name ?? 'The host'} decides`)
                 : (goddessId === me.id ? 'Goddess of Justice, you decide' : `${goddess?.name ?? 'The Goddess of Justice'} decides`)}
@@ -1064,8 +1064,8 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
         <div className="text-center pt-6">
           <p className={eyebrow}>Private role check</p>
           {me.can_retrieve ? <>
-            <h2 className="font-display text-2xl font-extrabold text-white mt-2">Bring {out.name} back?</h2>
-            <p className="text-sm text-cream/65 my-4">You are the Retriever. You have 30 seconds to use your one return this round. Skipping or timing out keeps it for a later vote.</p>
+            <h2 className="font-display text-2xl font-bold text-white mt-2">Bring {out.name} back?</h2>
+            <p className="text-body text-cream/65 my-4">You are the Retriever. You have 30 seconds to use your one return this round. Skipping or timing out keeps it for a later vote.</p>
             <button type="button" disabled={busy} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} mb-3 disabled:opacity-60`}
               onClick={() => void act(() => online.retrieve(code, true, room.round_no, room.stop_no, out.id))}>Retrieve {out.name}</button>
             <button type="button" disabled={busy} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${ghostBtn} disabled:opacity-60`}
@@ -1076,9 +1076,9 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
       {phase === 'retrieved' && out && (
         <div className="text-center pt-6">
           <p className={eyebrow}>The Retriever</p>
-          <h2 className="font-display text-3xl font-extrabold text-white mt-2">{iAmOut ? 'You are' : `${out.name} is`} back!</h2>
-          <p className="text-sm text-cream/65 my-4">Same word, back in the vote.</p>
-          <p className="text-sm font-bold text-gold-300 mb-4">{room.last_result?.retriever ?? 'Someone'} was the Retriever. The power is now used.</p>
+          <h2 className="font-display text-3xl font-bold text-white mt-2">{iAmOut ? 'You are' : `${out.name} is`} back!</h2>
+          <p className="text-body text-cream/65 my-4">Same word, back in the vote.</p>
+          <p className="text-body font-bold text-gold-300 mb-4">{room.last_result?.retriever ?? 'Someone'} was the Retriever. The power is now used.</p>
           {waiting('Continuing…')}
         </div>
       )}
@@ -1098,11 +1098,11 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
             <p className="font-display text-3xl font-extrabold leading-tight">{roleName(room.last_result.role)}</p>
             {outSpecial && <p className="text-xs font-bold mt-1 opacity-80">and {outSpecial}</p>}
           </motion.div>
-          {room.last_result.special === 'retriever' && <p className="mt-3 text-sm font-bold text-gold-300">The Retriever’s power is lost.</p>}
+          {room.last_result.special === 'retriever' && <p className="mt-3 text-body font-bold text-gold-300">The Retriever’s power is lost.</p>}
           {revengeBy && <p className="mt-3 text-xs font-bold text-gold-300">Revenger! {revengeBy} took them down.</p>}
-          {sniperLine && <p className="mt-3 text-sm font-bold text-gold-300">{sniperLine}</p>}
+          {sniperLine && <p className="mt-3 text-body font-bold text-gold-300">{sniperLine}</p>}
           {bounceFromName && <p className="mt-3 text-xs font-bold text-gold-300">Boomerang! {bounceFromName}'s votes bounced back onto them.</p>}
-          {loverName && <p className="mt-3 text-sm font-bold text-gold-300">{loverName} was in love with {out.name} and leaves too.</p>}
+          {loverName && <p className="mt-3 text-body font-bold text-gold-300">{loverName} was in love with {out.name} and leaves too.</p>}
 
           {room.last_result.votes.length > 0 && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduce ? 0 : 1.4 }} className="mt-5 text-left">
@@ -1129,26 +1129,26 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
             <Question size={46} weight="bold" />
           </motion.div>
           <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-rose-200 bg-rose-400/15 border border-danger-border/30 rounded-md px-3 py-1 mb-2">Last chance</span>
-          <h2 className="font-display text-3xl font-extrabold text-white leading-tight">
+          <h2 className="font-display text-3xl font-bold text-white leading-tight">
             {iAmOut ? 'You were the Pickpocket' : `${out.name} was the Pickpocket`}
           </h2>
 
           {iAmOut ? (
             room.guess_text ? (
               <>
-                <p className="text-sm text-cream/65 mt-2 px-4">You guessed</p>
+                <p className="text-body text-cream/65 mt-2 px-4">You guessed</p>
                 <p className={`font-display text-3xl font-extrabold ${GOLD_GRAD_TEXT}`}>{room.guess_text}</p>
                 {waiting('Waiting for the group to judge…')}
               </>
             ) : (
               <>
-                <p className="text-sm text-cream/65 mt-2 mb-4 px-4">Guess the {guessWordOwner} word. One box per word. One shot.</p>
+                <p className="text-body text-cream/65 mt-2 mb-4 px-4">Guess the {guessWordOwner} word. One box per word. One shot.</p>
                 <WordBoxes count={room.guess_words ?? 1} busy={busy} onSend={text => void act(() => online.submitGuess(room.code, text))} />
               </>
             )
           ) : room.guess_text ? (
             <>
-              <p className="text-sm text-cream/65 mt-2 px-4">{out.name} guessed</p>
+              <p className="text-body text-cream/65 mt-2 px-4">{out.name} guessed</p>
               <p className={`font-display text-3xl font-extrabold ${GOLD_GRAD_TEXT}`}>{room.guess_text}</p>
               {room.guess_match && <p className="text-xs font-bold text-emerald-300 mt-1">That is an exact match with the {guessWordOwner} word.</p>}
               <p className="text-xs text-cream/55 my-3 px-4">Close enough counts. Spelling does not matter.</p>
@@ -1166,7 +1166,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
         <div>
           <div className="mb-3">
             <p className={eyebrow}>The Revenger</p>
-            <h2 className="font-display text-2xl font-extrabold text-white leading-tight">{iAmOut ? 'Take someone with you' : `${out.name} takes someone with them`}</h2>
+            <h2 className="font-display text-2xl font-bold text-white leading-tight">{iAmOut ? 'Take someone with you' : `${out.name} takes someone with them`}</h2>
             <p className="text-xs text-cream/60">{iAmOut ? 'Pick one player to go offboard too.' : 'They are choosing now.'}</p>
           </div>
           {(iAmOut || (isHost && out.away)) ? (
@@ -1191,7 +1191,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
           <h2 className={`font-display text-3xl font-extrabold leading-tight ${GOLD_GRAD_TEXT}`}>
             {outcomeTitle(summary.outcome, summary.players.filter(s => byId.get(s.id)?.alive).map(s => s.role))}
           </h2>
-          <p className="text-sm text-cream/60 mt-1 mb-3">
+          <p className="text-body text-cream/60 mt-1 mb-3">
             {summary.outcome === 'tourists' ? 'Every Stranger and Pickpocket was caught.' : summary.outcome === 'strangers' ? 'Only one Tourist was left.' : 'One lucky guess flipped the whole round.'}
           </p>
 
@@ -1223,7 +1223,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
           {room.dare && (
             <div className="rounded-lg bg-gradient-to-br from-primary/40 to-secondary/25 border border-gold/30 px-3.5 py-3 mb-3 text-left">
               <p className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-[0.18em] text-gold-300"><Gift size={11} weight="fill" /> Trip dare for the {summary.outcome === 'tourists' ? 'Strangers' : 'Tourists'}</p>
-              <p className="text-sm font-bold text-white mt-0.5">{room.dare}</p>
+              <p className="text-body font-bold text-white mt-0.5">{room.dare}</p>
             </div>
           )}
 
@@ -1247,7 +1247,7 @@ function Room({ code, audio, onLeft, onExit }: { code: string; audio: Audio; onL
           <div className="w-16 h-16 mx-auto mb-2 rounded-[22px] bg-gradient-to-br from-gold-300 to-gold text-dark flex items-center justify-center shadow-[0_12px_30px_rgba(200,150,42,0.45)]" aria-hidden="true"><Crown size={36} weight="fill" /></div>
           <p className={eyebrow}>Champion</p>
           <p className={`font-display text-4xl font-extrabold leading-tight ${GOLD_GRAD_TEXT}`}>{ranking[0]?.name}</p>
-          <p className="text-sm text-cream/60 mb-3">{ranking[0]?.points ?? 0} point{ranking[0]?.points === 1 ? '' : 's'}</p>
+          <p className="text-body text-cream/60 mb-3">{ranking[0]?.points ?? 0} point{ranking[0]?.points === 1 ? '' : 's'}</p>
 
           <ol className={`${glass} text-left divide-y divide-white/10 mb-3`}>
             {ranking.map((p, i) => (

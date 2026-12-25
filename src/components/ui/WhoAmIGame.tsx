@@ -444,7 +444,7 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
                     <Question size={46} weight="duotone" />
                   </motion.div>
                   <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">Party game</span>
-                  <h2 className="font-display text-4xl md:text-5xl font-extrabold text-white leading-tight">Who am I?</h2>
+                  <h2 className="font-display text-4xl md:text-5xl font-bold text-white leading-tight">Who am I?</h2>
                   <p className="text-sm text-cream/60 mt-1 mb-4 px-6 line-clamp-2">{themed ? `A party game while ${tripTitle} gets ready` : 'Phone on your forehead. Your friends give the clues.'}</p>
                 </div>
                 <div className="min-w-0">
@@ -502,7 +502,7 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
                   </ul>
 
                   {best > 0 && (
-                    <p className="inline-flex items-center gap-1.5 text-sm text-cream/70 mb-3">
+                    <p className="inline-flex items-center gap-1.5 text-body text-cream/70 mb-3">
                       <Trophy size={16} weight="fill" className="text-gold-300" /> Your best here <strong className="text-gold-300">{best}</strong>. Can you beat it?
                     </p>
                   )}
@@ -540,9 +540,9 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
                 </div>
 
                 <p className={`font-display text-2xl font-extrabold ${GOLD_GRAD_TEXT}`}>{r.title}</p>
-                <p className="text-sm text-cream/60 mt-0.5">{r.blurb}</p>
+                <p className="text-body text-cream/60 mt-0.5">{r.blurb}</p>
                 {!isNewBest && prevBest > 0 && (
-                  <p className="text-sm text-gold-300 font-medium mt-1">
+                  <p className="text-body text-gold-300 font-medium mt-1">
                     {prevBest - correct <= 2 ? `So close! Just ${prevBest - correct + 1} more to beat your best.` : `Your best here is ${prevBest}. Go get it!`}
                   </p>
                 )}
@@ -566,7 +566,7 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
                     <p className={`${eyebrow} mb-2`}>This round</p>
                     <ul className="max-h-44 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 pr-1">
                       {marks.map((m, i) => (
-                        <li key={i} className="flex items-center gap-2 text-sm min-w-0">
+                        <li key={i} className="flex items-center gap-2 text-body min-w-0">
                           <span className={`w-5 h-5 shrink-0 rounded-full flex items-center justify-center ${m.ok ? 'bg-emerald-400/20 text-emerald-300' : 'bg-red-400/15 text-red-300'}`} aria-hidden="true">
                             {m.ok ? <Check size={12} weight="bold" /> : <X size={12} weight="bold" />}
                           </span>
@@ -657,8 +657,8 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
             {phase === 'ready' && (
               <div className="relative flex-1 min-h-0 flex flex-col items-center justify-center text-center px-6 gap-3">
                 <Smiley size={56} weight="duotone" className="text-gold-300" aria-hidden="true" />
-                <h2 className="font-display text-3xl font-extrabold text-white leading-tight">Phone on your forehead</h2>
-                <p className="text-sm text-cream/65 max-w-md">
+                <h2 className="font-display text-3xl font-bold text-white leading-tight">Phone on your forehead</h2>
+                <p className="text-body text-cream/65 max-w-md">
                   Screen facing your friends, turned sideways. They tap the <strong className="text-white">right</strong> side for Correct and the <strong className="text-white">left</strong> side to Pass.
                 </p>
                 {portrait && <p className="text-xs text-gold-300">Tip: turn your phone sideways so the word fills the screen.</p>}
@@ -735,7 +735,7 @@ export default function WhoAmIGame({ tripSlug, tripTitle, className = '', compac
             {phase === 'playing' && paused && (
               <div className="absolute inset-0 z-20 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center text-center gap-3 px-6" role="dialog" aria-label="Paused">
                 <p className={`font-display text-4xl font-extrabold ${GOLD_GRAD_TEXT}`}>Paused</p>
-                <p className="text-sm text-cream/60">The word is hidden while the clock is stopped.</p>
+                <p className="text-body text-cream/60">The word is hidden while the clock is stopped.</p>
                 <button type="button" onClick={() => setPaused(false)} className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] ${primaryBtn} !w-auto px-8`}><Play size={18} weight="fill" /> Resume</button>
               </div>
             )}

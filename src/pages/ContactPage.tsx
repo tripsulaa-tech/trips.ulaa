@@ -294,7 +294,7 @@ export default function ContactPage() {
                     <WhatsAppIcon className="h-7 w-7" />
                   </span>
                   <p className="font-display font-bold text-dark mt-4 lg:mt-3">WhatsApp (Fastest)</p>
-                  <p className="text-dark-muted text-sm mt-1">Chat with us directly</p>
+                  <p className="text-dark-muted text-body mt-1">Chat with us directly</p>
                   <span className="mt-4 lg:mt-2 flex items-end justify-between gap-2">
                     <span className="font-semibold text-dark text-sm break-all">{CONTACT_PHONE_DISPLAY}</span>
                     <ArrowRight size={18} className="shrink-0 text-dark-muted group-hover:text-primary group-hover:translate-x-1 transition-all" />
@@ -310,7 +310,7 @@ export default function ContactPage() {
                     <EnvelopeSimple size={28} />
                   </span>
                   <p className="font-display font-bold text-dark mt-4 lg:mt-3">Email Us</p>
-                  <p className="text-dark-muted text-sm mt-1">Write to us anytime</p>
+                  <p className="text-dark-muted text-body mt-1">Write to us anytime</p>
                   <span className="mt-4 lg:mt-2 flex items-end justify-between gap-2">
                     <span className="font-semibold text-dark text-sm break-all group-hover:text-primary transition-colors">{EMAIL}</span>
                     <ArrowRight size={18} className="shrink-0 text-dark-muted group-hover:text-primary group-hover:translate-x-1 transition-all" />
@@ -328,7 +328,7 @@ export default function ContactPage() {
                     <Instagram size={28} />
                   </span>
                   <p className="font-display font-bold text-dark mt-4 lg:mt-3">Follow on Instagram</p>
-                  <p className="text-dark-muted text-sm mt-1">Travel updates & stories</p>
+                  <p className="text-dark-muted text-body mt-1">Travel updates & stories</p>
                   <span className="mt-4 lg:mt-2 flex items-end justify-between gap-2">
                     <span className="font-semibold text-dark text-sm group-hover:text-primary transition-colors">@{INSTAGRAM_HANDLE}</span>
                     <ArrowRight size={18} className="shrink-0 text-dark-muted group-hover:text-primary group-hover:translate-x-1 transition-all" />
@@ -341,7 +341,7 @@ export default function ContactPage() {
                     <MapPin size={28} />
                   </span>
                   <p className="font-display font-bold text-dark mt-4 lg:mt-3">Based in India</p>
-                  <p className="text-dark-muted text-sm mt-1">Exploring everywhere</p>
+                  <p className="text-dark-muted text-body mt-1">Exploring everywhere</p>
                   <span className="mt-4 lg:mt-2 flex items-end justify-between gap-2">
                     <span className="font-semibold text-dark text-sm">India</span>
                   </span>
@@ -366,7 +366,7 @@ export default function ContactPage() {
                     More than trips,<br />we create memories.
                   </p>
                 </div>
-                <p className="text-dark-muted text-sm leading-relaxed sm:border-l sm:border-dark/10 sm:pl-5">
+                <p className="text-dark-muted text-body leading-relaxed sm:border-l sm:border-dark/10 sm:pl-5">
                   "We don't have a storefront - we run every trip from the road (and from WhatsApp).
                   That's how we keep things personal."
                 </p>
@@ -414,9 +414,9 @@ export default function ContactPage() {
                     </p>
 
                     <div className="mt-6 bg-background-warm/60 rounded-md p-4 text-left max-w-sm mx-auto space-y-2">
-                      <p className="text-sm font-semibold text-dark">What happens next</p>
-                      <p className="text-sm text-dark-muted">1. We read every message ourselves - no bots.</p>
-                      <p className="text-sm text-dark-muted">2. You'll hear back by email or WhatsApp, {RESPONSE_TIME}.</p>
+                      <p className="text-body font-semibold text-dark">What happens next</p>
+                      <p className="text-body text-dark-muted">1. We read every message ourselves - no bots.</p>
+                      <p className="text-body text-dark-muted">2. You'll hear back by email or WhatsApp, {RESPONSE_TIME}.</p>
                     </div>
 
                     <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
@@ -537,7 +537,7 @@ export default function ContactPage() {
                       {status === 'error' && (
                         <div className="flex items-center gap-2 text-danger-fg bg-danger-bg rounded-md p-3">
                           <AlertCircle size={16} />
-                          <p className="text-sm">{errorMsg}</p>
+                          <p className="text-body">{errorMsg}</p>
                         </div>
                       )}
 
@@ -590,7 +590,7 @@ export default function ContactPage() {
                   <TripHighlightIconDisplay icon={icon} index={index} size="md" filled />
                 </div>
                 <h3 className="font-display font-bold text-dark mt-4 lg:mt-3">{title}</h3>
-                <p className="text-dark-muted text-sm mt-2 leading-relaxed">{description}</p>
+                <p className="text-dark-muted text-body mt-2 leading-relaxed">{description}</p>
               </motion.div>
             ))}
           </div>

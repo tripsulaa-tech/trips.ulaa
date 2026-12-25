@@ -30,8 +30,8 @@ export default function DumbCharadesPlayPage() {
           >
             <FilmSlate size={36} weight="duotone" />
           </motion.span>
-          <h1 className="font-display text-4xl font-extrabold text-white">Dumb Charades</h1>
-          <p className="mt-3 mb-8 text-cream/70 text-sm">Tamil movies, dialogues and songs. Split into teams, act it out and score.</p>
+          <h1 className="font-display text-4xl font-bold text-white">Dumb Charades</h1>
+          <p className="mt-3 mb-8 text-cream/70 text-body">Tamil movies, dialogues and songs. Split into teams, act it out and score.</p>
           {/* Opens on the setup screen; closing it leaves this tile to start again. */}
           <DumbCharadesGame defaultOpen />
         </div>

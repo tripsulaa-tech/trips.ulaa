@@ -119,7 +119,7 @@ export default function SignInPage() {
       <section className="flex min-h-[70vh] items-start justify-center bg-background px-4 pb-16 pt-28 sm:pt-32">
         <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-warm sm:p-8">
           <h1 className="font-display text-2xl font-bold text-dark sm:text-3xl">Sign in</h1>
-          <p className="mt-2 text-sm text-dark-muted">
+          <p className="mt-2 text-body text-dark-muted">
             {!CUSTOMER_EMAIL_CODE_ENABLED
               ? 'Sign in with your Google account. New here? Your account is created the first time you sign in. Use the Google account with the same email you booked with to see your trips.'
               : step === 'email'
@@ -129,7 +129,7 @@ export default function SignInPage() {
 
           {!CUSTOMER_EMAIL_CODE_ENABLED ? (
             <div className="mt-6 space-y-4">
-              {error && <p id="signin-error" role="alert" className="text-sm text-danger-fg">{error}</p>}
+              {error && <p id="signin-error" role="alert" className="text-body text-danger-fg">{error}</p>}
               <button
                 type="button"
                 onClick={() => { void continueWithGoogle(); }}
@@ -159,7 +159,7 @@ export default function SignInPage() {
                   className={inputClass}
                 />
               </div>
-              {error && <p id="signin-error" role="alert" className="text-sm text-danger-fg">{error}</p>}
+              {error && <p id="signin-error" role="alert" className="text-body text-danger-fg">{error}</p>}
               <Button type="submit" variant="primary" size="md" fullWidth loading={busy} disabled={googleBusy}>
                 Email me a code
               </Button>
@@ -202,7 +202,7 @@ export default function SignInPage() {
                   className={`${inputClass} text-center font-display text-xl tracking-[0.3em]`}
                 />
               </div>
-              {error && <p id="signin-error" role="alert" className="text-sm text-danger-fg">{error}</p>}
+              {error && <p id="signin-error" role="alert" className="text-body text-danger-fg">{error}</p>}
               <Button type="submit" variant="primary" size="md" fullWidth loading={busy}>
                 Sign in
               </Button>

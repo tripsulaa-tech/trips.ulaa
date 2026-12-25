@@ -27,7 +27,7 @@ function KpiBody({ card, iconSize }: { card: KpiCardData; iconSize: number }) {
         <p className="font-display text-2xl font-bold text-dark leading-tight tabular-nums truncate">{card.value}</p>
       </div>
       <p className="text-dark-muted text-xs font-medium truncate mt-1">{card.label}</p>
-      {card.hint && <p className="text-dark-muted/80 text-2xs truncate">{card.hint}</p>}
+      {card.hint && <p className="text-dark-muted/80 text-meta truncate">{card.hint}</p>}
     </>
   );
 }

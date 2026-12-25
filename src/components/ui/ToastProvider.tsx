@@ -193,7 +193,7 @@ function ToastItem({
         <StatusIcon variant={toast.variant} reduceMotion={reduceMotion} />
 
         <div className="flex-1 min-w-0" title={toast.message.length > 120 ? toast.message : undefined}>
-          {toast.title && <p className="font-display text-sm font-bold text-dark leading-snug">{toast.title}</p>}
+          {toast.title && <p className="font-display text-body font-bold text-dark leading-snug">{toast.title}</p>}
           <p className={`text-sm leading-snug break-words line-clamp-4 ${toast.title ? 'text-dark-muted mt-0.5' : 'text-dark font-semibold'}`}>
             {toast.message}
           </p>

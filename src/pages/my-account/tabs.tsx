@@ -81,7 +81,7 @@ function PaymentsTab({ bookings }: Pick<ViewProps, 'bookings'>) {
                   <ProgressBar paid={Number(b.amount_paid) || 0} total={total} />
                 </div>
               )}
-              {cancelled && <p className="mt-2 text-sm text-dark">Refunded <span className="font-semibold">{money(b.refund_amount)}</span></p>}
+              {cancelled && <p className="mt-2 text-body text-dark">Refunded <span className="font-semibold">{money(b.refund_amount)}</span></p>}
             </button>
 
             {open && (
@@ -89,7 +89,7 @@ function PaymentsTab({ bookings }: Pick<ViewProps, 'bookings'>) {
                 {b.payments.map((p) => (
                   <li key={p.id} className="px-4 py-3">
                     <div className="flex items-start justify-between gap-3">
-                      <p className="min-w-0 break-words text-sm font-semibold text-dark">{PAYMENT_LABEL[p.payment_type] ?? p.payment_type}</p>
+                      <p className="min-w-0 break-words text-body font-semibold text-dark">{PAYMENT_LABEL[p.payment_type] ?? p.payment_type}</p>
                       <p className={`shrink-0 text-sm font-bold ${p.payment_type === 'refund' ? 'text-success-fg' : 'text-dark'}`}>{p.payment_type === 'refund' ? '+' : ''}{money(p.amount)}</p>
                     </div>
                     <p className="mt-0.5 break-words text-xs text-dark-muted">
@@ -223,7 +223,7 @@ function TravellersTab({ people, profile, updateProfile, joinedNone }: Pick<View
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-dark-muted">Booking for family or friends? Save them once here. Tap “Book a trip” and their name and contact details fill in the booking form. Food choice is asked per trip.</p>
+      <p className="text-body text-dark-muted">Booking for family or friends? Save them once here. Tap “Book a trip” and their name and contact details fill in the booking form. Food choice is asked per trip.</p>
       {people.length + saved.length === 0 ? <EmptyTab text="No saved travellers yet." motivate={joinedNone ? 'travellers' : undefined} /> : (
         <ul className="divide-y divide-background-warm overflow-hidden rounded-lg bg-white shadow-card">
           {people.map((p) => row(p.key, p.full_name, `From your bookings${p.city ? ` · ${p.city}` : ''}`, () => bookWith(p)))}
@@ -261,7 +261,7 @@ function RewardsTab({ profile }: Pick<ViewProps, 'profile'>) {
               <ShareNetwork size={18} aria-hidden="true" /> Share on WhatsApp
             </a>
           </>
-        ) : <p className="text-sm text-dark-muted">Your code isn't ready yet. Please try again in a moment.</p>}
+        ) : <p className="text-body text-dark-muted">Your code isn't ready yet. Please try again in a moment.</p>}
       </Card>
       <Card>
         <p className="text-xs text-dark-muted">Rewards earned</p>
@@ -282,7 +282,7 @@ function RewardsTab({ profile }: Pick<ViewProps, 'profile'>) {
 function Switch({ on, onChange, label, hint }: { on: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
   return (
     <div className="flex items-center justify-between gap-4 py-2.5">
-      <div className="min-w-0"><p className="text-sm font-medium text-dark">{label}</p>{hint && <p className="text-xs text-dark-muted">{hint}</p>}</div>
+      <div className="min-w-0"><p className="text-body font-medium text-dark">{label}</p>{hint && <p className="text-xs text-dark-muted">{hint}</p>}</div>
       <button
         type="button"
         role="switch"
@@ -411,15 +411,15 @@ function ProfileTab(p: ViewProps) {
           <Button variant="primary" size="md" fullWidth onClick={() => { void saveContact(); }} disabled={busy}>{busy ? 'Saving…' : 'Save details'}</Button>
           <Button variant="outline" size="md" fullWidth onClick={requestChange} disabled={sending}>{sending ? 'Sending…' : 'Request change'}</Button>
         </div>
-        <p className="mt-2 text-2xs text-dark-muted">“Save details” keeps these on your account. “Request change” sends them to our team{upcoming.length > 0 ? ' to update on your upcoming booking' : ''}.</p>
+        <p className="mt-2 text-meta text-dark-muted">“Save details” keeps these on your account. “Request change” sends them to our team{upcoming.length > 0 ? ' to update on your upcoming booking' : ''}.</p>
 
-        {sent && <p role="status" className="mt-3 rounded-lg border border-success-border bg-success-bg px-3 py-2 text-sm text-success-fg">{sent}</p>}
+        {sent && <p role="status" className="mt-3 rounded-lg border border-success-border bg-success-bg px-3 py-2 text-body text-success-fg">{sent}</p>}
         {noBooking && <div className="mt-3"><ChangeDetailsNote /></div>}
 
         {/* Only when there are several upcoming trips: pick which ones, right here, no pop-up */}
         {choosing && (
           <div className="mt-3 space-y-3 rounded-lg bg-background p-3">
-            <p className="text-sm font-semibold text-dark">Which trips should this apply to?</p>
+            <p className="text-body font-semibold text-dark">Which trips should this apply to?</p>
             <div className="flex flex-wrap gap-2">
               {upcoming.map((b) => {
                 const on = picked.has(b.id);

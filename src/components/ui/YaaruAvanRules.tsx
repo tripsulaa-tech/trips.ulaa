@@ -34,7 +34,7 @@ export default function YaaruAvanRules({ onBack }: { onBack: () => void }) {
     <div className="relative">
       <div className="pr-12 mb-4">
         <p className={eyebrow}>Rules</p>
-        <h2 className="font-display text-2xl font-extrabold text-white leading-tight">How to play</h2>
+        <h2 className="font-display text-2xl font-bold text-white leading-tight">How to play</h2>
       </div>
 
       <Section kicker="The idea" title="Find who is bluffing">

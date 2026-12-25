@@ -981,11 +981,11 @@ export default function TripCountdownCard({
             ) : isFull ? (
               <p className="font-semibold text-lg text-dark">{seatHeadline}</p>
             ) : null}
-            {showSeatInfo && seatSub && <p className="mt-0.5 text-sm text-dark-muted">{seatSub}</p>}
+            {showSeatInfo && seatSub && <p className="mt-0.5 text-body text-dark-muted">{seatSub}</p>}
             {showEarlyBird && earlyBird && (
               <div className="offer-gradient-shift mt-2.5 rounded-lg px-3 py-2.5 text-white shadow-warm ring-1 ring-inset ring-white/15">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="flex items-center gap-1.5 text-2xs font-button font-bold uppercase tracking-widest">
+                  <p className="flex items-center gap-1.5 text-meta font-button font-bold uppercase tracking-widest">
                     <motion.span
                       aria-hidden="true"
                       className="inline-flex origin-bottom text-yellow-300"
@@ -996,7 +996,7 @@ export default function TripCountdownCard({
                     </motion.span>
                     Early bird
                   </p>
-                  <span className="text-2xs font-semibold text-white/90">Limited seats</span>
+                  <span className="text-meta font-semibold text-white/90">Limited seats</span>
                 </div>
 
                 <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
@@ -1005,7 +1005,7 @@ export default function TripCountdownCard({
                     <span className="text-xs text-white/80 line-through">{earlyBird.regularPrice}</span>
                   )}
                   {earlyBird.saving && (
-                    <span className="rounded-full bg-white px-2 py-0.5 text-2xs font-button font-bold text-danger-fg">
+                    <span className="rounded-full bg-white px-2 py-0.5 text-meta font-button font-bold text-danger-fg">
                       Save {earlyBird.saving}
                     </span>
                   )}
@@ -1025,13 +1025,13 @@ export default function TripCountdownCard({
                       );
                     })}
                   </div>
-                  <span className="text-2xs font-semibold">
+                  <span className="text-meta font-semibold">
                     {earlyBird.seatsLeft === 1 ? 'Last seat!' : `Only ${earlyBird.seatsLeft} seats left`}
                   </span>
                 </div>
 
                 {earlyBird.advance && (
-                  <p className="mt-1.5 text-2xs leading-snug text-white/90">
+                  <p className="mt-1.5 text-meta leading-snug text-white/90">
                     Pay {earlyBird.advance} to lock it{earlyBird.balance ? ` · ${earlyBird.balance} later` : ''}
                   </p>
                 )}

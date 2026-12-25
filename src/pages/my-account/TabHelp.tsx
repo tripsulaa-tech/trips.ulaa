@@ -101,7 +101,7 @@ export function TabHelpButton({ tab, onFullTour, className = '' }: { tab: Tab; o
         <div className="pb-2">
           <ul className="space-y-2.5">
             {h.lines.map((line) => (
-              <li key={line} className="flex gap-2.5 text-sm text-dark">
+              <li key={line} className="flex gap-2.5 text-body text-dark">
                 <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
                 <span>{line}</span>
               </li>

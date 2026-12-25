@@ -24,7 +24,7 @@ export default function GroupFriendsPicker({ friends, selectedIds, onToggle }: P
       <div className="flex items-start gap-2">
         <UsersThree size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
         <div className="min-w-0">
-          <p className="text-sm font-medium text-dark">
+          <p className="text-body font-medium text-dark">
             Travelling with <span className="text-xs font-normal text-dark-muted/75">Optional</span>
           </p>
           <p className="text-xs text-dark-muted">

@@ -220,7 +220,7 @@ export default function Tabs({ children, defaultIndex = 0, scrollContainerRef }:
                 style={{ width: `${((active + 1) / panels.length) * 100}%` }}
               />
             </div>
-            <span className="shrink-0 text-2xs font-semibold text-dark-muted tabular-nums">{active + 1}/{panels.length}</span>
+            <span className="shrink-0 text-meta font-semibold text-dark-muted tabular-nums">{active + 1}/{panels.length}</span>
           </div>
           <Select
             size="sm"

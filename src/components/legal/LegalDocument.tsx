@@ -18,10 +18,10 @@ export default function LegalDocument({ title, updated, intro, children }: Legal
       <section className="bg-background px-4 pb-16 pt-28 sm:pt-32">
         <article className="mx-auto w-full max-w-3xl rounded-2xl bg-white p-6 shadow-warm sm:p-10">
           <h1 className="font-display text-3xl font-bold text-dark sm:text-4xl">{title}</h1>
-          <p className="mt-2 text-sm text-dark-muted">Last updated: {updated}</p>
+          <p className="mt-2 text-body text-dark-muted">Last updated: {updated}</p>
           <p className="mt-6 text-base leading-relaxed text-dark">{intro}</p>
           <div className="mt-8 space-y-8">{children}</div>
-          <p className="mt-10 border-t border-background-warm pt-6 text-sm text-dark-muted">
+          <p className="mt-10 border-t border-background-warm pt-6 text-body text-dark-muted">
             See also our{' '}
             <Link to="/privacy" className="font-medium text-primary hover:underline">Privacy Policy</Link>
             {' '}and{' '}

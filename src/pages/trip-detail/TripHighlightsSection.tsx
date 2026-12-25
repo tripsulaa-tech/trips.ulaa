@@ -78,7 +78,7 @@ export default function TripHighlightsSection({
             <li key={i} className="flex w-[82%] shrink-0 snap-start flex-col items-center gap-3 rounded-2xl border border-background-warm bg-white px-5 py-6 text-center shadow-card">
               <TripHighlightIconDisplay icon={card.icon} index={i} filled />
               <h3 className="font-display text-base font-bold leading-snug text-dark">{card.heading}</h3>
-              <p className="text-sm leading-relaxed text-dark-muted">{card.description}</p>
+              <p className="text-body leading-relaxed text-dark-muted">{card.description}</p>
             </li>
           ))}
         </ul>
@@ -118,7 +118,7 @@ export default function TripHighlightsSection({
                     {card.description}
                   </p>
                 )}
-                <p className="hidden sm:block text-dark-muted text-sm leading-relaxed">{card.description}</p>
+                <p className="hidden sm:block text-dark-muted text-body leading-relaxed">{card.description}</p>
               </div>
             </motion.div>
           );

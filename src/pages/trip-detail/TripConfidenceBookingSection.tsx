@@ -110,7 +110,7 @@ export default function TripConfidenceBookingSection({
                 {item.icon && (
                   <TripHighlightIconDisplay icon={item.icon} index={i} size="xs" filled={activeConfidenceItems.has(i)} hoverFill />
                 )}
-                <p className="min-w-0 text-dark text-sm font-medium leading-snug break-words outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{item.description}</p>
+                <p className="min-w-0 text-dark text-body font-medium leading-snug break-words outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{item.description}</p>
               </div>
               );
             })}
@@ -169,7 +169,7 @@ export default function TripConfidenceBookingSection({
                           {earlyBirdSeatsLabelWhenLow(trip)}
                         </p>
                       )}
-                      <p className="text-dark-muted text-2xs mt-1">
+                      <p className="text-dark-muted text-meta mt-1">
                         {earlyBirdRuleNote(trip, activePrice, trip.advance_amount) ?? 'Pay your advance to confirm your early-bird seat.'}
                       </p>
                     </>

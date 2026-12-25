@@ -497,7 +497,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
                 <Backpack size={46} weight="duotone" />
               </motion.div>
               <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-gold-300 bg-gold/15 border border-gold/30 rounded-full px-3 py-1 mb-2">30-second challenge</span>
-              <h2 className="font-display text-4xl md:text-5xl font-extrabold text-white leading-tight">Pack the bag</h2>
+              <h2 className="font-display text-4xl md:text-5xl font-bold text-white leading-tight">Pack the bag</h2>
               <p className="text-sm text-cream/60 mt-1 mb-5 px-6 line-clamp-2">{themed ? `Packing for ${tripTitle}` : 'Pack what you would really take on a trip'}</p>
               </div>
               <div className="min-w-0">
@@ -537,7 +537,7 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
               </ul>
 
               {best > 0 && (
-                <p className="inline-flex items-center gap-1.5 text-sm text-cream/70 mb-3">
+                <p className="inline-flex items-center gap-1.5 text-body text-cream/70 mb-3">
                   <Trophy size={16} weight="fill" className="text-gold-300" /> Your best <strong className="text-gold-300">{best}</strong>. Can you beat it?
                 </p>
               )}
@@ -770,9 +770,9 @@ export default function PackBagGame({ tripId, tripSlug, tripTitle, coverImage, c
               </div>
 
               <p className="font-display text-2xl font-extrabold text-white">{r.title}</p>
-              <p className="text-sm text-cream/60 mt-0.5">{r.blurb}</p>
+              <p className="text-body text-cream/60 mt-0.5">{r.blurb}</p>
               {!isNewBest && prevBest > 0 && (
-                <p className="text-sm text-gold-300 font-medium mt-1">
+                <p className="text-body text-gold-300 font-medium mt-1">
                   {prevBest - score <= 20 ? `So close! Just ${prevBest - score + 1} more to beat your best.` : `Your best is ${prevBest}. Go get it!`}
                 </p>
               )}

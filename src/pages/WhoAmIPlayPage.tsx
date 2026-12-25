@@ -29,8 +29,8 @@ export default function WhoAmIPlayPage() {
           >
             <Question size={36} weight="duotone" />
           </motion.span>
-          <h1 className="font-display text-4xl font-extrabold text-white">Who am I?</h1>
-          <p className="mt-3 mb-8 text-cream/70 text-sm">Phone on your forehead. Your friends give the clues.</p>
+          <h1 className="font-display text-4xl font-bold text-white">Who am I?</h1>
+          <p className="mt-3 mb-8 text-cream/70 text-body">Phone on your forehead. Your friends give the clues.</p>
           <WhoAmIGame tripSlug="" tripTitle="Ulaa" defaultOpen />
         </div>
       </section>
