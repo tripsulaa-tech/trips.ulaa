@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useState, type MouseEvent } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Briefcase, CalendarCheck, ChatCircle, Coins, House, List, type Icon } from '@phosphor-icons/react';
+import { Briefcase, CalendarCheck, ChatCircle, Coins, House, List, UserCircle, type Icon } from '@phosphor-icons/react';
 import { useNavBadges, badgeLabel, type NavBadges } from './useNavBadges';
 import NavBadge from './NavBadge';
 import { useHideOnScroll } from '../hooks/useHideOnScroll';
@@ -10,7 +10,7 @@ import { haptic } from '../components/ui/haptics';
 
 // Phone / tablet floating bottom bar for staff logins, same look as the public site's bar: an
 // labelled pill with a sliding highlight, hiding on scroll-down. Sales get Desk, Enquiries,
-// Dashboard, Trips and Earnings (Waitlist stays in the menu). Admins get Dashboard, Trips,
+// Dashboard, Trips and Account (Earnings and Waitlist are inside Account). Admins get Dashboard, Trips,
 // Enquiries (centre), Trip Finance and a Menu button that opens the full sidebar drawer.
 interface Item { id: string; label: string; short?: string; to?: string; Icon: Icon; badge?: keyof NavBadges | 'menu'; what: string; tone?: 'good' | 'urgent' }
 
@@ -19,7 +19,8 @@ const SALES_ITEMS: Item[] = [
   { id: 'enquiries', label: 'Enquiries', to: '/admin/enquiries', Icon: ChatCircle, badge: 'enquiries', what: 'pending' },
   { id: 'dashboard', label: 'Dashboard', to: '/admin/dashboard', Icon: House, what: '' },
   { id: 'trips', label: 'Trips', to: '/admin/trips', Icon: Briefcase, what: '' },
-  { id: 'earnings', label: 'Earnings', to: '/admin/referrals', Icon: Coins, badge: 'referrals', what: 'ready to be paid', tone: 'good' },
+  // Profile screen: earnings, waitlist, password and sign out. Its badge is what is waiting in there.
+  { id: 'account', label: 'Account', to: '/admin/profile', Icon: UserCircle, badge: 'menu', what: 'waiting' },
 ];
 
 const ADMIN_ITEMS: Item[] = [
@@ -49,6 +50,7 @@ export default function SalesBottomNav({ guardNavigate, role = 'sales', onMenu }
 }) {
   const ITEMS = role === 'admin' ? ADMIN_ITEMS : SALES_ITEMS;
   const location = useLocation();
+  const navigate = useNavigate();
   const reduceMotion = useReducedMotion();
   const hidden = useHideOnScroll(location.pathname);
   const isActive = (to?: string) => !!to && (location.pathname === to || location.pathname.startsWith(to + '/'));
@@ -157,7 +159,14 @@ export default function SalesBottomNav({ guardNavigate, role = 'sales', onMenu }
             </>
           );
           return to ? (
-            <NavLink key={id} to={to} aria-label={badgeLabel(label, count, what)} aria-current={active ? 'page' : undefined} onClick={e => {
+            <NavLink key={id} to={to} state={id === 'account' ? { from: location.pathname } : undefined} aria-label={badgeLabel(label, count, what)} aria-current={active ? 'page' : undefined} onClick={e => {
+              // Tapping Account again goes back to the page it was opened from.
+              if (id === 'account' && location.pathname === to) {
+                e.preventDefault();
+                if ((location.state as { from?: string } | null)?.from) navigate(-1);
+                else navigate('/admin/sales-desk');
+                return;
+              }
               // Tapping the tab you're on scrolls back to the top.
               if (location.pathname === to) { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); return; }
               guardNavigate?.(e);

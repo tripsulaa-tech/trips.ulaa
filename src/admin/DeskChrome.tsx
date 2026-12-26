@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ComponentType, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { ArrowsClockwise, CaretDown, Info, SlidersHorizontal, X } from '@phosphor-icons/react';
 import { useCloseOnOutsideClick } from '../hooks/useCloseOnOutsideClick';
 import Modal from '../components/ui/Modal';
@@ -10,6 +10,8 @@ import { deskIconBtn, segBtn, segGroup } from './salesCredit';
 // Shared page frame for the salesperson pages (Daily Desk, My Earnings) and the admin Referral Payouts page:
 //   header strip (caption + controls + How it works + Refresh)  ->  summary cards  ->  one white list card.
 // Keeping the strip and the help popup here means every page behaves the same and can't drift apart.
+
+export { GuideSection, GuideStep, GuideNotes } from '../components/ui/GuideParts';
 
 const helpBtn =
   'shrink-0 inline-flex items-center justify-center gap-1.5 h-9 w-9 sm:w-auto sm:px-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 border-2 border-background-warm bg-white text-dark hover:border-primary/40 hover:text-primary transition-colors';
@@ -57,41 +59,6 @@ export function DeskGuide({ title, children }: { title: string; children: ReactN
         <div className="space-y-5">{children}</div>
       </Modal>
     </>
-  );
-}
-
-type IconType = ComponentType<{ size?: number; className?: string }>;
-
-export function GuideSection({ label, children, tinted = false }: { label: string; children: ReactNode; tinted?: boolean }) {
-  return (
-    <section aria-label={label} className={tinted ? 'rounded-lg bg-background-warm/60 p-4' : undefined}>
-      <p className="text-2xs font-button font-bold text-dark-muted uppercase tracking-wide mb-3">{label}</p>
-      <ul className="space-y-4">{children}</ul>
-    </section>
-  );
-}
-
-export function GuideStep({ icon: Icon, title, children }: { icon: IconType; title: string; children: ReactNode }) {
-  return (
-    <li className="flex gap-3">
-      <span className="shrink-0 w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center" aria-hidden="true">
-        <Icon size={18} />
-      </span>
-      <div className="min-w-0">
-        <p className="text-sm font-button font-bold text-dark">{title}</p>
-        <p className="text-sm text-dark-muted leading-relaxed">{children}</p>
-      </div>
-    </li>
-  );
-}
-
-export function GuideNotes({ items }: { items: string[] }) {
-  return (
-    <ul className="text-xs text-dark-muted space-y-1 list-disc pl-5">
-      {items.map((t) => (
-        <li key={t}>{t}</li>
-      ))}
-    </ul>
   );
 }
 

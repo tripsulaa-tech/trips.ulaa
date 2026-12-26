@@ -74,10 +74,10 @@ export function useAddEnquiry(params: {
     setWaitlistPeople([]);
     setModalOpen(true);
   };
-  // "Add enquiry" on a trip card (Upcoming Trips) lands here with that trip chosen.
+  // "Add enquiry" on Upcoming Trips lands here, with the trip chosen when known ('' = none).
   useEffect(() => {
     const tripId = (location.state as { addForTrip?: string } | null)?.addForTrip;
-    if (!tripId) return;
+    if (tripId === undefined) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- opening the form from a navigation hint
     setForm({ ...emptyForm, trip_id: tripId });
     setConvertingWaitlist(null);

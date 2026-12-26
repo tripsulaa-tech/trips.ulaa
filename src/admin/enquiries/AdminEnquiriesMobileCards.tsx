@@ -1,4 +1,5 @@
 import OwnershipChip from './OwnershipChip';
+import SalesEnquiryCardHeader from './SalesEnquiryCardHeader';
 import type { MutableRefObject } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -52,6 +53,7 @@ function WhatsAppGlyph({ size }: { size: number }) {
 interface AdminEnquiriesMobileCardsProps {
   // Data for the current page
   paginatedEnquiries: Enquiry[];
+  trips: UpcomingTrip[];
   enquiriesSafePage: number;
   enquiriesRangeStart: number;
   enquiriesRangeEnd: number;
@@ -96,7 +98,7 @@ interface AdminEnquiriesMobileCardsProps {
  *  as AdminEnquiriesDesktopTable: every piece of state and every handler is
  *  owned by AdminEnquiries (via its hooks) and passed in as props. */
 export default function AdminEnquiriesMobileCards({
-  paginatedEnquiries, enquiriesSafePage, enquiriesRangeStart, enquiriesRangeEnd,
+  paginatedEnquiries, trips, enquiriesSafePage, enquiriesRangeStart, enquiriesRangeEnd,
   enquiriesTotalPages, totalFiltered, setCurrentPage,
   expandedId, setExpandedId,
   selectedIds, toggleSelectOne, selectMode,
@@ -104,7 +106,7 @@ export default function AdminEnquiriesMobileCards({
   updating, invoiceBusy, handleDownloadInvoice, handleShareInvoice, handleSendBookingEmail,
   openPayment, openFollowUpModal, setBookingFollowUpTarget, handleAdvance, buildRowActions,
 }: AdminEnquiriesMobileCardsProps) {
-  const { can } = usePermissions();
+  const { can, isSales } = usePermissions();
   const navigate = useNavigate();
 
   return (
@@ -170,6 +172,10 @@ export default function AdminEnquiriesMobileCards({
                     className="w-5 h-5 rounded-md border-background-warm accent-primary cursor-pointer"
                   />
                 </label>)}
+              {isSales ? (
+                <SalesEnquiryCardHeader enquiry={e} trip={trips.find(t => t.id === e.trip_id)} isOpen={isOpen}
+                  onToggle={() => setExpandedId(isOpen ? null : e.id)} />
+              ) : (
               <button
                 onClick={() => setExpandedId(isOpen ? null : e.id)}
                 aria-expanded={isOpen}
@@ -258,6 +264,7 @@ export default function AdminEnquiriesMobileCards({
                   )}
                 </div>
               </button>
+              )}
               </div>
 
               {isOpen && (
@@ -266,6 +273,7 @@ export default function AdminEnquiriesMobileCards({
                       Email only appears when a real address exists. */}
                   {/* Call / WhatsApp / Email tiles always show; one with nothing to use
                       (no phone, no real email) stays as a greyed-out icon. */}
+                  {!isSales && (
                   <div className="grid grid-cols-3 gap-2 pt-3">
                     {e.phone ? (
                       <a
@@ -315,10 +323,48 @@ export default function AdminEnquiriesMobileCards({
                       </span>
                     )}
                   </div>
+                  )}
 
                   {/* 2. Details — Trip always; Age and Food only when filled in.
                       (Enquired / Source / City were dropped to keep the card short.) */}
                   <div className="divide-y divide-background-warm">
+                    {/* Sales: phone and email in the same icon + label style as Age and Food. */}
+                    {isSales && (e.phone || realEmail(e.email)) && (
+                      <div className="space-y-2 py-3">
+                        {e.phone && (
+                        <a href={`tel:${e.phone}`} aria-label={`Call ${e.full_name} on ${e.phone}`} className="flex items-center gap-2.5 min-h-[44px] min-w-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                          <span className="w-9 h-9 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
+                            <PhoneIcon size={15} aria-hidden="true" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-dark-muted text-xs">Phone</span>
+                            <span className="block text-dark text-sm [overflow-wrap:anywhere]">{e.phone}</span>
+                          </span>
+                        </a>
+                        )}
+                        {realEmail(e.email) && (
+                        <a href={`mailto:${realEmail(e.email)}`} aria-label={`Email ${e.full_name} at ${realEmail(e.email)}`} className="flex items-center gap-2.5 min-h-[44px] min-w-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                          <span className="w-9 h-9 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
+                            <EnvelopeSimple size={15} aria-hidden="true" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-dark-muted text-xs">Email</span>
+                            <span className="block text-dark text-sm [overflow-wrap:anywhere]">{realEmail(e.email)}</span>
+                          </span>
+                        </a>
+                        )}
+                      </div>
+                    )}
+                    {isSales && (
+                      <div className="flex flex-wrap items-center gap-1.5 py-2 text-xs text-dark-muted empty:hidden">
+                        {(e.package_name || e.has_child_addon) && (
+                          <span>{[e.package_name, e.has_child_addon && 'Child add-on'].filter(Boolean).join(' · ')}</span>
+                        )}
+                        <OwnershipChip id={e.id} show="referral" />
+                      </div>
+                    )}
+
+                    {!isSales && (
                     <div className="flex items-start gap-2.5 py-3 min-w-0">
                       <span className="w-9 h-9 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
                         <Briefcase size={15} aria-hidden="true" />
@@ -334,6 +380,7 @@ export default function AdminEnquiriesMobileCards({
                         </p>
                       </div>
                     </div>
+                    )}
 
                     {!cancelled && (e.age != null || e.food_preference === 'veg' || e.food_preference === 'non_veg') && (
                       <div className="grid grid-cols-2 gap-x-3 gap-y-3 py-3">

@@ -12,6 +12,14 @@ const ist = new Intl.DateTimeFormat('sv-SE', {
 });
 export const localDay = (date: Date) => ist.format(date).slice(0, 10);
 export const localClock = (date: Date) => ist.format(date).slice(-5);
+/** What a salesperson works on: enquiries for trips starting today or later, plus general
+ *  enquiries with no trip. If the trips list is empty (not loaded), nothing is hidden. */
+export function upcomingEnquiries(enquiries: Enquiry[], trips: UpcomingTrip[]): Enquiry[] {
+  if (trips.length === 0) return enquiries;
+  const today = localDay(new Date());
+  const ids = new Set(trips.filter(t => t.start_date >= today).map(t => t.id));
+  return enquiries.filter(e => !e.trip_id || ids.has(e.trip_id));
+}
 export function daysAway(day: string, today: string) {
   return (Date.parse(day) - Date.parse(today)) / 86400000;
 }

@@ -1,5 +1,5 @@
 import SearchInput from '../../components/ui/SearchInput';
-import { useCallback, useState, useEffect, useRef } from 'react';
+import { useMemo, useCallback, useState, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Plus,
@@ -25,6 +25,7 @@ import {
 import { JourneyLifecycleLegend } from './AdminEnquiryLifecycle';
 import { useMarkInvoicePaid } from './useMarkInvoicePaid';
 import { useEnquiryData } from './useEnquiryData';
+import { upcomingEnquiries } from '../salesQueues';
 import { useEnquiryFilters } from './useEnquiryFilters';
 import type { SalesView, CreditFilter } from './useEnquiryFilters';
 import { canClaimReferral, isPaidInFull, useOwnershipMap, useTeam } from './ownership';
@@ -70,7 +71,10 @@ export default function AdminEnquiries() {
   // Both roles get one-tap work views; they need to know who handles each lead.
   const hasWorkViews = isSales || isAdmin;
   const [searchParams, setSearchParams] = useSearchParams();
-  const { enquiries, trips, completedTrips, loading, loadError, load, retry: retryLoad, setTrips, newArrivals, dismissNewArrivals } = useEnquiryData();
+  const { enquiries: allEnquiries, trips, completedTrips, loading: enquiriesLoading, tripsLoaded, loadError, load, retry: retryLoad, setTrips, newArrivals, dismissNewArrivals } = useEnquiryData();
+  const loading = enquiriesLoading || (isSales && !tripsLoaded);
+  // A salesperson only works upcoming trips (same rule as the Desk and badges).
+  const enquiries = useMemo(() => (isSales ? upcomingEnquiries(allEnquiries, trips) : allEnquiries), [allEnquiries, trips, isSales]);
   // Scroll restoration for this page (restoring where the admin was after
   // e.g. expanding a card, tapping "View Full CRM", then coming back) is
   // now centralized in AdminLayout — see the scrollRestorationReady={!loading}
@@ -277,7 +281,7 @@ export default function AdminEnquiries() {
     onTripChange, onTripPackageChange, onPriceTierChange,
     applyDuplicate,
     handleSave,
-  } = useAddEnquiry({ trips, enquiries, setTrips, load, loadWaitlistCounts, showToast });
+  } = useAddEnquiry({ trips, enquiries: allEnquiries, setTrips, load, loadWaitlistCounts, showToast });
 
   // Keep sessionStorage in sync so a later mount (e.g. coming back from the
   // full CRM detail page) can restore this exact card as expanded.
@@ -533,9 +537,25 @@ export default function AdminEnquiries() {
   };
   const openGroups = new Set(scopedEnquiries.filter(e => e.group_id && !isDone(e)).map(e => e.group_id));
   const doneRank = (e: Enquiry) => Number(e.group_id ? !openGroups.has(e.group_id) : isDone(e));
+  // Sales work top to bottom: overdue reminders, then today's, then new enquiries, then the rest.
+  // A group takes the place of its most urgent member, so it stays together.
+  const urgency = (e: Enquiry) => {
+    const next = nextReminderDate(e)?.slice(0, 10);
+    const todayIndia = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    if (next && next < todayIndia) return 0;
+    if (next === todayIndia) return 1;
+    return e.journey_stage === 'new_enquiry' && !e.cancelled_at ? 2 : 3;
+  };
+  const groupUrgency = new Map<string, number>();
+  scopedEnquiries.forEach(e => {
+    if (e.group_id) groupUrgency.set(e.group_id, Math.min(groupUrgency.get(e.group_id) ?? 3, urgency(e)));
+  });
+  const urgencyRank = (e: Enquiry) => (e.group_id ? groupUrgency.get(e.group_id)! : urgency(e));
   const sortedScoped = [...scopedEnquiries].sort((a, b) => {
     const doneDiff = doneRank(a) - doneRank(b);
     if (doneDiff !== 0) return doneDiff;
+    const urgencyDiff = isSales ? urgencyRank(a) - urgencyRank(b) : 0;
+    if (urgencyDiff !== 0) return urgencyDiff;
     const aKey = a.group_id ? groupEarliestCreatedAt.get(a.group_id)! : a.created_at;
     const bKey = b.group_id ? groupEarliestCreatedAt.get(b.group_id)! : b.created_at;
     if (aKey !== bKey) return aKey < bKey ? 1 : -1; // newest batch/entry first
@@ -844,7 +864,7 @@ export default function AdminEnquiries() {
                   const collectedPct = totals.expected ? Math.min(100, Math.round((totals.collected / totals.expected) * 100)) : 0;
                   return (
                     <div className="space-y-2">
-                      <div className="flex items-start flex-wrap gap-x-5 gap-y-2">
+                      <div className="flex items-start flex-wrap justify-between sm:justify-start gap-x-3 sm:gap-x-5 gap-y-2">
                         <div title="Total amount to collect from booked travellers">
                           <p className="text-dark-muted text-xs">Total Amount</p>
                           <p className="text-dark font-bold text-base">{formatPrice(totals.expected)}</p>
@@ -858,7 +878,10 @@ export default function AdminEnquiries() {
                           <p className="text-warning-fg font-semibold text-sm">{formatPrice(totals.pending)}</p>
                         </div>
                         <div title="Extra money kept from cancelled or no-show bookings (paid minus refunded). Not part of Total Amount.">
-                          <p className="text-dark-muted text-xs">Extra (Cancellation)</p>
+                          <p className="text-dark-muted text-xs">
+                            <span className="sm:hidden">Cancel Extra</span>
+                            <span className="hidden sm:inline">Extra (Cancellation)</span>
+                          </p>
                           <p className="text-primary font-semibold text-sm">{formatPrice(cancellationCharges)}</p>
                         </div>
                       </div>
@@ -1201,6 +1224,7 @@ export default function AdminEnquiries() {
 
             <AdminEnquiriesMobileCards
               paginatedEnquiries={paginatedEnquiries}
+              trips={trips}
               enquiriesSafePage={enquiriesSafePage}
               enquiriesRangeStart={enquiriesRangeStart}
               enquiriesRangeEnd={enquiriesRangeEnd}

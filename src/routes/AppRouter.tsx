@@ -178,6 +178,7 @@ const AdminLogoStudio = lazy(() => import('../admin/AdminLogoStudio'));
 const AdminChristmas = lazy(() => import('../admin/AdminChristmas'));
 const AdminGames = lazy(() => import('../admin/AdminGames'));
 const AdminSalespeople = lazy(() => import('../admin/AdminSalespeople'));
+const SalesProfile = lazy(() => import('../admin/SalesProfile'));
 
 const PageLoader = () => (
   <div className="fixed inset-0 bg-background flex items-center justify-center z-50">
@@ -272,6 +273,7 @@ export default function AppRouter() {
               <AdminRoute><AdminLogin /></AdminRoute>
             } />
             <Route path="/admin/referrals" element={<ProtectedRoute><Referrals /></ProtectedRoute>} />
+            <Route path="/admin/profile" element={<ProtectedRoute><SalesProfile /></ProtectedRoute>} />
             <Route path="/admin/sales-desk" element={
               <ProtectedRoute><AdminDashboard deskOnly /></ProtectedRoute>
             } />

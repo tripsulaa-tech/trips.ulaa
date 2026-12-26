@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode, type TouchEvent } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
-  Bell, Camera, CaretLeft, CaretRight, Clock, ClockCounterClockwise, CreditCard, Headphones, Heart, ListBullets,
+  Bell, Camera, CaretLeft, CaretRight, Clock, ClockCounterClockwise, CreditCard, Headset, Heart, ListBullets,
   Prohibit, Question, UserCircle, UsersThree,
 } from '@phosphor-icons/react';
 import BottomSheet from '../../components/ui/BottomSheet';
@@ -235,7 +235,7 @@ function ProfileMenu({ p }: { p: ViewProps }) {
 
         <MenuGroup title="Support">
           <MenuRow icon={<Question {...icon} />} label="How My Account works" onClick={p.onShowGuide} />
-          <MenuRow icon={<Headphones {...icon} />} label="Contact us" to="/contact" />
+          <MenuRow icon={<Headset {...icon} />} label="Contact us" to="/contact" />
           <MenuRow icon={<Heart {...icon} />} label="About us" to="/about" />
         </MenuGroup>
       </div>

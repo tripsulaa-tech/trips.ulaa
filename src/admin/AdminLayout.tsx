@@ -980,14 +980,17 @@ export default function AdminLayout({ children, title, subtitle, hasUnsavedChang
               )}
             </div>
 
-            <button
-              onClick={() => setSidebarOpen(true)}
-              aria-label={menuNeedsAttention ? 'Open navigation menu, something needs attention' : 'Open navigation menu'}
-              className="relative lg:hidden flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-dark hover:bg-background flex-shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
-            >
-              <Menu size={24} aria-hidden="true" />
-              {menuNeedsAttention && <NavDot className="absolute right-2 top-2" />}
-            </button>
+            {/* Phones: admins open the side menu from here. A salesperson has the Account tab in the bottom bar. */}
+            {role !== 'sales' && (
+              <button
+                onClick={() => setSidebarOpen(true)}
+                aria-label={menuNeedsAttention ? 'Open navigation menu, something needs attention' : 'Open navigation menu'}
+                className="relative lg:hidden flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-dark hover:bg-background flex-shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+              >
+                <Menu size={24} aria-hidden="true" />
+                {menuNeedsAttention && <NavDot className="absolute right-2 top-2" />}
+              </button>
+            )}
           </div>
         </header>
 

@@ -1,4 +1,4 @@
-import { Calendar, Headphones, Heart, House, ImageSquare, UserCircle, type Icon } from '@phosphor-icons/react';
+import { Calendar, Headset, Heart, House, ImageSquare, UserCircle, type Icon } from '@phosphor-icons/react';
 import { CUSTOMER_LOGIN_ENABLED } from './features';
 
 export interface BottomNavItem {
@@ -17,7 +17,7 @@ const HOME: BottomNavItem = { id: 'home', label: 'Home', to: '/', Icon: House };
 const UPCOMING: BottomNavItem = { id: 'upcoming', label: 'Upcoming', to: '/trips', Icon: Calendar };
 const JOURNEY: BottomNavItem = { id: 'journey', label: 'Journey', to: '/completed-trips', Icon: ImageSquare };
 const ABOUT: BottomNavItem = { id: 'about', label: 'About', to: '/about', Icon: Heart };
-const CONTACT: BottomNavItem = { id: 'contact', label: 'Contact', to: '/contact', Icon: Headphones };
+const CONTACT: BottomNavItem = { id: 'contact', label: 'Contact', to: '/contact', Icon: Headset };
 /** Customer sign-in. BottomNav swaps the label and route at run time: "Sign in" -> /sign-in while signed out,
  *  "Account" -> /me once signed in. The values here are the signed-out defaults. */
 export const ACCOUNT_NAV_ID = 'account';

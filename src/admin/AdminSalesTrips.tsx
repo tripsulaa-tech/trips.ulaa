@@ -13,6 +13,7 @@ import {
 } from '@phosphor-icons/react';
 import AdminLayout from './AdminLayout';
 import Button from '../components/ui/Button';
+import AddFab from '../components/ui/AddFab';
 import LoadErrorState from '../components/ui/LoadErrorState';
 import { useToast } from '../components/ui/useToast';
 import { useTripsData } from './trips/useTripsData';
@@ -115,6 +116,9 @@ export default function AdminSalesTrips() {
       .sort((a, b) => a.start_date.localeCompare(b.start_date));
   }, [trips]);
 
+  // An empty trip id opens the form with no trip chosen.
+  const addEnquiry = (tripId: string) => navigate('/admin/enquiries', { state: { addForTrip: tripId } });
+
   // Opens the device's share menu; browsers without one copy the message instead.
   const shareTrip = async (trip: UpcomingTrip, price: number | null | undefined) => {
     const text = shareMessage(trip, price, code);
@@ -184,7 +188,7 @@ export default function AdminSalesTrips() {
           <p className="text-sm text-dark-muted mt-1">New trips show up here as soon as they're published.</p>
         </div>
       ) : (
-        <ul className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-3 sm:gap-4">
+        <ul className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-3 sm:gap-4 pb-16 sm:pb-0">
           {sellable.map(trip => {
             const { activePrice, isEarlyBird, isSpecialOffer } = getActivePrice(
               trip.price,
@@ -200,31 +204,31 @@ export default function AdminSalesTrips() {
             const comingSoon = trip.status === 'coming_soon';
             return (
               <li key={trip.id} className="bg-white rounded-lg shadow-card p-3 sm:p-4 flex flex-col gap-3">
+                {/* Title on the left, seats badge at the right end. */}
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="min-w-0 font-display text-base sm:text-lg font-bold text-dark leading-snug">{trip.title}</h3>
+                  <div className="shrink-0 flex items-center gap-1.5">
+                    {comingSoon && (
+                      <span className="text-2xs font-semibold px-2 py-0.5 rounded-md bg-warning-bg text-warning-fg whitespace-nowrap">
+                        Coming soon
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary whitespace-nowrap">
+                      <Armchair size={14} aria-hidden="true" />
+                      {left === 0 ? 'Sold out' : `${left}/${trip.total_seats} left`}
+                    </span>
+                  </div>
+                </div>
+
                 <div className="flex gap-3 sm:gap-4">
                   <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-md overflow-hidden bg-background-warm shrink-0">
                     {trip.cover_image && (
                       <img src={trip.cover_image} alt="" className="w-full h-full object-cover" loading="lazy" decoding="async" />
                     )}
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-display text-base sm:text-lg font-bold text-dark leading-snug">{trip.title}</h3>
-                      {comingSoon && (
-                        <span className="shrink-0 text-2xs font-semibold px-2 py-0.5 rounded-md bg-warning-bg text-warning-fg whitespace-nowrap">
-                          Coming soon
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-1 flex items-center gap-1.5 text-xs sm:text-sm text-dark-muted">
-                      <MapPin size={14} className="shrink-0" aria-hidden="true" />
-                      <span className="truncate">{trip.destination}</span>
-                    </p>
-                    <p className="mt-0.5 flex items-center gap-1.5 text-xs sm:text-sm text-dark-muted">
-                      <CalendarBlank size={14} className="shrink-0" aria-hidden="true" />
-                      <span>{formatDateRange(trip.start_date, trip.end_date)}{trip.duration ? ` · ${trip.duration}` : ''}</span>
-                    </p>
+                  <div className="min-w-0 flex-1 flex flex-col items-start justify-center gap-2">
                     {activePrice ? (
-                      <p className="mt-2 text-base font-semibold text-dark">
+                      <p className="text-base font-semibold text-dark">
                         {formatPrice(activePrice)}
                         {(isEarlyBird || isSpecialOffer) && (
                           <span className="ml-1.5 text-2xs font-semibold uppercase tracking-wide text-primary">
@@ -236,25 +240,30 @@ export default function AdminSalesTrips() {
                         )}
                       </p>
                     ) : (
-                      <p className="mt-2 text-sm text-dark-muted">Price not set</p>
+                      <p className="text-sm text-dark-muted">Price not set</p>
                     )}
-                  </div>
-                </div>
-
-                {/* Seats and payment terms get the full card width, so nothing is squeezed beside the photo. */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
-                    <p className="flex items-center gap-1.5 font-medium text-dark">
-                      <Armchair size={14} className="shrink-0 text-dark-muted" aria-hidden="true" />
-                      {left === 0 ? 'Sold out' : `${left} of ${trip.total_seats} seats left`}
-                    </p>
                     {!!pipeline[trip.id]?.open && (
                       <button type="button" onClick={() => navigate(`/admin/enquiries?trip=${trip.id}`)}
-                        className="shrink-0 relative after:absolute after:-inset-y-2.5 after:inset-x-0 after:content-[''] rounded-md bg-background-warm px-2 py-1 text-2xs font-button font-semibold text-dark hover:bg-primary/10 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center">
+                        className="relative after:absolute after:-inset-y-2.5 after:inset-x-0 after:content-[''] rounded-md bg-background-warm px-2 py-1 text-2xs font-button font-semibold text-dark hover:bg-primary/10 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center">
                         {pipeline[trip.id].open} open enquiries · {pipeline[trip.id].mine} yours ›
                       </button>
                     )}
                   </div>
+                </div>
+
+                {/* Location, then dates, below the photo at full card width. */}
+                <div className="space-y-1 text-xs sm:text-sm text-dark-muted">
+                  <p className="flex items-center gap-1.5">
+                    <MapPin size={16} className="shrink-0 text-primary" aria-hidden="true" />
+                    <span className="truncate">{trip.destination}</span>
+                  </p>
+                  <p className="flex items-center gap-1.5">
+                    <CalendarBlank size={16} className="shrink-0 text-primary" aria-hidden="true" />
+                    <span>{formatDateRange(trip.start_date, trip.end_date)}{trip.duration ? ` · ${trip.duration}` : ''}</span>
+                  </p>
+                </div>
+
+                <div className="space-y-1.5">
                   {!!trip.total_seats && (
                     <div className="h-1.5 rounded-full bg-background-warm overflow-hidden" aria-hidden="true">
                       <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, 100 - (left / trip.total_seats) * 100)}%` }} />
@@ -265,35 +274,40 @@ export default function AdminSalesTrips() {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
+                {/* Quiet icon + label actions split by thin lines. Add enquiry is the floating button on phones, so it shows here from sm up. */}
+                <div className="flex items-center border-t border-background-warm pt-2">
                   <a
                     href={code ? `https://wa.me/?text=${encodeURIComponent(shareMessage(trip, activePrice, code))}` : undefined}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex"
+                    className="flex flex-auto"
                   >
-                    <Button variant="whatsapp" size="sm" disabled={!code} className="flex-1 whitespace-nowrap !px-3">
-                      <WhatsappLogo size={16} aria-hidden="true" /> WhatsApp
+                    <Button variant="ghost" size="sm" disabled={!code} className="!flex-auto !px-1.5 !gap-1.5 !text-primary whitespace-nowrap !rounded-none">
+                      <WhatsappLogo size={20} aria-hidden="true" /> WhatsApp
                     </Button>
                   </a>
-                  <Button variant="outline" size="sm" className="whitespace-nowrap !px-3" disabled={!code} onClick={() => void shareTrip(trip, activePrice)} title="Share this trip with your referral link">
-                    <ShareNetwork size={16} aria-hidden="true" /> Share link
+                  <span className="w-px h-5 shrink-0 bg-dark/15" aria-hidden="true" />
+                  <Button variant="ghost" size="sm" className="!flex-auto !px-1.5 !gap-1.5 !text-primary whitespace-nowrap !rounded-none" disabled={!code} onClick={() => void shareTrip(trip, activePrice)} title="Share this trip with your referral link">
+                    <ShareNetwork size={20} aria-hidden="true" /> Share
                   </Button>
-                </div>
-                {/* Less-used actions sit under a divider as quieter buttons, so the two main ones stand out. */}
-                <div className="grid grid-cols-2 gap-2 border-t border-background-warm pt-2">
-                  <Button variant="ghost" size="sm" className="whitespace-nowrap !px-3 !text-primary" onClick={() => navigate('/admin/enquiries', { state: { addForTrip: trip.id } })}>
-                    <UserPlus size={16} aria-hidden="true" /> Add enquiry
-                  </Button>
-                  <Button variant="ghost" size="sm" className="whitespace-nowrap !px-3 !text-primary" onClick={() => void sendItinerary(trip)}
+                  <span className="w-px h-5 shrink-0 bg-dark/15" aria-hidden="true" />
+                  <Button variant="ghost" size="sm" className="!flex-auto !px-1.5 !gap-1.5 !text-primary whitespace-nowrap !rounded-none" onClick={() => void sendItinerary(trip)}
                     loading={pdfTripId === trip.id} disabled={pdfTripId !== null}>
-                    <FilePdf size={16} aria-hidden="true" /> Itinerary PDF
+                    <FilePdf size={20} aria-hidden="true" /> Itinerary PDF
+                  </Button>
+                  <span className="hidden sm:block w-px h-5 shrink-0 bg-dark/15" aria-hidden="true" />
+                  <Button variant="ghost" size="sm" className="!hidden sm:!inline-flex !px-3 !text-primary !rounded-none" onClick={() => addEnquiry(trip.id)}
+                    aria-label="Add enquiry" title="Add enquiry">
+                    <UserPlus size={20} aria-hidden="true" />
                   </Button>
                 </div>
               </li>
             );
           })}
         </ul>
+      )}
+      {!loading && !loadError && sellable.length > 0 && (
+        <AddFab label="Add enquiry" onClick={() => addEnquiry(sellable.length === 1 ? sellable[0].id : '')} />
       )}
     </AdminLayout>
   );

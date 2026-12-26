@@ -6,7 +6,7 @@ import { getSessionRole } from '../context/permissions';
 import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import type { Enquiry } from '../types/types-index';
 import type { Hub } from './salesCredit';
-import { loadSalesEnquiries, salesQueues, waitlistTasks, localDay } from './salesQueues';
+import { upcomingEnquiries, loadSalesEnquiries, salesQueues, waitlistTasks, localDay } from './salesQueues';
 
 /**
  * Numbers shown as badges in the admin sidebar, the menu button and the sales bottom bar.
@@ -72,8 +72,9 @@ async function compute(role: 'admin' | 'sales'): Promise<NavBadges> {
     role === 'admin' ? fetchCustomerAccounts() : Promise.resolve([]),
   ]);
   const next: NavBadges = {};
-  const enquiries = enq.status === 'fulfilled' ? enq.value : null;
   const upcoming = trips.status === 'fulfilled' ? trips.value : [];
+  const all = enq.status === 'fulfilled' ? enq.value : null;
+  const enquiries = all && role === 'sales' ? upcomingEnquiries(all, upcoming) : all;
 
   if (enquiries) {
     if (role === 'sales') next.desk = salesQueues(enquiries, localDay(new Date()), upcoming).today.length;

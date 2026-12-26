@@ -39,3 +39,14 @@ Phones only (`MobileView`); desktop keeps its own layout.
 
 - Phones: everything centred, in the order heading, name, role, intro, rest of the bio, social links.
 - From `lg`: name, intro and social links on the left; the rest of the bio on the right, left-aligned.
+
+## Sales login: Profile screen (`/admin/profile`)
+
+- Bottom bar (phones): Desk, Enquiries, Dashboard, Trips, **Account**. No initial or menu button in the top bar. Admins keep the menu; desktop keeps the sidebar.
+- Same row style as the customer Profile menu. List **only what the bottom bar does not have**: My Earnings, Waitlist, Change password, View website, Sign out.
+- The Account badge counts what is waiting inside (earnings to be paid and waitlist). Tapping Account again goes back to the previous page.
+
+## Sales login: upcoming trips only
+
+- Enquiries, Daily Desk (including the Team count), Dashboard and the bottom-bar counts show trips starting today or later, plus general enquiries with no trip. Admins see all.
+- One rule, one place: `upcomingEnquiries()` in `src/admin/salesQueues.ts`.

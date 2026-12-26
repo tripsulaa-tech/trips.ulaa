@@ -21,6 +21,8 @@ export function useEnquiryData() {
   // it's only needed for this lookup, not for editing/booking flows.
   const [completedTrips, setCompletedTrips] = useState<CompletedTrip[]>([]);
   const [loading, setLoading] = useState(true);
+  // True once the first upcoming-trips request has finished (the sales list is filtered by it).
+  const [tripsLoaded, setTripsLoaded] = useState(false);
   const [loadError, setLoadError] = useState(false);
   // Website enquiries that arrived while this page was already open. Shown as a
   // banner (see AdminEnquiries) so a new lead is never missed, even when the
@@ -66,7 +68,7 @@ export function useEnquiryData() {
     getAllUpcomingTripsAdmin().then(setTrips).catch(err => {
       console.error(err);
       toast.error("Couldn't load the trips list, so trip names may be missing. Please refresh.");
-    });
+    }).finally(() => setTripsLoaded(true));
     getAllCompletedTripsAdmin().then(setCompletedTrips).catch(err => {
       console.error(err);
       toast.error("Couldn't load the completed trips, so some trip names may be missing. Please refresh.");
@@ -136,5 +138,5 @@ export function useEnquiryData() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return { enquiries, trips, completedTrips, loading, loadError, load, retry, setTrips, newArrivals, dismissNewArrivals };
+  return { enquiries, trips, completedTrips, loading, tripsLoaded, loadError, load, retry, setTrips, newArrivals, dismissNewArrivals };
 }

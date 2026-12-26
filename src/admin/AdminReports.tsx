@@ -880,7 +880,7 @@ export default function AdminReports() {
                   type="button"
                   onClick={() => setPeriod(opt.value)}
                   aria-pressed={period === opt.value}
-                  className={`relative px-2.5 sm:px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors ${
+                  className={`relative px-4 sm:px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors ${
                     period === opt.value ? 'text-white' : 'text-dark-muted hover:text-dark'
                   } outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px]`}
                 >

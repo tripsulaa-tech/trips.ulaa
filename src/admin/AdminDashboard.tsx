@@ -15,7 +15,7 @@ import {
   ChartBar as BarChart3,
 } from '@phosphor-icons/react';
 import SalesDesk from './SalesDesk';
-import { loadSalesEnquiries, salesQueues, localDay } from './salesQueues';
+import { upcomingEnquiries, loadSalesEnquiries, salesQueues, localDay } from './salesQueues';
 import AdminLayout from './AdminLayout';
 import { usePermissions } from '../context/useAuth';
 import { useSalesName } from './useSalesName';
@@ -126,7 +126,7 @@ export default function AdminDashboard({ deskOnly = false }: { deskOnly?: boolea
   ]).then(([upcomingTrips, completed, allEnquiries, waitlistEntries]) => {
     setUpcoming(upcomingTrips);
     setCompletedCount(completed.length);
-    setEnquiries(allEnquiries);
+    setEnquiries(isSales ? upcomingEnquiries(allEnquiries, upcomingTrips) : allEnquiries);
     setWaitlist(waitlistEntries);
     setWaitingCount(waitlistEntries.filter(w => w.status === 'waiting').length);
     setLoadError(false);

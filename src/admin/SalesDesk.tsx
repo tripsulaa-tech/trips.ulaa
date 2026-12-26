@@ -23,11 +23,12 @@ import TeamTemplatesPanel from './MyTemplatesModal';
 import { useSavedTemplates } from '../hooks/useSavedTemplates';
 
 import { useConfirm } from '../components/ui/useConfirm';
+import { usePermissions } from '../context/useAuth';
 import { useEnquiryStatusActions } from './enquiries/useEnquiryStatusActions';
 import ContactOutcomeModal from './enquiries/AdminContactOutcomeModal';
 import FollowUpModal, { BookingFollowUpModal } from './enquiries/AdminEnquiryFollowUpModal';
 import {
-  BOOKING_FOLLOW_UP_TYPE_CONFIG, canSetBookingFollowUp, canSetFollowUp,
+  BOOKING_FOLLOW_UP_TYPE_CONFIG, canSetBookingFollowUp, canSetFollowUp, listStatusBadge,
 } from './enquiries/AdminEnquiryCommon';
 
 function getWhatsAppLink(phone: string, message: string) {
@@ -39,6 +40,11 @@ const ICONS = { today: Sun, new: UserPlus, follow: PhoneCall, reminders: Bell, w
 const actionBtn = 'flex-1 xl:flex-none !min-h-[44px] sm:!min-h-[36px] !py-1.5 !px-3 !text-xs whitespace-nowrap';
 // Call and WhatsApp beside the main button: the icon only, no border.
 const contactIcon = 'inline-flex items-center justify-center h-11 w-11 sm:h-9 sm:w-9 shrink-0 rounded-md text-primary hover:bg-background-warm active:bg-background-warm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary';
+// Sales cards: small round Call and WhatsApp buttons, with a 44px tap area.
+const roundIcon = "relative after:absolute after:-inset-1.5 after:content-[''] inline-flex items-center justify-center w-8 h-8 shrink-0 rounded-full bg-primary/10 text-primary active:bg-primary active:text-white outline-none focus-visible:ring-2 focus-visible:ring-primary";
+// Same pill as the month filter on the public trips page (TripSearchFilterBar).
+const monthPill = (on: boolean) => 'shrink-0 flex items-center gap-1 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-md text-xs font-button font-medium whitespace-nowrap transition-all outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 '
+  + (on ? 'bg-primary text-white' : 'bg-background-warm text-dark');
 const openLink = (url: string) => window.open(url, '_blank', 'noopener,noreferrer');
 const chip = 'inline-flex items-center rounded-md px-1.5 py-0.5 text-2xs font-button font-semibold whitespace-nowrap ';
 const row = 'px-4 sm:px-5 py-3 text-sm border-t border-background-warm hover:bg-background/50 transition-colors grid gap-x-4 gap-y-2 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1.6fr)_16rem] xl:items-center';
@@ -51,6 +57,7 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
   const [params, setParams] = useSearchParams();
   const asked = params.get('queue') ?? '';
   const tab: Tab = Object.hasOwn(tabs, asked) ? asked as Tab : 'today';
+  const { isSales } = usePermissions();
   const [query, setQuery] = useState('');
   const [tripId, setTripId] = useState('');
   const [quick, setQuick] = useState('');
@@ -195,11 +202,13 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
 
       <DeskStrip
         caption={
-          <div role="group" aria-label="Whose enquiries" className={segGroup}>
+          <div role="group" aria-label="Whose enquiries" className={isSales ? 'flex gap-2' : segGroup}>
             {([['mine', 'Mine', mineCount], ['unclaimed', 'Unclaimed', unclaimedCount], ['team', 'Team', enquiries.length]] as const).map(([key, label, n]) => (
               <button key={key} type="button" aria-pressed={scope === key} onClick={() => { setScope(key); setPage(1); }}
-                className={segBtn(scope === key)}>
-                {label} {owners ? n : ''}
+                className={isSales ? monthPill(scope === key) : segBtn(scope === key)}>
+                {label} {isSales
+                  ? owners && <span className={'inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-meta font-semibold ' + (scope === key ? 'bg-white/25 text-white' : 'bg-white text-primary')}>{n}</span>
+                  : owners ? n : ''}
               </button>
             ))}
           </div>
@@ -287,6 +296,60 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
               : callback ? { label: callbackLabel, run: () => actions.openFollowUpModal(e) }
               : booking ? { label: reminderLabel, run: () => actions.setBookingFollowUpTarget(e) }
               : { label: 'View details', run: () => open(e) };
+            const moreMenu = (
+              <ActionsMenu size="lg" label={'More actions for ' + e.full_name} disabled={!!updating} items={[
+        { label: 'View details', icon: Eye, onClick: () => open(e) },
+        ...(e.phone ? saved.templates.map(t => ({ label: 'WhatsApp: ' + t.title, icon: WhatsappLogo, onClick: () => openLink(getWhatsAppLink(e.phone, fillTemplate(t.body, trip, e.full_name, e.trip_title || 'your trip'))) })) : []),
+        ...templates.map(t => ({ label: 'WhatsApp: ' + t.label, icon: WhatsappLogo, onClick: () => openLink(getWhatsAppLink(e.phone, t.text)) })),
+        { label: callbackLabel, icon: PhoneCall, hidden: !callback || !log, onClick: () => actions.openFollowUpModal(e) },
+        { label: reminderLabel, icon: NotePencil, hidden: !booking || (!log && !callback), onClick: () => actions.setBookingFollowUpTarget(e) },
+        { label: 'Clear callback', icon: X, danger: true, hidden: !e.follow_up_at, onClick: () => void clear(e, false) },
+        { label: 'Clear reminder', icon: X, danger: true, hidden: !e.booking_follow_up_at, onClick: () => void clear(e, true) },
+      ]} />
+            );
+            if (isSales) {
+              // Who, what next, by when. Everything else is one tap away in View details.
+              const next = tab === 'payment' ? e.balance_due_date
+                : [e.follow_up_at, e.booking_follow_up_at].filter(Boolean).sort()[0];
+              const days = next ? daysAway(next.slice(0, 10), today) : null;
+              const time = next && next === e.follow_up_at ? e.follow_up_time : next && next === e.booking_follow_up_at ? e.booking_follow_up_time : null;
+              const late = days !== null && (days < 0 || (days === 0 && !!time && time.slice(0, 5) < localClock(now)));
+              const when = days === null ? (e.status === 'new' ? (waiting ? 'Waiting 24h+' : 'New') : unscheduled ? 'No callback' : '')
+                : days < 0 ? `${-days} ${days === -1 ? 'day' : 'days'} late`
+                : days === 0 ? 'Today' + (time ? ' ' + time.slice(0, 5) : '')
+                : shortDate.format(new Date(next!.slice(0, 10) + 'T12:00:00'));
+              const whenColor = late || (days === null && e.status === 'new' && waiting) ? 'bg-danger-bg text-danger-fg'
+                : days === 0 || unscheduled ? 'bg-warning-bg text-warning-fg' : 'bg-info-bg text-info-fg';
+              const stage = payment === 'Part paid' && (e.advance_short ?? e.amount_paid < e.booking_amount) ? 'Advance part paid'
+                : payment === 'Unpaid' ? 'Advance pending' : payment || listStatusBadge(e).label;
+              const note = e.booking_follow_up_at && next === e.booking_follow_up_at && e.booking_follow_up_type
+                ? BOOKING_FOLLOW_UP_TYPE_CONFIG[e.booking_follow_up_type].label
+                : e.last_contact_notes || e.last_contact_outcome?.replace(/_/g, ' ');
+              return (
+                <li key={e.id} className="px-4 sm:px-5 py-3 border-t border-background-warm">
+                  <div className="flex items-start justify-between gap-2">
+                    <Link className="min-w-0 text-base font-semibold text-dark hover:text-primary [overflow-wrap:anywhere]" to={'/admin/enquiries/' + e.id}>{e.full_name}</Link>
+                    {when && <span className={'shrink-0 rounded-md px-2 py-0.5 text-xs font-button font-semibold whitespace-nowrap ' + whenColor}>{when}</span>}
+                  </div>
+                  <p className="truncate text-xs text-dark-muted">
+                    {e.trip_title || 'No trip yet'}{e.departure_date && ', ' + shortDate.format(new Date(e.departure_date + 'T12:00:00'))}
+                  </p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    <span className={chip + 'bg-warning-bg text-warning-fg'}>{stage}</span>
+                    <OwnershipChip id={e.id} show="action" />
+                  </div>
+                  {note && <p className="mt-1 truncate text-xs text-dark-muted">{note}</p>}
+                  <div className="mt-2 flex items-center gap-3">
+                    <Button variant={log ? 'primary' : 'outline'} size="sm" className={actionBtn} onClick={main.run}>{main.label}</Button>
+                    {e.phone && <>
+                      <button type="button" className={roundIcon} aria-label={'Call ' + e.full_name} title="Call" onClick={() => { window.location.href = 'tel:' + e.phone; }}><Phone size={16} aria-hidden="true" /></button>
+                      <button type="button" className={roundIcon} aria-label={'WhatsApp ' + e.full_name} title="WhatsApp" onClick={() => openLink(getWhatsAppLink(e.phone, message))}><WhatsAppIcon size={16} aria-hidden="true" /></button>
+                    </>}
+                    {moreMenu}
+                  </div>
+                </li>
+              );
+            }
             return (
               <li key={e.id} className={row}>
                 <div className="min-w-0">
@@ -321,15 +384,7 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
                     <button type="button" className={`${contactIcon} focus-visible:ring-2 focus-visible:ring-primary`} aria-label={'Call ' + e.full_name} title="Call" onClick={() => { window.location.href = 'tel:' + e.phone; }}><Phone size={20} aria-hidden="true" /></button>
                     <button type="button" className={`${contactIcon} focus-visible:ring-2 focus-visible:ring-primary`} aria-label={'WhatsApp ' + e.full_name} title="WhatsApp" onClick={() => openLink(getWhatsAppLink(e.phone, message))}><WhatsAppIcon size={20} aria-hidden="true" /></button>
                   </>}
-                  <ActionsMenu size="lg" label={'More actions for ' + e.full_name} disabled={!!updating} items={[
-                    { label: 'View details', icon: Eye, onClick: () => open(e) },
-                    ...(e.phone ? saved.templates.map(t => ({ label: 'WhatsApp: ' + t.title, icon: WhatsappLogo, onClick: () => openLink(getWhatsAppLink(e.phone, fillTemplate(t.body, trip, e.full_name, e.trip_title || 'your trip'))) })) : []),
-                    ...templates.map(t => ({ label: 'WhatsApp: ' + t.label, icon: WhatsappLogo, onClick: () => openLink(getWhatsAppLink(e.phone, t.text)) })),
-                    { label: callbackLabel, icon: PhoneCall, hidden: !callback || !log, onClick: () => actions.openFollowUpModal(e) },
-                    { label: reminderLabel, icon: NotePencil, hidden: !booking || (!log && !callback), onClick: () => actions.setBookingFollowUpTarget(e) },
-                    { label: 'Clear callback', icon: X, danger: true, hidden: !e.follow_up_at, onClick: () => void clear(e, false) },
-                    { label: 'Clear reminder', icon: X, danger: true, hidden: !e.booking_follow_up_at, onClick: () => void clear(e, true) },
-                  ]} />
+                  {moreMenu}
                 </div>
               </li>
             );

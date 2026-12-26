@@ -54,6 +54,7 @@ export const SALES_NAV_LABELS: ReadonlySet<string> = new Set([
 const SALES_PATHS: readonly RegExp[] = [
   /^\/admin\/referrals\/?$/,
   /^\/admin\/sales-desk\/?$/,
+  /^\/admin\/profile\/?$/,
   /^\/admin\/dashboard\/?$/,
   /^\/admin\/trips\/?$/,
   /^\/admin\/trips\/[^/]+\/preview\/?$/,
