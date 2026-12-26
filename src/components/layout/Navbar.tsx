@@ -222,7 +222,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
                         : 'text-dark hover:text-primary'
                   }
                   after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-0.5
-                  ${dark ? 'after:bg-white' : 'after:bg-primary'} after:transition-all after:duration-200
+                  ${dark ? 'after:bg-secondary' : 'after:bg-primary'} after:transition-all after:duration-200
                   hover:after:w-full
                   ${isActive ? 'after:w-full' : ''}
                 `}

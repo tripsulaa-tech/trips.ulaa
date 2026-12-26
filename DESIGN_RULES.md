@@ -101,7 +101,12 @@ Follow these for every UI change. When a rule changes, update this file in the s
 - The design check reads only the `<button>` tag. A raw button styled by a shared class (`addBtn`, `cardIconAction`, `quickChip`) also writes `focus-visible:ring-2 focus-visible:ring-primary` on the tag itself.
 
 ## Contact icons (public pages)
-- WhatsApp, mail, phone and location use the `contact-*` colour tokens in `styles/globals.css`.
+- Footer icons use the app theme (`text-secondary`), never the `contact-*` colours.
+- Coloured brand icons belong on the About page.
+- The header underline (active and hover) is gold (`secondary`) on the dark header and `primary` on the light one.
+
+## Offer popup
+- Keep it compact: narrow card (`max-w-xs`, `sm:max-w-sm`), short photo, one bar for days left and end date, one wrapping row for Save / Plus / Filling fast, no taglines.
 
 ## Before shipping
 - Run `npm run build`. It runs the contrast and design consistency checks.

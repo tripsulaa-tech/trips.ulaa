@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkle, ArrowRight, Clock, X, MapPin, Users, Heart, CalendarBlank, Tag, Gift } from '@phosphor-icons/react';
+import { Sparkle, ArrowRight, Clock, X, MapPin, Users, Tag, Gift } from '@phosphor-icons/react';
 import {
   formatPrice,
   formatDate,
@@ -75,7 +75,7 @@ export default function SpecialOfferPopupCard({
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.92, opacity: 0, y: 20 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="offer-border-gradient-shift relative w-full max-w-sm sm:max-w-md rounded-2xl shadow-warm-lg p-[3px]"
+            className="offer-border-gradient-shift relative w-full max-w-xs sm:max-w-sm rounded-2xl shadow-warm-lg p-[3px]"
           >
             {/* Everything actually lives inside this inset white panel — the
                 outer motion.div is just a 3px strip of the animated
@@ -109,7 +109,7 @@ export default function SpecialOfferPopupCard({
                   untransformed bottom of the card clips correctly. Giving
                   the image its own clip boundary at the same radius as the
                   panel keeps all four corners visually consistent. */}
-              <div className="relative h-24 sm:h-32 w-full rounded-t-2xl overflow-hidden">
+              <div className="relative h-20 sm:h-24 w-full rounded-t-2xl overflow-hidden">
                 <img
                   // Thumbnail unless the crop zooms in far enough to look soft (as on trip cards).
                   {...(!trip.cover_image_crop || trip.cover_image_crop.zoom <= 1.25
@@ -126,8 +126,8 @@ export default function SpecialOfferPopupCard({
                 </span>
               </div>
 
-              <div className="p-4 sm:p-5">
-                <div className="text-left mb-2.5">
+              <div className="p-3 sm:p-4">
+                <div className="text-left mb-2">
                   {/* Font-size scales with viewport (clamp) rather than
                       jumping between two fixed sizes, and whitespace-nowrap
                       keeps it on one line the way it's meant to be read.
@@ -140,26 +140,9 @@ export default function SpecialOfferPopupCard({
                   >
                     {trip.title}
                   </p>
-                  <p className="flex items-center justify-start gap-1 text-dark-muted text-xs mt-1">
+                  <p className="flex items-center justify-start gap-1 text-dark-muted text-xs mt-0.5">
                     <MapPin size={12} className="shrink-0" />
                     {formatDestinationDotsCompact(trip.destination)}
-                  </p>
-                  {/* Festive occasion line — echoes whatever offer name the
-                      admin entered (e.g. "Vinayagar Chaturthi") so the popup
-                      reads as a warm, on-brand celebration invite rather than
-                      a generic markdown. Kept short on purpose (vs. the
-                      earlier "This X, treat yourself to a getaway to
-                      remember!") so it reliably fits one line instead of
-                      wrapping; whitespace-nowrap + ellipsis is a safety net
-                      for an unusually long offer name. Heart sits after the
-                      copy, not before it. */}
-                  <p className="flex items-center justify-start gap-1.5 text-primary-dark text-meta font-semibold mt-1.5">
-                    <span className="whitespace-nowrap overflow-hidden text-ellipsis">
-                      {trip.special_offer_name
-                        ? `Celebrate ${trip.special_offer_name} with a getaway!`
-                        : 'A getaway worth celebrating!'}
-                    </span>
-                    <Heart size={11} weight="fill" className="shrink-0" />
                   </p>
                 </div>
 
@@ -183,78 +166,50 @@ export default function SpecialOfferPopupCard({
                       // rounded-md overflow-hidden clip and renders square top
                       // corners instead. Giving it an explicit clip at the
                       // same radius keeps it visually consistent regardless.
-                      <div className="offer-gradient-shift rounded-t-lg overflow-hidden flex items-center justify-center flex-wrap gap-x-1.5 gap-y-0.5 text-white py-1.5 px-3">
+                      <div className="offer-gradient-shift rounded-t-lg overflow-hidden flex items-center justify-center flex-wrap gap-x-1.5 gap-y-0.5 text-white py-1 px-3">
                         <Clock size={14} weight="bold" className="shrink-0" />
                         <span className="font-display text-xs sm:text-sm font-extrabold uppercase tracking-wide text-center">
                           {daysLeft <= 1
                             ? "Ends today - grab it before it's gone!"
                             : `Only ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left!`}
                         </span>
-                        {/* Small, lighter-weight nudge riding alongside the
-                            bold headline — only added for the "N days left"
-                            case, since the "ends today" copy above already
-                            says "grab it before it's gone" itself. */}
                         {daysLeft > 1 && (
-                          <span className="text-meta font-medium normal-case tracking-normal text-white/85">
-                            Grab before it's gone!
+                          <span className="text-meta font-medium text-white/85">
+                            Ends {formatDate(trip.special_offer_end_date || trip.special_offer_date, { day: 'numeric', month: 'short' })}
                           </span>
                         )}
                       </div>
                     )}
-                    <div className="px-4 pt-3 pb-2.5">
+                    <div className="px-3 py-2">
                       {/* Price, "per person", and strike-through sit on one
                           row. flex-wrap is just a safety net for very
                           narrow screens or long formatted prices — it fits
                           on one line at normal widths. */}
                       <div className="flex items-center justify-center flex-wrap gap-x-2 gap-y-0.5">
-                        <span className="font-display text-2xl sm:text-3xl font-bold text-primary">{formatPrice(activePrice)}</span>
+                        <span className="font-display text-2xl font-bold text-primary">{formatPrice(activePrice)}</span>
                         <span className="text-dark-muted text-meta">per person</span>
                         {strikeThroughPrice != null && (
                           <span className="text-dark-muted line-through text-sm sm:text-base">{formatPrice(strikeThroughPrice)}</span>
                         )}
                       </div>
 
-                      {/* Save + bonus-offer badges on their own row below
-                          the price, split by a vertical divider — see
-                          saveAmount/plusOfferAmount above. */}
-                      {saveAmount != null && (
-                        <div className="flex items-center justify-center gap-2 mt-2">
-                          <span className="inline-flex items-center gap-1 bg-success-bg border border-success-border text-success-fg text-meta font-button font-semibold px-2.5 py-1 rounded-md">
-                            <Tag size={13} weight="fill" className="shrink-0" />
-                            Save {formatPrice(saveAmount)}
-                          </span>
-                          {showPlusOffer && (
-                            <>
-                              <span className="text-dark/70">|</span>
-                              <span className="inline-flex items-center gap-1 bg-danger-bg border border-danger-border text-danger-fg text-meta font-button font-bold px-2.5 py-1 rounded-md">
-                                <Gift size={13} weight="fill" className="shrink-0" />
-                                PLUS {formatPrice(plusOfferAmount as number)} OFFER
-                              </span>
-                            </>
-                          )}
-                        </div>
-                      )}
-
-                      {/* "Ends <date>" and "Filling fast" combined onto
-                          one line, now inside the price box itself with a
-                          divider separating it from the price row above,
-                          instead of living as a separate block underneath
-                          the box. Either half can be absent (no end date, or
-                          not filling fast) without leaving a stray
-                          divider behind. */}
-                      {((trip.special_offer_date && daysLeft > 1) || isAlmostFull) && (
-                        <div className="flex items-center justify-center flex-wrap gap-x-2 gap-y-1 text-meta mt-2 pt-2 border-t border-dark/10">
-                          {trip.special_offer_date && daysLeft > 1 && (
-                            <span className="flex items-center gap-1 text-primary-dark font-medium">
-                              <CalendarBlank size={12} className="shrink-0" />
-                              Ends {formatDate(trip.special_offer_end_date || trip.special_offer_date, { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {/* Save, bonus offer and "Filling fast" share one wrapping row. */}
+                      {(saveAmount != null || isAlmostFull) && (
+                        <div className="flex flex-wrap items-center justify-center gap-1.5 mt-1.5">
+                          {saveAmount != null && (
+                            <span className="inline-flex items-center gap-1 bg-success-bg border border-success-border text-success-fg text-meta font-button font-semibold px-2 py-0.5 rounded-md">
+                              <Tag size={13} weight="fill" className="shrink-0" />
+                              Save {formatPrice(saveAmount)}
                             </span>
                           )}
-                          {trip.special_offer_date && daysLeft > 1 && isAlmostFull && (
-                            <span className="text-primary-dark/40">|</span>
+                          {saveAmount != null && showPlusOffer && (
+                            <span className="inline-flex items-center gap-1 bg-danger-bg border border-danger-border text-danger-fg text-meta font-button font-bold px-2 py-0.5 rounded-md">
+                              <Gift size={13} weight="fill" className="shrink-0" />
+                              PLUS {formatPrice(plusOfferAmount as number)} OFFER
+                            </span>
                           )}
                           {isAlmostFull && (
-                            <span className="flex items-center gap-1 text-primary-dark font-medium">
+                            <span className="inline-flex items-center gap-1 text-primary-dark text-meta font-medium">
                               <Users size={12} className="shrink-0" />
                               Filling fast
                             </span>
@@ -264,13 +219,6 @@ export default function SpecialOfferPopupCard({
                     </div>
                   </div>
                 )}
-
-                {/* Short, upbeat reassurance line to close the gap between
-                    "interested" and "tapping the CTA" — sits right above the
-                    button where it's most likely to be read. */}
-                <p className="text-center text-dark-muted text-meta mb-2">
-                  Handpicked experiences, trusted by fellow travellers
-                </p>
 
                 {/* A brief double-pulse draws the eye to the CTA the moment
                     the popup lands, then settles — a nudge, not a nag.
@@ -287,7 +235,7 @@ export default function SpecialOfferPopupCard({
                   transition={{ duration: 0.7, delay: 0.4, times: [0, 0.5, 1], repeat: 1, repeatDelay: 0.5 }}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className={`cta-shine-sweep group/btn w-full inline-flex items-center justify-center gap-2 bg-primary text-white hover:bg-primary-dark shadow-warm hover:shadow-warm-lg border-2 border-primary rounded-md px-6 py-2.5 text-sm sm:text-base font-button font-semibold transition-colors min-h-[44px]`}
+                  className={`cta-shine-sweep group/btn w-full inline-flex items-center justify-center gap-2 bg-primary text-white hover:bg-primary-dark shadow-warm hover:shadow-warm-lg border-2 border-primary rounded-md px-4 py-2 text-sm font-button font-semibold transition-colors min-h-[44px]`}
                 >
                   <span className="relative z-10">{ctaLabel}</span>
                   <ArrowRight size={16} className="relative z-10 transition-transform group-hover/btn:translate-x-1" />
@@ -300,7 +248,7 @@ export default function SpecialOfferPopupCard({
                 <button
                   type="button"
                   onClick={onDismiss}
-                  className="mt-1 px-4 py-2.5 min-h-[44px] w-full inline-flex items-center justify-center text-dark-muted text-xs hover:text-dark transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  className="-mb-2 px-4 min-h-[44px] w-full inline-flex items-center justify-center text-dark-muted text-xs hover:text-dark transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
                   Maybe later
                 </button>
