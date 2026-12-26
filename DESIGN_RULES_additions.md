@@ -26,3 +26,8 @@
 - No founder photo.
 - Social links: a plain icon with no circle, then the platform name, small, in Grand Hotel (close to the Instagram wordmark). No "Follow" text.
 - With more than one bio paragraph, desktop shows the rest in a second column; its text stays left-aligned.
+
+## Phone bottom bar
+
+- Tabs show icons only.
+- The selected tab is a tinted pill that fits its icon and word, with the word on the right. The other icons share the remaining width equally.

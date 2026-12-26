@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { useReducedMotion } from 'framer-motion';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useHideOnScroll } from '../../hooks/useHideOnScroll';
 import NavSnow from '../ui/NavSnow';
@@ -46,9 +46,9 @@ export default function BottomNav() {
   if (activeIndex >= 0 && activeIndex !== indicatorIndex) setIndicatorIndex(activeIndex);
 
   return (
-    // Floating Instagram-style pill: inset from the screen edges and lifted off the bottom, each with its label (drawn in an
-    // amber-to-copper gradient), the selected tab sits in a soft amber-tinted pill. The outer <nav> is transparent and click-through so the
-    // page stays tappable around the pill; it slides fully off-screen on scroll-down.
+    // Floating pill, inset from the screen edges. Tabs show only their icon (drawn in an amber-to-copper gradient when
+    // selected); the selected tab becomes a soft amber-tinted pill, just wide enough for its icon and the word on the right. The outer <nav> is
+    // transparent and click-through so the page stays tappable around the pill; it slides fully off-screen on scroll-down.
     <nav
       aria-label="Primary mobile navigation"
       data-toast-avoid
@@ -67,25 +67,6 @@ export default function BottomNav() {
       <div className={`relative mx-auto flex h-[60px] w-full max-w-md items-center rounded-full border border-background-warm bg-white p-1.5 shadow-warm-lg ${hidden ? 'pointer-events-none' : 'pointer-events-auto'}`}>
         <NavSnow tab={indicatorIndex} hidden={hidden} />
         <NavPlay />
-        {/* One highlight for the whole bar. It only ever slides along X (one tab width per step), so moving
-            to a tab on the right glides right and to the left glides left, with a soft spring and no overshoot
-            sideways jitter. Drawn first so the icons paint on top. */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-1.5">
-        <motion.div
-          initial={false}
-          animate={{ x: `${indicatorIndex * 100}%`, opacity: activeIndex >= 0 ? 1 : 0 }}
-          transition={
-            reduceMotion
-              ? { duration: 0 }
-              : { x: { type: 'spring', stiffness: 260, damping: 30, mass: 0.9 }, opacity: { duration: 0.2 } }
-          }
-          style={{ width: `${100 / navItems.length}%` }}
-          className="h-full will-change-transform"
-        >
-          <span className="block h-full w-full rounded-full bg-warning-bg/70" />
-        </motion.div>
-        </div>
-
         {navItems.map(({ id, label, to, Icon }) => {
           const isActive = isTabActive(id, to);
           const isAccount = id === ACCOUNT_NAV_ID;
@@ -105,9 +86,9 @@ export default function BottomNav() {
               aria-label={label}
               aria-current={isActive ? 'page' : undefined}
               tabIndex={hidden ? -1 : undefined}
-              className="relative z-10 flex h-full min-w-0 flex-1 flex-col items-center justify-center rounded-full outline-none transition-transform duration-200 focus-visible:ring-2 focus-visible:ring-primary active:scale-90"
+              className={`relative z-10 flex h-full min-w-0 items-center justify-center gap-1 rounded-full outline-none transition-[flex-grow,background-color,padding,transform] duration-300 ease-out motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-primary active:scale-90 ${isActive ? 'shrink-0 grow-0 basis-auto bg-warning-bg/70 pl-2 pr-3.5' : 'grow basis-0'}`}
             >
-              <div className="relative flex h-7 w-9 items-center justify-center">
+              <div className="relative flex h-7 w-9 shrink-0 items-center justify-center">
                 {showPhoto ? (
                   <span className={`flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-primary-light/30 ring-1 ring-black/10`}>
                     {avatar ? (
@@ -125,7 +106,7 @@ export default function BottomNav() {
                   <span role="status" aria-label={`${updates} new update${updates === 1 ? '' : 's'}`} className="absolute -right-0.5 -top-0.5 z-20 flex h-4 min-w-4 items-center justify-center rounded-md bg-danger-fg px-1 text-xs font-bold leading-none text-white ring-2 ring-white">{updates > 9 ? '9+' : updates}</span>
                 )}
               </div>
-              <span aria-hidden="true" className={`max-w-full truncate text-xs leading-tight ${isActive ? 'font-semibold text-primary' : 'font-medium text-dark-muted'}`}>{label}</span>
+              {isActive && <span aria-hidden="true" className="min-w-0 truncate text-xs font-semibold leading-tight text-primary">{label}</span>}
             </NavLink>
           );
         })}

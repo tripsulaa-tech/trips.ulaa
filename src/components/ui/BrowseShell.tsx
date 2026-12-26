@@ -134,7 +134,7 @@ export default function BrowseShell<T>({
 
       {/* Search & Filters: sitting on the hero image, like the home page strip */}
       <div ref={bar} className={`${stuck ? filterBarClassName : ''} sticky ${STICKY_FILTER_TOP_CLASS} z-30 ${hero.flat ? '' : '-mt-16 lg:-mt-28'} px-4 sm:px-6 lg:px-8 py-3`}>
-        <div className={`max-w-[84rem] mx-auto bg-white ${hero.flat ? 'rounded-lg' : 'rounded-3xl lg:rounded-[2rem]'} shadow-[0_10px_28px_rgb(10_23_20/0.12)] p-2.5 sm:p-3`}>
+        <div className={`max-w-[84rem] mx-auto bg-white rounded-lg shadow-[0_10px_28px_rgb(10_23_20/0.12)] p-2.5 sm:p-3`}>
           <TripSearchFilterBar
             search={filters.search}
             onSearchChange={filters.onSearchChange}
