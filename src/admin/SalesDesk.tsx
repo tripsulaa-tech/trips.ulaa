@@ -342,8 +342,8 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
                   <div className="mt-2 flex items-center gap-3">
                     <Button variant={log ? 'primary' : 'outline'} size="sm" className={actionBtn} onClick={main.run}>{main.label}</Button>
                     {e.phone && <>
-                      <button type="button" className={roundIcon} aria-label={'Call ' + e.full_name} title="Call" onClick={() => { window.location.href = 'tel:' + e.phone; }}><Phone size={16} aria-hidden="true" /></button>
-                      <button type="button" className={roundIcon} aria-label={'WhatsApp ' + e.full_name} title="WhatsApp" onClick={() => openLink(getWhatsAppLink(e.phone, message))}><WhatsAppIcon size={16} aria-hidden="true" /></button>
+                      <button type="button" className={`${roundIcon} focus-visible:ring-2 focus-visible:ring-primary`} aria-label={'Call ' + e.full_name} title="Call" onClick={() => { window.location.href = 'tel:' + e.phone; }}><Phone size={16} aria-hidden="true" /></button>
+                      <button type="button" className={`${roundIcon} focus-visible:ring-2 focus-visible:ring-primary`} aria-label={'WhatsApp ' + e.full_name} title="WhatsApp" onClick={() => openLink(getWhatsAppLink(e.phone, message))}><WhatsAppIcon size={16} aria-hidden="true" /></button>
                     </>}
                     {moreMenu}
                   </div>

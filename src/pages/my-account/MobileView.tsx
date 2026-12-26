@@ -182,7 +182,7 @@ function MenuRow({ icon, label, value, to, onClick }: { icon: ReactNode; label: 
   );
   return to
     ? <Link to={to} className={ROW}>{body}</Link>
-    : <button type="button" onClick={() => { haptic('select'); onClick?.(); }} className={ROW}>{body}</button>;
+    : <button type="button" onClick={() => { haptic('select'); onClick?.(); }} className={`${ROW} focus-visible:ring-2 focus-visible:ring-primary`}>{body}</button>;
 }
 
 function MenuGroup({ title, children }: { title: string; children: ReactNode }) {
@@ -248,7 +248,6 @@ function ProfileMenu({ p }: { p: ViewProps }) {
 export default function MobileView(p: ViewProps) {
   const { data, failed, tab, atMenu } = p;
   const [quick, setQuick] = useState<MyBooking | null>(null);
-  const isList = isListTab(tab);
 
   if (atMenu) {
     return (

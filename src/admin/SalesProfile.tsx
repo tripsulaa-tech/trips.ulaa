@@ -24,7 +24,7 @@ function Row({ icon, label, badge, to, onClick }: { icon: ReactNode; label: stri
   );
   return to
     ? <Link to={to} className={ROW}>{body}</Link>
-    : <button type="button" onClick={onClick} className={ROW}>{body}</button>;
+    : <button type="button" onClick={onClick} className={`${ROW} focus-visible:ring-2 focus-visible:ring-primary`}>{body}</button>;
 }
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
