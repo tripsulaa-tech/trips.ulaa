@@ -90,7 +90,7 @@ export default function TripSpecialOfferPopup({
 
   // Mirrors the homepage popup's rules: only for a genuinely live offer on
   // a trip that isn't already sold out.
-  const visible = isSpecialOffer && remaining > 0 && delayElapsed && !dismissed;
+  const visible = isSpecialOffer && !trip.hide_special_offer_promo && remaining > 0 && delayElapsed && !dismissed;
 
   const daysLeft = trip.special_offer_date
     ? specialOfferDaysLeft(trip.special_offer_date, trip.special_offer_end_date)

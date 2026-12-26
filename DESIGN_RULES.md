@@ -106,6 +106,7 @@ Follow these for every UI change. When a rule changes, update this file in the s
 - The header underline (active and hover) is gold (`secondary`) on the dark header and `primary` on the light one.
 
 ## Offer popup
+- It opens 1.8 seconds after the Home page or a trip page does, with no scrolling needed. Once closed, it stays closed for that tab (Home and each trip are remembered separately).
 - Keep it compact: narrow card (`max-w-xs`, `sm:max-w-sm`), short photo, one bar for days left and end date, one wrapping row for Save / Plus / Filling fast, no taglines.
 
 ## Before shipping

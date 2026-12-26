@@ -11,9 +11,9 @@ import {
 import type { UpcomingTrip } from '../../types/types-index';
 import SpecialOfferPopupCard from './SpecialOfferPopupCard';
 
-// Give visitors time to see the hero. A dismissal lasts for this tab's
-// session, including navigation back to Home and page reloads.
-const REVEAL_DELAY_MS = 8000;
+// Opens shortly after the page does, the same beat as the trip page popup. A
+// dismissal lasts for this tab's session, including reloads and returning Home.
+const REVEAL_DELAY_MS = 1800;
 const DISMISSED_KEY = 'ulaa:home-offer-dismissed:v1';
 let dismissedInMemory = false;
 
@@ -31,21 +31,10 @@ export default function SpecialOfferPopup() {
   const [dataReady, setDataReady] = useState(false);
   const [delayElapsed, setDelayElapsed] = useState(false);
   const [dismissed, setDismissed] = useState(wasDismissed);
-  const [pastHero, setPastHero] = useState(false);
-  useEffect(() => {
-    const hero = document.querySelector('[data-home-hero]');
-    if (!hero) return;
-    // Let visitors finish exploring the landscape before an offer appears.
-    const observer = new IntersectionObserver(([entry]) => {
-      setPastHero(entry.boundingClientRect.bottom <= 80);
-    }, { rootMargin: '-64px 0px 0px 0px' });
-    observer.observe(hero);
-    return () => observer.disconnect();
-  }, []);
   // Derived, not stored: reveals the instant both the fetch and the minimum
   // delay have settled (whichever finishes last), with no extra render lag
   // from bouncing the result through its own effect + state.
-  const visible = !!trip && dataReady && delayElapsed && pastHero && !dismissed;
+  const visible = !!trip && dataReady && delayElapsed && !dismissed;
 
   // Fetch and the reveal delay run side by side, not one after the other —
   // see the REVEAL_DELAY_MS comment above.
