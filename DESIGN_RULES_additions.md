@@ -31,3 +31,9 @@
 
 - Tabs show icons only.
 - The selected tab is a tinted pill that fits its icon and word, with the word on the right. The other icons share the remaining width equally.
+
+## My Account on phones
+
+- Avatar buttons (camera, remove) have a 44px touch area with a small visible circle, so they do not cover the photo.
+- A photo that fails to load shows initials (header) or the tab icon (bottom bar).
+- Section header: a plain back arrow, the section name and the help button. No dots; swipe to change section.

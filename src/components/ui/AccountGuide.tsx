@@ -108,7 +108,7 @@ export default function AccountGuide({ open, onClose, signedIn = false }: Props)
           <NavMock signedIn />
           <ul className="space-y-2">
             <li className="flex items-start gap-2 text-body text-dark"><UserCircle size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" /><span><b>Account</b> in the bottom bar always brings you back here. On a computer, use <b>My account</b> in the top menu.</span></li>
-            <li className="flex items-start gap-2 text-body text-dark"><HandTap size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" /><span>Tap <b>Payments, Photos, Travellers or Profile</b> under your header. Tap <b>My trips</b> to come back.</span></li>
+            <li className="flex items-start gap-2 text-body text-dark"><HandTap size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" /><span>Tap <b>Payments, Photos, Travellers or Profile</b> under your header. Tap the <b>back arrow</b> to come back.</span></li>
             <li className="flex items-start gap-2 text-body text-dark"><ArrowsLeftRight size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" /><span><b>Swipe</b> left or right to move between trips (Upcoming, Past, Cancelled, Waitlist) and between those four sections.</span></li>
           </ul>
         </div>

@@ -279,19 +279,11 @@ export default function MobileView(p: ViewProps) {
       {/* Back bar for Payments, Photos, Travellers and Profile */}
       {!isList && (
         <div className="sticky top-0 z-10 flex items-center gap-2 bg-background/95 px-4 py-3 backdrop-blur">
-          <button type="button" onClick={() => p.setTab('upcoming')} className="flex h-10 items-center gap-1 rounded-md border-2 border-primary bg-white px-3 text-sm font-button font-semibold text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px]">
-            <CaretLeft size={16} aria-hidden="true" /> My trips
+          <button type="button" onClick={() => p.setTab('upcoming')} aria-label="Back to my trips" className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-dark outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <CaretLeft size={20} weight="bold" aria-hidden="true" />
           </button>
           <h2 className="min-w-0 flex-1 truncate font-display text-lg font-bold text-dark">{tab === 'details' ? 'Profile' : TAB_LABEL[tab]}</h2>
           <TabHelpButton tab={tab} onFullTour={p.onShowGuide} />
-          {/* Four dots: where you are among Payments, Photos, Travellers and Profile (swipe or tap to move) */}
-          <div className="flex shrink-0 items-center" role="group" aria-label="Switch section">
-            {MORE_TABS.map((m) => (
-              <button key={m.id} type="button" onClick={() => { haptic('select'); p.setTab(m.id); }} aria-label={m.id === 'details' ? 'Profile' : TAB_LABEL[m.id]} aria-current={tab === m.id} className="flex h-8 w-5 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] min-w-[44px]">
-                <span className={`h-1.5 rounded-full transition-all ${tab === m.id ? 'w-4 bg-primary' : 'w-1.5 bg-dark-muted/30'}`} />
-              </button>
-            ))}
-          </div>
         </div>
       )}
 

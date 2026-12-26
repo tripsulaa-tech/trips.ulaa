@@ -24,6 +24,8 @@ export default function BottomNav() {
   const avatar = useAvatarUrl(customer?.id) ?? googlePhoto(customer);
 
   useEffect(() => { if (customer?.id) loadAvatar(customer.id); }, [customer?.id]);
+  // A photo that fails to load falls back to the tab icon.
+  const [brokenAvatar, setBrokenAvatar] = useState<string | null>(null);
 
   // The Account tab points at the sign-in page while signed out and at the account once signed in.
   const navItems = BOTTOM_NAV_ITEMS.map(item =>
@@ -91,8 +93,8 @@ export default function BottomNav() {
               <div className="relative flex h-7 w-9 shrink-0 items-center justify-center">
                 {showPhoto ? (
                   <span className={`flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-primary-light/30 ring-1 ring-black/10`}>
-                    {avatar ? (
-                      <img src={avatar} alt="" width={32} height={32} className="h-full w-full object-cover" draggable={false} />
+                    {avatar && avatar !== brokenAvatar ? (
+                      <img src={avatar} alt="" width={32} height={32} referrerPolicy="no-referrer" onError={() => setBrokenAvatar(avatar)} className="h-full w-full object-cover" draggable={false} />
                     ) : (
                       <Icon size={24} weight={isActive ? 'fill' : 'regular'} style={isActive ? ICON_GRADIENT : undefined} className={isActive ? undefined : 'text-dark-muted'} />
                     )}

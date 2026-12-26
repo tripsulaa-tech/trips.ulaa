@@ -12,9 +12,11 @@ const initialsOf = (name: string) =>
 export function UserAvatar({ uid, name, className = 'h-12 w-12 text-base' }: { uid: string | undefined; name: string; className?: string }) {
   const { user } = useCustomerAuth();
   const url = useAvatarUrl(uid) ?? googlePhoto(user);
+  // A photo that fails to load falls back to the initials.
+  const [broken, setBroken] = useState<string | null>(null);
   return (
     <span className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary font-display font-bold text-white ${className}`} aria-hidden="true">
-      {url ? <img src={url} alt="" width={256} height={256} className="h-full w-full object-cover" draggable={false} /> : initialsOf(name)}
+      {url && url !== broken ? <img src={url} alt="" width={256} height={256} referrerPolicy="no-referrer" onError={() => setBroken(url)} className="h-full w-full object-cover" draggable={false} /> : initialsOf(name)}
     </span>
   );
 }
@@ -75,12 +77,14 @@ export function AvatarEditor({
         onClick={() => input.current?.click()}
         disabled={busy}
         aria-label={url ? 'Change profile photo' : 'Add profile photo'}
-        className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-white text-primary shadow-card ring-2 ring-white disabled:opacity-60"
+        className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] min-w-[44px] absolute -bottom-3 -right-3 flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-60"
       >
-        {busy ? <span className="h-3 w-3 animate-spin rounded-full border-2 border-primary border-t-transparent" /> : <Camera size={13} weight="fill" aria-hidden="true" />}
+        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-primary shadow-card">
+          {busy ? <span className="h-3 w-3 animate-spin rounded-full border-2 border-primary border-t-transparent" /> : <Camera size={13} weight="fill" aria-hidden="true" />}
+        </span>
       </button>
       {url && !busy && (
-        <button type="button" onClick={() => { void onRemove(); }} aria-label="Remove profile photo" className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-white text-xs font-bold leading-none text-dark shadow-card ring-2 ring-white">×</button>
+        <button type="button" onClick={() => { void onRemove(); }} aria-label="Remove profile photo" className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] min-w-[44px] absolute -right-3 -top-3 flex h-11 w-11 items-center justify-center rounded-full"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-xs font-bold leading-none text-dark shadow-card">×</span></button>
       )}
     </div>
   );
