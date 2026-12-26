@@ -29,6 +29,8 @@ export default function TestimonialsDesktopSlider({ items, theme }: { items: Tes
   const [busy, setBusy] = useState(false);
   const [width, setWidth] = useState(0);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const [drag, setDrag] = useState(0);        // how far the cards are being dragged
+  const start = useRef<number | null>(null);
   const n = items.length;
   const GAP = 24;
 
@@ -61,27 +63,52 @@ export default function TestimonialsDesktopSlider({ items, theme }: { items: Tes
   };
   const current = ((pos % n) + n) % n;
 
+  // Let go: move by the number of cards dragged (at least one after 50px), else spring back.
+  const release = () => {
+    if (start.current === null) return;
+    start.current = null;
+    const moved = Math.round(-drag / step) || (Math.abs(drag) > 50 ? -Math.sign(drag) : 0);
+    setDrag(0);
+    slideTo(pos + Math.max(-visible, Math.min(visible, moved)));
+  };
+
   if (n <= visible) {
     return (
       <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {items.map((t, i) => <TestimonialCard key={t.id} testimonial={t} index={i} />)}
+        {items.map((t, i) => <TestimonialCard key={t.id} testimonial={t} index={i} glass={theme === 'dark'} />)}
       </div>
     );
   }
 
   return (
     <div className="hidden md:block">
-      <div ref={wrapRef} className="overflow-hidden -my-3 py-3">
+      <div
+        ref={wrapRef}
+        className={`overflow-hidden -my-3 py-3 select-none touch-pan-y ${drag ? 'cursor-grabbing' : 'cursor-grab'}`}
+        onPointerDown={e => { if (!busy && e.button === 0) start.current = e.clientX; }}
+        onPointerMove={e => {
+          if (start.current === null) return;
+          const dx = e.clientX - start.current;
+          // A small wobble is still a click, so "Show more" keeps working.
+          if (!drag && Math.abs(dx) < 6) return;
+          if (!drag) e.currentTarget.setPointerCapture(e.pointerId);
+          setDrag(dx);
+        }}
+        onPointerUp={release}
+        onPointerCancel={release}
+        onPointerLeave={() => { if (!drag) start.current = null; }}
+        onDragStart={e => e.preventDefault()}
+      >
         <motion.div
           className="flex"
           style={{ gap: GAP }}
-          animate={{ x: -(n + pos) * step }}
-          transition={snap ? { duration: 0 } : { type: 'spring', damping: 32, stiffness: 220 }}
+          animate={{ x: -(n + pos) * step + drag }}
+          transition={snap || drag ? { duration: 0 } : { type: 'spring', damping: 32, stiffness: 220 }}
           onAnimationComplete={settle}
         >
           {track.map((t, i) => (
             <div key={`${t.id}-${i}`} className="shrink-0 [&>*]:h-full" style={{ width: cardW || undefined }}>
-              <TestimonialCard testimonial={t} animateEntrance={false} />
+              <TestimonialCard testimonial={t} animateEntrance={false} glass={theme === 'dark'} />
             </div>
           ))}
         </motion.div>

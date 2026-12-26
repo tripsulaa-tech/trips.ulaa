@@ -1,0 +1,3 @@
+/* Grand Hotel: a free script close to the Instagram wordmark (OFL, see assets/fonts/grand-hotel-LICENSE.txt). */
+@font-face { font-family: 'Grand Hotel'; font-style: normal; font-weight: 400; font-display: swap; src: url('../../assets/fonts/grand-hotel-latin-400-normal.woff2') format('woff2'); }
+.ulaa-social-word { font-family: 'Grand Hotel', cursive; font-size: 1.25rem; font-weight: 400; line-height: 1; text-transform: capitalize; }

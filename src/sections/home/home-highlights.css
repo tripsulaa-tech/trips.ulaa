@@ -1,0 +1,23 @@
+/* Travel Journal: heading on the left, compact album cards on the right. */
+.ulaa-journal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.ulaa-trip-row { display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; }
+.ulaa-trip { position: relative; flex: 0 0 68%; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 1rem; background: var(--color-background-warm); scroll-snap-align: start; color: white; }
+.ulaa-trip > img, .ulaa-trip > div:not(:last-child) { object-fit: cover; position: absolute; inset: 0; width: 100%; height: 100%; }
+.ulaa-trip > div:last-child { position: absolute; inset: auto 0 0; padding: 2.5rem 0.75rem 0.75rem; background: linear-gradient(transparent, rgb(27 19 14 / 92%)); }
+.ulaa-trip h3 { display: -webkit-box; overflow: hidden; margin: 0; font-size: 0.875rem; font-weight: 600; line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.ulaa-trip p { margin: 0.2rem 0 0; font-size: 0.75rem; }
+/* Phones swipe; arrows appear from tablet up, and only when there is more to see. */
+.ulaa-trip-arrow { display: none; position: absolute; z-index: 2; top: 50%; width: 44px; height: 44px; align-items: center; justify-content: center; transform: translateY(-50%); border-radius: 50%; background: white; color: var(--color-primary); box-shadow: 0 6px 18px rgb(10 23 20 / 20%); cursor: pointer; }
+.ulaa-trip-arrow.prev { left: -1rem; }
+.ulaa-trip-arrow.next { right: -1rem; }
+@media (min-width: 640px) {
+  .ulaa-trip { flex-basis: calc((100% - 1.5rem) / 3); }
+  .some .ulaa-trip-arrow { display: flex; }
+}
+@media (min-width: 768px) {
+  .ulaa-trip { flex-basis: calc((100% - 2.25rem) / 4); }
+  .some:not(.many) .ulaa-trip-arrow { display: none; }
+}
+@media (min-width: 1024px) {
+  .ulaa-journal { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); align-items: center; column-gap: 2.5rem; }
+}

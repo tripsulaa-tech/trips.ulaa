@@ -345,15 +345,15 @@ export default function AboutPage() {
       {/* ══════════════════════════════════════════════════════════════
           5. WHY Ulaa IS DIFFERENT
       ══════════════════════════════════════════════════════════════ */}
-      <section className="py-12 px-4 sm:px-6 lg:px-8 bg-background-warm">
+      <section className="py-8 px-4 sm:px-6 lg:px-8 bg-background-warm">
         <div className="max-w-[84rem] mx-auto">
-          <motion.div {...fadeUp()} className="text-center mb-6 sm:mb-12">
+          <motion.div {...fadeUp()} className="text-center mb-5 sm:mb-6">
             {why_different.sub_heading && (
               <p className="font-script font-normal text-primary mb-2 whitespace-pre-line">
                 {why_different.sub_heading}
               </p>
             )}
-            <h2 className="script-title font-display font-bold text-dark mb-4 whitespace-pre-line">
+            <h2 className="script-title font-display font-bold text-dark mb-2 whitespace-pre-line">
               {why_different.heading}
             </h2>
             {why_different.subheading && (
@@ -362,12 +362,12 @@ export default function AboutPage() {
               </p>
             )}
           </motion.div>
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 md:gap-8">
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             {why_different.cards.map((card: AboutWhyDifferentCard, i: number) => (
               <motion.div
                 key={i}
                 {...fadeUp(i * 0.08)}
-                className="relative aspect-[4/3] rounded-lg sm:rounded-lg overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 group"
+                className="relative aspect-[4/3] sm:aspect-[16/10] lg:aspect-[2/1] rounded-lg sm:rounded-lg overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 group"
               >
                 {card.image ? (
                   <img
@@ -703,7 +703,7 @@ export default function AboutPage() {
           we're already on the About page.
       ══════════════════════════════════════════════════════════════ */}
       <Suspense fallback={<div className="h-96 bg-dark animate-pulse" />}>
-        <MeetTheFounder showAboutLink={false} />
+        <MeetTheFounder />
       </Suspense>
 
     </Layout>

@@ -95,6 +95,7 @@ export default function UpcomingTripsPage() {
         hero={{
           image: HERO_IMAGE,
           imageAlt: 'Upcoming Trips',
+          flat: true,
           label: 'Plan Your Journey',
           title: 'Upcoming Trips',
           subtitle: 'Curated girls-only trips, in India and beyond.',

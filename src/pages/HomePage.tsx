@@ -6,7 +6,6 @@ import { useScrollRestoration } from '../hooks/useScrollRestoration';
 import { usePageMeta } from '../hooks/usePageMeta';
 
 import { SEO_HOME_TITLE, SEO_HOME_DESCRIPTION, organizationJsonLd } from '../constants/site';
-const WhyULAA = lazy(() => import('../sections/home/WhyULAA'));
 const UpcomingTripsPreview = lazy(() => import('../sections/home/UpcomingTripsPreview'));
 const CompletedTripsPreview = lazy(() => import('../sections/home/CompletedTripsPreview'));
 const Testimonials = lazy(() => import('../sections/home/Testimonials'));
@@ -31,10 +30,7 @@ export default function HomePage() {
       <Suspense fallback={<div className="h-96 bg-background animate-pulse" />}>
         <UpcomingTripsPreview />
       </Suspense>
-      <Suspense fallback={<div className="h-64 bg-cream animate-pulse" />}>
-        <WhyULAA />
-      </Suspense>
-      <Suspense fallback={<div className="h-96 bg-cream animate-pulse" />}>
+      <Suspense fallback={<div className="h-96 bg-background animate-pulse" />}>
         <CompletedTripsPreview />
       </Suspense>
       <Suspense fallback={<div className="h-96 bg-dark animate-pulse" />}>
@@ -43,7 +39,7 @@ export default function HomePage() {
       <Suspense fallback={<div className="h-96 bg-background animate-pulse" />}>
         <GalleryPreview />
       </Suspense>
-      <Suspense fallback={<div className="h-96 bg-dark animate-pulse" />}>
+      <Suspense fallback={<div className="h-96 bg-background animate-pulse" />}>
         <MeetTheFounder />
       </Suspense>
       <Suspense fallback={<div className="h-64 animate-pulse" />}>

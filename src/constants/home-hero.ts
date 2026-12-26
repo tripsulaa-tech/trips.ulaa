@@ -21,7 +21,7 @@ export const DEFAULT_HOME_HERO: HomeHeroContent = {
   subheading: 'Discover hidden destinations. Travel safely. Create unforgettable memories with like-minded women.',
   cta_label: 'Explore Trips',
   gallery_enabled: true,
-  gallery_label: 'View Gallery',
+  gallery_label: 'Watch travel story',
   footer_text: '',
 };
 
@@ -88,7 +88,8 @@ export function mergeWithDefaults(value: unknown): HomeHeroContent {
     subheading: priorDefault && data.subheading === 'Beautiful escapes. Shared with women who get you.' ? defaults.subheading : text(data.subheading, defaults.subheading),
     cta_label: text(data.cta_label, defaults.cta_label),
     gallery_enabled: flag(data.gallery_enabled, defaults.gallery_enabled),
-    gallery_label: text(data.gallery_label, defaults.gallery_label),
+    // The old saved default is upgraded to the new label; custom labels are kept.
+    gallery_label: data.gallery_label === 'View Gallery' ? defaults.gallery_label : text(data.gallery_label, defaults.gallery_label),
     footer_text: priorDefault && data.footer_text === 'A little further from ordinary.' ? '' : text(data.footer_text, defaults.footer_text),
   };
 }

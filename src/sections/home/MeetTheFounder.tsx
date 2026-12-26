@@ -1,42 +1,17 @@
 import { useLiveRefresh, PUBLIC_LIVE } from '../../hooks/useLiveRefresh';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import {
-  Play,
-} from '@phosphor-icons/react';
 import { getSiteContent } from '../../services/api';
 import { DEFAULT_FOUNDER, mergeFounderWithDefaults } from '../../constants/founder';
-import { getSocialIcon, getSocialBrandClasses, getSocialHref } from '../../utils/socialIcons';
+import { getSocialIcon, getSocialHref } from '../../utils/socialIcons';
 import { fadeUp } from '../../utils/animation';
 import type { FounderContent } from '../../types/types-index';
-import { siteThumbImgProps } from '../../utils/imageUrls';
+import './meet-founder.css';
 
-interface MeetTheFounderProps {
-  // Hides the "About" CTA (which links to the About page) when this
-  // section is rendered on the About page itself, since linking there
-  // from there would be a no-op. Defaults to true for the Home and
-  // Upcoming Trips placements.
-  showAboutLink?: boolean;
-}
+// The single shared "Meet the Founder" section: Home and About use it and read the
+// 'founder' site_content row (Admin → Founder). Layout rules are in DESIGN_RULES.md.
 
-// The single shared "Meet the Founder" section — reused as-is (same
-// component, same data, same design) across the Home page, About page, and
-// Upcoming Trips page, all reading the same source: the 'founder'
-// site_content row (see src/admin/AdminFounder.tsx). Design: a large
-// tilted, rounded-md photo frame beside a header/bio (centered on mobile,
-// left-aligned from md up), plus a row of brand-colored social icon
-// buttons (one per link the admin has added, in the order they were
-// added — see getSocialIcon/getSocialBrandClasses/getSocialHref in
-// utils/socialIcons, which also resolve bare handles/usernames/phone
-// numbers into working links) and an "About" CTA. The header/eyebrow is
-// hand-rolled here (rather than the shared SectionTitle component) because
-// SectionTitle's `align` prop isn't responsive, and this section needs
-// centered-on-mobile/left-on-desktop, unlike SectionTitle's other callers.
-// Kept as its own component so it can be lazy-loaded independently of the
-// rest of each page's code, matching the pattern of the other Home
-// sections.
-export default function MeetTheFounder({ showAboutLink = true }: MeetTheFounderProps) {
+export default function MeetTheFounder() {
   const [founder, setFounder] = useState<FounderContent>(DEFAULT_FOUNDER);
 
   const refresh = () =>
@@ -49,49 +24,25 @@ export default function MeetTheFounder({ showAboutLink = true }: MeetTheFounderP
   useLiveRefresh(['site_content'], refresh, PUBLIC_LIVE);
 
   const socialLinks = founder.social_links.filter(l => l.platform && l.url);
+  // The first paragraph sits under the name; the others go on the right.
+  const [lead, ...rest] = founder.description.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+  const split = rest.length > 0;
 
   return (
-    <section data-header-theme="dark" className="py-12 sm:py-20 px-4 sm:px-6 lg:px-8 bg-dark relative overflow-hidden">
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary to-transparent" />
-      <div className="max-w-[84rem] mx-auto grid grid-cols-1 md:grid-cols-[auto_1fr] gap-8 md:gap-16 items-center">
-        <motion.div {...fadeUp()} className="flex justify-center md:justify-start">
-          <div className="w-64 h-72 sm:w-80 sm:h-96 md:w-[22rem] md:h-[26rem] rounded-[2.5rem] border-4 border-primary overflow-hidden -rotate-6 shadow-warm-lg">
-            {founder.photo ? (
-              <img
-                key={founder.photo}
-                {...siteThumbImgProps(founder.photo)}
-                alt={founder.name}
-                loading="lazy" decoding="async"
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="w-full h-full bg-dark-muted flex items-center justify-center">
-                <span className="text-white/35 text-6xl font-button font-bold rotate-6">
-                  {founder.name.charAt(0) || '?'}
-                </span>
-              </div>
-            )}
+    // Centred block: heading on top, name and intro on the left, the rest of the bio on the right.
+    <section className="bg-background px-4 pt-4 pb-10 sm:px-6 lg:px-8">
+      <motion.div {...fadeUp()} className={`mx-auto grid max-w-[84rem] grid-cols-1 justify-items-center gap-5 ${split ? 'lg:grid-cols-[minmax(0,26rem)_minmax(0,42rem)] lg:justify-center lg:gap-x-12' : ''}`}>
+        <span className={`font-script font-normal text-center text-primary ${split ? 'lg:col-span-2' : ''}`}>Meet the Founder</span>
+
+        <div className="flex flex-col items-center gap-4 text-center">
+          <div>
+            <h2 className="script-title text-balance font-display font-bold text-dark">{founder.name}</h2>
+            {founder.designation && <p className="mt-1 text-balance font-semibold text-dark-muted">{founder.designation}</p>}
           </div>
-        </motion.div>
 
-        <motion.div {...fadeUp(0.1)} className="flex flex-col items-center md:items-start text-center md:text-left">
-          <span className="font-script font-normal text-secondary">
-            Meet the Founder
-          </span>
-          <h2 className="script-title font-display font-bold text-white mt-3">
-            {founder.name}
-          </h2>
-          {founder.designation && (
-            <p className="text-base leading-relaxed text-white/80 mt-3">
-              {founder.designation}
-            </p>
-          )}
+          {lead && <p className="text-balance whitespace-pre-line text-lg leading-relaxed text-dark">{lead}</p>}
 
-          <p className="text-white/65 text-sm sm:text-base leading-relaxed whitespace-pre-line mt-5 max-w-3xl">
-            {founder.description}
-          </p>
-
-          <div className="flex flex-row flex-wrap items-center gap-3 sm:gap-4 justify-center md:justify-start mt-7">
+          <div className="flex flex-wrap items-center justify-center gap-3">
             {socialLinks.filter(link => getSocialHref(link.platform, link.url)).map((link, i) => (
               <a
                 key={i}
@@ -100,24 +51,21 @@ export default function MeetTheFounder({ showAboutLink = true }: MeetTheFounderP
                 rel="noopener noreferrer"
                 title={link.platform}
                 aria-label={link.platform}
-                className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-white shadow-warm-lg hover:scale-105 transition-transform duration-200 ${getSocialBrandClasses(link.platform)}`}
+                className="flex min-h-11 items-center gap-1.5 rounded-md text-primary transition-colors hover:text-primary-dark outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
-                {getSocialIcon(link.platform, 18)}
+                {getSocialIcon(link.platform, 20)}
+                <span className="ulaa-social-word">{link.platform}</span>
               </a>
             ))}
-            {showAboutLink && (
-              <Link
-                to="/about"
-                title="About"
-                aria-label="About"
-                className="w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-white border border-white/40 hover:border-white hover:bg-white/10 shadow-warm-lg hover:scale-105 transition-all duration-200"
-              >
-                <Play size={16} className="fill-white" />
-              </Link>
-            )}
           </div>
-        </motion.div>
-      </div>
+        </div>
+
+        {split && (
+          <div className="space-y-4 text-base leading-relaxed text-dark-muted lg:border-l lg:border-primary/20 lg:pl-12">
+            {rest.map((paragraph, i) => <p key={i} className="max-w-[68ch] text-pretty whitespace-pre-line">{paragraph}</p>)}
+          </div>
+        )}
+      </motion.div>
     </section>
   );
 }

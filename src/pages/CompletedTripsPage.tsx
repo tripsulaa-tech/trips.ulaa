@@ -130,6 +130,7 @@ export default function CompletedTripsPage() {
         hero={{
           image: HERO_IMAGE,
           imageAlt: 'Completed Trips',
+          flat: true,
           label: 'Travel Journal',
           title: 'Our Travel Albums',
           subtitle: 'Every trip is a story. Browse through our collection of beautiful memories.',
@@ -143,6 +144,7 @@ export default function CompletedTripsPage() {
           showFilters,
           onToggleFilters: () => setShowFilters(!showFilters),
         }}
+        introFirst
         beforeFilters={
           <>
             {/* Stats */}

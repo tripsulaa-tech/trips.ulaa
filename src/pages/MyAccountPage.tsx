@@ -180,7 +180,7 @@ export default function MyAccountPage() {
 
   if (loading) {
     return (
-      <Layout darkHeader>
+      <Layout>
         <section className="flex min-h-[70vh] items-center justify-center bg-background px-4 pt-28">
           <p className="text-body text-dark-muted" role="status">Loading your account…</p>
         </section>
@@ -227,7 +227,7 @@ export default function MyAccountPage() {
   };
 
   return (
-    <Layout darkHeader hideFooterOnMobile hideHeaderOnMobile>
+    <Layout hideFooterOnMobile hideHeaderOnMobile>
       {(pull > 0 || refreshing) && (
         <div className="pointer-events-none fixed inset-x-0 top-16 z-30 flex justify-center" style={{ transform: `translateY(${pull * 0.6}px)` }} role="status" aria-label={refreshing ? 'Refreshing' : 'Pull to refresh'}>
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-primary shadow-warm-lg">

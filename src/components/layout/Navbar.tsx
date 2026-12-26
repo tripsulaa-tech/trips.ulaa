@@ -98,7 +98,7 @@ function SantaHat() {
   );
 }
 
-export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
+export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -106,11 +106,9 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
   const { user: customer } = useCustomerAuth();
   const { count: updates } = useAccountUpdates();
   const { dark: overDark, scrolled } = useHeaderTheme(location.key);
-  // The open mobile menu is a solid white panel, so the bar above it must
-  // read as light no matter what is behind it.
   const christmas = useChristmas();
-  // Christmas: a solid pine bar with the light logo on every page, at any scroll position.
-  const dark = overDark || forceDark || christmas; // the side menu covers the page, so the bar keeps its own look
+  // One header on every page, as on Home: light, turning dark only while a dark section passes under it.
+  const dark = overDark;
 
   // Close the mobile menu whenever the route changes. Adjusted during render
   // (rather than in an effect) to avoid an extra cascading render.
@@ -160,7 +158,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 transform-gpu transition-opacity duration-200 ${
-          !scrolled && !forceDark && !christmas ? 'opacity-0' : 'opacity-100'
+          !scrolled && location.pathname === '/' ? 'opacity-0' : 'opacity-100'
         }`}
       >
         {/* Two solid layers that crossfade by opacity only (no blur and no
@@ -172,7 +170,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
           }`}
         />
         <div
-          className={`absolute inset-0 ${forceDark || christmas ? 'bg-footer' : 'bg-dark/95'} transition-opacity duration-300 ${
+          className={`absolute inset-0 ${christmas ? 'bg-footer' : 'bg-dark/95'} transition-opacity duration-300 ${
             dark ? 'opacity-100' : 'opacity-0'
           }`}
         />

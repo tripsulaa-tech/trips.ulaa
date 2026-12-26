@@ -10,6 +10,7 @@ import {
 } from '../../utils/utils-index';
 import type { UpcomingTrip } from '../../types/types-index';
 import SpecialOfferPopupCard from './SpecialOfferPopupCard';
+import { findOfferTrip } from './findOfferTrip';
 
 // Opens shortly after the page does, the same beat as the trip page popup. A
 // dismissal lasts for this tab's session, including reloads and returning Home.
@@ -50,25 +51,7 @@ export default function SpecialOfferPopup() {
       .then(trips => {
         if (cancelled) return;
 
-        // Trips already come back in the admin's curated sort order, so the
-        // first live, bookable special offer in that order is the one the
-        // admin would want featured first — same trip that'd show first in
-        // the "Upcoming adventures" preview below.
-        const featured = trips.find(t => {
-          // Admin's "hide special-offer promo" quick action opts a trip out
-          // of this popup entirely, even while its special_offer_price/date
-          // is still live — see add_trip_hide_special_offer_promo.sql.
-          if (t.hide_special_offer_promo) return false;
-          // Priced as the Basic (first) package when the trip has packages.
-          const pt = withBasicPricing(t);
-          const { isSpecialOffer } = getActivePrice(
-            pt.price, pt.early_bird_price, pt.early_bird_deadline,
-            pt.special_offer_price, pt.special_offer_date, pt.special_offer_end_date
-          );
-          if (!isSpecialOffer) return false;
-          const remaining = publicSeatsLeft(t.total_seats, t.seats_booked, t.waitlist_reserved || 0);
-          return remaining > 0;
-        });
+        const featured = findOfferTrip(trips);
 
         if (featured) setTrip(withBasicPricing(featured));
       })

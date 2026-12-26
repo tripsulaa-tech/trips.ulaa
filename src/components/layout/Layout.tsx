@@ -14,13 +14,11 @@ interface LayoutProps {
   children: ReactNode;
   /** Hides the footer on phones (the account page is app-like). Desktop keeps it. */
   hideFooterOnMobile?: boolean;
-  /** Keeps the header deep brown with the light logo at every scroll position (e.g. the account page). */
-  darkHeader?: boolean;
   /** Hides the Ulaa header (logo bar) on phones; desktop keeps it. Used by the account page, which has its own app-style top. */
   hideHeaderOnMobile?: boolean;
 }
 
-export default function Layout({ children, darkHeader = false, hideFooterOnMobile = false, hideHeaderOnMobile = false }: LayoutProps) {
+export default function Layout({ children, hideFooterOnMobile = false, hideHeaderOnMobile = false }: LayoutProps) {
   const reduceMotion = useReducedMotion();
   // On a phone, moving between bottom-bar tabs slides the new page in from the side you moved towards
   // (right tab = from the right). Read once, when this page mounts.
@@ -60,7 +58,7 @@ export default function Layout({ children, darkHeader = false, hideFooterOnMobil
       >
         Skip to content
       </a>
-      <div className={hideHeaderOnMobile ? 'hidden lg:block' : undefined}><Navbar forceDark={darkHeader} /></div>
+      <div className={hideHeaderOnMobile ? 'hidden lg:block' : undefined}><Navbar /></div>
       {/* Every public page is wrapped in this Layout, and React swaps one
           page's Layout instance for another's on navigation (mount, not
           update) — so this entrance animation plays automatically on every

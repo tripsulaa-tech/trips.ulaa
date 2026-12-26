@@ -116,3 +116,46 @@
 @media (prefers-reduced-motion: reduce) {
   .ulaa-hero-film, .ulaa-hero-explore, .ulaa-hero-gallery, .ulaa-hero-dot span { transition: none; }
 }
+
+/* "Why Choose Us" tab: page colour rising into the bottom of the hero. */
+.ulaa-why { position: relative; z-index: 10; height: 4rem; margin-top: -4rem; }
+.ulaa-why-tab {
+  display: flex; justify-content: center; height: calc(100% + 1px); /* 1px hides the seam */
+}
+.ulaa-why-shoulder { flex: none; width: 2.5rem; height: 100%; fill: var(--color-background); }
+.ulaa-why-shoulder.is-right { transform: scaleX(-1); }
+.ulaa-why-window {
+  flex: 0 1 48rem; min-width: 0; margin-inline: -1px; overflow: hidden;
+  background: var(--color-background);
+}
+.ulaa-why-track {
+  display: flex; width: max-content; height: 100%; animation: ulaa-why-slide 30s linear infinite;
+  will-change: transform;
+}
+.ulaa-why-window { position: relative; }
+.ulaa-why-window::before, .ulaa-why-window::after {
+  content: ''; position: absolute; top: 0; bottom: 0; z-index: 1; width: 3rem; pointer-events: none;
+  background: linear-gradient(90deg, var(--color-background), transparent);
+}
+.ulaa-why-window::before { left: 0; }
+.ulaa-why-window::after { right: 0; transform: scaleX(-1); }
+.ulaa-why-window:hover .ulaa-why-track, .ulaa-why-window:active .ulaa-why-track { animation-play-state: paused; }
+.ulaa-why-track ul { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
+.ulaa-why-track li { display: flex; align-items: center; gap: 0.5rem; padding-inline: 1.25rem; white-space: nowrap; }
+.ulaa-why-track svg { flex-shrink: 0; color: var(--color-primary); }
+.ulaa-why-track h3 {
+  margin: 0; font-family: var(--font-display); font-size: 0.875rem; font-weight: 700; color: var(--color-dark);
+}
+@keyframes ulaa-why-slide { to { transform: translateX(-50%); } }
+.has-strip .ulaa-hero-content { padding-bottom: 8.5rem; }
+.has-strip .ulaa-hero-toolbar { bottom: 4.5rem; }
+@media (min-width: 1024px) {
+  .ulaa-why-shoulder { width: 6rem; }
+  .has-strip .ulaa-hero-content { padding-bottom: 8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ulaa-why-track { animation: none; }
+  .ulaa-why-track ul[aria-hidden] { display: none; }
+  .ulaa-why-window { overflow-x: auto; }
+  .ulaa-why-window::before, .ulaa-why-window::after { display: none; }
+}

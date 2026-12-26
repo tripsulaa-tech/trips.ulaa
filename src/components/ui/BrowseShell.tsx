@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { TripSearchFilterBar } from './TripSearchFilterBar';
@@ -34,11 +35,15 @@ interface BrowseShellProps<T> {
     label: string;
     title: string;
     subtitle: string;
+    /** Straight-edged photo (no curves) with the search strip below it. */
+    flat?: boolean;
   };
-  /** Rendered between the hero and the sticky filter bar (e.g. a stats strip + section intro). */
+  /** Rendered below the search strip (e.g. a stats strip + section intro). */
   beforeFilters?: ReactNode;
+  /** Puts `beforeFilters` above the search strip, so the strip sits right over the grid. */
+  introFirst?: boolean;
   filters: FilterBarProps;
-  /** Background for the sticky filter bar's wrapper — pages use slightly different tints. */
+  /** Backing for the filter bar once it sticks — pages use slightly different tints. */
   filterBarClassName?: string;
   /** Rendered directly below the sticky filter bar, above the grid (e.g. a live special-offer banner). */
   afterFilters?: ReactNode;
@@ -66,6 +71,7 @@ interface BrowseShellProps<T> {
 export default function BrowseShell<T>({
   hero,
   beforeFilters,
+  introFirst = false,
   filters,
   filterBarClassName = 'bg-background',
   afterFilters,
@@ -83,31 +89,52 @@ export default function BrowseShell<T>({
   align = 'center',
   itemKey,
 }: BrowseShellProps<T>) {
+  // The search strip floats over the hero curve; it gets a page-coloured backing only once it sticks.
+  const bar = useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    const check = () => {
+      const el = bar.current;
+      if (el) setStuck(el.getBoundingClientRect().top <= parseFloat(getComputedStyle(el).top) + 1);
+    };
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    return () => window.removeEventListener('scroll', check);
+  }, []);
+
   return (
     <>
       {/* Hero */}
       <div className="pt-16 lg:pt-20">
-      <div className="relative h-80 md:h-96 overflow-hidden">
+      <div className="relative h-96 md:h-[28rem] overflow-hidden">
         <img src={localSiteImage(hero.image)} alt={hero.imageAlt} className="w-full h-full object-cover" loading="eager" fetchPriority="high" />
         <div className="absolute inset-0 bg-gradient-to-b from-dark/60 to-dark/80" />
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white px-4 sm:px-6 lg:px-8">
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white pb-8 lg:pb-12 px-4 sm:px-6 lg:px-8">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
             <span className="text-secondary font-script font-normal block">{hero.label}</span>
             <h1 className="script-title font-display font-bold mt-3">{hero.title}</h1>
             <p className="text-white/80 mt-3 max-w-xl text-base">{hero.subtitle}</p>
           </motion.div>
         </div>
+        {!hero.flat && (
+          <>
+            {/* The same curves as the home page sections: one flows out of the header, one into the page. */}
+            <svg viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-x-0 -top-px block h-10 w-full sm:h-24">
+              <path fill="var(--color-background)" d="M0 0H1440V18C1230 4 1080 88 760 72C460 58 250 14 0 62Z" />
+            </svg>
+            <svg viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-x-0 -bottom-px block h-10 w-full sm:h-24">
+              <path fill="var(--color-background)" d="M0 90H1440V72C1230 86 1080 2 760 18C460 32 250 76 0 28Z" />
+            </svg>
+          </>
+        )}
       </div>
       </div>
 
-      {beforeFilters}
+      {introFirst && beforeFilters}
 
-      {/* Search & Filters */}
-      <div className={`${filterBarClassName} sticky ${STICKY_FILTER_TOP_CLASS} z-30 px-4 sm:px-6 lg:px-8 py-3`}>
-        {/* White card holding the search box and month filters. The sticky
-            strip around it stays page-coloured so cards scrolling underneath
-            are covered, and the card itself floats on top. */}
-        <div className="max-w-[84rem] mx-auto bg-white rounded-lg border border-background-warm shadow-card p-2.5 sm:p-3">
+      {/* Search & Filters: sitting on the hero image, like the home page strip */}
+      <div ref={bar} className={`${stuck ? filterBarClassName : ''} sticky ${STICKY_FILTER_TOP_CLASS} z-30 ${hero.flat ? '' : '-mt-16 lg:-mt-28'} px-4 sm:px-6 lg:px-8 py-3`}>
+        <div className={`max-w-[84rem] mx-auto bg-white ${hero.flat ? 'rounded-lg' : 'rounded-3xl lg:rounded-[2rem]'} shadow-[0_10px_28px_rgb(10_23_20/0.12)] p-2.5 sm:p-3`}>
           <TripSearchFilterBar
             search={filters.search}
             onSearchChange={filters.onSearchChange}
@@ -119,6 +146,8 @@ export default function BrowseShell<T>({
           />
         </div>
       </div>
+
+      {!introFirst && beforeFilters}
 
       {afterFilters}
 
