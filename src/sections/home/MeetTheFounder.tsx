@@ -28,6 +28,26 @@ export default function MeetTheFounder() {
   const [lead, ...rest] = founder.description.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
   const split = rest.length > 0;
 
+  // Rendered twice: under the intro on wide screens, after the whole bio on phones.
+  const socials = (show: string) => (
+    <div className={`${show} flex-wrap items-center justify-center gap-3`}>
+      {socialLinks.filter(link => getSocialHref(link.platform, link.url)).map((link, i) => (
+        <a
+          key={i}
+          href={getSocialHref(link.platform, link.url)}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={link.platform}
+          aria-label={link.platform}
+          className="flex min-h-11 items-center gap-1.5 rounded-md text-primary transition-colors hover:text-primary-dark outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        >
+          {getSocialIcon(link.platform, 20)}
+          <span className="ulaa-social-word">{link.platform}</span>
+        </a>
+      ))}
+    </div>
+  );
+
   return (
     // Centred block: heading on top, name and intro on the left, the rest of the bio on the right.
     <section className="bg-background px-4 pt-4 pb-10 sm:px-6 lg:px-8">
@@ -42,27 +62,13 @@ export default function MeetTheFounder() {
 
           {lead && <p className="text-balance whitespace-pre-line text-lg leading-relaxed text-dark">{lead}</p>}
 
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            {socialLinks.filter(link => getSocialHref(link.platform, link.url)).map((link, i) => (
-              <a
-                key={i}
-                href={getSocialHref(link.platform, link.url)}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={link.platform}
-                aria-label={link.platform}
-                className="flex min-h-11 items-center gap-1.5 rounded-md text-primary transition-colors hover:text-primary-dark outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-              >
-                {getSocialIcon(link.platform, 20)}
-                <span className="ulaa-social-word">{link.platform}</span>
-              </a>
-            ))}
-          </div>
+          {socials(split ? 'hidden lg:flex' : 'flex')}
         </div>
 
         {split && (
-          <div className="space-y-4 text-base leading-relaxed text-dark-muted lg:border-l lg:border-primary/20 lg:pl-12">
+          <div className="space-y-4 text-center text-base leading-relaxed text-dark-muted lg:text-left lg:border-l lg:border-primary/20 lg:pl-12">
             {rest.map((paragraph, i) => <p key={i} className="max-w-[68ch] text-pretty whitespace-pre-line">{paragraph}</p>)}
+            {socials('flex lg:hidden')}
           </div>
         )}
       </motion.div>

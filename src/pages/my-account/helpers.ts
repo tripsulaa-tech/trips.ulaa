@@ -3,7 +3,7 @@ import { formatDate, formatPrice } from '../../utils/utils-index';
 import type { MyBooking, MyBookingsData, MyPayment, MyWaitlistSpot } from '../../services/api/myBookings';
 import type { MyProfile, ProfileData } from '../../services/api/myProfile';
 
-export type Tab = 'upcoming' | 'past' | 'cancelled' | 'waitlist' | 'payments' | 'photos' | 'travellers' | 'rewards' | 'details';
+export type Tab = 'upcoming' | 'past' | 'cancelled' | 'waitlist' | 'payments' | 'photos' | 'travellers' | 'rewards' | 'details' | 'notifications';
 /** The tabs that list bookings or waitlist spots (drawn by each layout); the rest share one body in tabs.tsx. */
 export type ListTab = 'upcoming' | 'past' | 'cancelled' | 'waitlist';
 export const isListTab = (t: Tab): t is ListTab => t === 'upcoming' || t === 'past' || t === 'cancelled' || t === 'waitlist';
@@ -37,6 +37,9 @@ export interface ViewProps {
   onRetry: () => void;
   tab: Tab;
   setTab: (t: Tab) => void;
+  /** Phones only: true while the Profile menu is showing (no section has been picked). */
+  atMenu: boolean;
+  toMenu: () => void;
   lists: { upcoming: MyBooking[]; past: MyBooking[]; cancelled: MyBooking[] };
   waitlist: MyWaitlistSpot[];
   people: Person[];
@@ -60,6 +63,7 @@ export const TAB_LABEL: Record<Tab, string> = {
   travellers: 'Travellers',
   rewards: 'Refer & earn',
   details: 'Profile',
+  notifications: 'Notifications',
 };
 export const TAB_ORDER: Tab[] = ['upcoming', 'past', 'cancelled', 'waitlist', 'payments', 'photos', 'travellers', 'details'];
 
@@ -189,6 +193,7 @@ export function whatsAppDraftFor(tab: Tab, ctx: { name: string; upcoming: MyBook
     case 'travellers': return `${who} I need help with the travellers saved on my account (family or friends I book with).`;
     case 'rewards': return `${who} I have a question about Refer & earn${ctx.referralCode ? `. My code is ${ctx.referralCode}` : ''}.`;
     case 'details': return `${who} I'd like to change a detail on my profile or booking. Could you help?`;
+    case 'notifications': return `${who} I have a question about the reminders and updates I receive.`;
     default: return `${who} I need help with my account.`;
   }
 }

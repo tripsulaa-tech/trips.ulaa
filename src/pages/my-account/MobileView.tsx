@@ -1,6 +1,10 @@
 import { useRef, useState, type ReactNode, type TouchEvent } from 'react';
 import { motion } from 'framer-motion';
-import { Camera, CaretLeft, CaretRight, CreditCard, IdentificationBadge, UsersThree } from '@phosphor-icons/react';
+import { Link } from 'react-router-dom';
+import {
+  Bell, Camera, CaretLeft, CaretRight, Clock, ClockCounterClockwise, CreditCard, Headphones, Heart, ListBullets,
+  Prohibit, Question, UserCircle, UsersThree,
+} from '@phosphor-icons/react';
 import BottomSheet from '../../components/ui/BottomSheet';
 import LoadErrorState from '../../components/ui/LoadErrorState';
 import { AvatarEditor } from '../../components/ui/UserAvatar';
@@ -8,6 +12,7 @@ import { haptic } from '../../components/ui/haptics';
 import { WHATSAPP_NUMBER } from '../../constants/site';
 import { formatDate, getWhatsAppLink } from '../../utils/utils-index';
 import type { MyBooking, MyWaitlistSpot } from '../../services/api/myBookings';
+import { DEFAULT_NOTIFY } from '../../services/api/myProfile';
 import {
   EMPTY_COPY, TAB_LABEL, balanceOf, dateLine, isActiveUpcoming, isCancelled, isInFuture,
   greetingName, isListTab, isOverdue, isPast, money, statusOf, type Tab, type ViewProps,
@@ -24,14 +29,9 @@ import { BottomActions, TabHelpButton } from './TabHelp';
 /* ---------- gestures ---------- */
 
 const LONG_PRESS_MS = 450;
-const SWIPE_MIN_PX = 70;
-const LIST_TABS: Tab[] = ['upcoming', 'past', 'cancelled', 'waitlist'];
-const MORE_TABS: { id: Tab; icon: ReactNode }[] = [
-  { id: 'payments', icon: <CreditCard size={22} aria-hidden="true" /> },
-  { id: 'photos', icon: <Camera size={22} aria-hidden="true" /> },
-  { id: 'travellers', icon: <UsersThree size={22} aria-hidden="true" /> },
-  { id: 'details', icon: <IdentificationBadge size={22} aria-hidden="true" /> },
-];
+/** Phone screen titles; 'details' is "Manage profile" because "Profile" is the menu itself. */
+const screenTitle = (t: Tab) => (t === 'details' ? 'Manage profile' : TAB_LABEL[t]);
+const CHANNEL_LABEL = { whatsapp: 'WhatsApp', email: 'Email', both: 'Both' } as const;
 
 /** Press and hold (about half a second) without moving: fires once and swallows the tap that follows. */
 function useLongPress(onLong: () => void) {
@@ -62,33 +62,6 @@ function useLongPress(onLong: () => void) {
   };
 }
 
-/** Swipe left / right to move to the next / previous tab. The trip lists swipe among themselves; Payments, Photos, Travellers and Profile swipe among themselves. */
-function useSwipeTabs(tab: Tab, setTab: (t: Tab) => void) {
-  const start = useRef<{ x: number; y: number } | null>(null);
-  return {
-    onTouchStart: (e: TouchEvent) => {
-      // Don't treat dragging inside a field or a switch as a swipe.
-      if ((e.target as HTMLElement).closest('input, textarea, select, [role="switch"]')) { start.current = null; return; }
-      const t = e.touches[0];
-      start.current = { x: t.clientX, y: t.clientY };
-    },
-    onTouchEnd: (e: TouchEvent) => {
-      const s = start.current;
-      start.current = null;
-      if (!s) return;
-      const t = e.changedTouches[0];
-      const dx = t.clientX - s.x;
-      const dy = t.clientY - s.y;
-      if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < Math.abs(dy) * 1.6) return; // too short, or mostly vertical
-      const group = LIST_TABS.includes(tab) ? LIST_TABS : MORE_TABS.map((m) => m.id);
-      const at = group.indexOf(tab);
-      if (at < 0) return;
-      const next = group[at + (dx < 0 ? 1 : -1)];
-      if (next) { haptic('select'); setTab(next); window.scrollTo({ top: 0 }); }
-    },
-  };
-}
-
 /* ---------- rows ---------- */
 
 /** Phone row: photo + summary (tap for details, press and hold for quick actions), then the action buttons. */
@@ -100,7 +73,7 @@ function BookingRow({ b, onOpen, onQuick }: { b: MyBooking; onOpen: () => void; 
   const active = isActiveUpcoming(b);
   const press = useLongPress(onQuick);
   return (
-    <article className="rounded-lg bg-white p-3 shadow-card">
+    <article className="account-card rounded-lg bg-white p-3 shadow-card">
       <button
         type="button"
         onClick={onOpen}
@@ -153,7 +126,7 @@ function WaitlistRow({ w, onOpen }: { w: MyWaitlistSpot; onOpen: () => void }) {
   const live = w.status === 'notified' && (!w.offer_expiry || isInFuture(w.offer_expiry));
   const passed = w.status === 'notified' && !live;
   return (
-    <article className="rounded-lg bg-white p-3 shadow-card">
+    <article className="account-card rounded-lg bg-white p-3 shadow-card">
       <button type="button" onClick={onOpen} className="flex w-full items-center gap-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" aria-label={`View ${w.trip_title ?? 'trip'} waitlist spot`}>
         <Thumb src={w.cover_image} crop={w.cover_image_crop} alt="" className="h-20 w-20" />
         <div className="min-w-0 flex-1">
@@ -193,115 +166,125 @@ function QuickActions({ b, onClose, onOpen }: { b: MyBooking | null; onClose: ()
   );
 }
 
-/* ---------- page ---------- */
+/* ---------- profile menu ---------- */
 
-function Stat({ label, value }: { label: string; value: string | number }) {
+const ROW = 'flex min-h-[52px] w-full items-center gap-3 rounded-lg bg-white px-4 py-3 text-left shadow-card transition-colors active:bg-background-warm outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
+
+/** One menu line: icon, label, optional value, arrow. A link when `to` is given, else a button. */
+function MenuRow({ icon, label, value, to, onClick }: { icon: ReactNode; label: string; value?: ReactNode; to?: string; onClick?: () => void }) {
+  const body = (
+    <>
+      <span className="shrink-0 text-primary" aria-hidden="true">{icon}</span>
+      <span className="min-w-0 flex-1 truncate text-body font-semibold text-dark">{label}</span>
+      {value !== undefined && <span className="shrink-0 text-xs text-dark-muted">{value}</span>}
+      <CaretRight size={16} className="shrink-0 text-dark-muted" aria-hidden="true" />
+    </>
+  );
+  return to
+    ? <Link to={to} className={ROW}>{body}</Link>
+    : <button type="button" onClick={() => { haptic('select'); onClick?.(); }} className={ROW}>{body}</button>;
+}
+
+function MenuGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="min-w-0 flex-1 px-2 text-center">
-      <p className="truncate font-display text-lg font-bold leading-tight text-white">{value}</p>
-      <p className="truncate text-meta font-medium uppercase tracking-wide text-white/65">{label}</p>
+    <div>
+      <h2 className="mb-2 text-meta font-semibold uppercase tracking-wide text-dark-muted">{title}</h2>
+      <div className="space-y-2">{children}</div>
     </div>
   );
 }
 
-export default function MobileView(p: ViewProps) {
-  const { user, data, failed, tab } = p;
+function ProfileMenu({ p }: { p: ViewProps }) {
+  const { user, data, failed, counts } = p;
   const name = greetingName(p.people, p.profile, user);
-  const swipe = useSwipeTabs(tab, p.setTab);
-  const [quick, setQuick] = useState<MyBooking | null>(null);
-
-  const isList = isListTab(tab);
-  const live = (data?.bookings ?? []).filter((b) => !isCancelled(b));
-  const totalPaid = live.reduce((sum, b) => sum + (Number(b.amount_paid) || 0), 0);
-  const hasUpcoming = p.lists.upcoming.length > 0;
+  const paid = (data?.bookings ?? []).filter((b) => !isCancelled(b)).reduce((sum, b) => sum + (Number(b.amount_paid) || 0), 0);
+  const channel = { ...DEFAULT_NOTIFY, ...(p.profile.data.notify ?? {}) }.channel;
+  const count = (t: Tab) => (data ? counts[t] : undefined);
+  const open = (t: Tab) => () => p.setTab(t);
+  const icon = { size: 20 };
 
   return (
-    <section className="bg-background pb-12">
-      {/* Dark brown profile header: photo, name, email and totals. The Ulaa header is hidden on this page on phones. */}
-      <div className="bg-footer px-4 pb-5 pt-[max(env(safe-area-inset-top),2rem)] text-white" data-header-theme="dark">
-        <div className="flex items-center gap-3">
-          <AvatarEditor uid={user.id} name={name} save={(url) => p.updateProfile({ avatar_url: url })} className="h-14 w-14 text-lg ring-2 ring-white/25" />
+    <>
+      <h1 className="px-4 pb-3 pt-[max(env(safe-area-inset-top),1.5rem)] text-center font-display text-lg font-bold text-dark">Profile</h1>
+      <div className="space-y-5 px-4">
+        <div className="flex items-center gap-4 rounded-lg bg-white p-4 shadow-card">
+          <AvatarEditor uid={user.id} name={name} save={(url) => p.updateProfile({ avatar_url: url })} className="h-16 w-16 text-lg" />
           <div className="min-w-0 flex-1">
-            <h1 className="truncate font-display text-lg font-bold leading-tight text-white">Hi, {name.split(' ')[0]}</h1>
-            <p className="truncate text-xs text-white/70">{user.email}</p>
+            <p className="truncate font-display text-lg font-bold leading-tight text-dark">{name}</p>
+            <p className="truncate text-xs text-dark-muted">{user.email}</p>
           </div>
         </div>
-        {data && !p.nothingAtAll && (
-          <div className="mt-4 flex divide-x divide-white/15 rounded-lg bg-white/10 py-2.5">
-            <Stat label="Upcoming" value={p.counts.upcoming} />
-            <Stat label="Travelled" value={p.counts.past} />
-            <Stat label="Paid so far" value={money(totalPaid)} />
-          </div>
-        )}
+
+        {data && <DueAlert dueCount={p.dueSoon.length} overdueCount={p.overdueCount} />}
+        {failed && <LoadErrorState what="your trips" onRetry={p.onRetry} />}
+
+        <MenuGroup title="My trips">
+          <MenuRow icon={<Clock {...icon} />} label="Upcoming trips" value={count('upcoming')} onClick={open('upcoming')} />
+          <MenuRow icon={<ClockCounterClockwise {...icon} />} label="Past trips" value={count('past')} onClick={open('past')} />
+          <MenuRow icon={<Prohibit {...icon} />} label="Cancelled bookings" value={count('cancelled')} onClick={open('cancelled')} />
+          <MenuRow icon={<ListBullets {...icon} />} label="Waitlist" value={count('waitlist')} onClick={open('waitlist')} />
+        </MenuGroup>
+
+        <MenuGroup title="Account">
+          <MenuRow icon={<UserCircle {...icon} />} label="Manage profile" onClick={open('details')} />
+          <MenuRow icon={<UsersThree {...icon} />} label="Saved travellers" value={count('travellers')} onClick={open('travellers')} />
+          <MenuRow icon={<CreditCard {...icon} />} label="Payments" value={data ? `${money(paid)} paid` : undefined} onClick={open('payments')} />
+          <MenuRow icon={<Camera {...icon} />} label="Trip photos" value={count('photos')} onClick={open('photos')} />
+          <MenuRow icon={<Bell {...icon} />} label="Notifications" value={CHANNEL_LABEL[channel]} onClick={open('notifications')} />
+        </MenuGroup>
+
+        <MenuGroup title="Support">
+          <MenuRow icon={<Question {...icon} />} label="How My Account works" onClick={p.onShowGuide} />
+          <MenuRow icon={<Headphones {...icon} />} label="Contact us" to="/contact" />
+          <MenuRow icon={<Heart {...icon} />} label="About us" to="/about" />
+        </MenuGroup>
+      </div>
+    </>
+  );
+}
+
+/* ---------- page ---------- */
+
+export default function MobileView(p: ViewProps) {
+  const { data, failed, tab, atMenu } = p;
+  const [quick, setQuick] = useState<MyBooking | null>(null);
+  const isList = isListTab(tab);
+
+  if (atMenu) {
+    return (
+      <section className="bg-background pb-12">
+        <ProfileMenu p={p} />
+        {/* Bottom of the screen: sign out */}
+        <BottomActions onSignOut={p.signOut} />
+      </section>
+    );
+  }
+
+  return (
+    <section className="min-h-screen bg-white pb-12">
+      {/* Back bar: every section returns to the Profile menu */}
+      <div className="sticky top-0 z-10 flex items-center gap-2 bg-white px-4 pb-2 pt-[max(env(safe-area-inset-top),0.75rem)]">
+        <button type="button" onClick={p.toMenu} aria-label="Back to Profile" className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-dark outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <CaretLeft size={20} weight="bold" aria-hidden="true" />
+        </button>
+        <h1 className="min-w-0 flex-1 truncate font-display text-lg font-bold text-dark">{screenTitle(tab)}</h1>
+        <TabHelpButton tab={tab} onFullTour={p.onShowGuide} />
       </div>
 
-      {/* Quick links: big tap targets for everything that is not a trip list */}
-      {isList && !failed && (
-        <div className="grid grid-cols-4 gap-2 px-4 pt-4">
-          {MORE_TABS.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => { haptic('select'); p.setTab(m.id); window.scrollTo({ top: 0 }); }}
-              className="flex min-w-0 flex-col items-center gap-1.5 rounded-lg bg-white px-1 py-3 text-primary shadow-card active:bg-background-warm outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-            >
-              {m.icon}
-              <span className="w-full text-center text-xs font-semibold leading-tight text-dark">{m.id === 'details' ? 'Profile' : TAB_LABEL[m.id]}</span>
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Trip filter: four equal tiles, no sideways scrolling */}
-      {isList && !failed && (
-        <div className="sticky top-0 z-10 bg-background/95 px-4 pb-3 pt-2 backdrop-blur" role="group" aria-label="Filter your trips">
-          <div className="mb-1 flex items-center justify-between">
-            <h2 className="font-display text-lg font-bold text-dark">{tab === 'upcoming' ? 'Upcoming trips' : tab === 'past' ? 'Past trips' : tab === 'cancelled' ? 'Cancelled bookings' : 'Waitlist'}</h2>
-            <TabHelpButton tab={tab} onFullTour={p.onShowGuide} className="-mr-1.5" />
-          </div>
-          <div className="grid grid-cols-4 gap-2">
-            {LIST_TABS.map((t) => (
-              <button
-                key={t}
-                type="button"
-                aria-pressed={tab === t}
-                onClick={() => p.setTab(t)}
-                className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 flex h-14 min-w-0 flex-col items-center justify-center rounded-lg transition-colors ${tab === t ? 'bg-primary text-white' : 'bg-white text-dark shadow-card'}`}
-              >
-                <span className="text-lg font-bold leading-none">{p.counts[t]}</span>
-                <span className="mt-1 text-xs font-medium leading-none">{TAB_LABEL[t]}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Back bar for Payments, Photos, Travellers and Profile */}
-      {!isList && (
-        <div className="sticky top-0 z-10 flex items-center gap-2 bg-background/95 px-4 py-3 backdrop-blur">
-          <button type="button" onClick={() => p.setTab('upcoming')} aria-label="Back to my trips" className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-dark outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-            <CaretLeft size={20} weight="bold" aria-hidden="true" />
-          </button>
-          <h2 className="min-w-0 flex-1 truncate font-display text-lg font-bold text-dark">{tab === 'details' ? 'Profile' : TAB_LABEL[tab]}</h2>
-          <TabHelpButton tab={tab} onFullTour={p.onShowGuide} />
-        </div>
-      )}
-
-      {/* Swipe anywhere on the page to change tab */}
+      {/* Only the chosen section: no filter tiles, no swiping to other sections */}
       <motion.div
         key={tab}
         initial={{ opacity: 0, x: 14 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.2, ease: 'easeOut' }}
-        className="min-h-[55vh] space-y-3 px-4 pt-1"
-        {...swipe}
+        className="account-flat min-h-[55vh] space-y-3 px-4 pt-1"
       >
         {tab === 'upcoming' && data && <DueAlert dueCount={p.dueSoon.length} overdueCount={p.overdueCount} />}
         {failed && <LoadErrorState what="your trips" onRetry={p.onRetry} />}
         {!data && !failed && <LoadingRows />}
         {p.nothingAtAll && isListTab(tab) && <NothingAtAll tab={tab} />}
 
-        {data && !isListTab(tab) && <ExtraTabBody {...p} />}
+        {data && !isListTab(tab) && <ExtraTabBody {...p} phone />}
 
         {data && !p.nothingAtAll && isListTab(tab) && p.counts[tab] === 0 && <EmptyTab text={EMPTY_COPY[tab]} browse={tab === 'upcoming'} motivate={p.bookings.length === 0 ? tab : undefined} />}
         {(tab === 'upcoming' || tab === 'past' || tab === 'cancelled') && p.lists[tab].map((b) => (
@@ -309,16 +292,7 @@ export default function MobileView(p: ViewProps) {
         ))}
         {tab === 'waitlist' && p.waitlist.map((w) => <WaitlistRow key={w.id} w={w} onOpen={() => p.onOpen({ kind: 'waitlist', w })} />)}
 
-        {!isList && data && (
-          <p className="pt-1 text-center text-meta text-dark-muted">Swipe left or right to switch between Payments, Photos, Travellers and Profile</p>
-        )}
-        {tab === 'upcoming' && hasUpcoming && (
-          <p className="pt-1 text-center text-meta text-dark-muted">Press and hold a trip for quick actions · swipe to switch tabs</p>
-        )}
       </motion.div>
-
-      {/* Bottom of the screen: ask us on WhatsApp (message depends on the open tab) and sign out */}
-      <BottomActions whatsAppMessage={p.whatsAppMessage} onSignOut={p.signOut} />
 
       <QuickActions b={quick} onClose={() => setQuick(null)} onOpen={(b) => p.onOpen({ kind: 'booking', b })} />
     </section>

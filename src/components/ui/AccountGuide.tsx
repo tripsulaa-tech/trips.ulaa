@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ArrowsLeftRight, Camera, CreditCard, HandTap, IdentificationCard, MapPin, Timer, UserCircle, UsersThree,
+  Camera, CreditCard, HandTap, IdentificationCard, MapPin, Timer, UserCircle, UsersThree,
 } from '@phosphor-icons/react';
 import Modal from './Modal';
 import BottomSheet from './BottomSheet';
@@ -49,9 +49,8 @@ function NavMock({ signedIn }: { signedIn: boolean }) {
 
 const TIPS = [
   'Press and hold a trip for quick actions.',
-  'Swipe left or right to switch tabs, even inside Payments, Photos, Travellers and Profile.',
   'Tick off your documents checklist before you travel.',
-  'Set your reminders in Profile, under Notifications.',
+  'Set your reminders under Notifications.',
   'Need to correct a detail? Use Request change in Profile.',
 ];
 
@@ -108,8 +107,7 @@ export default function AccountGuide({ open, onClose, signedIn = false }: Props)
           <NavMock signedIn />
           <ul className="space-y-2">
             <li className="flex items-start gap-2 text-body text-dark"><UserCircle size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" /><span><b>Account</b> in the bottom bar always brings you back here. On a computer, use <b>My account</b> in the top menu.</span></li>
-            <li className="flex items-start gap-2 text-body text-dark"><HandTap size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" /><span>Tap <b>Payments, Photos, Travellers or Profile</b> under your header. Tap the <b>back arrow</b> to come back.</span></li>
-            <li className="flex items-start gap-2 text-body text-dark"><ArrowsLeftRight size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" /><span><b>Swipe</b> left or right to move between trips (Upcoming, Past, Cancelled, Waitlist) and between those four sections.</span></li>
+            <li className="flex items-start gap-2 text-body text-dark"><HandTap size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" /><span>On your phone, pick <b>Trips, Payments, Photos, Travellers or Manage profile</b> from the Profile menu. Each opens on its own; tap the <b>back arrow</b> to come back.</span></li>
           </ul>
         </div>
       )}

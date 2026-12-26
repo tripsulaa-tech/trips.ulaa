@@ -1,8 +1,5 @@
 import { useState } from 'react';
 import { Info, SignOut } from '@phosphor-icons/react';
-import { WhatsAppIcon } from '../../components/icons/WhatsAppIcon';
-import { WHATSAPP_NUMBER } from '../../constants/site';
-import { getWhatsAppLink } from '../../utils/utils-index';
 import { ResponsiveSheet } from './extras';
 import { actionClass } from './actionStyles';
 import { TAB_LABEL, type Tab } from './helpers';
@@ -30,7 +27,7 @@ const HELP: Record<Tab, { title: string; lines: string[] }> = {
     lines: [
       'Bookings that were cancelled, with the refund amount.',
       'Tap a booking to see the cancellation details.',
-      'Questions about a refund? Use Message us on WhatsApp below.',
+      'Questions about a refund? Tap the WhatsApp button.',
     ],
   },
   waitlist: {
@@ -74,11 +71,18 @@ const HELP: Record<Tab, { title: string; lines: string[] }> = {
     ],
   },
   details: {
-    title: 'Profile',
+    title: 'Manage profile',
     lines: [
-      'Your name, age, city, phone and emergency number. Booking forms fill in from these.',
-      'Save details keeps them on your account. Request change asks our team to update them on a booking you already made.',
-      'You can also set your reminders under Notifications.',
+      'Booking forms fill in from these details.',
+      'Save details keeps them on your account.',
+      'Request change asks our team to update a booking you already made.',
+    ],
+  },
+  notifications: {
+    title: 'Notifications',
+    lines: [
+      'Switch on the reminders and updates you want.',
+      'Choose whether we reach you on WhatsApp, email or both.',
     ],
   },
 };
@@ -99,37 +103,32 @@ export function TabHelpButton({ tab, onFullTour, className = '' }: { tab: Tab; o
       </button>
       <ResponsiveSheet open={open} onClose={() => setOpen(false)} title={h.title}>
         <div className="pb-2">
-          <ul className="space-y-2.5">
-            {h.lines.map((line) => (
-              <li key={line} className="flex gap-2.5 text-body text-dark">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
-                <span>{line}</span>
+          <ol className="space-y-2">
+            {h.lines.map((line, i) => (
+              <li key={line} className="flex items-center gap-3 rounded-lg bg-background p-3">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary" aria-hidden="true">{i + 1}</span>
+                <span className="min-w-0 text-body text-dark">{line}</span>
               </li>
             ))}
-          </ul>
-          {onFullTour && (
-            <button type="button" onClick={() => { setOpen(false); onFullTour(); }} className="mt-4 text-sm font-semibold text-primary underline outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-              Show the full tour of My Account
-            </button>
-          )}
+          </ol>
+          <div className="mt-4 space-y-1">
+            <button type="button" onClick={() => setOpen(false)} className={actionClass('primary', { full: true })}>Got it</button>
+            {onFullTour && (
+              <button type="button" onClick={() => { setOpen(false); onFullTour(); }} className={actionClass('ghost', { full: true })}>
+                Show full tour
+              </button>
+            )}
+          </div>
         </div>
       </ResponsiveSheet>
     </>
   );
 }
 
-/** Message us on WhatsApp (the message depends on the open tab) and Sign out, kept together at the bottom of the account. */
-export function BottomActions({ whatsAppMessage, onSignOut }: { whatsAppMessage: string; onSignOut: () => void }) {
+/** Sign out, at the bottom of the Profile menu. WhatsApp help is the floating button, which already carries the account message. */
+export function BottomActions({ onSignOut }: { onSignOut: () => void }) {
   return (
-    <div className="mt-6 space-y-2 px-4">
-      <a
-        href={getWhatsAppLink(WHATSAPP_NUMBER, whatsAppMessage)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={actionClass('whatsapp', { full: true })}
-      >
-        <WhatsAppIcon className="h-5 w-5" /> Message us on WhatsApp
-      </a>
+    <div className="mt-6 px-4">
       <button type="button" onClick={onSignOut} className={actionClass('ghost', { full: true })}>
         <SignOut size={18} aria-hidden="true" /> Sign out
       </button>

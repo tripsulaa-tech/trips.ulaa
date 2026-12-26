@@ -2,7 +2,6 @@ import { useId, useState } from 'react';
 import { validateContact, type ContactValues } from '../../utils/contactValidation';
 import { INDIAN_CITIES } from '../../constants/indianCities';
 import { getEmailDomainSuggestions } from '../../constants/emailDomains';
-import { CONTACT_PHONE_DISPLAY } from '../../constants/site';
 import KeyboardNavSuggestionDropdown from './KeyboardNavSuggestionDropdown';
 import { handleSuggestionKeyDown } from './suggestionKeyNav';
 
@@ -144,7 +143,7 @@ export default function ContactFields({ values, onChange, showAllErrors = false,
           value={values.phone}
           onChange={e => { onChange({ phone: e.target.value }); touch('phone'); }}
           onBlur={() => touch('phone')}
-          placeholder={CONTACT_PHONE_DISPLAY}
+          placeholder="Your mobile number"
           autoComplete="tel"
           maxLength={20}
           {...aria('phone')}

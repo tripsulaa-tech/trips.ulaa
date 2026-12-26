@@ -17,7 +17,8 @@ import { actionClass } from './actionStyles';
 import ContactFields from '../../components/ui/ContactFields';
 import { focusFirstContactError, validateContact, type ContactValues } from '../../utils/contactValidation';
 
-const Card = ({ children }: { children: ReactNode }) => <section className="rounded-lg bg-white p-4 shadow-card sm:p-5">{children}</section>;
+/** `flat` drops the card: phone screens that hold a single form sit straight on the page. */
+const Card = ({ children, flat }: { children: ReactNode; flat?: boolean }) => <section className={flat ? undefined : 'account-card rounded-lg bg-white p-4 shadow-card sm:p-5'}>{children}</section>;
 const H = ({ children }: { children: ReactNode }) => <h3 className="mb-2 font-display text-lg font-bold text-dark">{children}</h3>;
 
 /* ---------- payments ---------- */
@@ -63,8 +64,8 @@ function PaymentsTab({ bookings }: Pick<ViewProps, 'bookings'>) {
         const cancelled = isCancelled(b);
         const st = statusOf(b);
         return (
-          <section key={b.id} className="overflow-hidden rounded-lg bg-white shadow-card">
-            <button type="button" onClick={() => toggle(b.id)} aria-expanded={open} className="block w-full p-4 text-left active:bg-background-warm/50 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <section key={b.id} className="account-card overflow-hidden rounded-lg bg-white shadow-card">
+            <button type="button" onClick={() => toggle(b.id)} aria-expanded={open} className="account-pad block w-full p-4 text-left active:bg-background-warm/50 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
                   <Pill tone={st.tone}>{st.label}</Pill>
@@ -88,7 +89,7 @@ function PaymentsTab({ bookings }: Pick<ViewProps, 'bookings'>) {
             {open && (
               <ul className="divide-y divide-background-warm border-t border-background-warm">
                 {b.payments.map((p) => (
-                  <li key={p.id} className="px-4 py-3">
+                  <li key={p.id} className="account-pad px-4 py-3">
                     <div className="flex items-start justify-between gap-3">
                       <p className="min-w-0 break-words text-body font-semibold text-dark">{PAYMENT_LABEL[p.payment_type] ?? p.payment_type}</p>
                       <p className={`shrink-0 text-sm font-bold ${p.payment_type === 'refund' ? 'text-success-fg' : 'text-dark'}`}>{p.payment_type === 'refund' ? '+' : ''}{money(p.amount)}</p>
@@ -132,9 +133,9 @@ function PhotosTab({ bookings }: Pick<ViewProps, 'bookings'>) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {unique.map((b) => (
-        <Link key={b.trip_slug} to={`/completed-trips/${b.trip_slug}`} className="group overflow-hidden rounded-lg bg-white shadow-card">
+        <Link key={b.trip_slug} to={`/completed-trips/${b.trip_slug}`} className="account-card group block overflow-hidden rounded-lg bg-white shadow-card">
           <Thumb src={b.cover_image} crop={b.cover_image_crop} alt="" className="h-40 w-full !rounded-md" />
-          <div className="flex items-center gap-2 p-3">
+          <div className="account-pad flex items-center gap-2 p-3">
             <Camera size={18} className="shrink-0 text-primary" aria-hidden="true" />
             <div className="min-w-0">
               <p className="truncate font-display text-base font-bold text-dark group-hover:text-primary">{b.trip_title ?? 'Ulaa trip'}</p>
@@ -211,7 +212,7 @@ function TravellersTab({ people, profile, updateProfile, joinedNone }: Pick<View
   }
 
   const row = (key: string, name: string, sub: string, onBook: () => void, extra?: ReactNode) => (
-    <li key={key} className="flex items-center gap-3 px-4 py-3">
+    <li key={key} className="account-pad flex items-center gap-3 px-4 py-3">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 font-display text-sm font-bold text-primary" aria-hidden="true">{name.trim()[0]?.toUpperCase() ?? '?'}</span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-dark">{name}</p>
@@ -226,7 +227,7 @@ function TravellersTab({ people, profile, updateProfile, joinedNone }: Pick<View
     <div className="space-y-3">
       <p className="text-body text-dark-muted">Booking for family or friends? Save them once here. Tap “Book a trip” and their name and contact details fill in the booking form. Food choice is asked per trip.</p>
       {people.length + saved.length === 0 ? <EmptyTab text="No saved travellers yet." motivate={joinedNone ? 'travellers' : undefined} /> : (
-        <ul className="divide-y divide-background-warm overflow-hidden rounded-lg bg-white shadow-card">
+        <ul className="account-card divide-y divide-background-warm overflow-hidden rounded-lg bg-white shadow-card">
           {people.map((p) => row(p.key, p.full_name, `From your bookings${p.city ? ` · ${p.city}` : ''}`, () => bookWith(p)))}
           {saved.map((t) => row(t.id, t.full_name, [t.city, t.phone].filter(Boolean).join(' · ') || 'Saved traveller', () => bookWith(t), (
             <span className="flex shrink-0 gap-1">
@@ -302,7 +303,30 @@ const FIELD_LABEL: Record<string, string> = {
   name: 'Name', age: 'Age', city: 'City', phone: 'Phone', email: 'Email', emergency_contact: 'Emergency number',
 };
 
-function ProfileTab(p: ViewProps) {
+function NotificationsCard({ profile, updateProfile, flat }: Pick<ViewProps, 'profile' | 'updateProfile'> & { flat?: boolean }) {
+  const toast = useToast();
+  const notify: NotifyPrefs = { ...DEFAULT_NOTIFY, ...(profile.data.notify ?? {}) };
+  async function setNotify(patch: Partial<NotifyPrefs>) {
+    if (!(await updateProfile({ notify: { ...notify, ...patch } }))) toast.error("Couldn't save. Please try again.");
+  }
+  return (
+    <Card flat={flat}>
+      {!flat && <H>Notifications</H>}
+      <div className="divide-y divide-background-warm">
+        <Switch on={notify.payments} onChange={(v) => { void setNotify({ payments: v }); }} label="Payment reminders" hint="Balance due dates" />
+        <Switch on={notify.tripUpdates} onChange={(v) => { void setNotify({ tripUpdates: v }); }} label="Trip updates" hint="Meeting point, timings, what to carry" />
+        <Switch on={notify.offers} onChange={(v) => { void setNotify({ offers: v }); }} label="Offers and new trips" />
+      </div>
+      <label className="mt-3 block"><span className="mb-1 block text-xs font-semibold text-dark-muted">Reach me on</span>
+        <AppSelect className="w-full" aria-label="Reach me on" value={notify.channel} onChange={(e) => { void setNotify({ channel: e.target.value as NotifyPrefs['channel'] }); }}>
+          <option value="whatsapp">WhatsApp</option><option value="email">Email</option><option value="both">WhatsApp and email</option>
+        </AppSelect>
+      </label>
+    </Card>
+  );
+}
+
+function ProfileTab({ phone, ...p }: ViewProps & { phone?: boolean }) {
   const toast = useToast();
   const first = p.people[0];
   const saved = p.profile.data.contact;
@@ -324,7 +348,6 @@ function ProfileTab(p: ViewProps) {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState<string | null>(null);
   const [noBooking, setNoBooking] = useState(false);
-  const notify: NotifyPrefs = { ...DEFAULT_NOTIFY, ...(p.profile.data.notify ?? {}) };
 
   /** Same checks, same messages and same order as the "Pack your bags" form. Returns false (and points at the first problem) if anything is wrong. */
   function checkDetails(): boolean {
@@ -395,16 +418,13 @@ function ProfileTab(p: ViewProps) {
       toast.error("Couldn't send the request. Please try again, or message us on WhatsApp.");
     } finally { setSending(false); }
   }
-  async function setNotify(patch: Partial<NotifyPrefs>) {
-    if (!(await p.updateProfile({ notify: { ...notify, ...patch } }))) toast.error("Couldn't save. Please try again.");
-  }
-
   return (
     <div className="space-y-4">
-      <Card>
+      <Card flat={phone}>
         <H>My contact details</H>
-        <p className="mb-3 text-xs text-dark-muted">Saved on your account and used to fill future booking forms. Signed in as {p.user.email}. To change details on an existing booking, send a request below.</p>
-        {p.bookings.length === 0 && <div className="mb-3"><MotivationCard k="details" browse={false} flat /></div>}
+        {phone && <p className="-mt-1 mb-3 text-xs text-dark-muted">Fill once. We use these for your bookings.</p>}
+        {!phone && <p className="mb-3 text-xs text-dark-muted">Saved on your account and used to fill future booking forms. Signed in as {p.user.email}. To change details on an existing booking, send a request below.</p>}
+        {!phone && p.bookings.length === 0 && <div className="mb-3"><MotivationCard k="details" browse={false} flat /></div>}
         <div ref={formRef}>
           <ContactFields values={c} onChange={(patch) => setC((x) => ({ ...x, ...patch }))} showAllErrors={attempted} inputClass={inputClass} />
         </div>
@@ -412,7 +432,7 @@ function ProfileTab(p: ViewProps) {
           <Button variant="primary" size="md" fullWidth onClick={() => { void saveContact(); }} disabled={busy}>{busy ? 'Saving…' : 'Save details'}</Button>
           <Button variant="outline" size="md" fullWidth onClick={requestChange} disabled={sending}>{sending ? 'Sending…' : 'Request change'}</Button>
         </div>
-        <p className="mt-2 text-meta text-dark-muted">“Save details” keeps these on your account. “Request change” sends them to our team{upcoming.length > 0 ? ' to update on your upcoming booking' : ''}.</p>
+        {!phone && <p className="mt-2 text-meta text-dark-muted">“Save details” keeps these on your account. “Request change” sends them to our team{upcoming.length > 0 ? ' to update on your upcoming booking' : ''}.</p>}
 
         {sent && <p role="status" className="mt-3 rounded-lg border border-success-border bg-success-bg px-3 py-2 text-body text-success-fg">{sent}</p>}
         {noBooking && <div className="mt-3"><ChangeDetailsNote /></div>}
@@ -446,19 +466,7 @@ function ProfileTab(p: ViewProps) {
         )}
       </Card>
 
-      <Card>
-        <H>Notifications</H>
-        <div className="divide-y divide-background-warm">
-          <Switch on={notify.payments} onChange={(v) => { void setNotify({ payments: v }); }} label="Payment reminders" hint="Balance due dates" />
-          <Switch on={notify.tripUpdates} onChange={(v) => { void setNotify({ tripUpdates: v }); }} label="Trip updates" hint="Meeting point, timings, what to carry" />
-          <Switch on={notify.offers} onChange={(v) => { void setNotify({ offers: v }); }} label="Offers and new trips" />
-        </div>
-        <label className="mt-3 block"><span className="mb-1 block text-xs font-semibold text-dark-muted">Reach me on</span>
-          <AppSelect className="w-full" aria-label="Reach me on" value={notify.channel} onChange={(e) => { void setNotify({ channel: e.target.value as NotifyPrefs['channel'] }); }}>
-            <option value="whatsapp">WhatsApp</option><option value="email">Email</option><option value="both">WhatsApp and email</option>
-          </AppSelect>
-        </label>
-      </Card>
+      {!phone && <NotificationsCard {...p} />}
 
       {p.people.length > 0 && (
         <div className="space-y-3">
@@ -466,20 +474,21 @@ function ProfileTab(p: ViewProps) {
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0">{p.people.map((person) => <PersonCard key={person.key} p={person} />)}</div>
         </div>
       )}
-      <button type="button" onClick={p.onShowGuide} className="text-sm font-semibold text-primary underline outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">How does My Account work?</button>
+      {!phone && <button type="button" onClick={p.onShowGuide} className="text-sm font-semibold text-primary underline outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">How does My Account work?</button>}
     </div>
   );
 }
 
 /** Body of every tab that is not a list of bookings. Shared by the phone and desktop layouts. */
-export function ExtraTabBody(p: ViewProps) {
+export function ExtraTabBody({ phone, ...p }: ViewProps & { phone?: boolean }) {
   if (!p.data) return null;
   switch (p.tab) {
     case 'payments': return <PaymentsTab bookings={p.bookings} />;
     case 'photos': return <PhotosTab bookings={p.bookings} />;
     case 'travellers': return <TravellersTab people={p.people} profile={p.profile} updateProfile={p.updateProfile} joinedNone={p.bookings.length === 0} />;
     case 'rewards': return <RewardsTab profile={p.profile} />;
-    case 'details': return <ProfileTab {...p} />;
+    case 'details': return <ProfileTab {...p} phone={phone} />;
+    case 'notifications': return <NotificationsCard profile={p.profile} updateProfile={p.updateProfile} flat={phone} />;
     default: return null;
   }
 }

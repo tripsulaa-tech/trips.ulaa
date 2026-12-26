@@ -133,7 +133,7 @@ export function PayBalanceButton({ b }: { b: MyBooking }) {
 
 export function PersonCard({ p }: { p: Person }) {
   return (
-    <section className="min-w-0 rounded-lg bg-white p-4 shadow-card sm:p-5">
+    <section className="account-card min-w-0 rounded-lg bg-white p-4 shadow-card sm:p-5">
       <div className="flex items-center gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 font-display text-base font-bold text-primary" aria-hidden="true">{initialsOf(p.full_name)}</span>
         <div className="min-w-0">
@@ -328,7 +328,7 @@ export function LoadingRows() {
   return (
     <div className="space-y-3" role="status" aria-label="Loading your trips">
       {[0, 1, 2].map((i) => (
-        <div key={i} className="flex animate-pulse gap-3 rounded-lg bg-white p-3 shadow-card sm:gap-4 sm:p-4">
+        <div key={i} className="account-card flex animate-pulse gap-3 rounded-lg bg-white p-3 shadow-card sm:gap-4 sm:p-4">
           <div className="h-20 w-24 shrink-0 rounded-lg bg-background-warm sm:h-28 sm:w-40" />
           <div className="flex-1 space-y-2 py-1">
             <div className="h-4 w-24 rounded-full bg-background-warm" />
@@ -356,7 +356,7 @@ export function MotivationCard({ k, browse = true, flat = false }: { k: Motivati
     );
   }
   return (
-    <div className="rounded-lg bg-white p-6 text-center shadow-card sm:p-10">
+    <div className="account-card account-empty rounded-lg bg-white p-6 text-center shadow-card sm:p-10">
       <span className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary" aria-hidden="true"><Compass size={24} weight="duotone" /></span>
       <p className="font-display text-lg font-bold text-dark">{m.title}</p>
       <p className="mx-auto mt-1.5 max-w-md text-body text-dark-muted">{m.text}</p>
@@ -367,7 +367,7 @@ export function MotivationCard({ k, browse = true, flat = false }: { k: Motivati
 
 export function NothingAtAll({ tab = 'upcoming' }: { tab?: MotivationKey }) {
   return (
-    <div className="space-y-3">
+    <div className="account-empty space-y-3">
       <MotivationCard k={tab} />
       <p className="mx-auto max-w-md px-2 text-center text-xs text-dark-muted">
         Booked before? We couldn't find any bookings under this email. Sign in with the email you booked with, or{' '}
@@ -380,7 +380,7 @@ export function NothingAtAll({ tab = 'upcoming' }: { tab?: MotivationKey }) {
 export function EmptyTab({ text, browse, motivate }: { text: string; browse?: boolean; motivate?: MotivationKey }) {
   if (motivate) return <MotivationCard k={motivate} />;
   return (
-    <div className="rounded-lg bg-white p-6 text-center shadow-card sm:p-10">
+    <div className="account-card account-empty rounded-lg bg-white p-6 text-center shadow-card sm:p-10">
       <p className="text-body text-dark-muted">{text}</p>
       {browse && <Link to="/trips" className="mt-3 inline-block"><Button variant="primary" size="sm">Browse trips</Button></Link>}
     </div>

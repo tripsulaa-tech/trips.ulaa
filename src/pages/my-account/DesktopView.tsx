@@ -1,5 +1,5 @@
 import { AvatarEditor } from '../../components/ui/UserAvatar';
-import { Camera, CaretRight, Clock, ClockCounterClockwise, CreditCard, Gift, IdentificationBadge, ListBullets, Prohibit, SignOut, UsersThree } from '@phosphor-icons/react';
+import { Bell, Camera, CaretRight, Clock, ClockCounterClockwise, CreditCard, Gift, IdentificationBadge, ListBullets, Prohibit, SignOut, UsersThree } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import Button from '../../components/ui/Button';
 import LoadErrorState from '../../components/ui/LoadErrorState';
@@ -28,6 +28,7 @@ const TAB_ICON: Record<Tab, ReactNode> = {
   travellers: <UsersThree size={18} aria-hidden="true" />,
   rewards: <Gift size={18} aria-hidden="true" />,
   details: <IdentificationBadge size={18} aria-hidden="true" />,
+  notifications: <Bell size={18} aria-hidden="true" />,
 };
 
 const HEADING: Record<Tab, string> = {
@@ -40,6 +41,7 @@ const HEADING: Record<Tab, string> = {
   travellers: 'Saved travellers',
   rewards: 'Refer and earn',
   details: 'Profile and settings',
+  notifications: 'Notifications',
 };
 
 function Meta({ label, value }: { label: string; value: ReactNode }) {

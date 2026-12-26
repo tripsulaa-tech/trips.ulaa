@@ -28,7 +28,7 @@ import { setAccountWhatsAppMessage } from '../utils/accountWhatsApp';
 const TOUR_SEEN_KEY = 'ulaa-account-tour-seen-v2';
 const TAB_KEY = 'ulaa:account:tab';
 const SCROLL_KEY = 'ulaa:account:scroll';
-const KNOWN_TABS: Tab[] = ['upcoming', 'past', 'cancelled', 'waitlist', 'payments', 'photos', 'travellers', 'rewards', 'details'];
+const KNOWN_TABS: Tab[] = ['upcoming', 'past', 'cancelled', 'waitlist', 'payments', 'photos', 'travellers', 'rewards', 'details', 'notifications'];
 
 /** The tab and each tab's scroll position are kept for the browser session, so coming back to the account
  *  (from another page, a refresh, or another tab) lands exactly where the customer left off. */
@@ -133,6 +133,14 @@ export default function MyAccountPage() {
     setTabState(next);
   }, []);
 
+  // Back to the phone's Profile menu: no section picked. The menu keeps its own scroll position.
+  const toMenu = useCallback(() => {
+    scrolls.current[trackedKey.current] = window.scrollY;
+    try { sessionStorage.setItem(SCROLL_KEY, JSON.stringify(scrolls.current)); sessionStorage.removeItem(TAB_KEY); } catch { /* ignore */ }
+    restoreFor.current = '__first';
+    setTabState(null);
+  }, []);
+
   // Remember how far down the current tab is scrolled (only once its content is on screen, so a short
   // loading page can't overwrite the saved position with 0).
   useEffect(() => {
@@ -164,6 +172,8 @@ export default function MyAccountPage() {
       if (t === 'past') return liveBookings.some(isPast);
       return liveBookings.some((b) => !isPast(b));
     }) ?? 'upcoming';
+    // On the phone's Profile menu no section is open, so the message stays general.
+    if (!desktop && tab === null) return `Hi Ulaa team! This is ${greetingName(ppl, profile, user)}. I need help with my account.`;
     return whatsAppDraftFor(shownTab, {
       name: greetingName(ppl, profile, user),
       upcoming: liveBookings.filter((b) => !isPast(b)),
@@ -208,6 +218,7 @@ export default function MyAccountPage() {
     photos: albums.size,
     travellers: people.length + extraTravellers,
     rewards: 0,
+    notifications: 0,
   };
   // Open on the first tab that has something in it, until the customer picks one.
   const firstFilled = (['upcoming', 'past', 'cancelled', 'waitlist'] as Tab[]).find((t) => counts[t] > 0);
@@ -217,7 +228,7 @@ export default function MyAccountPage() {
   const view: ViewProps = {
     user, data, bookings, profile, updateProfile, onShowGuide: () => setGuideOpen(true),
     failed, onRetry: () => { void load(); },
-    tab: activeTab, setTab,
+    tab: activeTab, setTab, atMenu: tab === null, toMenu,
     lists, waitlist, people, counts,
     nothingAtAll: !!data && bookings.length === 0 && waitlist.length === 0,
     dueSoon, overdueCount: dueSoon.filter(isOverdue).length,
