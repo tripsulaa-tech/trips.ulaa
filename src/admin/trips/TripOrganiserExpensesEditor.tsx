@@ -1,14 +1,14 @@
+import { useState } from 'react';
 import { Plus, Trash as Trash2 } from '@phosphor-icons/react';
 import type { TripOrganiserExpense } from '../../types/types-index';
-import { formatPrice } from '../../utils/utils-index';
+import { cardIconBtn, quickChip } from '../../components/ui/cardControls';
 import { inputClass } from './useTripFormModal';
 
-// "Trip Organiser's Expenses" editor for the Finances & Profit tab — the same
-// idea as Other Trip Costs (TripCostItemsEditor): one card per expense line,
-// a clear total bar and quick-add chips. Simpler on purpose: an organiser
-// spends actual amounts, so every line is just Name + Amount (₹) and is never
-// multiplied by traveler count. Labels are kept as <label> because the
-// modal's "Search fields" box scans them.
+// "Trip Organiser's Expenses" editor for the Finances & Profit tab. Actual
+// amounts, never multiplied by traveler count, so each line is one compact row:
+// Name, Amount (₹), delete. The total sits beside the section heading
+// (TripFinanceEditor). Labels are kept as <label> because the modal's
+// "Search fields" box scans them.
 
 // One-tap starters — purely a convenience, every field stays editable. The
 // first four are the fields this editor replaced.
@@ -32,101 +32,73 @@ interface TripOrganiserExpensesEditorProps {
 }
 
 export default function TripOrganiserExpensesEditor({ items, onChange }: TripOrganiserExpensesEditorProps) {
+  // The row just added: a preset focuses its amount, a custom line its name.
+  const [added, setAdded] = useState({ id: '', custom: false });
   const update = (id: string, patch: Partial<TripOrganiserExpense>) =>
     onChange(items.map(it => (it.id === id ? { ...it, ...patch } : it)));
   const remove = (id: string) => onChange(items.filter(it => it.id !== id));
-  const add = (name = '') => onChange([...items, { id: newId(), name, amount: null }]);
+  const add = (name = '') => {
+    const id = newId();
+    setAdded({ id, custom: !name });
+    onChange([{ id, name, amount: null }, ...items]);
+  };
 
-  const total = items.reduce((sum, it) => sum + Math.max(0, it.amount || 0), 0);
-
-  const rupee = <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-dark-muted pointer-events-none" aria-hidden="true">₹</span>;
+  // A preset already in the list is not offered again.
+  const used = new Set(items.map(it => it.name.trim().toLowerCase()));
+  const presets = PRESETS.filter(name => !used.has(name.toLowerCase()));
 
   return (
-    <div className="md:col-span-2 space-y-3">
-      {items.length === 0 && (
-        <p className="rounded-md border-2 border-dashed border-background-warm bg-background px-4 py-5 text-center text-xs text-dark-muted">
-          No expenses added yet. Tap a quick-add button below, or add a custom line.
-        </p>
-      )}
+    <div className="md:col-span-2 space-y-2">
+      {/* One line that scrolls sideways */}
+      <div role="group" aria-label="Quick add" className="flex gap-2 overflow-x-auto py-1.5">
+        {presets.map(name => (
+          <button key={name} type="button" onClick={() => add(name)} className={`${quickChip} border-background-warm bg-background text-dark hover:border-primary/50 hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-primary`}>
+            + {name}
+          </button>
+        ))}
+        <button type="button" onClick={() => add()} className={`${quickChip} border-primary text-primary hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-primary`}>
+          <Plus size={13} aria-hidden="true" /> Custom line
+        </button>
+      </div>
 
-      {items.length > 0 && (
-        <div className="space-y-3">
-          {items.map(it => (
-            <div key={it.id} className="rounded-md border-2 border-background-warm bg-white p-3 shadow-card">
-              <div className="grid grid-cols-12 gap-x-3 gap-y-3 items-end">
-                <div className="col-span-12 md:col-span-5">
-                  <label htmlFor={`oe-name-${it.id}`} className="block text-sm font-medium text-dark mb-1">Name</label>
-                  <input
-                    id={`oe-name-${it.id}`}
-                    value={it.name}
-                    onChange={e => update(it.id, { name: e.target.value })}
-                    className={inputClass}
-                    placeholder="e.g. Travel Tickets"
-                  />
-                </div>
-                <div className="col-span-12 md:col-span-3">
-                  <label htmlFor={`oe-amount-${it.id}`} className="block text-sm font-medium text-dark mb-1">Amount (₹)</label>
-                  <div className="relative">
-                    {rupee}
-                    <input
-                      id={`oe-amount-${it.id}`}
-                      type="number"
-                      min={0}
-                      inputMode="numeric"
-                      value={it.amount ?? ''}
-                      onChange={e => update(it.id, { amount: e.target.value === '' ? null : +e.target.value })}
-                      className={`${inputClass} pl-7`}
-                      placeholder="0"
-                    />
-                  </div>
-                </div>
-                <div className="col-span-12 md:col-span-4 flex items-center justify-between gap-3 rounded-md bg-background-warm px-3 py-2">
-                  <div className="min-w-0">
-                    <p className="text-2xs text-dark-muted">Expense</p>
-                    <p className="text-base font-semibold text-dark leading-tight">{formatPrice(Math.max(0, it.amount || 0))}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => remove(it.id)}
-                    className="p-2 rounded-full text-primary hover:text-primary-dark hover:bg-white transition-colors flex-shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
-                    aria-label={`Remove ${it.name || 'expense line'}`}
-                  >
-                    <Trash2 size={16} aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-
-          <div className="flex items-center justify-between rounded-md bg-primary/10 px-4 py-3">
-            <span className="text-sm font-medium text-dark">Organiser's Expenses total</span>
-            <span className="text-lg text-primary font-semibold">{formatPrice(total)}</span>
+      {items.map(it => (
+        <div key={it.id} className="flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <label htmlFor={`oe-name-${it.id}`} className="sr-only">Name</label>
+            <input
+              id={`oe-name-${it.id}`}
+              autoFocus={added.custom && it.id === added.id}
+              value={it.name}
+              onChange={e => update(it.id, { name: e.target.value })}
+              className={inputClass}
+              placeholder="Name"
+            />
           </div>
-        </div>
-      )}
-
-      <div className="rounded-md border-2 border-dashed border-background-warm p-3 space-y-2">
-        <p className="text-sm font-medium text-dark">Quick add</p>
-        <div className="flex flex-wrap gap-2 items-center">
-          {PRESETS.map(name => (
-            <button
-              key={name}
-              type="button"
-              onClick={() => add(name)}
-              className="text-xs font-medium px-3 py-1.5 rounded-md border-2 border-background-warm bg-background text-dark hover:border-primary/50 hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
-            >
-              + {name}
-            </button>
-          ))}
+          <div className="relative w-28 shrink-0 sm:w-40">
+            <label htmlFor={`oe-amount-${it.id}`} className="sr-only">Amount (₹)</label>
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-dark-muted pointer-events-none" aria-hidden="true">₹</span>
+            <input
+              id={`oe-amount-${it.id}`}
+              autoFocus={!added.custom && it.id === added.id}
+              type="number"
+              min={0}
+              inputMode="numeric"
+              value={it.amount ?? ''}
+              onChange={e => update(it.id, { amount: e.target.value === '' ? null : +e.target.value })}
+              className={`${inputClass} pl-7`}
+              placeholder="0"
+            />
+          </div>
           <button
             type="button"
-            onClick={() => add()}
-            className="flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-3 py-1.5 hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+            onClick={() => remove(it.id)}
+            className={`${cardIconBtn} text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
+            aria-label={`Remove ${it.name || 'expense line'}`}
           >
-            <Plus size={13} aria-hidden="true" /> Custom line
+            <Trash2 size={16} aria-hidden="true" />
           </button>
         </div>
-      </div>
+      ))}
     </div>
   );
 }

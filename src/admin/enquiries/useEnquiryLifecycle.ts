@@ -165,7 +165,7 @@ export function useEnquiryLifecycle(params: {
       const ok = await confirm({
         title: 'Complete with balance pending?',
         message: `${formatPrice(pendingAmount)} is still unpaid on this booking. Completing it now won't cancel that balance - make sure it's still being chased separately.`,
-        confirmLabel: 'Complete anyway',
+        confirmLabel: 'Confirm',
         variant: 'danger',
       });
       if (!ok) return;

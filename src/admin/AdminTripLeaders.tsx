@@ -1,3 +1,4 @@
+import TwoActions from '../components/ui/TwoActions';
 import ListSkeleton from '../components/ui/ListSkeleton';
 import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import { useState, useEffect, useRef, useMemo } from 'react';
@@ -34,6 +35,7 @@ import {
 import { STORAGE_BUCKET } from '../constants/storage';
 import { useToast } from '../components/ui/useToast';
 import LoadErrorState from '../components/ui/LoadErrorState';
+import { addBtn } from '../components/ui/cardControls';
 
 
 interface TripLeaderForm {
@@ -337,13 +339,13 @@ export default function AdminTripLeaders() {
                         <ChevronDown size={15} aria-hidden="true" />
                       </button>
                     </div>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1"><TwoActions>
                       <button onClick={() => togglePublish(t)} aria-label={t.is_published ? `Unpublish ${t.name}` : `Publish ${t.name}`} className="p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]">
                         {t.is_published ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                       </button>
                       <button onClick={() => openEdit(t)} aria-label={`Edit ${t.name}`} className="p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"><Edit2 size={16} aria-hidden="true" /></button>
                       <button onClick={() => handleDelete(t.id)} aria-label={`Delete ${t.name}`} className="p-2 rounded-full hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"><Trash2 size={16} aria-hidden="true" /></button>
-                    </div>
+                    </TwoActions></div>
                   </div>
                 </motion.div>
               ))}
@@ -383,13 +385,13 @@ export default function AdminTripLeaders() {
                           </span>
                         </td>
                         <td className="px-4 py-4">
-                          <div className="flex items-center justify-end gap-2">
+                          <div className="flex items-center justify-end gap-2"><TwoActions>
                             <button onClick={() => togglePublish(t)} aria-label={t.is_published ? `Unpublish ${t.name}` : `Publish ${t.name}`} className="p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]">
                               {t.is_published ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                             </button>
                             <button onClick={() => openEdit(t)} aria-label={`Edit ${t.name}`} className="p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"><Edit2 size={16} aria-hidden="true" /></button>
                             <button onClick={() => handleDelete(t.id)} aria-label={`Delete ${t.name}`} className="p-2 rounded-full hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"><Trash2 size={16} aria-hidden="true" /></button>
-                          </div>
+                          </TwoActions></div>
                         </td>
                       </motion.tr>
                     ))}
@@ -409,8 +411,7 @@ export default function AdminTripLeaders() {
           </div>
           <div>
             <label htmlFor="tl-designation" className="block text-sm font-medium text-dark mb-1">Designation</label>
-            <input id="tl-designation" value={form.designation} onChange={e => setForm(f => ({ ...f, designation: e.target.value }))} className={inputClass} placeholder="e.g. Lead Trip Captain" aria-describedby="tl-designation-hint" />
-            <p id="tl-designation-hint" className="text-xs text-dark-muted mt-1">Role shown under the name.</p>
+            <input id="tl-designation" value={form.designation} onChange={e => setForm(f => ({ ...f, designation: e.target.value }))} className={inputClass} placeholder="e.g. Lead Trip Captain" />
           </div>
           <div className="md:col-span-2">
             <ImageUploadField
@@ -420,14 +421,13 @@ export default function AdminTripLeaders() {
               bucket={STORAGE_BUCKET}
               pathPrefix="trip-leader-photos"
               fileNamePrefix={slugify(form.name) || undefined}
-              hint="Square, min 600×600px, face centered."
+              hint="Square, min 600px."
               allowUrl
             />
           </div>
           <div className="md:col-span-2">
             <label htmlFor="tl-description" className="block text-sm font-medium text-dark mb-1">About / Bio *</label>
-            <textarea id="tl-description" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={4} className={`${inputClass} resize-none`} aria-describedby="tl-description-hint" />
-            <p id="tl-description-hint" className="text-xs text-dark-muted mt-1">Shown on the trip page and PDF.</p>
+            <textarea id="tl-description" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={4} className={`${inputClass} resize-none`} />
           </div>
           <div className="md:col-span-2 space-y-3">
             <div className="flex items-center justify-between">
@@ -435,14 +435,11 @@ export default function AdminTripLeaders() {
               <button
                 type="button"
                 onClick={addSocial}
-                className="flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-2.5 py-1.5 hover:bg-primary/5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-h-[44px] sm:min-h-[36px]"
+                className={`${addBtn} focus-visible:ring-2 focus-visible:ring-primary`}
               >
                 <Plus size={13} aria-hidden="true" /> Add Link
               </button>
             </div>
-            <p className="text-xs text-dark-muted -mt-1">
-              Use a full URL, or just a username (e.g. "justjini_") for Instagram, LinkedIn, Facebook, X, YouTube, TikTok and Pinterest. WhatsApp: number with country code (e.g. "919876543210"). Mail: email address.
-            </p>
             {form.social_links.map((link, i) => (
               <div key={i} className="flex items-center gap-2">
                 <div className="w-36 flex-shrink-0">
@@ -479,7 +476,6 @@ export default function AdminTripLeaders() {
           <div className="md:col-span-2 flex items-center gap-3">
             <input type="checkbox" id="tlpub" checked={form.is_published} onChange={e => setForm(f => ({ ...f, is_published: e.target.checked }))} className="w-4 h-4 accent-primary" />
             <label htmlFor="tlpub" className="text-sm font-medium text-dark">Publish immediately</label>
-            <span className="text-xs text-dark-muted">Leave unchecked to save as a draft.</span>
           </div>
         </div>
         <div className="flex gap-3 mt-6">

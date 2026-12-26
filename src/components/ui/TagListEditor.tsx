@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import InlineEditText from './InlineEditText';
 import {
+  Trash as Trash2,
   Plus,
-  X,
 } from '@phosphor-icons/react';
+import { cardIconAction } from './cardControls';
 
 interface TagListEditorProps {
   label: string;
@@ -20,7 +21,7 @@ export default function TagListEditor({ label, value, onChange, placeholder, hel
   const addItem = () => {
     const text = draft.trim();
     if (!text) return;
-    onChange([...value, text]);
+    onChange([text, ...value]);
     setDraft('');
   };
 
@@ -38,7 +39,7 @@ export default function TagListEditor({ label, value, onChange, placeholder, hel
     const lines = text.split(/\r?\n\s*\n|\r?\n/).map(l => l.trim()).filter(Boolean);
     if (lines.length > 1) {
       e.preventDefault();
-      onChange([...value, ...lines]);
+      onChange([...lines, ...value]);
       setDraft('');
     }
   };
@@ -62,30 +63,7 @@ export default function TagListEditor({ label, value, onChange, placeholder, hel
       <label htmlFor={inputId} className="block text-sm font-medium text-dark mb-1">{label}</label>
       {helperText && <p className="text-xs text-dark-muted mb-2">{helperText}</p>}
 
-      {value.length > 0 && (
-        <ul className="space-y-2 mb-3">
-          {value.map((item, index) => (
-            <li key={index} className="flex items-center gap-2 bg-background-warm rounded-lg px-3 py-2">
-              <InlineEditText
-                value={item}
-                onSave={text => updateAt(index, text)}
-                ariaLabel={`Edit item ${index + 1}`}
-              />
-              <button
-                type="button"
-                onClick={() => removeAt(index)}
-                className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] text-dark-muted hover:text-danger-fg transition-colors shrink-0"
-                title="Remove"
-                aria-label={`Remove ${item}`}
-              >
-                <X size={15} aria-hidden="true" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <div className="flex gap-2">
+      <div className="flex gap-2 mb-3">
         <input
           id={inputId}
           value={draft}
@@ -106,6 +84,30 @@ export default function TagListEditor({ label, value, onChange, placeholder, hel
           <Plus size={16} aria-hidden="true" />
         </button>
       </div>
+
+      {value.length > 0 && (
+        <ul className="space-y-2">
+          {value.map((item, index) => (
+            <li key={index} className="flex items-center gap-2 bg-background-warm rounded-lg px-3 py-2">
+              <InlineEditText
+                value={item}
+                onSave={text => updateAt(index, text)}
+                ariaLabel={`Edit item ${index + 1}`}
+              />
+              <button
+                type="button"
+                onClick={() => removeAt(index)}
+                className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`}
+                title="Remove"
+                aria-label={`Remove ${item}`}
+              >
+                <Trash2 size={16} aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
     </div>
   );
 }

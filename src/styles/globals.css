@@ -316,6 +316,16 @@ body {
   overflow-x: clip;
 }
 
+/* Scroll lock (menus, sheets, modals set body overflow:hidden). Because html and body already set overflow-x,
+   that would turn body into its own scroll box: the sticky header drops off and the page behind moves.
+   Lock the root instead and keep body as it was. */
+html:has(> body[style*="overflow: hidden"]) {
+  overflow: hidden;
+}
+body[style*="overflow: hidden"] {
+  overflow: clip !important;
+}
+
 .no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;

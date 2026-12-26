@@ -381,7 +381,7 @@ export function useTripFormModal(load: () => void) {
       const ok = await confirm({
         title: 'Discard unsaved changes?',
         message: `Your changes to "${form.title || editingTrip.title}" have not been saved. Switch trips and discard them?`,
-        confirmLabel: 'Discard & switch',
+        confirmLabel: 'Discard',
         variant: 'default',
       });
       if (!ok) return;

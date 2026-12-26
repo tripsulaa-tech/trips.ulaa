@@ -69,9 +69,7 @@ export default function BulkEditModal({
             Trip: {selectedTripName}
           </p>
         )}
-        <p className="text-xs text-dark-muted bg-background-warm rounded-md px-3 py-2">
-          Only changed fields are applied. Fields left on "No change" stay as they are.
-        </p>
+        <p className="text-xs text-dark-muted bg-background-warm rounded-md px-3 py-2">Only changes are saved.</p>
 
         <div>
           <label htmlFor="bulk-food" className="block text-sm font-medium text-dark mb-1">Food Preference</label>
@@ -143,7 +141,7 @@ export default function BulkEditModal({
               />
             </div>
             <div className="col-span-2">
-              <label htmlFor="bulk-discount-reason" className="block text-sm font-medium text-dark mb-1">Discount Reason (optional)</label>
+              <label htmlFor="bulk-discount-reason" className="block text-sm font-medium text-dark mb-1">Discount Reason</label>
               <input
                 id="bulk-discount-reason"
                 type="text"
@@ -187,9 +185,7 @@ export default function BulkEditModal({
             className={inputClass}
             placeholder="Leave blank to leave unchanged"
           />
-          <p id="bulk-amount-paid-hint" className="text-2xs text-dark-muted mt-1">
-            Sets the new total collected for every selected enquiry. It replaces the current amount; it is not added to it. Leave blank to keep each as is.
-          </p>
+          <p id="bulk-amount-paid-hint" className="text-2xs text-dark-muted mt-1">Replaces the amount.</p>
           {overpaid && (
             <p id="bulk-amount-paid-error" role="alert" className={errorClass}>
               Amount paid can't exceed the total amount - this would overpay {overpaid.full_name}. Adjust the amount or set a matching total amount for the selection.

@@ -1,10 +1,11 @@
 import {
   Plus,
-  X,
+  Trash as Trash2,
   CaretUp as ChevronUp,
   CaretDown as ChevronDown,
   Warning as AlertTriangle,
 } from '@phosphor-icons/react';
+import { addBtn, cardIconAction } from './cardControls';
 import type { ItineraryDay } from '../../types/types-index';
 import MultiImageUploadField from './MultiImageUploadField';
 import InlineEditText from './InlineEditText';
@@ -31,7 +32,7 @@ const MIN_RECOMMENDED_PHOTOS = 4;
 // collage (4:3 card on mobile, 16:10 on desktop), so landscape 4:3 loses the
 // least and the subject should sit near the middle.
 const ITINERARY_PHOTO_HINT =
-  'Best size: landscape 4:3, about 1600 × 1200 px (min 1200 × 900). Photos are center-cropped, so keep the main subject in the middle and avoid text near the edges. 4 photos per day looks best.';
+  '4:3, e.g. 1600×1200px.';
 
 // A day's bullet points, reorderable (grip on desktop, arrows on touch) —
 // its own component so each day gets its own drag state.
@@ -53,22 +54,22 @@ function DayBullets({ bullets, onChange }: { bullets: string[]; onChange: (next:
           />
           {bullets.length > 1 && (
             <>
-              <button type="button" onClick={() => drag.move(bi, bi - 1)} disabled={bi === 0} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-0.5 rounded-md hover:bg-white disabled:opacity-30 text-dark-muted transition-colors shrink-0" title="Move up" aria-label={`Move bullet ${bi + 1} up`}>
-                <ChevronUp size={13} aria-hidden="true" />
+              <button type="button" onClick={() => drag.move(bi, bi - 1)} disabled={bi === 0} className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`} title="Move up" aria-label={`Move bullet ${bi + 1} up`}>
+                <ChevronUp size={16} aria-hidden="true" />
               </button>
-              <button type="button" onClick={() => drag.move(bi, bi + 1)} disabled={bi === bullets.length - 1} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-0.5 rounded-md hover:bg-white disabled:opacity-30 text-dark-muted transition-colors shrink-0" title="Move down" aria-label={`Move bullet ${bi + 1} down`}>
-                <ChevronDown size={13} aria-hidden="true" />
+              <button type="button" onClick={() => drag.move(bi, bi + 1)} disabled={bi === bullets.length - 1} className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`} title="Move down" aria-label={`Move bullet ${bi + 1} down`}>
+                <ChevronDown size={16} aria-hidden="true" />
               </button>
             </>
           )}
           <button
             type="button"
             onClick={() => onChange(bullets.filter((_, i) => i !== bi))}
-            className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] text-dark-muted hover:text-danger-fg transition-colors shrink-0"
+            className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`}
             title="Remove"
             aria-label={`Remove bullet: ${bullet}`}
           >
-            <X size={15} aria-hidden="true" />
+            <Trash2 size={16} aria-hidden="true" />
           </button>
         </li>
       ))}
@@ -80,7 +81,7 @@ export default function ItineraryEditor({ value, onChange, tripSlug }: Itinerary
   const renumber = (days: ItineraryDay[]) => days.map((d, i) => ({ ...d, day: i + 1 }));
 
   const addDay = () => {
-    onChange(renumber([...value, { day: value.length + 1, title: '', description: '' }]));
+    onChange(renumber([{ day: 1, title: '', description: '' }, ...value]));
   };
 
   const updateDay = (index: number, patch: Partial<ItineraryDay>) => {
@@ -109,15 +110,15 @@ export default function ItineraryEditor({ value, onChange, tripSlug }: Itinerary
         <button
           type="button"
           onClick={addDay}
-          className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex items-center gap-1 text-xs font-button font-semibold text-primary hover:text-primary-dark transition-colors"
+          className={`${addBtn} focus-visible:ring-2 focus-visible:ring-primary`}
         >
           <Plus size={14} aria-hidden="true" /> Add Day
         </button>
       </div>
-      <p className="text-xs text-dark-muted mb-3">Each day shows as its own card on the trip page.</p>
+      <p className="text-xs text-dark-muted mb-3">One card per day.</p>
 
       {value.length === 0 ? (
-        <p className="text-body text-dark-muted bg-background-warm rounded-lg px-4 py-3">No itinerary days yet. Click "Add Day" to build a day-by-day plan.</p>
+        <p className="text-body text-dark-muted bg-background-warm rounded-lg px-4 py-3">No days yet.</p>
       ) : (
         <div className="space-y-3">
           {value.map((day, index) => (
@@ -128,20 +129,20 @@ export default function ItineraryEditor({ value, onChange, tripSlug }: Itinerary
                   Day {day.day}
                 </span>
                 <div className="flex items-center gap-1">
-                  <button type="button" onClick={() => move(index, -1)} disabled={index === 0} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1 rounded-md hover:bg-background-warm disabled:opacity-30 text-dark-muted transition-colors" title="Move up" aria-label={`Move Day ${day.day} up`}>
-                    <ChevronUp size={14} aria-hidden="true" />
+                  <button type="button" onClick={() => move(index, -1)} disabled={index === 0} className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`} title="Move up" aria-label={`Move Day ${day.day} up`}>
+                    <ChevronUp size={16} aria-hidden="true" />
                   </button>
-                  <button type="button" onClick={() => move(index, 1)} disabled={index === value.length - 1} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1 rounded-md hover:bg-background-warm disabled:opacity-30 text-dark-muted transition-colors" title="Move down" aria-label={`Move Day ${day.day} down`}>
-                    <ChevronDown size={14} aria-hidden="true" />
+                  <button type="button" onClick={() => move(index, 1)} disabled={index === value.length - 1} className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`} title="Move down" aria-label={`Move Day ${day.day} down`}>
+                    <ChevronDown size={16} aria-hidden="true" />
                   </button>
-                  <button type="button" onClick={() => removeDay(index)} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1 rounded-md hover:bg-danger-bg text-dark-muted hover:text-danger-fg transition-colors" title="Remove day" aria-label={`Remove Day ${day.day}${day.title ? `: ${day.title}` : ''}`}>
-                    <X size={14} aria-hidden="true" />
+                  <button type="button" onClick={() => removeDay(index)} className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`} title="Remove day" aria-label={`Remove Day ${day.day}${day.title ? `: ${day.title}` : ''}`}>
+                    <Trash2 size={16} aria-hidden="true" />
                   </button>
                 </div>
               </div>
               <div className="flex gap-2 items-start">
                 <div className="w-32 flex-shrink-0">
-                  <label className="block text-xs font-medium text-dark mb-1">Icon (optional)</label>
+                  <label className="block text-xs font-medium text-dark mb-1">Icon</label>
                   <TripHighlightIconPicker
                     value={day.icon || ''}
                     hintText={day.title}
@@ -159,30 +160,30 @@ export default function ItineraryEditor({ value, onChange, tripSlug }: Itinerary
                       className={inputClass}
                     />
                   </div>
-                  <div>
-                    <label htmlFor={`itinerary-day-${index}-description`} className="block text-xs font-medium text-dark mb-1">Description</label>
-                    <textarea
-                      id={`itinerary-day-${index}-description`}
-                      value={day.description}
-                      onChange={e => updateDay(index, { description: e.target.value })}
-                      onPaste={e => {
-                        const text = e.clipboardData.getData('text');
-                        // Blank-line-separated paragraphs = the admin pasted a
-                        // structured multi-paragraph day plan. Auto-split it into
-                        // bullets instead of dumping it all into one paragraph.
-                        const paragraphs = text.split(/\n\s*\n+/).map(p => p.replace(/\s+/g, ' ').trim()).filter(Boolean);
-                        if (paragraphs.length > 1) {
-                          e.preventDefault();
-                          updateDay(index, { bullets: [...(day.bullets || []), ...paragraphs] });
-                        }
-                      }}
-                      placeholder="What happens on this day"
-                      rows={2}
-                      className={`${inputClass} resize-none`}
-                    />
-                    <p className="text-meta text-dark-muted mt-1">Paste a list. Each paragraph (blank line between) becomes a bullet.</p>
-                  </div>
                 </div>
+              </div>
+              <div>
+                <label htmlFor={`itinerary-day-${index}-description`} className="block text-xs font-medium text-dark mb-1">Description</label>
+                <textarea
+                  id={`itinerary-day-${index}-description`}
+                  value={day.description}
+                  onChange={e => updateDay(index, { description: e.target.value })}
+                  onPaste={e => {
+                    const text = e.clipboardData.getData('text');
+                    // Blank-line-separated paragraphs = the admin pasted a
+                    // structured multi-paragraph day plan. Auto-split it into
+                    // bullets instead of dumping it all into one paragraph.
+                    const paragraphs = text.split(/\n\s*\n+/).map(p => p.replace(/\s+/g, ' ').trim()).filter(Boolean);
+                    if (paragraphs.length > 1) {
+                      e.preventDefault();
+                      updateDay(index, { bullets: [...(day.bullets || []), ...paragraphs] });
+                    }
+                  }}
+                  placeholder="What happens on this day"
+                  rows={2}
+                  className={`${inputClass} resize-none`}
+                />
+                <p className="text-meta text-dark-muted mt-1">Blank line = new bullet.</p>
               </div>
               {!day.icon && (
                 <p className="text-meta text-dark-muted">No icon set. The page shows "Day {day.day}".</p>
@@ -208,7 +209,7 @@ export default function ItineraryEditor({ value, onChange, tripSlug }: Itinerary
                 {(day.images?.length || 0) < MIN_RECOMMENDED_PHOTOS && (
                   <p className="flex items-center gap-1 text-xs text-warning-fg mt-1.5">
                     <AlertTriangle size={12} aria-hidden="true" />
-                    Add at least {MIN_RECOMMENDED_PHOTOS} photos so this day looks great on the trip page.
+                    Add {MIN_RECOMMENDED_PHOTOS}+ photos.
                   </p>
                 )}
               </div>

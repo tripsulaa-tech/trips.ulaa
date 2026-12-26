@@ -217,7 +217,7 @@ export default function DatePicker({
                 <button
                   type="button"
                   onClick={() => goToMonth(new Date(year - 1, month, 1))}
-                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
+                  className="inline-flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
                   aria-label="Previous year"
                 >
                   <ChevronsLeft size={14} />
@@ -225,7 +225,7 @@ export default function DatePicker({
                 <button
                   type="button"
                   onClick={() => goToMonth(new Date(year, month - 1, 1))}
-                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
+                  className="inline-flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
                   aria-label="Previous month"
                 >
                   <ChevronLeft size={16} />
@@ -240,7 +240,7 @@ export default function DatePicker({
                 <button
                   type="button"
                   onClick={() => goToMonth(new Date(year, month + 1, 1))}
-                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
+                  className="inline-flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
                   aria-label="Next month"
                 >
                   <ChevronRight size={16} />
@@ -248,7 +248,7 @@ export default function DatePicker({
                 <button
                   type="button"
                   onClick={() => goToMonth(new Date(year + 1, month, 1))}
-                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
+                  className="inline-flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
                   aria-label="Next year"
                 >
                   <ChevronsRight size={14} />
@@ -316,7 +316,7 @@ export default function DatePicker({
                 <button
                   type="button"
                   onClick={() => setViewDate(new Date(year - 1, month, 1))}
-                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
+                  className="inline-flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
                   aria-label="Previous year"
                 >
                   <ChevronLeft size={16} />
@@ -331,7 +331,7 @@ export default function DatePicker({
                 <button
                   type="button"
                   onClick={() => setViewDate(new Date(year + 1, month, 1))}
-                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
+                  className="inline-flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
                   aria-label="Next year"
                 >
                   <ChevronRight size={16} />
@@ -367,7 +367,7 @@ export default function DatePicker({
                 <button
                   type="button"
                   onClick={() => setYearRangeStart(y => y - 12)}
-                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
+                  className="inline-flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
                   aria-label="Previous years"
                 >
                   <ChevronLeft size={16} />
@@ -378,7 +378,7 @@ export default function DatePicker({
                 <button
                   type="button"
                   onClick={() => setYearRangeStart(y => y + 12)}
-                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
+                  className="inline-flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1.5 rounded-md hover:bg-background-warm text-dark-muted hover:text-dark transition-colors"
                   aria-label="Next years"
                 >
                   <ChevronRight size={16} />

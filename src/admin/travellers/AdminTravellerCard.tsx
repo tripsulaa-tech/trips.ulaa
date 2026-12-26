@@ -1,3 +1,4 @@
+import TwoActions from '../../components/ui/TwoActions';
 import { useState } from 'react';
 import {
   Phone, Envelope as Mail, MapPin, Repeat, Warning, Siren,
@@ -191,12 +192,12 @@ export default function AdminTravellerCard({
         {contact.waitlistOnly ? (
           <span className="text-2xs text-dark-muted">Manage on the Waitlist page</span>
         ) : (
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1"><TwoActions>
           <button
             type="button"
             onClick={onEdit}
             aria-label={`Edit ${contact.fullName}`}
-            className="p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+            className="inline-flex items-center justify-center p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
           >
             <Edit2 size={16} aria-hidden="true" />
           </button>
@@ -205,7 +206,7 @@ export default function AdminTravellerCard({
             onClick={onMerge}
             title="Merge with another contact"
             aria-label={`Merge ${contact.fullName} with another contact`}
-            className="p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+            className="inline-flex items-center justify-center p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
           >
             <ArrowsMerge size={16} aria-hidden="true" />
           </button>
@@ -214,11 +215,11 @@ export default function AdminTravellerCard({
             onClick={onDelete}
             disabled={deleting}
             aria-label={`Delete ${contact.fullName}`}
-            className="p-2 rounded-full hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+            className="inline-flex items-center justify-center p-2 rounded-full hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
           >
             <Trash2 size={16} aria-hidden="true" />
           </button>
-        </div>
+        </TwoActions></div>
         )}
       </div>
     </div>

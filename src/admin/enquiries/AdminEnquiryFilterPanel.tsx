@@ -92,7 +92,7 @@ export function Chip({
         selected
           ? 'bg-primary text-white border-primary'
           : `bg-white border-background-warm hover:border-primary/40 ${className || 'text-dark'} ${dim ? 'opacity-50' : ''}`
-      } min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
+      } sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
     >
       {children}
       {count !== undefined && (
@@ -106,35 +106,24 @@ export function Chip({
   );
 }
 
-function Group({
-  label, set, scroll = false, wide = false,
-}: {
-  label: string;
-  set: FilterSet<string>;
-  /** Long option lists scroll sideways on phones instead of wrapping to many rows. */
-  scroll?: boolean;
-  wide?: boolean;
-}) {
+function Group({ label, set }: { label: string; set: FilterSet<string> }) {
+  // Options with no results are left out so each filter fits on one line. The
+  // applied one always stays, so it can still be seen and switched off.
+  const options = set.options.filter(o => o.key === 'all' || o.count > 0 || o.key === set.value);
+  if (set.value === 'all' && !options.some(o => o.key !== 'all')) return null;
+
   return (
-    <div className={`min-w-0 ${wide ? 'sm:basis-full' : ''}`}>
-      <p className="text-2xs font-button font-bold text-dark-muted uppercase tracking-wide mb-1.5">{label}</p>
-      <div
-        role="group"
-        aria-label={label}
-        className={`flex gap-1.5 ${
-          scroll
-            ? 'overflow-x-auto sm:overflow-visible sm:flex-wrap -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 [scrollbar-width:none]'
-            : 'flex-wrap'
-        }`}
-      >
-        {set.options.map(opt => {
+    <div className="min-w-0">
+      <p className="text-2xs font-button font-bold text-dark-muted uppercase tracking-wide mb-1">{label}</p>
+      {/* One line per filter: a long list scrolls sideways instead of wrapping. */}
+      <div role="group" aria-label={label} className="flex gap-1.5 overflow-x-auto -mx-4 px-4 -my-1 py-1 [scrollbar-width:none]">
+        {options.map(opt => {
           const selected = set.value === opt.key;
           return (
             <Chip
               key={opt.key}
               selected={selected}
               count={opt.count}
-              dim={opt.count === 0 && opt.key !== 'all'}
               className={opt.key === 'veg' ? 'text-success-fg' : opt.key === 'non_veg' ? 'text-danger-fg' : undefined}
               // Tapping the active chip again resets that filter to "All".
               onClick={() => set.onChange(selected && opt.key !== 'all' ? 'all' : opt.key)}
@@ -365,33 +354,38 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
           )}
         </div>
 
-        {/* Applied filters + result count */}
+        {/* One tidy footer: result count, extra filter tags and Clear all.
+            The trip has no tag here because the Trip box above already shows it. */}
         {p.activeCount > 0 && (
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {activeChips.map(c => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={c.clear}
-                  aria-label={`Remove filter ${c.label}`}
-                  className="inline-flex items-center gap-1 h-7 pl-2.5 pr-1.5 rounded-md bg-primary/10 text-primary text-xs font-button font-semibold max-w-full min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
-                >
-                  <span className="truncate">{c.label}</span>
-                  <X size={12} weight="bold" className="shrink-0" aria-hidden="true" />
-                </button>
-              ))}
+          <div className="space-y-2 border-t border-background-warm pt-2">
+            {activeChips.some(c => c.id !== 'trip') && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {activeChips.filter(c => c.id !== 'trip').map(c => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={c.clear}
+                    aria-label={`Remove filter ${c.label}`}
+                    className="inline-flex items-center gap-1 h-7 max-w-full pl-2.5 pr-2 rounded-md border border-primary/30 bg-white text-primary text-xs font-button font-semibold outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    <span className="truncate">{c.label}</span>
+                    <X size={12} weight="bold" className="shrink-0" aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs text-dark-muted" aria-live="polite">
+                Showing <span className="font-semibold text-dark">{p.shownCount}</span> of {p.totalCount} enquiries
+              </p>
               <button
                 type="button"
                 onClick={p.onClearAll}
-                className="inline-flex items-center gap-1 h-7 px-2 text-xs font-button font-semibold text-dark-muted hover:text-dark min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                className="inline-flex shrink-0 items-center gap-1 h-7 px-1 text-xs font-button font-semibold text-primary rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <RefreshCw size={12} aria-hidden="true" /> Clear all
               </button>
             </div>
-            <p className="text-xs text-dark-muted" aria-live="polite">
-              Showing <span className="font-semibold text-dark">{p.shownCount}</span> of {p.totalCount} enquiries
-            </p>
           </div>
         )}
       </div>
@@ -421,20 +415,20 @@ export default function AdminEnquiryFilterPanel(p: AdminEnquiryFilterPanelProps)
                   type="button"
                   onClick={() => setSheetOpen(false)}
                   aria-label="Close filters"
-                  className="p-1.5 -mr-1.5 rounded-full text-dark-muted hover:bg-background-warm min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                  className="inline-flex items-center justify-center p-1.5 -mr-1.5 rounded-full text-dark-muted hover:bg-background-warm min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                 >
                   <X size={18} aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-5">
-                {p.handler && <Group label="Handler" set={p.handler} scroll />}
+              <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-3 space-y-3">
+                {p.handler && <Group label="Handler" set={p.handler} />}
                 {p.credit && <Group label="Referral credit" set={p.credit} />}
                 {!p.simple && <Group label="Booking" set={p.booking} />}
                 <Group label="Payment" set={p.payment} />
                 {!p.salesView && followUpChip && (
                   <div>
-                    <p className="text-2xs font-button font-bold text-dark-muted uppercase tracking-wide mb-1.5">Follow-up</p>
+                    <p className="text-2xs font-button font-bold text-dark-muted uppercase tracking-wide mb-1">Follow-up</p>
                     {followUpChip}
                   </div>
                 )}

@@ -1,3 +1,4 @@
+import SearchInput from '../../components/ui/SearchInput';
 import { useCallback, useState, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
@@ -6,7 +7,6 @@ import {
   Users,
   Pencil,
   X,
-  MagnifyingGlass as Search,
   CalendarBlank as CalendarDays,
 } from '@phosphor-icons/react';
 import AdminLayout from '../AdminLayout';
@@ -279,7 +279,6 @@ export default function AdminEnquiries() {
     handleSave,
   } = useAddEnquiry({ trips, enquiries, setTrips, load, loadWaitlistCounts, showToast });
 
-
   // Keep sessionStorage in sync so a later mount (e.g. coming back from the
   // full CRM detail page) can restore this exact card as expanded.
   useEffect(() => {
@@ -473,7 +472,6 @@ export default function AdminEnquiries() {
       return b.enquiries.length - a.enquiries.length;
     });
   })();
-
 
   const activeGroup = tripGroups.find(g => g.key === selectedTripKey) || null;
   const scopedEnquiries = activeGroup ? activeGroup.enquiries : enquiries;
@@ -1047,27 +1045,15 @@ export default function AdminEnquiries() {
             "Select all" is also what reveals the cards' checkboxes (hidden otherwise);
             "Done" hides them again and clears the selection. */}
         <div className="sm:hidden flex items-center gap-2">
-          <div className="relative flex-1 min-w-0">
-            <label htmlFor="enq-mobile-search" className="sr-only">Search name, phone, email, or trip</label>
-            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-dark-muted pointer-events-none" aria-hidden="true" />
-            <input
-              id="enq-mobile-search"
-              type="text"
-              value={searchQuery}
-              onChange={ev => setSearchQuery(ev.target.value)}
-              placeholder="Search name, phone, trip..."
-              className="w-full pl-10 pr-10 h-11 rounded-lg border-2 border-background-warm bg-white font-body text-dark text-sm focus:border-primary outline-none transition-colors shadow-card"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-dark-muted hover:text-dark p-1 min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[36px]"
-                aria-label="Clear search"
-              >
-                <X size={16} aria-hidden="true" />
-              </button>
-            )}
-          </div>
+          <SearchInput
+            value={searchQuery}
+            onChange={ev => setSearchQuery(ev.target.value)}
+            onClear={() => setSearchQuery('')}
+            placeholder="Search name, phone, trip..."
+            aria-label="Search name, phone, email, or trip"
+            id="enq-mobile-search"
+            className="flex-1 min-w-0"
+          />
           {can('bulkEnquiries') && !loading && filtered.length > 0 && (
             <label className="sm:hidden shrink-0 h-11 w-[6.5rem] px-2 inline-flex items-center justify-center gap-2 rounded-md border-2 border-background-warm bg-white text-sm font-button font-semibold text-dark cursor-pointer">
               <input
@@ -1096,27 +1082,16 @@ export default function AdminEnquiries() {
           <div className="bg-white rounded-lg shadow-card p-4 sm:p-6">
             {/* Search stays visible (the table's own search bar goes with the table), so a no-match
                 search can be edited or cleared right here. Mobile already has its own bar above. */}
-            <div className="relative hidden sm:block max-w-md mb-6">
-              <label htmlFor="enq-empty-search" className="sr-only">Search name, phone, email, or trip</label>
-              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-dark-muted pointer-events-none" aria-hidden="true" />
-              <input
-                id="enq-empty-search"
-                type="text"
-                value={searchQuery}
-                onChange={ev => setSearchQuery(ev.target.value)}
-                placeholder="Search name, phone, email, trip..."
-                className="w-full pl-10 pr-10 py-2.5 rounded-lg border-2 border-background-warm bg-white font-body text-dark text-sm focus:border-primary outline-none transition-colors"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-dark-muted hover:text-dark p-1 min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[36px]"
-                  aria-label="Clear search"
-                >
-                  <X size={16} aria-hidden="true" />
-                </button>
-              )}
-            </div>
+            <SearchInput
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              onClear={() => setSearchQuery('')}
+              placeholder="Search name, phone, email, trip..."
+              aria-label="Search name, phone, email, or trip"
+              id="enq-empty-search"
+              flat
+              className="hidden sm:block max-w-md mb-6"
+            />
             <div className="text-center py-8">
               <p className="font-display text-xl text-dark-muted">
                 {trimmedSearch || activeFilterCount > 0 ? 'No enquiries match your search or filters.' : 'No enquiries found.'}
@@ -1147,15 +1122,15 @@ export default function AdminEnquiries() {
           <>
             {/* Bulk actions toolbar — appears once at least one enquiry is selected */}
             {can('bulkEnquiries') && selectedIds.size > 0 && (
-              <div className="flex flex-wrap items-center gap-3 bg-white rounded-lg shadow-card px-4 py-3">
+              <div className="flex flex-wrap items-center gap-2 bg-white rounded-lg shadow-card p-3 sm:px-4">
                 <p className="text-sm font-medium text-dark" aria-live="polite">
                   {selectedIds.size} selected
                 </p>
-                <div className="flex items-center gap-2 ml-auto">
+                <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none [&>span>button]:w-full">
                   {bulkEditAllowed ? (
                     <button
                       onClick={openBulkEdit}
-                      className="inline-flex items-center justify-center gap-1 text-sm font-button font-semibold whitespace-nowrap h-11 sm:h-9 w-[6.5rem] sm:w-auto px-1 sm:px-3 rounded-md border-2 border-background-warm text-dark hover:border-primary/30 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                      className="inline-flex items-center justify-center gap-1.5 text-xs font-button font-semibold whitespace-nowrap h-9 px-3 rounded-md border-2 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 border-primary bg-primary text-white shadow-warm hover:bg-primary-dark"
                     >
                       <Pencil size={14} aria-hidden="true" /> Bulk Edit
                     </button>
@@ -1164,7 +1139,7 @@ export default function AdminEnquiries() {
                       <button
                         disabled
                         aria-label="Bulk Edit - disabled because the selection spans more than one trip"
-                        className="inline-flex items-center justify-center gap-1 text-sm font-button font-semibold whitespace-nowrap h-11 sm:h-9 w-[6.5rem] sm:w-auto px-1 sm:px-3 rounded-md border-2 border-background-warm text-dark-muted/75 cursor-default outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                        className="inline-flex items-center justify-center gap-1.5 text-xs font-button font-semibold whitespace-nowrap h-9 px-3 rounded-md border-2 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 border-background-warm bg-background-warm text-dark-muted cursor-default"
                       >
                         <Pencil size={14} aria-hidden="true" /> Bulk Edit
                       </button>
@@ -1173,13 +1148,13 @@ export default function AdminEnquiries() {
                   {can('cancelBookings') && <button
                     onClick={handleBulkDelete}
                     disabled={bulkDeleting}
-                    className="inline-flex items-center justify-center gap-1 text-sm font-button font-semibold whitespace-nowrap h-11 sm:h-9 w-[6.5rem] sm:w-auto px-1 sm:px-3 rounded-md border-2 border-primary/30 text-primary hover:bg-primary/5 transition-colors disabled:opacity-60 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                    className="inline-flex items-center justify-center gap-1.5 text-xs font-button font-semibold whitespace-nowrap h-9 px-3 rounded-md border-2 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 border-primary text-primary hover:bg-primary/5 disabled:opacity-60"
                   >
                     <Trash2 size={14} aria-hidden="true" /> {bulkDeleting ? 'Deleting…' : 'Delete'}
                   </button>}
                   <button
                     onClick={() => setSelectedIds(new Set())}
-                    className="inline-flex items-center justify-center gap-1 text-sm font-button font-semibold whitespace-nowrap h-11 sm:h-9 w-[6.5rem] sm:w-auto px-1 sm:px-3 rounded-md border-2 border-background-warm text-dark-muted hover:bg-background/50 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                    className="inline-flex items-center justify-center gap-1.5 text-xs font-button font-semibold whitespace-nowrap h-9 px-3 rounded-md border-2 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 border-background-warm bg-background-warm text-dark hover:bg-primary/10"
                   >
                     <X size={14} aria-hidden="true" /> Clear
                   </button>

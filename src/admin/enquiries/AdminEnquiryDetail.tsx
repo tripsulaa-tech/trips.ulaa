@@ -8,7 +8,7 @@
 // data model for either yet, and this file only shows what's real.
 import ListSkeleton from '../../components/ui/ListSkeleton';
 import { useLiveRefresh } from '../../hooks/useLiveRefresh';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -104,6 +104,19 @@ export default function AdminEnquiryDetail() {
   // Which tab of the details below the header card is open. Kept when switching traveller
   // with the arrows, so an admin can compare the same tab across people.
   const [activeTab, setActiveTab] = useState<DetailTabKey>('journey');
+  // While a tab is loading, hold the old height so the scroll position stays put. Released
+  // once the content is in, so a short tab is not left with empty space under it.
+  const tabPanelRef = useRef<HTMLDivElement>(null);
+  const [heldHeight, setHeldHeight] = useState(0);
+  useEffect(() => {
+    if (!heldHeight) return;
+    const timer = window.setTimeout(() => setHeldHeight(0), 1200);
+    return () => window.clearTimeout(timer);
+  }, [heldHeight]);
+  const switchTab = (key: DetailTabKey) => {
+    setHeldHeight(tabPanelRef.current?.offsetHeight ?? 0);
+    setActiveTab(key);
+  };
   const [notFound, setNotFound] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [trips, setTrips] = useState<UpcomingTrip[]>([]);
@@ -540,7 +553,7 @@ export default function AdminEnquiryDetail() {
       // several travellers): the admin decides whether to carry on.
       if (!isPending && thisPayment > 0 && paymentForm.payment_utr) {
         const utrWarning = await getUtrWarning(paymentForm.payment_utr, { currentEnquiryId: enquiry.id });
-        if (utrWarning && !(await confirm({ title: 'UTR already used', message: utrWarning, confirmLabel: 'Save anyway', variant: 'default' }))) return;
+        if (utrWarning && !(await confirm({ title: 'UTR already used', message: utrWarning, confirmLabel: 'Confirm', variant: 'default' }))) return;
       }
     try {
       setSavingPayment(true);
@@ -742,7 +755,7 @@ export default function AdminEnquiryDetail() {
       const ok = await confirm({
         title: 'Complete with balance pending?',
         message: `${formatPrice(pendingAmount)} is still unpaid on this booking. Completing it now won't cancel that balance - make sure it's still being chased separately.`,
-        confirmLabel: 'Complete anyway',
+        confirmLabel: 'Confirm',
         variant: 'danger',
       });
       if (!ok) return;
@@ -1233,7 +1246,7 @@ export default function AdminEnquiryDetail() {
                 id={`enquiry-tab-${t.key}`}
                 aria-selected={visibleTab === t.key}
                 aria-controls={`enquiry-panel-${t.key}`}
-                onClick={() => setActiveTab(t.key)}
+                onClick={() => switchTab(t.key)}
                 className={pillBtn(visibleTab === t.key) + ' flex-1 !px-1 text-center'}
               >
                 {t.label}
@@ -1246,6 +1259,8 @@ export default function AdminEnquiryDetail() {
           role="tabpanel"
           id={`enquiry-panel-${visibleTab}`}
           aria-labelledby={`enquiry-tab-${visibleTab}`}
+          ref={tabPanelRef}
+          style={heldHeight ? { minHeight: heldHeight } : undefined}
           className="space-y-4 min-w-0"
         >
           {visibleTab === 'journey' && (

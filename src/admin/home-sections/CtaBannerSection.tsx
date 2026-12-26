@@ -21,21 +21,17 @@ export default function CtaBannerSection({
   return (
     <div ref={sectionRef} data-section={6} className="scroll-mt-4 space-y-4">
       <h2 className="font-display text-lg font-bold text-dark pb-3 border-b border-background-warm">CTA Banner</h2>
-      <p className="text-xs text-dark-muted -mt-2">
-        The "Ready for your next adventure?" banner at the very bottom of the home page.
-      </p>
       <ImageUploadField
         label="Background Image"
         value={content.image}
         onChange={url => setField('image', url)}
         bucket={STORAGE_BUCKET}
         pathPrefix="cta-banner"
-        hint="Wide landscape, min 1400×700px. Shown with a dark gradient overlay."
+        hint="Wide, min 1400×700px."
         allowUrl
       />
       <div>
         <label htmlFor="cta-eyebrow" className={labelClass}>Eyebrow Text</label>
-        <p className="text-2xs text-dark-muted leading-snug mb-1.5">Small script tagline shown above the heading.</p>
         <input
           id="cta-eyebrow"
           value={content.eyebrow}
@@ -57,7 +53,6 @@ export default function CtaBannerSection({
         </div>
         <div>
           <label htmlFor="cta-heading-highlight" className={labelClass}>Heading - Highlighted Line</label>
-          <p className="text-2xs text-dark-muted leading-snug mb-1.5">Rendered in the accent color + italic.</p>
           <input
             id="cta-heading-highlight"
             value={content.heading_highlight}

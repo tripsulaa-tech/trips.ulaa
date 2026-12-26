@@ -67,12 +67,12 @@ export default function AssignPicker({ handler, team, onAssign, currentId, wordi
     if (id !== current) onAssign(id);
   };
 
-  const base = 'inline-flex items-center gap-1 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded-md px-1.5 py-0.5 text-2xs font-button font-semibold whitespace-nowrap max-w-[8.5rem] transition-colors ';
+  const base = 'relative after:absolute after:-inset-1.5 inline-flex h-7 items-center gap-1 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded-md px-2 text-2xs font-button font-semibold whitespace-nowrap max-w-[8.5rem] transition-colors ';
   const tone = disabled
-    ? 'border-2 border-background-warm bg-background-warm/40 text-dark-muted cursor-not-allowed opacity-70'
+    ? 'border border-background-warm bg-background-warm/40 text-dark-muted cursor-not-allowed opacity-70'
     : handler
-      ? 'bg-background-warm text-dark hover:bg-primary/10'
-      : 'border-2 border-primary text-primary hover:bg-primary hover:text-white';
+      ? 'border border-primary/30 bg-white text-primary hover:bg-primary/5'
+      : 'border border-primary text-primary hover:bg-primary hover:text-white';
 
   return (
     <>

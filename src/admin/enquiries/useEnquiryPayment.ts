@@ -147,7 +147,7 @@ export function useEnquiryPayment(params: {
       // several travellers): the admin decides whether to carry on.
       if (!isPending && thisPayment > 0 && paymentForm.payment_utr) {
         const utrWarning = await getUtrWarning(paymentForm.payment_utr, { currentEnquiryId: paymentTarget.id });
-        if (utrWarning && !(await confirm({ title: 'UTR already used', message: utrWarning, confirmLabel: 'Save anyway', variant: 'default' }))) return;
+        if (utrWarning && !(await confirm({ title: 'UTR already used', message: utrWarning, confirmLabel: 'Confirm', variant: 'default' }))) return;
       }
     try {
       setSavingPayment(true);

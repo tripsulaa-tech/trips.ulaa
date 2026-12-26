@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SignIn as LogIn, FilePdf, CircleNotch, EnvelopeSimple } from '@phosphor-icons/react';
 import Modal from '../../components/ui/Modal';
+import { primary } from '../salesCredit';
 import FoodMark from '../../components/ui/FoodMark';
 import { useAlert } from '../../components/ui/useAlert';
 import { useConfirm } from '../../components/ui/useConfirm';
@@ -26,7 +27,7 @@ interface AdminTripCheckInModalProps {
 const FOOD_TEXT_COLOR = { veg: 'text-success-fg', non_veg: 'text-danger-fg', not_set: 'text-dark-muted' } as const;
 
 const smallBtn =
-  'inline-flex items-center gap-1 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 text-xs font-button font-semibold px-2.5 py-1.5 rounded-md whitespace-nowrap transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
+  'inline-flex items-center gap-1 h-9 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 text-xs font-button font-semibold px-2.5 py-1.5 rounded-md whitespace-nowrap transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
 
 /** "Check-in" popup opened from a trip row's ⋮ menu. Lists everyone on that
  *  trip whose seat is actually held (Booked: paid and not cancelled, the
@@ -136,16 +137,22 @@ export default function AdminTripCheckInModal({ trip, onClose }: AdminTripCheckI
   };
 
   return (
-    <Modal isOpen={!!trip} onClose={onClose} title={trip ? `Check-in · ${trip.title}` : 'Check-in'} size="lg">
+    <Modal isOpen={!!trip} onClose={onClose} title="Check-in" size="lg" compactHeader>
       {trip && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           <div className="space-y-2">
+            <div>
+              <p className="text-sm font-semibold text-dark">{trip.title}</p>
+              <p className="text-xs text-dark-muted">
+                {formatDate(trip.start_date, { day: 'numeric', month: 'short', year: 'numeric' })} · {trip.destination}
+              </p>
+            </div>
             <div className="flex items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-button font-semibold px-2 py-1 rounded-md bg-success-bg text-success-fg">
+                <span className="inline-flex h-6 items-center text-xs font-button font-semibold px-2 rounded-md bg-success-bg text-success-fg">
                   {booked.length} Booked
                 </span>
-                <span className="text-xs font-button font-semibold px-2 py-1 rounded-md bg-gold-50 text-gold-700">
+                <span className="inline-flex h-6 items-center text-xs font-button font-semibold px-2 rounded-md bg-gold-50 text-gold-700">
                   {checkedInCount} Checked In
                 </span>
               </div>
@@ -156,19 +163,16 @@ export default function AdminTripCheckInModal({ trip, onClose }: AdminTripCheckI
                 disabled={loading || error || booked.length === 0 || downloading}
                 title="Download traveller list as PDF (Name, Age, Phone, Food, Package)"
                 aria-label="Download traveller list as PDF"
-                className="shrink-0 inline-flex items-center gap-1.5 text-xs font-button font-semibold pl-2 pr-3 py-1.5 rounded-md border-2 border-primary text-primary hover:bg-primary hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary/10 disabled:hover:text-primary min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                className={primary + ' shrink-0 gap-1.5 !min-h-9 !py-1 !text-xs'}
               >
                 {downloading ? (
-                  <CircleNotch size={18} weight="bold" className="animate-spin" aria-hidden="true" />
+                  <CircleNotch size={16} weight="bold" className="animate-spin" aria-hidden="true" />
                 ) : (
-                  <FilePdf size={18} weight="duotone" aria-hidden="true" />
+                  <FilePdf size={16} weight="duotone" aria-hidden="true" />
                 )}
                 {downloading ? 'Preparing…' : 'Download'}
               </button>
             </div>
-            <p className="text-xs text-dark-muted">
-              {formatDate(trip.start_date, { day: 'numeric', month: 'short', year: 'numeric' })} · {trip.destination}
-            </p>
           </div>
 
           {loading ? (
@@ -189,8 +193,8 @@ export default function AdminTripCheckInModal({ trip, onClose }: AdminTripCheckI
                 const emailStat = emailStats[e.id];
                 const emailing = emailBusyId === e.id;
                 return (
-                  <li key={e.id} className="flex items-start gap-3 px-3 py-3">
-                    <span className="w-6 shrink-0 pt-0.5 text-xs text-dark-muted text-right">{i + 1}</span>
+                  <li key={e.id} className="flex flex-wrap items-start gap-x-2 gap-y-1.5 px-3 py-2.5">
+                    <span className="w-4 shrink-0 pt-0.5 text-xs text-dark-muted text-right">{i + 1}</span>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-dark truncate">
                         <Link
@@ -226,7 +230,7 @@ export default function AdminTripCheckInModal({ trip, onClose }: AdminTripCheckI
                         {e.has_child_addon && <span>Child fare</span>}
                       </div>
                     </div>
-                    <div className="shrink-0 flex flex-col items-end gap-1.5">
+                    <div className="shrink-0 flex flex-col items-end">
                       {e.checked_in_at ? (
                         <>
                           <span className="inline-flex items-center gap-1 text-2xs font-button font-semibold px-2 py-1 rounded-md bg-gold-50 text-gold-700 whitespace-nowrap">
@@ -254,6 +258,8 @@ export default function AdminTripCheckInModal({ trip, onClose }: AdminTripCheckI
                           <LogIn size={13} aria-hidden="true" /> {busy ? 'Checking in…' : 'Check In'}
                         </button>
                       )}
+                    </div>
+                    <div className="flex basis-full items-center justify-between gap-2 pl-6">
                       <span className={`text-2xs whitespace-nowrap ${due > 0 ? 'text-warning-fg font-medium' : 'text-dark-muted'}`}>
                         {due > 0 ? `${formatPrice(due)} due` : 'Fully paid'}
                       </span>
@@ -273,7 +279,7 @@ export default function AdminTripCheckInModal({ trip, onClose }: AdminTripCheckI
                           disabled={!realEmail(e.email) || !!emailBusyId}
                           title={realEmail(e.email) ? (emailStat ? 'Send the booking email again' : 'Email booking confirmation & invoice') : 'No email address on file'}
                           aria-label={`Email booking confirmation to ${e.full_name}`}
-                          className="w-7 h-7 flex items-center justify-center rounded-full border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-primary disabled:hover:border-primary/30 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                          className="w-9 h-9 flex items-center justify-center rounded-md border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-primary disabled:hover:border-primary/30 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                         >
                           {emailing ? <CircleNotch size={14} weight="bold" className="animate-spin" aria-hidden="true" /> : <EnvelopeSimple size={14} aria-hidden="true" />}
                         </button>

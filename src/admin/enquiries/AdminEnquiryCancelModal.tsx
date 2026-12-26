@@ -61,7 +61,7 @@ export default function AdminEnquiryCancelModal({
         </label>
         {isOpen && <AdminCancelRefundSummary enquiry={enquiry} thirdPartyCharges={cancelCharges} isNoShow={cancelIsNoShow} />}
         <div>
-          <label htmlFor="ed-cancel-notes" className="block text-sm font-medium text-dark mb-1">Notes (optional)</label>
+          <label htmlFor="ed-cancel-notes" className="block text-sm font-medium text-dark mb-1">Notes</label>
           <textarea
             id="ed-cancel-notes"
             value={cancelNotes}

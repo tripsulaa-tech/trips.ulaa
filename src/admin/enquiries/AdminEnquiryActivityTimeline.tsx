@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 import {
   ClockCounterClockwise as History, XCircle, UserMinus, Clock,
   Globe, Phone, Camera, MapPin, Percent, CurrencyInr as IndianRupee,
-  Handshake, FileText, UserCheck,
+  Handshake, DownloadSimple, ShareNetwork, UserCheck,
 } from '@phosphor-icons/react';
 import { WhatsAppIcon } from '../../components/icons/WhatsAppIcon';
 import type { ActivityLogEntry } from '../../types/types-index';
@@ -98,8 +98,11 @@ function timelineMeta(entry: ActivityLogEntry): { render: (size: number) => Reac
   if (action.includes('claim') || action.includes('credit')) {
     return { render: phosphorGlyph(Handshake), classes: 'bg-secondary/15 text-secondary' };
   }
-  if (action.includes('invoice downloaded') || action.includes('invoice shared')) {
-    return { render: phosphorGlyphRegular(FileText), classes: 'bg-primary/10 text-primary' };
+  if (action.includes('invoice downloaded')) {
+    return { render: phosphorGlyphRegular(DownloadSimple), classes: 'bg-primary/10 text-primary' };
+  }
+  if (action.includes('invoice shared')) {
+    return { render: phosphorGlyphRegular(ShareNetwork), classes: 'bg-info-bg text-info-fg' };
   }
   if (action.includes('handler')) {
     return { render: phosphorGlyph(UserCheck), classes: 'bg-info-bg text-info-fg' };
@@ -166,21 +169,28 @@ export default function AdminEnquiryActivityTimeline({ activityLog, loading }: A
                   {entry.details && <p className="text-dark-muted text-xs mt-0.5">{withPremiumHighlight(entry.details)}</p>}
                   <p className="text-dark-muted text-2xs mt-0.5">
                     {formatDate(entry.created_at, { day: 'numeric', month: 'short', year: 'numeric' })} · {formatTime(entry.created_at)}
-                    {entry.actor_email ? (
-                      <>
-                        {' · by '}
-                        <span className="font-medium text-dark" title={entry.actor_email}>{displayActor(entry.actor_email)}</span>
-                        {entry.actor_role && (
-                          <span className={`ml-1.5 inline-block rounded-md px-1.5 py-px text-xs font-semibold leading-tight align-middle ${entry.actor_role === 'sales' ? 'bg-secondary/15 text-secondary' : 'bg-primary/10 text-primary'}`}>
-                            {entry.actor_role === 'sales' ? 'Sales' : 'Admin'}
-                          </span>
-                        )}
-                      </>
-                    ) : (
-                      // No signed-in user behind the row: the traveller's own website form (or a row from before actors were recorded).
-                      /website|submitted/i.test(entry.action) && <> · by <span className="font-medium text-dark">Customer</span> <span className="ml-1.5 inline-block rounded-md px-1.5 py-px text-xs font-semibold leading-tight align-middle bg-background-warm text-dark-muted">Website</span></>
-                    )}
                   </p>
+                  {/* Who did it, on its own line so the role badge always sits beside the name. */}
+                  {entry.actor_email ? (
+                    <p className="flex items-center gap-1.5 text-dark-muted text-2xs mt-0.5">
+                      <span className="min-w-0 truncate">
+                        by <span className="font-medium text-dark" title={entry.actor_email}>{displayActor(entry.actor_email)}</span>
+                      </span>
+                      {entry.actor_role && (
+                        <span className={`shrink-0 rounded-md px-1.5 py-px text-xs font-semibold leading-tight ${entry.actor_role === 'sales' ? 'bg-secondary/15 text-secondary' : 'bg-primary/10 text-primary'}`}>
+                          {entry.actor_role === 'sales' ? 'Sales' : 'Admin'}
+                        </span>
+                      )}
+                    </p>
+                  ) : (
+                    // No signed-in user behind the row: the traveller's own website form (or a row from before actors were recorded).
+                    /website|submitted/i.test(entry.action) && (
+                      <p className="flex items-center gap-1.5 text-dark-muted text-2xs mt-0.5">
+                        <span>by <span className="font-medium text-dark">Customer</span></span>
+                        <span className="shrink-0 rounded-md px-1.5 py-px text-xs font-semibold leading-tight bg-background-warm text-dark-muted">Website</span>
+                      </p>
+                    )
+                  )}
                 </div>
               </li>
             );

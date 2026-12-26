@@ -37,9 +37,6 @@ export default function WhyUlaaSection({
       <div className="space-y-4">
         <div className="pb-3 border-b border-background-warm">
           <h2 className="font-display text-lg font-bold text-dark">Why Ulaa - Section Text</h2>
-          <p className="text-xs text-dark-muted mt-1">
-            The heading block and the 6 image cards shown in the "Travel differently." section on the home page.
-          </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -48,13 +45,11 @@ export default function WhyUlaaSection({
               <Sparkle size={14} className="text-primary" aria-hidden="true" />
               Eyebrow Text
             </label>
-            <p className="text-2xs text-dark-muted leading-snug mb-1.5">Small script tagline shown above the heading.</p>
-            <textarea
+            <input
               id="why-ulaa-sub-heading"
               value={content.sub_heading}
               onChange={e => setField('sub_heading', e.target.value)}
-              rows={1}
-              className={`${inputClass} h-16 resize-none`}
+              className={`${inputClass}`}
               placeholder="Why Choose Us"
             />
           </div>
@@ -63,13 +58,11 @@ export default function WhyUlaaSection({
               <TextAa size={14} className="text-primary" aria-hidden="true" />
               Main Heading
             </label>
-            <p className="text-2xs text-dark-muted leading-snug mb-1.5">The big bold heading itself.</p>
-            <textarea
+            <input
               id="why-ulaa-heading"
               value={content.heading}
               onChange={e => setField('heading', e.target.value)}
-              rows={1}
-              className={`${inputClass} h-16 resize-none`}
+              className={`${inputClass}`}
               placeholder="Travel differently."
             />
           </div>
@@ -78,7 +71,6 @@ export default function WhyUlaaSection({
               <TextAlignLeft size={14} className="text-primary" aria-hidden="true" />
               Supporting Text
             </label>
-            <p className="text-2xs text-dark-muted leading-snug mb-1.5">Paragraph shown below the heading.</p>
             <textarea
               id="why-ulaa-subheading"
               value={content.subheading}
@@ -102,7 +94,6 @@ export default function WhyUlaaSection({
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-2 pb-3 border-b border-background-warm">
           <h2 className="font-display text-lg font-bold text-dark">Cards ({content.features.length})</h2>
-          <p className="text-xs text-dark-muted hidden sm:block">Each preview matches the home page.</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">

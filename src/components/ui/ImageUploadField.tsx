@@ -45,6 +45,9 @@ interface ImageUploadFieldProps {
   allowUrl?: boolean;
 }
 
+// URL and Replace on top of the picture: identical 36px buttons, 44px tap area.
+const overlayBtn = "relative after:absolute after:-inset-y-1 after:inset-x-0 after:content-[''] h-9 px-3 rounded-md bg-white/95 text-dark text-xs font-medium cursor-pointer hover:bg-white transition-colors inline-flex items-center gap-1";
+
 export default function ImageUploadField({ label, value, onChange, bucket, pathPrefix, required, fileNamePrefix, maxSizeBytes, hint, aspectRatio, allowUrl }: ImageUploadFieldProps) {
   const toast = useToast();
   const [uploading, setUploading] = useState(false);
@@ -134,18 +137,18 @@ export default function ImageUploadField({ label, value, onChange, bucket, pathP
           <button
             type="button"
             onClick={handleRemove}
-            className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] absolute top-2 right-2 p-1.5 rounded-md bg-dark/70 text-white hover:bg-danger-fg transition-colors"
+            className="absolute top-2 right-2 h-7 w-7 inline-flex items-center justify-center rounded-full bg-dark/70 text-white hover:bg-danger-fg transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary after:absolute after:-inset-2 after:content-['']"
             title="Remove image"
             aria-label={label ? `Remove ${label}` : 'Remove image'}
           >
             <X size={14} aria-hidden="true" />
           </button>
-          <div className="absolute bottom-2 right-2 flex items-center gap-1.5">
+          <div className="absolute bottom-2 right-2 flex items-center gap-2">
             {allowUrl && (
               <button
                 type="button"
                 onClick={() => setShowUrlInput(s => !s)}
-                className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] px-2.5 py-1.5 rounded-md bg-white/95 text-dark text-xs font-medium cursor-pointer hover:bg-white transition-colors flex items-center gap-1"
+                className={`${overlayBtn} outline-none focus-visible:ring-2 focus-visible:ring-primary`}
                 title="Replace with an image URL"
               >
                 <Link2 size={12} aria-hidden="true" />
@@ -155,7 +158,7 @@ export default function ImageUploadField({ label, value, onChange, bucket, pathP
             <label
               htmlFor={inputId}
               onClick={(e) => { e.preventDefault(); fileRef.current?.click(); }}
-              className="px-2.5 py-1.5 rounded-md bg-white/95 text-dark text-xs font-medium cursor-pointer hover:bg-white transition-colors flex items-center gap-1"
+              className={overlayBtn}
             >
               <Upload size={12} aria-hidden="true" />
               {uploading ? 'Uploading...' : 'Replace'}
@@ -175,7 +178,7 @@ export default function ImageUploadField({ label, value, onChange, bucket, pathP
             <>
               <ImagePlus size={22} className="text-primary" aria-hidden="true" />
               <span className="text-sm font-medium text-dark">Tap to upload a photo</span>
-              <span className="text-xs">From your gallery, camera, or files</span>
+              <span className="text-xs">Gallery, camera or files</span>
             </>
           )}
         </label>
@@ -196,14 +199,14 @@ export default function ImageUploadField({ label, value, onChange, bucket, pathP
                   onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); applyUrl(); } }}
                   placeholder="Or paste an image URL…"
                   disabled={uploading}
-                  className="w-full pl-7 pr-2 py-1.5 text-xs border-2 border-background-warm rounded-md bg-background focus:border-primary outline-none transition-colors disabled:opacity-60"
+                  className="w-full h-9 pl-7 pr-2 text-xs border-2 border-background-warm rounded-md bg-background focus:border-primary outline-none transition-colors disabled:opacity-60"
                 />
               </div>
               <button
                 type="button"
                 onClick={applyUrl}
                 disabled={!urlDraft.trim() || uploading}
-                className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] px-2.5 py-1.5 rounded-md bg-primary text-white text-xs font-medium hover:bg-primary-dark transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 h-9 px-3 rounded-md bg-primary text-white text-xs font-medium hover:bg-primary-dark transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {uploading ? 'Saving...' : 'Use URL'}
               </button>
@@ -211,7 +214,7 @@ export default function ImageUploadField({ label, value, onChange, bucket, pathP
                 <button
                   type="button"
                   onClick={() => { setShowUrlInput(false); setUrlDraft(''); }}
-                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] px-2 py-1.5 rounded-md text-dark-muted text-xs hover:bg-background-warm transition-colors"
+                  className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 h-9 px-2 rounded-md text-dark-muted text-xs hover:bg-background-warm transition-colors"
                 >
                   Cancel
                 </button>

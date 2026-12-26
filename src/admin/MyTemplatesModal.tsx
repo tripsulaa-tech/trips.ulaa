@@ -1,3 +1,4 @@
+import TwoActions from '../components/ui/TwoActions';
 import { useRef, useState } from 'react';
 import Button from '../components/ui/Button';
 import Select from '../components/ui/Select';
@@ -72,14 +73,14 @@ export default function TeamTemplatesPanel({ templates, reload, trips }: {
         {templates.map(t => (
           <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-background-warm/60 px-3 py-2">
             <span className="min-w-0 truncate text-sm font-semibold text-dark">{t.title}</span>
-            <span className="flex shrink-0 gap-1">
+            <span className="flex shrink-0 gap-1"><TwoActions>
               <Button variant="ghost" size="sm" aria-expanded={openId === t.id} onClick={() => toggle(t.id)}>{openId === t.id ? 'Hide' : 'Preview'}</Button>
               <Button variant="ghost" size="sm" onClick={() => { setEditId(t.id); setTitle(t.title); setBody(t.body); setError(''); }}>Edit</Button>
               <Button variant="ghost" size="sm" disabled={busy} onClick={() => {
                 if (deleteId !== t.id) { setDeleteId(t.id); return; }
                 void run(supabase.from(TEMPLATES_TABLE).delete().eq('id', t.id), () => { setDeleteId(null); if (editId === t.id) clear(); });
               }}>{deleteId === t.id ? 'Confirm delete' : 'Delete'}</Button>
-            </span>
+            </TwoActions></span>
             {openId === t.id && <div className="w-full"><Preview text={fill(t.body)} /></div>}
           </li>
         ))}
@@ -122,7 +123,7 @@ export default function TeamTemplatesPanel({ templates, reload, trips }: {
         {error && <p role="alert" className="text-sm text-danger-fg">{error}</p>}
         <div className="flex gap-2">
           <Button size="sm" disabled={busy} onClick={save}>{editId ? 'Save changes' : 'Save template'}</Button>
-          {editId && <Button variant="ghost" size="sm" onClick={clear}>Cancel</Button>}
+          {editId && <Button variant="outline" size="sm" onClick={clear}>Cancel</Button>}
         </div>
       </div>
     </div>

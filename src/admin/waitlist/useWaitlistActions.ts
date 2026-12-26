@@ -105,7 +105,7 @@ export function useWaitlistActions(
       const proceed = await confirm({
         title: 'Not first in line',
         message: `${aheadCount} ${aheadCount === 1 ? 'person has' : 'people have'} been waiting longer than ${entry.full_name} for this trip (they're #${rankInfo.rank} of ${rankInfo.total}). Convert them ahead of the others anyway?`,
-        confirmLabel: 'Convert anyway',
+        confirmLabel: 'Confirm',
         variant: 'default',
       });
       if (!proceed) return;

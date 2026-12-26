@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, Children, isValidElement } from 'react';
 import type { ReactNode, ReactElement, RefObject } from 'react';
 import { CaretLeft, CaretRight } from '@phosphor-icons/react';
 import Select from './Select';
+import { useIsPhone } from '../../hooks/useIsPhone';
 
 interface TabPanelProps {
   label: string;
@@ -49,6 +50,7 @@ export default function Tabs({ children, defaultIndex = 0, scrollContainerRef }:
   const stickyBarRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const sectionRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const phone = useIsPhone();
 
   const panels = Children.toArray(children).filter(isValidElement) as ReactElement<TabPanelProps>[];
 
@@ -155,7 +157,12 @@ export default function Tabs({ children, defaultIndex = 0, scrollContainerRef }:
     const containerRect = container.getBoundingClientRect();
     const targetRect = target.getBoundingClientRect();
     const top = container.scrollTop + (targetRect.top - containerRect.top) - stickyOffset() - SECTION_SCROLL_GAP;
-    container.scrollTo({ top, behavior: 'smooth' });
+    // Phones go straight there and fade the section in. Smooth-scrolling across
+    // long sections made the whole screen shake.
+    container.scrollTo({ top, behavior: phone ? 'instant' : 'smooth' });
+    if (phone && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      target.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+    }
   };
 
   const handleSelect = (i: number) => {
@@ -168,7 +175,7 @@ export default function Tabs({ children, defaultIndex = 0, scrollContainerRef }:
     // Smooth scrolls to nearby sections finish quickly; give it generous
     // room for a long jump (e.g. first tab to last) before trusting the
     // observer again.
-    suppressTimeoutRef.current = setTimeout(() => { suppressObserverRef.current = false; }, 900);
+    suppressTimeoutRef.current = setTimeout(() => { suppressObserverRef.current = false; }, phone ? 150 : 900);
   };
 
   useEffect(() => () => { if (suppressTimeoutRef.current) clearTimeout(suppressTimeoutRef.current); }, []);
@@ -181,11 +188,11 @@ export default function Tabs({ children, defaultIndex = 0, scrollContainerRef }:
           and repaints a solid white background over that padding area, so
           nothing scrolled-past can peek through above it. Two completely
           separate nav layouts share this bar: a compact prev/next stepper
-          with a jump-to dropdown on mobile, and the original scrollable
+          (the section name opens a jump menu) on mobile, and the original scrollable
           pill row from sm up — each toggled purely with Tailwind
           responsive classes so there's no layout thrash on resize. */}
       <div ref={stickyBarRef} data-sticky-toolbar className="sticky -top-4 sm:-top-6 z-20 bg-white -mx-4 -mt-4 px-4 pt-4 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6 pb-2.5 sm:pb-3 mb-2">
-        {/* Mobile: prev/next stepper + jump-to dropdown */}
+        {/* Mobile: prev / section menu / next, then progress */}
         <div className="sm:hidden space-y-2">
           <div className="flex items-center gap-2">
             <button
@@ -193,22 +200,26 @@ export default function Tabs({ children, defaultIndex = 0, scrollContainerRef }:
               onClick={() => handleSelect(Math.max(0, active - 1))}
               disabled={active === 0}
               aria-label="Previous section"
-              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-background text-dark-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors active:bg-background-warm"
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] shrink-0 w-9 h-9 rounded-md flex items-center justify-center text-primary disabled:opacity-30 disabled:cursor-not-allowed transition-colors active:bg-background-warm"
             >
               <CaretLeft size={16} weight="bold" />
             </button>
-            <div className="flex-1 min-w-0 flex items-center justify-center gap-1.5 text-primary">
-              {panels[active]?.props.icon && (
-                <span className="shrink-0" aria-hidden="true">{panels[active].props.icon}</span>
-              )}
-              <span className="text-sm font-bold text-dark truncate">{panels[active]?.props.label}</span>
+            <div className="flex-1 min-w-0">
+              <Select
+                variant="toolbar"
+                title="Jump to section"
+                className="relative !h-8 !min-h-8 !border-0 !bg-background-warm !font-semibold after:absolute after:inset-x-0 after:-inset-y-1.5"
+                value={active}
+                onChange={i => handleSelect(Number(i))}
+                options={panels.map((panel, i) => ({ value: i, label: panel.props.label }))}
+              />
             </div>
             <button
               type="button"
               onClick={() => handleSelect(Math.min(panels.length - 1, active + 1))}
               disabled={active === panels.length - 1}
               aria-label="Next section"
-              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-background text-dark-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors active:bg-background-warm"
+              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] shrink-0 w-9 h-9 rounded-md flex items-center justify-center text-primary disabled:opacity-30 disabled:cursor-not-allowed transition-colors active:bg-background-warm"
             >
               <CaretRight size={16} weight="bold" />
             </button>
@@ -222,12 +233,6 @@ export default function Tabs({ children, defaultIndex = 0, scrollContainerRef }:
             </div>
             <span className="shrink-0 text-meta font-semibold text-dark-muted tabular-nums">{active + 1}/{panels.length}</span>
           </div>
-          <Select
-            size="sm"
-            value={active}
-            onChange={i => handleSelect(Number(i))}
-            options={panels.map((panel, i) => ({ value: i, label: panel.props.label }))}
-          />
         </div>
 
         {/* Desktop / tablet: scrollable pill row */}

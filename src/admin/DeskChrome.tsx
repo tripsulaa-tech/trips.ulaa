@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ComponentType, ReactNode } from 'react';
 import { ArrowsClockwise, CaretDown, Info, SlidersHorizontal, X } from '@phosphor-icons/react';
 import { useCloseOnOutsideClick } from '../hooks/useCloseOnOutsideClick';
@@ -12,7 +12,7 @@ import { deskIconBtn, segBtn, segGroup } from './salesCredit';
 // Keeping the strip and the help popup here means every page behaves the same and can't drift apart.
 
 const helpBtn =
-  'shrink-0 inline-flex items-center justify-center gap-1.5 h-11 sm:h-9 w-11 sm:w-auto sm:px-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 border-2 border-background-warm bg-white text-dark hover:border-primary/40 hover:text-primary transition-colors';
+  'shrink-0 inline-flex items-center justify-center gap-1.5 h-9 w-9 sm:w-auto sm:px-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 border-2 border-background-warm bg-white text-dark hover:border-primary/40 hover:text-primary transition-colors';
 
 export function DeskStrip({
   caption,
@@ -33,7 +33,7 @@ export function DeskStrip({
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
       {caption ? <div className="min-w-0 max-w-full">{caption}</div> : <span />}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className={'flex flex-wrap items-center justify-end gap-2' + (children ? ' w-full sm:w-auto' : '')}>
         {children}
         {guide}
         <button type="button" className={deskIconBtn} onClick={onRefresh} disabled={refreshing} aria-label="Refresh" title="Refresh">
@@ -116,10 +116,15 @@ export function SegTabs({
   const wrap = useRef<HTMLDivElement>(null);
   useCloseOnOutsideClick(open, [wrap], () => setOpen(false), { escape: true });
   const inMore = overflow.find((o) => o.key === active);
+  // One row that swipes sideways; keep the chosen tab in view.
+  const group = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    group.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [active]);
   return (
-    <div role="group" aria-label={label} className={segGroup + ' max-w-full flex-wrap'}>
+    <div ref={group} role="group" aria-label={label} className={segGroup + (overflow.length ? ' flex-wrap' : ' overflow-x-auto scrollbar-hide')}>
       {items.map((t) => (
-        <button key={t.key} type="button" aria-pressed={active === t.key} className={segBtn(active === t.key)} onClick={() => onSelect(t.key)}>
+        <button key={t.key} type="button" aria-pressed={active === t.key} className={segBtn(active === t.key) + ' !min-h-9'} onClick={() => onSelect(t.key)}>
           {t.label}
         </button>
       ))}

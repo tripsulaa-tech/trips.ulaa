@@ -273,13 +273,13 @@ export default function AdminEnquiriesMobileCards({
                         aria-label={`Call ${e.full_name} on ${e.phone}`}
                         title="Call"
                         onClick={ev => ev.stopPropagation()}
-                        className="flex items-center justify-center h-12 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white active:bg-primary active:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="flex items-center justify-center h-10 rounded-md bg-primary/10 text-primary hover:bg-primary hover:text-white active:bg-primary active:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
-                        <PhoneIcon size={22} aria-hidden="true" />
+                        <PhoneIcon size={18} aria-hidden="true" />
                       </a>
                     ) : (
-                      <span role="img" aria-label="No phone number" title="No phone number" className="flex items-center justify-center h-12 rounded-lg bg-primary/10 text-primary opacity-40 cursor-not-allowed">
-                        <PhoneIcon size={22} aria-hidden="true" />
+                      <span role="img" aria-label="No phone number" title="No phone number" className="flex items-center justify-center h-10 rounded-md bg-primary/10 text-primary opacity-40 cursor-not-allowed">
+                        <PhoneIcon size={18} aria-hidden="true" />
                       </span>
                     )}
                     {e.phone ? (
@@ -290,13 +290,13 @@ export default function AdminEnquiriesMobileCards({
                         aria-label={`Message ${e.full_name} on WhatsApp`}
                         title="WhatsApp"
                         onClick={ev => ev.stopPropagation()}
-                        className="flex items-center justify-center h-12 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white active:bg-primary active:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="flex items-center justify-center h-10 rounded-md bg-primary/10 text-primary hover:bg-primary hover:text-white active:bg-primary active:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
-                        <WhatsAppGlyph size={22} />
+                        <WhatsAppGlyph size={18} />
                       </a>
                     ) : (
-                      <span role="img" aria-label="No WhatsApp number" title="No WhatsApp number" className="flex items-center justify-center h-12 rounded-lg bg-primary/10 text-primary opacity-40 cursor-not-allowed">
-                        <WhatsAppGlyph size={22} />
+                      <span role="img" aria-label="No WhatsApp number" title="No WhatsApp number" className="flex items-center justify-center h-10 rounded-md bg-primary/10 text-primary opacity-40 cursor-not-allowed">
+                        <WhatsAppGlyph size={18} />
                       </span>
                     )}
                     {realEmail(e.email) ? (
@@ -305,13 +305,13 @@ export default function AdminEnquiriesMobileCards({
                         aria-label={`Email ${e.full_name} at ${realEmail(e.email)}`}
                         title="Email"
                         onClick={ev => ev.stopPropagation()}
-                        className="flex items-center justify-center h-12 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white active:bg-primary active:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="flex items-center justify-center h-10 rounded-md bg-primary/10 text-primary hover:bg-primary hover:text-white active:bg-primary active:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
-                        <EnvelopeSimple size={22} aria-hidden="true" />
+                        <EnvelopeSimple size={18} aria-hidden="true" />
                       </a>
                     ) : (
-                      <span role="img" aria-label="No email address" title="No email address" className="flex items-center justify-center h-12 rounded-lg bg-primary/10 text-primary opacity-40 cursor-not-allowed">
-                        <EnvelopeSimple size={22} aria-hidden="true" />
+                      <span role="img" aria-label="No email address" title="No email address" className="flex items-center justify-center h-10 rounded-md bg-primary/10 text-primary opacity-40 cursor-not-allowed">
+                        <EnvelopeSimple size={18} aria-hidden="true" />
                       </span>
                     )}
                   </div>
@@ -437,7 +437,7 @@ export default function AdminEnquiriesMobileCards({
                           disabled={invoiceBusy?.id === e.id && invoiceBusy.action === 'download'}
                           title="Download invoice"
                           aria-label="Download invoice"
-                          className="p-2 -m-1 text-primary hover:text-primary-dark disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                          className="inline-flex items-center justify-center p-2 -m-1 text-primary hover:text-primary-dark disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                         >
                           <FileText size={16}  aria-hidden="true" />
                         </button>
@@ -446,7 +446,7 @@ export default function AdminEnquiriesMobileCards({
                           disabled={invoiceBusy?.id === e.id && invoiceBusy.action === 'share'}
                           title="Share invoice"
                           aria-label="Share invoice"
-                          className="p-2 -m-1 text-primary hover:text-primary-dark disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                          className="inline-flex items-center justify-center p-2 -m-1 text-primary hover:text-primary-dark disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                         >
                           <Share2 size={16}  aria-hidden="true" />
                         </button>
@@ -456,7 +456,7 @@ export default function AdminEnquiriesMobileCards({
                             disabled={invoiceBusy?.id === e.id && invoiceBusy.action === 'email'}
                             title="Email booking confirmation"
                             aria-label="Email booking confirmation"
-                            className="p-2 -m-1 text-primary hover:text-primary-dark disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                            className="inline-flex items-center justify-center p-2 -m-1 text-primary hover:text-primary-dark disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                           >
                             <EnvelopeSimple size={16}  aria-hidden="true" />
                           </button>
@@ -490,7 +490,7 @@ export default function AdminEnquiriesMobileCards({
                       a second line instead of squeezing four controls
                       into an unreadable row. Kebab stays shrink-0 so it
                       never grows/shrinks with the wrap. */}
-                  <div className={`grid gap-3 pt-3 items-center ${menuItems.length > 0 ? 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]' : 'grid-cols-2'}`}>
+                  <div className={`grid gap-2 pt-3 items-center ${menuItems.length > 0 ? 'grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_auto]' : 'grid-cols-2'}`}>
                     {stateItem ? (
                       <Button
                         variant={stateItem.danger ? 'outlineDanger' : 'primary'}

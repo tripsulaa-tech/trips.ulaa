@@ -109,10 +109,7 @@ export default function CoverImageCropEditor({ imageUrl, value, onChange }: Cove
             <Move size={14} className="text-primary" /> Position &amp; Zoom
           </label>
           <p className="text-meta text-dark-muted leading-snug mb-2 max-w-sm">
-            For a sharp, well-framed result in both previews below, upload a
-            wide landscape image at least <span className="font-medium text-dark">2400×1029px</span> (a
-            21:9 widescreen shape), with the main subject centered - the crop below
-            trims more or less off the sides depending on the layout.
+            Best: 2400×1029px, centred.
           </p>
           <div
             ref={stageRef}
@@ -166,8 +163,7 @@ export default function CoverImageCropEditor({ imageUrl, value, onChange }: Cove
             <span className="text-xs text-dark leading-snug">
               <span className="font-medium">Show full image on Trip Card</span>
               <span className="block text-meta text-dark-muted">
-                Nothing is cropped (good for posters or photos with text); the spare space is filled
-                with a soft blur. The trip page hero still uses the position &amp; zoom above.
+                Nothing gets cropped.
               </span>
             </span>
           </label>

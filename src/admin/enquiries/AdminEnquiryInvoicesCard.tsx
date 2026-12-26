@@ -15,6 +15,7 @@ import {
   DownloadSimple, FileText, Plus, SealCheck as BadgeCheck, ShareNetwork,
 } from '@phosphor-icons/react';
 import Button from '../../components/ui/Button';
+import AddFab from '../../components/ui/AddFab';
 import type { Enquiry, Payment } from '../../types/types-index';
 import { formatDate, formatPrice } from '../../utils/utils-index';
 import { INVOICE_TYPE_LABEL } from './AdminEnquiryCommon';
@@ -48,7 +49,7 @@ function RowInvoiceActions({ invoice, busy, working, onShare, onDownload }: {
   invoice: Payment; busy: boolean; working: boolean; onShare: (id: string) => void; onDownload: (id: string) => void;
 }) {
   const name = invoice.invoice_number || 'this payment';
-  const style = 'inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded-full border border-background-warm text-primary hover:bg-background-warm disabled:opacity-50 disabled:cursor-not-allowed transition-colors';
+  const style = 'inline-flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-md border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary disabled:opacity-50 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1';
   return (
     <span className={`inline-flex items-center gap-1 ${working ? 'animate-pulse' : ''}`}>
       <button type="button" className={style} disabled={busy} onClick={() => onShare(invoice.id)} title="Share this invoice" aria-label={`Share invoice for ${name}`}>
@@ -93,9 +94,12 @@ export default function AdminEnquiryInvoicesCard({
           <p className="text-dark-muted text-xs mt-1">Every invoice raised and payment recorded on this booking.</p>
         </div>
         {!readOnly && (
-          <Button variant="outline" size="sm" onClick={onAddInvoice}>
-            <Plus size={13} aria-hidden="true" /> Add
-          </Button>
+          <>
+            <Button variant="outline" size="sm" className="max-sm:!hidden" onClick={onAddInvoice}>
+              <Plus size={13} aria-hidden="true" /> Add
+            </Button>
+            <AddFab onClick={onAddInvoice} label="Add invoice" />
+          </>
         )}
       </div>
       {paymentsLoading ? (

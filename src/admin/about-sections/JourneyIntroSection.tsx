@@ -11,7 +11,6 @@ import {
   inputClass,
   labelClass,
   iconLabelClass,
-  helperTextClass,
   previewLabelClass,
   previewBoxClass,
   itemCardClass,
@@ -20,6 +19,7 @@ import {
 } from './shared';
 import { useReorder, moveItem } from '../../components/ui/reorderUtils';
 import { ReorderGrip, ReorderArrows } from '../../components/ui/Reorder';
+import { addBtn, cardIconAction } from '../../components/ui/cardControls';
 
 export default function JourneyIntroSection({
   content,
@@ -53,7 +53,6 @@ export default function JourneyIntroSection({
     <div ref={sectionRef} data-section={3} className="scroll-mt-4 space-y-4">
       <div className="pb-3 border-b border-background-warm">
         <h2 className="font-display text-lg font-bold text-dark">3 · To Unforgettable Journeys</h2>
-        <p className="text-xs text-dark-muted mt-1">The split "Have You Ever… / Welcome to Ulaa" panel bridging the intro and the rest of the page.</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
@@ -61,7 +60,6 @@ export default function JourneyIntroSection({
             <Sparkle size={14} className="text-primary" aria-hidden="true" />
             Eyebrow Text
           </label>
-          <p className={helperTextClass}>Small script tagline shown above the heading.</p>
           <input
             id="about-journey-intro-sub-heading"
             value={content.sub_heading}
@@ -75,7 +73,6 @@ export default function JourneyIntroSection({
             <TextAa size={14} className="text-primary" aria-hidden="true" />
             Main Heading
           </label>
-          <p className={helperTextClass}>The big bold heading itself.</p>
           <input
             id="about-journey-intro-heading"
             value={content.heading}
@@ -119,13 +116,12 @@ export default function JourneyIntroSection({
         </h3>
         <div>
           <label htmlFor="about-hye-heading" className={labelClass}>Main Heading</label>
-          <p className="text-2xs text-dark-muted leading-snug mb-1.5">The big bold heading itself.</p>
           <textarea
             id="about-hye-heading"
             value={content.have_you_ever.heading}
             onChange={e => setHYE('heading', e.target.value)}
-            rows={2}
-            className={`${inputClass} resize-none`}
+            rows={1}
+            className={`${inputClass} resize-none [field-sizing:content]`}
           />
         </div>
         <div className="space-y-2">
@@ -135,15 +131,12 @@ export default function JourneyIntroSection({
               <button
                 type="button"
                 onClick={addHYEItem}
-                className="flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-2.5 py-1.5 hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                className={`${addBtn} focus-visible:ring-2 focus-visible:ring-primary`}
               >
                 <Plus size={13} aria-hidden="true" /> Add Item
               </button>
             )}
           </div>
-          <p className="text-xs text-dark-muted -mt-1">
-            Pick an icon for each item, or leave it unset to use the default rotation.
-          </p>
           {content.have_you_ever.items.map((item: AboutHaveYouEverItem, i: number) => (
             <div key={i} {...hyeDrag.itemProps(i)} className={`${itemCardClass} transition-all ${hyeDrag.itemClass(i)}`}>
               <div className={itemCardHeaderClass}>
@@ -156,15 +149,16 @@ export default function JourneyIntroSection({
                 <button
                   type="button"
                   onClick={() => removeHYEItem(i)}
-                  className="p-1.5 rounded-full text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors flex-shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                  className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`}
                   aria-label={`Remove ${item.text || `item ${i + 1}`}`}
                 >
-                  <Trash2 size={14} aria-hidden="true" />
+                  <Trash2 size={16} aria-hidden="true" />
                 </button>
               </div>
               <div className="p-3 flex items-center gap-2">
-                <div className="w-40 flex-shrink-0">
+                <div className="flex-shrink-0">
                   <TripHighlightIconPicker
+                    compact
                     value={item.icon ?? ''}
                     onChange={key => updateHYEItem(i, 'icon', key)}
                     hintText={item.text}
@@ -175,7 +169,7 @@ export default function JourneyIntroSection({
                   id={`about-hye-item-${i}`}
                   value={item.text}
                   onChange={e => updateHYEItem(i, 'text', e.target.value)}
-                  className={`${inputClass} flex-1`}
+                  className={`${inputClass} flex-1 min-w-0`}
                   placeholder={`Item ${i + 1}`}
                 />
               </div>
@@ -191,13 +185,12 @@ export default function JourneyIntroSection({
         </h3>
         <div>
           <label htmlFor="about-wtu-heading" className={labelClass}>Main Heading</label>
-          <p className="text-2xs text-dark-muted leading-snug mb-1.5">The big bold heading itself.</p>
           <textarea
             id="about-wtu-heading"
             value={content.welcome_to_ulaa.heading}
             onChange={e => setWTU('heading', e.target.value)}
-            rows={2}
-            className={`${inputClass} resize-none`}
+            rows={1}
+            className={`${inputClass} resize-none [field-sizing:content]`}
           />
         </div>
         <div className="space-y-2">
@@ -207,15 +200,12 @@ export default function JourneyIntroSection({
               <button
                 type="button"
                 onClick={addWTUItem}
-                className="flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-2.5 py-1.5 hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                className={`${addBtn} focus-visible:ring-2 focus-visible:ring-primary`}
               >
                 <Plus size={13} aria-hidden="true" /> Add Item
               </button>
             )}
           </div>
-          <p className="text-xs text-dark-muted -mt-1">
-            Pick an icon for each item, or leave it unset to use the default rotation.
-          </p>
           {content.welcome_to_ulaa.items.map((item: AboutWelcomeItem, i: number) => (
             <div key={i} {...wtuDrag.itemProps(i)} className={`${itemCardClass} transition-all ${wtuDrag.itemClass(i)}`}>
               <div className={itemCardHeaderClass}>
@@ -228,15 +218,16 @@ export default function JourneyIntroSection({
                 <button
                   type="button"
                   onClick={() => removeWTUItem(i)}
-                  className="p-1.5 rounded-full text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors flex-shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                  className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`}
                   aria-label={`Remove ${item.title || `item ${i + 1}`}`}
                 >
-                  <Trash2 size={14} aria-hidden="true" />
+                  <Trash2 size={16} aria-hidden="true" />
                 </button>
               </div>
               <div className="p-3 flex items-center gap-2">
-                <div className="w-40 flex-shrink-0">
+                <div className="flex-shrink-0">
                   <TripHighlightIconPicker
+                    compact
                     value={item.icon ?? ''}
                     onChange={key => updateWTUItem(i, 'icon', key)}
                     hintText={item.title}
@@ -247,7 +238,7 @@ export default function JourneyIntroSection({
                   id={`about-wtu-item-${i}`}
                   value={item.title}
                   onChange={e => updateWTUItem(i, 'title', e.target.value)}
-                  className={`${inputClass} flex-1`}
+                  className={`${inputClass} flex-1 min-w-0`}
                   placeholder={`Item ${i + 1}`}
                 />
               </div>

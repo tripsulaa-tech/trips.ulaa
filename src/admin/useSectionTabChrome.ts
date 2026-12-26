@@ -81,7 +81,8 @@ export function useSectionTabChrome(loading: boolean, sectionCount: number): Use
   // just clear of it instead.
   const stickyOffset = () => {
     const bar = scrollBodyRef.current?.querySelector<HTMLElement>('[data-sticky-toolbar]');
-    return bar ? bar.getBoundingClientRect().height : 0;
+    // A negative `top` (phones) means that much of the bar scrolls away before it sticks.
+    return bar ? bar.getBoundingClientRect().height + Math.min(0, parseFloat(getComputedStyle(bar).top) || 0) : 0;
   };
 
   // Scroll position just before the first search jump, so clearing the search can go back to it.
@@ -163,23 +164,22 @@ export function useSectionTabChrome(loading: boolean, sectionCount: number): Use
   useEffect(() => {
     const container = scrollBodyRef.current;
     if (!container) return;
-    const observer = new IntersectionObserver(
-      entries => {
-        if (suppressObserverRef.current) return;
-        const visible = entries.filter(e => e.isIntersecting);
-        if (visible.length === 0) return;
-        const topMost = visible.reduce((a, b) => (a.boundingClientRect.top <= b.boundingClientRect.top ? a : b));
-        const idx = sectionRefs.current.indexOf(topMost.target as HTMLDivElement);
-        if (idx !== -1 && idx !== lastActiveRef.current) {
-          lastActiveRef.current = idx;
-          setActiveSection(idx);
-          scrollTabIntoView(idx);
-        }
-      },
-      { root: container, rootMargin: '0px 0px -65% 0px', threshold: 0 }
-    );
-    sectionRefs.current.forEach(el => el && observer.observe(el));
-    return () => observer.disconnect();
+    // The current section is the last one whose top has passed the upper third of the area below the bar.
+    const onScroll = () => {
+      if (suppressObserverRef.current) return;
+      const rect = container.getBoundingClientRect();
+      const offset = stickyOffset();
+      const line = rect.top + offset + (rect.height - offset) * 0.35;
+      let idx = 0;
+      sectionRefs.current.forEach((el, i) => { if (el && el.getBoundingClientRect().top <= line) idx = i; });
+      if (idx !== lastActiveRef.current) {
+        lastActiveRef.current = idx;
+        setActiveSection(idx);
+        scrollTabIntoView(idx);
+      }
+    };
+    container.addEventListener('scroll', onScroll, { passive: true });
+    return () => container.removeEventListener('scroll', onScroll);
   }, [loading]);
 
   useEffect(() => () => {

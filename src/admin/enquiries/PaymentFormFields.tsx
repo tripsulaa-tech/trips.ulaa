@@ -206,7 +206,7 @@ export default function PaymentFormFields({
             />
           </div>
           <div className="col-span-2">
-            <label htmlFor={`${idPrefix}-discount-reason`} className="block text-sm font-medium text-dark mb-1">Discount Reason (optional)</label>
+            <label htmlFor={`${idPrefix}-discount-reason`} className="block text-sm font-medium text-dark mb-1">Discount Reason</label>
             <input
               id={`${idPrefix}-discount-reason`}
               type="text"
@@ -440,7 +440,7 @@ export default function PaymentFormFields({
 
       <div>
         <label htmlFor={`${idPrefix}-notes`} className="block text-sm font-medium text-dark mb-1">
-          {paymentForm.payment_type === 'addon' ? 'Add-on details' : 'Notes (optional)'}
+          {paymentForm.payment_type === 'addon' ? 'Add-on details' : 'Notes'}
         </label>
         <input
           id={`${idPrefix}-notes`}
@@ -529,7 +529,7 @@ export default function PaymentFormFields({
           )}
           {!enquiry.is_no_show && (
             <div>
-              <label htmlFor={`${idPrefix}-refund-notes`} className="block text-sm font-medium text-dark mb-1">Refund Notes (optional)</label>
+              <label htmlFor={`${idPrefix}-refund-notes`} className="block text-sm font-medium text-dark mb-1">Refund Notes</label>
               <textarea
                 id={`${idPrefix}-refund-notes`}
                 value={paymentForm.refund_notes}

@@ -135,7 +135,7 @@ export default function CustomerSales({
                 {CLAIM_SOURCES.map(v => <option key={v}>{v}</option>)}
               </AppSelect>
               <input className={field + ' flex-1 min-w-[10rem]'} maxLength={200} aria-label="Note"
-                placeholder={src === 'Other' ? 'Describe how (required)' : 'Note (optional)'}
+                placeholder={src === 'Other' ? 'Describe how (required)' : 'Note'}
                 value={claimNote} onChange={ev => setClaimNote(ev.target.value)} />
               <button disabled={busy || !claimInputOk(src, claimNote)} className={outlineBtn}>Send for approval</button>
             </form>

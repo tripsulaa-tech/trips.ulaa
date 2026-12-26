@@ -1,3 +1,4 @@
+import TwoActions from '../../components/ui/TwoActions';
 import type { ReactNode } from 'react';
 import {
   CheckCircle as CheckCircle2,
@@ -144,14 +145,14 @@ export default function DetailsModal({
                 {/* Icon-only on purpose: three labelled buttons didn't fit
                     beside the Booking ID on a phone and overlapped it. Each
                     button's disabled check is scoped to its own action. */}
-                <div className="flex items-center gap-3 shrink-0">
+                <div className="flex items-center gap-3 shrink-0"><TwoActions>
                   <button
                     type="button"
                     onClick={() => onDownloadInvoice(detailsTarget)}
                     disabled={invoiceBusy?.id === detailsTarget.id && invoiceBusy.action === 'download'}
                     title="Download invoice"
                     aria-label="Download invoice"
-                    className="p-2 -m-1 text-primary hover:text-primary-dark disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                    className="inline-flex items-center justify-center p-2 -m-1 text-primary hover:text-primary-dark disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                   >
                     <FileText size={18} aria-hidden="true" />
                   </button>
@@ -161,7 +162,7 @@ export default function DetailsModal({
                     disabled={invoiceBusy?.id === detailsTarget.id && invoiceBusy.action === 'share'}
                     title="Share invoice"
                     aria-label="Share invoice"
-                    className="p-2 -m-1 text-primary hover:text-primary-dark disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                    className="inline-flex items-center justify-center p-2 -m-1 text-primary hover:text-primary-dark disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                   >
                     <Share2 size={18} aria-hidden="true" />
                   </button>
@@ -172,12 +173,12 @@ export default function DetailsModal({
                       disabled={invoiceBusy?.id === detailsTarget.id && invoiceBusy.action === 'email'}
                       title="Email booking confirmation"
                       aria-label="Email booking confirmation"
-                      className="p-2 -m-1 text-primary hover:text-primary-dark disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                      className="inline-flex items-center justify-center p-2 -m-1 text-primary hover:text-primary-dark disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                     >
                       <EnvelopeSimple size={18} aria-hidden="true" />
                     </button>
                   )}
-                </div>
+                </TwoActions></div>
               </div>
             )}
             {detailsTarget.booking_id && (

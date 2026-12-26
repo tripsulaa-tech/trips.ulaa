@@ -16,6 +16,9 @@ import { journeyBadge } from './AdminEnquiryCommon';
 
 type BookingFilter = 'all' | 'booked' | 'not_booked';
 
+// One white bar like the tab bar below it: no outlines inside, only the picker is tinted.
+const BAR_BUTTON = '!rounded-md !border-0 !bg-transparent !text-primary hover:!bg-background-warm disabled:hover:!bg-transparent';
+
 interface AdminEnquiryNavigatorProps {
   current: Enquiry;
   all: Enquiry[];
@@ -87,8 +90,9 @@ export default function AdminEnquiryNavigator({ current, all, onSelect }: AdminE
   const filtered = filter !== 'all';
 
   return (
-    <div className="flex items-center gap-2 min-w-0 w-full sm:w-auto" role="group" aria-label="Browse enquiries on this trip">
+    <div className="flex items-center gap-1 min-w-0 w-full sm:w-auto bg-white rounded-lg p-1 shadow-card" role="group" aria-label="Browse enquiries on this trip">
       <IconButton
+        className={BAR_BUTTON}
         onClick={() => prev && onSelect(prev)}
         disabled={!prev}
         aria-label={prev ? `Previous: ${prev.full_name}` : 'No previous enquiry'}
@@ -99,6 +103,7 @@ export default function AdminEnquiryNavigator({ current, all, onSelect }: AdminE
       <div className="flex-1 sm:flex-none sm:w-72 min-w-0">
         <Select
           variant="toolbar"
+          className="relative !h-8 !min-h-8 !border-0 !bg-background-warm !font-semibold after:absolute after:inset-x-0 after:-inset-y-1.5"
           value={index >= 0 ? current.id : ''}
           options={people.map(e => ({ value: e.id, label: optionLabel(e) }))}
           placeholder="Choose a traveller"
@@ -109,6 +114,7 @@ export default function AdminEnquiryNavigator({ current, all, onSelect }: AdminE
         />
       </div>
       <IconButton
+        className={BAR_BUTTON}
         onClick={() => next && onSelect(next)}
         disabled={!next}
         aria-label={next ? `Next: ${next.full_name}` : 'No next enquiry'}
@@ -120,7 +126,7 @@ export default function AdminEnquiryNavigator({ current, all, onSelect }: AdminE
       {/* Filter: Booked / Not booked */}
       <div className="relative shrink-0" ref={filterRef}>
         <IconButton
-          active={filtered}
+          className={filtered ? '!rounded-md !border-0 !bg-primary !text-white' : BAR_BUTTON}
           onClick={() => setFilterOpen(o => !o)}
           aria-haspopup="menu"
           aria-expanded={filterOpen}
@@ -128,7 +134,6 @@ export default function AdminEnquiryNavigator({ current, all, onSelect }: AdminE
           title={filtered ? `Showing: ${FILTER_LABELS[filter]}` : 'Filter travellers'}
         >
           <Funnel size={16} weight={filtered ? 'fill' : 'regular'} aria-hidden="true" />
-          {filtered && <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-primary border-2 border-white" aria-hidden="true" />}
         </IconButton>
         {filterOpen && (
           <FilterDropdown
@@ -142,7 +147,7 @@ export default function AdminEnquiryNavigator({ current, all, onSelect }: AdminE
         )}
       </div>
 
-      <span className="hidden sm:inline text-xs text-dark-muted whitespace-nowrap">
+      <span className="hidden sm:inline text-xs text-dark-muted whitespace-nowrap px-2">
         {index + 1} of {people.length}
       </span>
     </div>

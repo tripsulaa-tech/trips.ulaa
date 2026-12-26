@@ -1,10 +1,11 @@
+import SearchInput from '../../components/ui/SearchInput';
 import { useState } from 'react';
 import {
   Plus,
+  CaretUp,
+  CaretDown,
   Trash as Trash2,
-  MagnifyingGlass as Search,
   MapPin,
-  X,
   IdentificationCard,
   Tag,
   ChartLineUp,
@@ -48,6 +49,7 @@ import { inputClass } from './useTripFormModal';
 import TripFinanceEditor from './TripFinanceEditor';
 import TripPackagesEditor from './TripPackagesEditor';
 import { STORAGE_BUCKET } from '../../constants/storage';
+import { addBtn, cardIconAction } from '../../components/ui/cardControls';
 
 interface AdminTripFormModalProps {
   modalOpen: boolean;
@@ -96,14 +98,14 @@ interface AdminTripFormModalProps {
 // Responsive grids for groups of short fields (numbers, amounts, short text),
 // so boxes don't stretch to half the modal for a value like "8000":
 //   FIELD_GRID_4 (groups of 4): 2 per row on phones/tablets, 4 on desktop.
-// Labels reserve two lines below `lg` so a wrapped label never pushes its
-// input out of line with the input next to it.
+// Rows sit close together: keep labels to one line (use ShortLabel on phones).
 const FIELD_GRID_BASE =
-  'md:col-span-2 grid gap-x-3 sm:gap-x-4 gap-y-4 items-start ' +
-  '[&>div>label]:flex [&>div>label]:items-end [&>div>label]:min-h-10 sm:[&>div>label]:min-h-0';
+  'md:col-span-2 grid gap-x-3 sm:gap-x-4 gap-y-3 items-start';
 const FIELD_GRID_4 = `${FIELD_GRID_BASE} grid-cols-2 md:grid-cols-4`;
 // Same as FIELD_GRID_4 but without md:col-span-2, for use inside a nested box.
 const FIELD_GRID_4_NESTED = FIELD_GRID_4.replace('md:col-span-2 ', '');
+
+// Narrow so the tag text keeps its width, but still 44px tall to tap.
 
 /** Label that shows a short word on phones and the full text from `sm` up. */
 function ShortLabel({ full, short }: { full: string; short: string }) {
@@ -134,7 +136,6 @@ export default function AdminTripFormModal({
   const carryDrag = useReorder((from, to) => reorderFormList('things_to_carry_items', from, to));
   const confidenceDrag = useReorder((from, to) => reorderFormList('confidence_items', from, to));
 
-
   return (
     <>
       <Modal
@@ -157,34 +158,22 @@ export default function AdminTripFormModal({
               options={trips.map(t => ({ value: t.id, label: t.title }))}
             />
           )}
-          <div className="relative w-full sm:max-w-xs">
-            <label htmlFor="trip-field-search" className="sr-only">Search fields</label>
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted pointer-events-none" aria-hidden="true" />
-            <input
-              id="trip-field-search"
-              type="text"
-              value={modalSearch}
-              onChange={e => setModalSearch(e.target.value)}
-              onKeyDown={e => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  onModalSearchEnter();
-                }
-              }}
-              placeholder="Search fields..."
-              className="w-full pl-9 pr-9 py-2 rounded-md border-2 border-background-warm bg-background font-body text-dark text-sm focus:border-primary outline-none transition-colors"
-            />
-            {modalSearch && (
-              <button
-                type="button"
-                onClick={() => { setModalSearch(''); document.getElementById('trip-field-search')?.focus(); }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-dark-muted hover:text-dark hover:bg-background-warm transition-colors min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[36px]"
-                aria-label="Clear search"
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
+          <SearchInput
+            value={modalSearch}
+            onChange={e => setModalSearch(e.target.value)}
+            onClear={() => setModalSearch('')}
+            placeholder="Search fields..."
+            aria-label="Search fields"
+            id="trip-field-search"
+            flat
+            className="w-full sm:max-w-xs"
+            onKeyDown={e => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                onModalSearchEnter();
+              }
+            }}
+          />
           </div>
         }
         footer={
@@ -204,8 +193,8 @@ export default function AdminTripFormModal({
           <TabPanel label="Basic Info" icon={<IdentificationCard size={15} />}>
             <div className="md:col-span-2">
               <label htmlFor="trip-title" className="block text-sm font-medium text-dark mb-1">Trip Title *</label>
-              <input id="trip-title" value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} className={inputClass} placeholder="e.g. Spiti Valley Winter Expedition" aria-describedby="trip-title-hint" />
-              <p id="trip-title-hint" className="text-xs text-dark-muted mt-1">Shown on the Trip Card and trip page.</p>
+              <input id="trip-title" aria-describedby="trip-title-hint" value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} className={inputClass} placeholder="e.g. Spiti Valley Winter Expedition" />
+              <p id="trip-title-hint" className="text-xs text-dark-muted mt-1">Shown on card and page.</p>
               {editingTrip && slugify(form.title) && slugify(form.title) !== editingTrip.slug && (
                 <label className="mt-2 flex items-start gap-2.5 rounded-lg border border-background-warm bg-background px-3 py-2.5 cursor-pointer">
                   <input
@@ -225,8 +214,8 @@ export default function AdminTripFormModal({
             <div className="md:col-span-2 grid grid-cols-2 gap-x-3 sm:gap-x-4 items-start">
               <div>
                 <label htmlFor="trip-destination" className="block text-sm font-medium text-dark mb-1">Destination *</label>
-                <input id="trip-destination" value={form.destination} onChange={e => setForm(f => ({ ...f, destination: e.target.value }))} className={inputClass} placeholder="e.g. Spiti, HP" aria-describedby="trip-destination-hint" />
-                <p id="trip-destination-hint" className="text-xs text-dark-muted mt-1">Place the trip goes to.</p>
+                <input id="trip-destination" aria-describedby="trip-destination-hint" value={form.destination} onChange={e => setForm(f => ({ ...f, destination: e.target.value }))} className={inputClass} placeholder="e.g. Spiti, HP" />
+                <p id="trip-destination-hint" className="text-xs text-dark-muted mt-1">Where the trip goes.</p>
               </div>
               <div>
                 <label htmlFor="trip-duration" className="block text-sm font-medium text-dark mb-1">Duration *</label>
@@ -239,7 +228,7 @@ export default function AdminTripFormModal({
                   placeholder="Auto from dates"
                 />
                 <p id="trip-duration-hint" className="text-xs text-dark-muted mt-1">
-                  Auto-calculated from the dates.
+                  From the dates.
                 </p>
               </div>
             </div>
@@ -264,16 +253,16 @@ export default function AdminTripFormModal({
             </div>
             <div className="md:col-span-2">
               <label htmlFor="trip-description" className="block text-sm font-medium text-dark mb-1">Description *</label>
-              <p id="trip-description-hint" className="text-xs text-dark-muted mb-1">Short overview only. Add the day-wise plan under Itinerary.</p>
+              <p id="trip-description-hint" className="text-xs text-dark-muted mb-1">Overview only.</p>
               <textarea id="trip-description" aria-describedby="trip-description-hint" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={3} className={`${inputClass} resize-none`} />
             </div>
           </TabPanel>
           <TabPanel label="Pricing & Availability" icon={<Tag size={15} />}>
-            <div className={FIELD_GRID_4}>
+            <div className={`${FIELD_GRID_BASE} grid-cols-3`}>
               <div>
                 <label htmlFor="trip-total-seats" className="block text-sm font-medium text-dark mb-1">Total Seats</label>
-                <input id="trip-total-seats" type="number" min={0} inputMode="numeric" value={form.total_seats} onChange={e => setForm(f => ({ ...f, total_seats: +e.target.value }))} aria-describedby="trip-total-seats-hint" className={inputClass} />
-                <p id="trip-total-seats-hint" className="text-xs text-dark-muted mt-1">Maximum seats available.</p>
+                <input id="trip-total-seats" aria-describedby="trip-total-seats-hint" type="number" min={0} inputMode="numeric" value={form.total_seats} onChange={e => setForm(f => ({ ...f, total_seats: +e.target.value }))} className={inputClass} />
+                <p id="trip-total-seats-hint" className="text-xs text-dark-muted mt-1">Maximum seats.</p>
               </div>
               <div>
                 <label htmlFor="trip-seats-filled" className="block text-sm font-medium text-dark mb-1">Seats Filled</label>
@@ -293,6 +282,22 @@ export default function AdminTripFormModal({
                 </p>
               </div>
               <div>
+                <label htmlFor="trip-advance-amount" className="block text-sm font-medium text-dark mb-1"><ShortLabel full="Advance/Reservation Amount (₹)" short="Advance (₹)" /></label>
+                <input
+                  id="trip-advance-amount"
+                  type="number"
+                  min={0}
+                  value={form.advance_amount}
+                  onChange={e => setForm(f => ({ ...f, advance_amount: e.target.value === '' ? '' : +e.target.value }))}
+                  aria-describedby="trip-advance-amount-hint"
+                  className={inputClass}
+                  placeholder="e.g. 8999"
+                />
+                <p id="trip-advance-amount-hint" className="text-xs text-dark-muted mt-1">Blank = seats left.</p>
+              </div>
+            </div>
+            <div className={FIELD_GRID_4}>
+              <div>
                 <label htmlFor="trip-type" className="block text-sm font-medium text-dark mb-1">Trip Type</label>
                 <Select
                   inputId="trip-type"
@@ -304,87 +309,43 @@ export default function AdminTripFormModal({
                     { value: 'international', label: 'International' },
                   ]}
                 />
-                <p className="text-xs text-dark-muted mt-1">
-                  Sets the default cancellation rules.
-                </p>
+                <p id="trip-type-hint" className="text-xs text-dark-muted mt-1">Sets cancellation rules.</p>
               </div>
-              {form.trip_type === 'domestic' && (
-                <div>
-                  <label htmlFor="trip-travel-mode" className="block text-sm font-medium text-dark mb-1">Travel Mode</label>
-                  <Select
-                    inputId="trip-travel-mode"
-                    value={form.travel_mode ?? ''}
-                    onChange={val => setForm(f => ({ ...f, travel_mode: val as 'train' | 'bus' | '' }))}
-                    options={[
-                      { value: '', label: 'Bus / Van (default)' },
-                      { value: 'train', label: 'Train' },
-                      { value: 'bus', label: 'Bus / Van' },
-                    ]}
-                  />
-                  <p className="text-xs text-dark-muted mt-1">
-                    The vehicle on the trip page's countdown route.
-                  </p>
-                </div>
-              )}
-              <div>
-                <label htmlFor="trip-early-bird-deadline" className="block text-sm font-medium text-dark mb-1">
-                  <ShortLabel full="Early-Bird Deadline" short="Early-Bird Till" />
-                </label>
-                <DatePicker
-                  id="trip-early-bird-deadline"
-                  value={form.early_bird_deadline}
-                  onChange={early_bird_deadline => setForm(f => ({ ...f, early_bird_deadline }))}
-                />
-                <p className="text-xs text-dark-muted mt-1">
-                  {form.early_bird_seats !== '' && form.early_bird_seats > 0
-                    ? 'Ignored while Early-Bird Seats is set. Seats decide.'
-                    : 'Early-bird price applies until this date.'}
-                </p>
-              </div>
-            </div>
-            <div className={FIELD_GRID_4}>
               <div>
                 <label htmlFor="trip-price" className="block text-sm font-medium text-dark mb-1"><ShortLabel full="Regular Price per person (₹) *" short="Regular Price (₹) *" /></label>
                 <input
-                  id="trip-price"
+                  id="trip-price" aria-describedby="trip-price-hint"
                   type="number"
                   value={form.price}
                   onChange={e => setForm(f => ({ ...f, price: e.target.value === '' ? '' : +e.target.value }))}
                   className={inputClass}
                   placeholder="e.g. 42999"
-                  aria-describedby="trip-price-hint"
                 />
-                <p id="trip-price-hint" className="text-xs text-dark-muted mt-1">Standard price per person.</p>
+                <p id="trip-price-hint" className="text-xs text-dark-muted mt-1">Price per person.</p>
               </div>
               <div>
                 <label htmlFor="trip-strike-price" className="block text-sm font-medium text-dark mb-1"><ShortLabel full="Strikeout Price per person (₹)" short="Strikeout (₹)" /></label>
                 <input
-                  id="trip-strike-price"
+                  id="trip-strike-price" aria-describedby="trip-strike-price-hint"
                   type="number"
                   value={form.strike_through_price}
                   onChange={e => setForm(f => ({ ...f, strike_through_price: e.target.value === '' ? '' : +e.target.value }))}
                   className={inputClass}
                   placeholder="e.g. 49999"
-                  aria-describedby="trip-strike-price-hint"
                 />
-                <p id="trip-strike-price-hint" className="text-xs text-dark-muted mt-1">Old price, shown crossed out.</p>
+                <p id="trip-strike-price-hint" className="text-xs text-dark-muted mt-1">Shown crossed out.</p>
               </div>
               <div>
                 <label htmlFor="trip-early-bird-price" className="block text-sm font-medium text-dark mb-1"><ShortLabel full="Early-Bird Price per person (₹)" short="Early-Bird (₹)" /></label>
                 <input
-                  id="trip-early-bird-price"
+                  id="trip-early-bird-price" aria-describedby="trip-early-bird-price-hint"
                   type="number"
                   value={form.early_bird_price}
                   onChange={e => setForm(f => ({ ...f, early_bird_price: e.target.value === '' ? '' : +e.target.value }))}
                   className={inputClass}
                   placeholder="e.g. 39999"
-                  aria-describedby="trip-early-bird-price-hint"
                 />
-                <p id="trip-early-bird-price-hint" className="text-xs text-dark-muted mt-1">
-                  {form.early_bird_seats !== '' && form.early_bird_seats > 0
-                    ? 'Used while early-bird seats are left.'
-                    : 'Used until the Early-Bird Deadline.'}
-                </p>
+                <p id="trip-early-bird-price-hint" className="text-xs text-dark-muted mt-1">{form.early_bird_seats !== '' && form.early_bird_seats > 0 ? 'While seats last.' : 'Until the deadline.'}</p>
               </div>
               <div>
                 <label htmlFor="trip-early-bird-seats" className="block text-sm font-medium text-dark mb-1"><ShortLabel full="Early-Bird Seats (first N paid)" short="Early-Bird Seats" /></label>
@@ -400,49 +361,62 @@ export default function AdminTripFormModal({
                   aria-describedby="trip-early-bird-seats-hint"
                 />
                 <p id="trip-early-bird-seats-hint" className="text-xs text-dark-muted mt-1">
-                  Only the first {form.early_bird_seats || 'N'} people who pay get the Early-Bird price; everyone after pays the Regular Price. A seat stays used even if that person cancels. Leave blank to use the deadline instead.
+                  Blank = use deadline.
                 </p>
               </div>
               <div>
-                <label htmlFor="trip-advance-amount" className="block text-sm font-medium text-dark mb-1"><ShortLabel full="Advance/Reservation Amount (₹)" short="Advance (₹)" /></label>
-                <input
-                  id="trip-advance-amount"
-                  type="number"
-                  min={0}
-                  value={form.advance_amount}
-                  onChange={e => setForm(f => ({ ...f, advance_amount: e.target.value === '' ? '' : +e.target.value }))}
-                  aria-describedby="trip-advance-amount-hint"
-                  className={inputClass}
-                  placeholder="e.g. 8999"
+                <label htmlFor="trip-early-bird-deadline" className="block text-sm font-medium text-dark mb-1">
+                  <ShortLabel full="Early-Bird Deadline" short="Early-Bird Till" />
+                </label>
+                <DatePicker
+                  id="trip-early-bird-deadline"
+                  value={form.early_bird_deadline}
+                  onChange={early_bird_deadline => setForm(f => ({ ...f, early_bird_deadline }))}
                 />
+                <p id="trip-early-bird-deadline-hint" className="text-xs text-dark-muted mt-1">{form.early_bird_seats !== '' && form.early_bird_seats > 0 ? 'Not used: seats decide.' : 'Early price till then.'}</p>
               </div>
-              <p id="trip-advance-amount-hint" className="col-span-2 md:col-span-4 text-xs text-dark-muted -mt-1">Shown as "Reserve today with only ₹{form.advance_amount || 'X'}". Leave blank to show seats left instead.</p>
+              {form.trip_type === 'domestic' && (
+                <div>
+                  <label htmlFor="trip-travel-mode" className="block text-sm font-medium text-dark mb-1">Travel Mode</label>
+                  <Select
+                    inputId="trip-travel-mode"
+                    value={form.travel_mode ?? ''}
+                    onChange={val => setForm(f => ({ ...f, travel_mode: val as 'train' | 'bus' | '' }))}
+                    options={[
+                      { value: '', label: 'Bus / Van (default)' },
+                      { value: 'train', label: 'Train' },
+                      { value: 'bus', label: 'Bus / Van' },
+                    ]}
+                  />
+                  <p id="trip-travel-mode-hint" className="text-xs text-dark-muted mt-1">Shown on the countdown.</p>
+                </div>
+              )}
             </div>
-            <div className="md:col-span-2 bg-primary/5 border border-primary/20 rounded-md p-3 space-y-3">
-              <p className="text-xs text-dark-muted">
-                Optional short sale (e.g. "Diwali Dhamaka"). Shows on the Trip Card with an "Offer ends in X days" countdown and stops after the End Date. For a one-day sale, use the same date or leave End Date blank.
-              </p>
+            <div className="md:col-span-2 bg-primary/5 border border-primary/20 rounded-md p-3 space-y-2">
+              <p className="text-sm font-semibold text-dark">Special Offer</p>
               <div className={FIELD_GRID_4_NESTED}>
                 <div>
                   <label htmlFor="trip-special-offer-name" className="block text-sm font-medium text-dark mb-1">Offer Name</label>
                   <input
-                    id="trip-special-offer-name"
+                    id="trip-special-offer-name" aria-describedby="trip-special-offer-name-hint"
                     value={form.special_offer_name}
                     onChange={e => setForm(f => ({ ...f, special_offer_name: e.target.value }))}
                     className={inputClass}
                     placeholder="e.g. Diwali Dhamaka"
                   />
+                  <p id="trip-special-offer-name-hint" className="text-xs text-dark-muted mt-1">Shown on the card.</p>
                 </div>
                 <div>
                   <label htmlFor="trip-special-offer-price" className="block text-sm font-medium text-dark mb-1"><ShortLabel full="Offer Price per person (₹)" short="Offer Price (₹)" /></label>
                   <input
-                    id="trip-special-offer-price"
+                    id="trip-special-offer-price" aria-describedby="trip-special-offer-price-hint"
                     type="number"
                     value={form.special_offer_price}
                     onChange={e => setForm(f => ({ ...f, special_offer_price: e.target.value === '' ? '' : +e.target.value }))}
                     className={inputClass}
                     placeholder="e.g. 34999"
                   />
+                  <p id="trip-special-offer-price-hint" className="text-xs text-dark-muted mt-1">Price during offer.</p>
                 </div>
                 <div>
                   <label htmlFor="trip-special-offer-date" className="block text-sm font-medium text-dark mb-1"><ShortLabel full="Offer Start Date" short="Starts" /></label>
@@ -470,35 +444,28 @@ export default function AdminTripFormModal({
                     min={form.special_offer_date || undefined}
                     placeholder="Same as start"
                   />
+                  <p id="trip-special-offer-end-date-hint" className="text-xs text-dark-muted mt-1">Blank = same day.</p>
                 </div>
               </div>
             </div>
-            <div className="md:col-span-2 space-y-3">
-              <div className="flex items-center justify-between">
-                <label className="block text-sm font-semibold text-dark">Trip Card Feature Tags</label>
-                {form.card_feature_tags.length < 4 && (
-                  <button
-                    type="button"
-                    onClick={() => setForm(f => ({ ...f, card_feature_tags: [...f.card_feature_tags, { icon: '', label: '' }] }))}
-                    className="flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-2.5 py-1.5 hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
-                  >
-                    <Plus size={13} aria-hidden="true" /> Add Tag
-                  </button>
-                )}
-              </div>
-              <label className="flex items-center gap-2 text-sm text-dark">
-                <input type="checkbox" checked={!!form.filling_fast} onChange={e => setForm(f => ({ ...f, filling_fast: e.target.checked }))} />
-                Show "Filling fast" badge
-              </label>
-              <p className="text-xs text-dark-muted -mt-1">
-                Up to 4 tags on the Trip Card (e.g. "Girls-Only"). Leave empty to show travelers, duration and destinations automatically.
-              </p>
+            <div className="md:col-span-2 space-y-2">
+              <p className="text-sm font-semibold text-dark">Trip Card Feature Tags</p>
+              {form.card_feature_tags.length < 4 && (
+                <button
+                  type="button"
+                  onClick={() => setForm(f => ({ ...f, card_feature_tags: [{ icon: '', label: '' }, ...f.card_feature_tags] }))}
+                  className={`${addBtn} focus-visible:ring-2 focus-visible:ring-primary`}
+                >
+                  <Plus size={13} aria-hidden="true" /> Add Tag
+                </button>
+              )}
               {form.card_feature_tags.map((tag, i) => (
-                <div key={i} {...tagDrag.itemProps(i)} className={`flex items-start gap-2 rounded-lg border border-transparent transition-all ${tagDrag.itemClass(i)}`}>
-                  <ReorderGrip drag={tagDrag} index={i} count={form.card_feature_tags.length} className="mt-2.5" />
-                  <div className="w-32 flex-shrink-0">
+                <div key={i} {...tagDrag.itemProps(i)} className={`flex items-center gap-2 rounded-lg border border-transparent transition-all ${tagDrag.itemClass(i)}`}>
+                  <ReorderGrip drag={tagDrag} index={i} count={form.card_feature_tags.length} />
+                  <div className="shrink-0">
                     <label htmlFor={`trip-card-tag-icon-${i}`} className="sr-only">Icon for tag {i + 1}</label>
                     <TripHighlightIconPicker
+                      compact
                       id={`trip-card-tag-icon-${i}`}
                       value={tag.icon}
                       hintText={tag.label}
@@ -507,11 +474,23 @@ export default function AdminTripFormModal({
                   </div>
                   <label htmlFor={`trip-card-tag-label-${i}`} className="sr-only">Tag {i + 1} label</label>
                   <input id={`trip-card-tag-label-${i}`} value={tag.label} onChange={e => setForm(f => ({ ...f, card_feature_tags: f.card_feature_tags.map((t, idx) => idx === i ? { ...t, label: e.target.value } : t) }))} className={`${inputClass} flex-1`} placeholder="e.g. Girls-Only" />
-                  <ReorderArrows vertical drag={tagDrag} index={i} count={form.card_feature_tags.length} className="mt-1.5" />
-                  <button type="button" onClick={() => setForm(f => ({ ...f, card_feature_tags: f.card_feature_tags.filter((_, idx) => idx !== i) }))} aria-label={`Remove tag ${i + 1}`} className="p-1.5 rounded-full text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors flex-shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><Trash2 size={13} aria-hidden="true" /></button>
+                  {/* Move and delete sit together, right beside the tag. */}
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {form.card_feature_tags.length > 1 && (
+                      <>
+                        <button type="button" onClick={() => tagDrag.move(i, i - 1)} disabled={i === 0} aria-label={`Move tag ${i + 1} up`} className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`}><CaretUp size={16} aria-hidden="true" /></button>
+                        <button type="button" onClick={() => tagDrag.move(i, i + 1)} disabled={i === form.card_feature_tags.length - 1} aria-label={`Move tag ${i + 1} down`} className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`}><CaretDown size={16} aria-hidden="true" /></button>
+                      </>
+                    )}
+                    <button type="button" onClick={() => setForm(f => ({ ...f, card_feature_tags: f.card_feature_tags.filter((_, idx) => idx !== i) }))} aria-label={`Delete tag ${i + 1}`} className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`}><Trash2 size={16} aria-hidden="true" /></button>
+                  </div>
                 </div>
               ))}
-              {form.card_feature_tags.length === 0 && <p className="text-xs text-dark-muted">No custom tags. The card shows travelers, duration and destinations.</p>}
+              <p className="text-xs text-dark-muted">Up to 4 tags.</p>
+              <label className="flex items-center gap-2 min-h-[44px] sm:min-h-[36px] text-sm text-dark">
+                <input type="checkbox" checked={!!form.filling_fast} onChange={e => setForm(f => ({ ...f, filling_fast: e.target.checked }))} />
+                Show "Filling fast" badge
+              </label>
             </div>
             <TripPackagesEditor
               value={form.trip_options}
@@ -545,7 +524,7 @@ export default function AdminTripFormModal({
                 pathPrefix="trip-covers"
                 fileNamePrefix={editingTrip ? editingTrip.slug : (slugify(form.title) || undefined)}
                 maxSizeBytes={COVER_IMAGE_TARGET_SIZE_BYTES}
-                hint="Landscape, min 1600×1200px, subject centered. Used for the Trip Card and desktop hero; reposition it for each after upload."
+                hint="Landscape, min 1600×1200px."
                 allowUrl
               />
               {form.cover_image && (
@@ -563,7 +542,7 @@ export default function AdminTripFormModal({
                 pathPrefix="trip-covers/hero-mobile"
                 fileNamePrefix={editingTrip ? editingTrip.slug : (slugify(form.title) || undefined)}
                 maxSizeBytes={COVER_IMAGE_TARGET_SIZE_BYTES}
-                hint="Portrait 9:16, min 1080×1920px. Shown on phones. Optional; falls back to the Cover Image."
+                hint="Portrait, min 1080×1920px."
                 allowUrl
               />
             </div>
@@ -572,32 +551,32 @@ export default function AdminTripFormModal({
             <div className="md:col-span-2 space-y-3">
               <div className="flex items-center justify-between">
                 <label className="block text-sm font-semibold text-dark">Places You'll Definitely Post</label>
-                <button type="button" onClick={() => setForm(f => ({ ...f, gallery_items: [...f.gallery_items, { photo: '', description: '' }] }))} className="flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-2.5 py-1.5 hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"><Plus size={13} aria-hidden="true" /> Add Item</button>
+                <button type="button" onClick={() => setForm(f => ({ ...f, gallery_items: [{ photo: '', description: '' }, ...f.gallery_items] }))} className={`${addBtn} focus-visible:ring-2 focus-visible:ring-primary`}><Plus size={13} aria-hidden="true" /> Add Item</button>
               </div>
               <div>
                 <label htmlFor="trip-gallery-description" className="block text-sm font-medium text-dark mb-1">Section Description</label>
                 <textarea
-                  id="trip-gallery-description"
+                  id="trip-gallery-description" aria-describedby="trip-gallery-description-hint"
                   value={form.gallery_description}
                   onChange={e => setForm(f => ({ ...f, gallery_description: e.target.value }))}
                   rows={2}
                   className={`${inputClass} resize-none`}
                   placeholder="Short intro paragraph shown below the &quot;Places You'll Definitely Post&quot; heading..."
-                  aria-describedby="trip-gallery-description-hint"
                 />
-                <p id="trip-gallery-description-hint" className="text-xs text-dark-muted mt-1">Intro text under the section heading.</p>
+                <p id="trip-gallery-description-hint" className="text-xs text-dark-muted mt-1">Shown under the heading.</p>
               </div>
+              <p className="text-xs text-dark-muted">Photos: 4:3, e.g. 1200×900px.</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {form.gallery_items.map((item, i) => (
-                  <div key={i} {...galleryDrag.itemProps(i)} className={`border border-background-warm rounded-lg p-4 space-y-2 transition-all ${galleryDrag.itemClass(i)}`}>
+                  <div key={i} {...galleryDrag.itemProps(i)} className={`border border-background-warm rounded-lg p-3 space-y-2 transition-all ${galleryDrag.itemClass(i)}`}>
                     <div className="flex items-center justify-between mb-1">
                       <span className="flex items-center gap-1 text-xs font-semibold text-dark-muted uppercase tracking-wide">
                         <ReorderGrip drag={galleryDrag} index={i} count={form.gallery_items.length} className="-ml-1" />
                         Photo {i + 1}
                       </span>
-                      <div className="flex items-center gap-0.5">
+                      <div className="flex items-center gap-1.5">
                         <ReorderArrows drag={galleryDrag} index={i} count={form.gallery_items.length} />
-                        <button type="button" onClick={() => setForm(f => ({ ...f, gallery_items: f.gallery_items.filter((_, idx) => idx !== i) }))} aria-label={`Remove Photo ${i + 1}`} className="p-1 rounded-full text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><Trash2 size={13} aria-hidden="true" /></button>
+                        <button type="button" onClick={() => setForm(f => ({ ...f, gallery_items: f.gallery_items.filter((_, idx) => idx !== i) }))} aria-label={`Remove Photo ${i + 1}`} className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`}><Trash2 size={16} aria-hidden="true" /></button>
                       </div>
                     </div>
                     <ImageUploadField
@@ -606,13 +585,12 @@ export default function AdminTripFormModal({
                       onChange={url => setForm(f => ({ ...f, gallery_items: f.gallery_items.map((it, idx) => idx === i ? { ...it, photo: url } : it) }))}
                       bucket={STORAGE_BUCKET}
                       pathPrefix={`trips/${editingTrip ? editingTrip.slug : (slugify(form.title) || 'new-trip')}/gallery`}
-                      hint="4:3 landscape, e.g. 1200×900px. Shown in a cropped carousel."
-                      aspectRatio="3/2"
+                      aspectRatio="2/1"
                       allowUrl
                     />
                     <div>
-                      <label htmlFor={`trip-gallery-caption-${i}`} className="block text-xs font-medium text-dark mb-1">Caption / Place Name</label>
-                      <input id={`trip-gallery-caption-${i}`} value={item.description} onChange={e => setForm(f => ({ ...f, gallery_items: f.gallery_items.map((it, idx) => idx === i ? { ...it, description: e.target.value } : it) }))} className={inputClass} placeholder="e.g. Chandratal Lake at dawn" />
+                      <label htmlFor={`trip-gallery-caption-${i}`} className="sr-only">Caption / Place Name</label>
+                      <input id={`trip-gallery-caption-${i}`} value={item.description} onChange={e => setForm(f => ({ ...f, gallery_items: f.gallery_items.map((it, idx) => idx === i ? { ...it, description: e.target.value } : it) }))} className={inputClass} placeholder="Caption / place name" />
                     </div>
                   </div>
                 ))}
@@ -628,20 +606,19 @@ export default function AdminTripFormModal({
                 onChange={urls => setForm(f => ({ ...f, fashion_photos: urls }))}
                 bucket={STORAGE_BUCKET}
                 pathPrefix={`trips/${editingTrip ? editingTrip.slug : (slugify(form.title) || 'new-trip')}/fashion`}
-                hint="Any orientation, min 800px on the shortest side. Shown uncropped in a grid."
+                hint="Min 800px."
                 allowUrl
               >
                 <label htmlFor="trip-fashion-description" className="block text-sm font-medium text-dark mb-1">Section Description</label>
                 <textarea
-                  id="trip-fashion-description"
+                  id="trip-fashion-description" aria-describedby="trip-fashion-description-hint"
                   value={form.fashion_description}
                   onChange={e => setForm(f => ({ ...f, fashion_description: e.target.value }))}
                   rows={2}
                   className={`${inputClass} resize-none`}
                   placeholder="Short intro paragraph shown below the &quot;Fashion Aesthetics&quot; heading..."
-                  aria-describedby="trip-fashion-description-hint"
                 />
-                <p id="trip-fashion-description-hint" className="text-xs text-dark-muted mt-1">Intro text under the section heading.</p>
+                      <p id="trip-fashion-description-hint" className="text-xs text-dark-muted mt-1">Shown under the heading.</p>
               </MultiImageUploadField>
             </div>
           </TabPanel>
@@ -652,13 +629,12 @@ export default function AdminTripFormModal({
                 <label className="block text-sm font-semibold text-dark">Why You'll Love This Trip</label>
                 <button
                   type="button"
-                  onClick={() => setForm(f => ({ ...f, highlight_cards: [...f.highlight_cards, { icon: '', heading: '', description: '' }] }))}
-                  className="flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-2.5 py-1.5 hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                  onClick={() => setForm(f => ({ ...f, highlight_cards: [{ icon: '', heading: '', description: '' }, ...f.highlight_cards] }))}
+                  className={`${addBtn} focus-visible:ring-2 focus-visible:ring-primary`}
                 >
                   <Plus size={13} aria-hidden="true" /> Add Card
                 </button>
               </div>
-              <p className="text-xs text-dark-muted -mt-1">Highlight cards on the trip page. Each has an icon, heading and short description.</p>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {form.highlight_cards.map((card, i) => (
                   <div key={i} {...highlightDrag.itemProps(i)} className={`border border-background-warm rounded-lg p-4 space-y-2 transition-all ${highlightDrag.itemClass(i)}`}>
@@ -667,9 +643,9 @@ export default function AdminTripFormModal({
                         <ReorderGrip drag={highlightDrag} index={i} count={form.highlight_cards.length} className="-ml-1" />
                         Card {i + 1}
                       </span>
-                      <div className="flex items-center gap-0.5">
+                      <div className="flex items-center gap-1.5">
                         <ReorderArrows drag={highlightDrag} index={i} count={form.highlight_cards.length} />
-                      <button type="button" onClick={() => setForm(f => ({ ...f, highlight_cards: f.highlight_cards.filter((_, idx) => idx !== i) }))} aria-label={`Remove Card ${i + 1}`} className="p-1 rounded-full text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><Trash2 size={13} aria-hidden="true" /></button>
+                      <button type="button" onClick={() => setForm(f => ({ ...f, highlight_cards: f.highlight_cards.filter((_, idx) => idx !== i) }))} aria-label={`Remove Card ${i + 1}`} className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`}><Trash2 size={16} aria-hidden="true" /></button>
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
@@ -695,7 +671,7 @@ export default function AdminTripFormModal({
                 ))}
               </div>
               {form.highlight_cards.length === 0 && (
-                <p className="text-xs text-dark-muted">No highlight cards yet. Click "Add Card" to begin.</p>
+                <p className="text-xs text-dark-muted">No highlight cards yet.</p>
               )}
             </div>
 
@@ -714,13 +690,13 @@ export default function AdminTripFormModal({
                 <label className="block text-sm font-medium text-dark">What's Included</label>
                 <button
                   type="button"
-                  onClick={() => setForm(f => ({ ...f, included_groups: [...f.included_groups, { icon: '', heading: '', bullets: [] }] }))}
-                  className="flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-2.5 py-1.5 hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                  onClick={() => setForm(f => ({ ...f, included_groups: [{ icon: '', heading: '', bullets: [] }, ...f.included_groups] }))}
+                  className={`${addBtn} focus-visible:ring-2 focus-visible:ring-primary`}
                 >
                   <Plus size={13} aria-hidden="true" /> Add Group
                 </button>
               </div>
-              <p className="text-xs text-dark-muted mb-3">Replaces the icon grid above once a group is added (e.g. "Premium Stay Experience" with bullet details).</p>
+              <p className="text-xs text-dark-muted mb-3">Groups replace the icons above.</p>
               <div className="space-y-3">
               {form.included_groups.map((group, gi) => (
                 <div key={gi} {...groupDrag.itemProps(gi)} className={`border border-background-warm rounded-lg p-4 space-y-2 transition-all ${groupDrag.itemClass(gi)}`}>
@@ -729,9 +705,9 @@ export default function AdminTripFormModal({
                       <ReorderGrip drag={groupDrag} index={gi} count={form.included_groups.length} className="-ml-1" />
                       Group {gi + 1}
                     </span>
-                    <div className="flex items-center gap-0.5">
+                    <div className="flex items-center gap-1.5">
                       <ReorderArrows drag={groupDrag} index={gi} count={form.included_groups.length} />
-                    <button type="button" onClick={() => setForm(f => ({ ...f, included_groups: f.included_groups.filter((_, idx) => idx !== gi) }))} aria-label={`Remove Group ${gi + 1}`} className="p-1 rounded-full text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><Trash2 size={13} aria-hidden="true" /></button>
+                    <button type="button" onClick={() => setForm(f => ({ ...f, included_groups: f.included_groups.filter((_, idx) => idx !== gi) }))} aria-label={`Remove Group ${gi + 1}`} className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`}><Trash2 size={16} aria-hidden="true" /></button>
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
@@ -774,7 +750,7 @@ export default function AdminTripFormModal({
                         }
                       }}
                     />
-                    <p id={`trip-included-bullets-hint-${gi}`} className="text-2xs text-dark-muted mt-1">Paste a list. Each line becomes a bullet.</p>
+                    <p id={`trip-included-bullets-hint-${gi}`} className="text-2xs text-dark-muted mt-1">One bullet per line.</p>
                     {group.bullets.length > 0 && (
                       <ul className="space-y-2 mt-2">
                         {group.bullets.map((bullet, bi) => (
@@ -787,11 +763,11 @@ export default function AdminTripFormModal({
                             <button
                               type="button"
                               onClick={() => setForm(f => ({ ...f, included_groups: f.included_groups.map((g, idx) => idx === gi ? { ...g, bullets: g.bullets.filter((_, i) => i !== bi) } : g) }))}
-                              className="text-dark-muted hover:text-primary transition-colors shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                              className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`}
                               aria-label={`Remove bullet: ${bullet}`}
                               title="Remove"
                             >
-                              <X size={15} aria-hidden="true" />
+                              <Trash2 size={16} aria-hidden="true" />
                             </button>
                           </li>
                         ))}
@@ -800,7 +776,7 @@ export default function AdminTripFormModal({
                   </div>
                 </div>
               ))}
-              {form.included_groups.length === 0 && <p className="text-xs text-dark-muted">No groups yet. Click "Add Group" to begin.</p>}
+              {form.included_groups.length === 0 && <p className="text-xs text-dark-muted">No groups yet.</p>}
               </div>
             </div>
 
@@ -816,15 +792,15 @@ export default function AdminTripFormModal({
             <div className="md:col-span-2 space-y-3">
               <div className="flex items-center justify-between">
                 <label className="block text-sm font-semibold text-dark">Things to Carry</label>
-                <button type="button" onClick={() => setForm(f => ({ ...f, things_to_carry_items: [...f.things_to_carry_items, { icon: '', description: '' }] }))} className="flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-2.5 py-1.5 hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"><Plus size={13} aria-hidden="true" /> Add Item</button>
+                <button type="button" onClick={() => setForm(f => ({ ...f, things_to_carry_items: [{ icon: '', description: '' }, ...f.things_to_carry_items] }))} className={`${addBtn} focus-visible:ring-2 focus-visible:ring-primary`}><Plus size={13} aria-hidden="true" /> Add Item</button>
               </div>
-              <p className="text-xs text-dark-muted -mt-1">Packing list shown to travelers.</p>
               {form.things_to_carry_items.map((item, i) => (
-                <div key={i} {...carryDrag.itemProps(i)} className={`flex items-start gap-2 rounded-lg border border-transparent transition-all ${carryDrag.itemClass(i)}`}>
-                  <ReorderGrip drag={carryDrag} index={i} count={form.things_to_carry_items.length} className="mt-2.5" />
-                  <div className="w-32 flex-shrink-0">
+                <div key={i} {...carryDrag.itemProps(i)} className={`flex items-center gap-2 rounded-lg border border-transparent transition-all ${carryDrag.itemClass(i)}`}>
+                  <ReorderGrip drag={carryDrag} index={i} count={form.things_to_carry_items.length} />
+                  <div className="shrink-0">
                     <label htmlFor={`trip-carry-icon-${i}`} className="sr-only">Icon for item {i + 1}</label>
                     <TripHighlightIconPicker
+                      compact
                       id={`trip-carry-icon-${i}`}
                       value={item.icon}
                       hintText={item.description}
@@ -833,18 +809,18 @@ export default function AdminTripFormModal({
                   </div>
                   <label htmlFor={`trip-carry-desc-${i}`} className="sr-only">Item {i + 1} description</label>
                   <input id={`trip-carry-desc-${i}`} value={item.description} onChange={e => setForm(f => ({ ...f, things_to_carry_items: f.things_to_carry_items.map((it, idx) => idx === i ? { ...it, description: e.target.value } : it) }))} className={`${inputClass} flex-1`} placeholder="e.g. Warm jacket" />
-                  <ReorderArrows vertical drag={carryDrag} index={i} count={form.things_to_carry_items.length} className="mt-1.5" />
-                  <button type="button" onClick={() => setForm(f => ({ ...f, things_to_carry_items: f.things_to_carry_items.filter((_, idx) => idx !== i) }))} aria-label={`Remove item ${i + 1}`} className="p-1.5 rounded-full text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors flex-shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><Trash2 size={13} aria-hidden="true" /></button>
+                  <ReorderArrows vertical drag={carryDrag} index={i} count={form.things_to_carry_items.length} />
+                  <button type="button" onClick={() => setForm(f => ({ ...f, things_to_carry_items: f.things_to_carry_items.filter((_, idx) => idx !== i) }))} aria-label={`Remove item ${i + 1}`} className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`}><Trash2 size={16} aria-hidden="true" /></button>
                 </div>
               ))}
-              {form.things_to_carry_items.length === 0 && <p className="text-xs text-dark-muted">No items yet. Click "Add Item" to begin.</p>}
+              {form.things_to_carry_items.length === 0 && <p className="text-xs text-dark-muted">No items yet.</p>}
             </div>
 
             {/* Travel with Confidence */}
             <div className="md:col-span-2 space-y-3">
               <div className="flex items-center justify-between">
                 <label className="block text-sm font-semibold text-dark">Travel with Confidence</label>
-                <button type="button" onClick={() => setForm(f => ({ ...f, confidence_items: [...f.confidence_items, { icon: '', description: '' }] }))} className="flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-2.5 py-1.5 hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"><Plus size={13} aria-hidden="true" /> Add Item</button>
+                <button type="button" onClick={() => setForm(f => ({ ...f, confidence_items: [{ icon: '', description: '' }, ...f.confidence_items] }))} className={`${addBtn} focus-visible:ring-2 focus-visible:ring-primary`}><Plus size={13} aria-hidden="true" /> Add Item</button>
               </div>
               <div>
                 <label htmlFor="trip-confidence-description" className="block text-sm font-medium text-dark mb-1">Section Description</label>
@@ -855,16 +831,16 @@ export default function AdminTripFormModal({
                   rows={3}
                   className={`${inputClass} resize-none`}
                   placeholder="Short intro paragraph shown below the &quot;Travel with Confidence&quot; heading..."
-                  aria-describedby="trip-confidence-description-hint"
                 />
-                <p id="trip-confidence-description-hint" className="text-xs text-dark-muted mt-1">Intro text under the section heading.</p>
+                        <p id="trip-confidence-description-hint" className="text-xs text-dark-muted mt-1">Shown under the heading.</p>
               </div>
               {form.confidence_items.map((item, i) => (
-                <div key={i} {...confidenceDrag.itemProps(i)} className={`flex items-start gap-2 rounded-lg border border-transparent transition-all ${confidenceDrag.itemClass(i)}`}>
-                  <ReorderGrip drag={confidenceDrag} index={i} count={form.confidence_items.length} className="mt-2.5" />
-                  <div className="w-32 flex-shrink-0">
+                <div key={i} {...confidenceDrag.itemProps(i)} className={`flex items-center gap-2 rounded-lg border border-transparent transition-all ${confidenceDrag.itemClass(i)}`}>
+                  <ReorderGrip drag={confidenceDrag} index={i} count={form.confidence_items.length} />
+                  <div className="shrink-0">
                     <label htmlFor={`trip-confidence-icon-${i}`} className="sr-only">Icon for item {i + 1}</label>
                     <TripHighlightIconPicker
+                      compact
                       id={`trip-confidence-icon-${i}`}
                       value={item.icon}
                       hintText={item.description}
@@ -873,8 +849,8 @@ export default function AdminTripFormModal({
                   </div>
                   <label htmlFor={`trip-confidence-desc-${i}`} className="sr-only">Item {i + 1} description</label>
                   <input id={`trip-confidence-desc-${i}`} value={item.description} onChange={e => setForm(f => ({ ...f, confidence_items: f.confidence_items.map((it, idx) => idx === i ? { ...it, description: e.target.value } : it) }))} className={`${inputClass} flex-1`} placeholder="e.g. 24/7 on-ground support" />
-                  <ReorderArrows vertical drag={confidenceDrag} index={i} count={form.confidence_items.length} className="mt-1.5" />
-                  <button type="button" onClick={() => setForm(f => ({ ...f, confidence_items: f.confidence_items.filter((_, idx) => idx !== i) }))} aria-label={`Remove item ${i + 1}`} className="p-1.5 rounded-full text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors flex-shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><Trash2 size={13} aria-hidden="true" /></button>
+                  <ReorderArrows vertical drag={confidenceDrag} index={i} count={form.confidence_items.length} />
+                  <button type="button" onClick={() => setForm(f => ({ ...f, confidence_items: f.confidence_items.filter((_, idx) => idx !== i) }))} aria-label={`Remove item ${i + 1}`} className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`}><Trash2 size={16} aria-hidden="true" /></button>
                 </div>
               ))}
               {form.confidence_items.length === 0 && <p className="text-xs text-dark-muted">No confidence items yet.</p>}
@@ -890,9 +866,9 @@ export default function AdminTripFormModal({
                 rows={4}
                 className={`${inputClass} resize-none`}
                 placeholder={isOneDayTrip(form) ? ONE_DAY_STAY_TEXT : 'Describe the accommodation experience for this trip...'}
-                aria-describedby="trip-accommodation-description-hint"
+                aria-describedby={isOneDayTrip(form) ? 'trip-accommodation-description-hint' : undefined}
               />
-              <p id="trip-accommodation-description-hint" className="text-xs text-dark-muted mt-1">{isOneDayTrip(form) ? `One-day trip: leave this blank and visitors (and the PDF) see "${ONE_DAY_STAY_TEXT}"` : 'Intro text for the accommodation section.'}</p>
+              {isOneDayTrip(form) && <p id="trip-accommodation-description-hint" className="text-xs text-dark-muted mt-1">One day: blank uses default.</p>}
             </div>
             <div className="md:col-span-2">
               <MultiImageUploadField
@@ -901,7 +877,7 @@ export default function AdminTripFormModal({
                 onChange={urls => setForm(f => ({ ...f, accommodation_photos: urls }))}
                 bucket={STORAGE_BUCKET}
                 pathPrefix={`trips/${editingTrip ? editingTrip.slug : (slugify(form.title) || 'new-trip')}/accommodation`}
-                hint="16:9 landscape, e.g. 1280×720px. Shown in cropped cards."
+                hint="16:9, e.g. 1280×720px."
                 allowUrl
               />
             </div>
@@ -909,19 +885,18 @@ export default function AdminTripFormModal({
           <TabPanel label="Meeting Point" icon={<MapPin size={15} />}>
             <div className="md:col-span-2">
               <label htmlFor="trip-meeting-point" className="block text-sm font-medium text-dark mb-1">Location Name</label>
-              <div className="flex gap-2">
-                <input
-                  id="trip-meeting-point"
-                  value={form.meeting_point}
-                  onChange={e => setForm(f => ({ ...f, meeting_point: e.target.value }))}
-                  aria-describedby="trip-meeting-point-hint"
-                  className={inputClass}
-                  placeholder="e.g. Shimla Bus Stand, Himachal Pradesh - 7:00 AM on Day 1"
-                />
+              <input
+                id="trip-meeting-point"
+                value={form.meeting_point}
+                onChange={e => setForm(f => ({ ...f, meeting_point: e.target.value }))}
+                className={inputClass}
+                placeholder="e.g. Shimla Bus Stand"
+              />
+              <div className="grid grid-cols-2 gap-2 mt-2">
                 <button
                   type="button"
                   onClick={() => setMapPickerOpen(true)}
-                  className="shrink-0 flex items-center gap-1.5 px-3 rounded-md border-2 border-primary bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors whitespace-nowrap min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-md border-2 border-primary px-3 text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 bg-primary text-white hover:bg-primary-dark"
                   title="Pick this location on a map without leaving the page"
                 >
                   <MapPin size={16} aria-hidden="true" /> Pick on Map
@@ -931,30 +906,28 @@ export default function AdminTripFormModal({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={e => { if (!form.meeting_point.trim() && !form.destination.trim()) e.preventDefault(); }}
-                  className="shrink-0 flex items-center gap-1.5 px-3 rounded-md border-2 border-background-warm bg-background text-dark text-sm font-medium hover:border-primary hover:text-primary transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-md border-2 border-primary px-3 text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 text-primary hover:bg-primary hover:text-white"
                   title="Opens Google Maps in a new tab, already searching for this"
                 >
                   Find on Maps <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </div>
-              <p id="trip-meeting-point-hint" className="text-xs text-dark-muted mt-1.5">Shown as plain text on the trip page. Use "Pick on Map" to auto-fill the address and map link.</p>
             </div>
 
             <div className="md:col-span-2">
               <label htmlFor="trip-meeting-address" className="block text-sm font-medium text-dark mb-1">Address</label>
-              <input
+              <textarea
                 id="trip-meeting-address"
                 value={form.meeting_address}
                 onChange={e => setForm(f => ({ ...f, meeting_address: e.target.value }))}
-                className={inputClass}
-                placeholder="e.g. Near HRTC Bus Terminal, Cart Road, Shimla - 171001"
-                aria-describedby="trip-meeting-address-hint"
+                className={`${inputClass} resize-none`}
+                rows={2}
+                placeholder="e.g. Cart Road, Shimla 171001"
               />
-              <p id="trip-meeting-address-hint" className="text-xs text-dark-muted mt-1.5">Full address shown with the meeting point.</p>
             </div>
 
             <div className="md:col-span-2">
-              <label htmlFor="trip-meeting-map-url" className="block text-sm font-medium text-dark mb-1">Meeting Point - Google Maps Link</label>
+              <label htmlFor="trip-meeting-map-url" className="block text-sm font-medium text-dark mb-1">Google Maps Link</label>
               <input
                 id="trip-meeting-map-url"
                 value={form.meeting_point_map_url}
@@ -964,7 +937,7 @@ export default function AdminTripFormModal({
                 placeholder="Paste the link here"
               />
               <p id="trip-meeting-map-url-hint" className="text-xs text-dark-muted mt-1.5">
-                On Google Maps: confirm the pin → <span className="font-medium text-dark">Share</span> → <span className="font-medium text-dark">Copy link</span> → paste above.
+                Maps → Share → Copy link.
                 {form.meeting_point_map_url.trim() && (
                   <>
                     {' '}
@@ -1006,42 +979,45 @@ export default function AdminTripFormModal({
 
             <div className="md:col-span-2">
               <label htmlFor="trip-meeting-details" className="block text-sm font-medium text-dark mb-1">Details</label>
-              <input
+              <textarea
                 id="trip-meeting-details"
                 value={form.meeting_details}
                 onChange={e => setForm(f => ({ ...f, meeting_details: e.target.value }))}
                 aria-describedby="trip-meeting-details-hint"
-                className={inputClass}
-                placeholder="e.g. Look for the Ulaa placard near the arrivals gate"
+                className={`${inputClass} resize-none`}
+                rows={2}
+                placeholder="e.g. Ulaa placard at arrivals"
               />
               <p id="trip-meeting-details-hint" className="text-xs text-dark-muted mt-1.5">
-                Time, Terminal and Details are optional. If blank, "to be communicated" is shown.
+                Blank shows "to be communicated".
               </p>
             </div>
           </TabPanel>
           <TabPanel label="Trip Leader" icon={<UserCircle size={15} />}>
             <div className="md:col-span-2">
               <label htmlFor="trip-leader-select" className="block text-sm font-medium text-dark mb-1">Assign Trip Leader</label>
-              <Select
-                inputId="trip-leader-select"
-                value={form.trip_leader_id}
-                onChange={id => setForm(f => ({ ...f, trip_leader_id: id }))}
-                options={[
-                  { value: '', label: 'Not linked - no trip leader shown' },
-                  ...tripLeaders.map(l => ({ value: l.id, label: l.designation ? `${l.name} - ${l.designation}` : l.name })),
-                ]}
-                placeholder="Select a trip leader..."
-              />
-              <p className="text-xs text-dark-muted mt-1.5">
-                Optional. Leader details come from Admin → Trip Leaders and update here automatically.
-              </p>
-              <button
-                type="button"
-                onClick={() => onManageLeader({ create: true })}
-                className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
-              >
-                <Plus size={13} aria-hidden="true" /> Add a new trip leader
-              </button>
+              <div className="flex items-center gap-2">
+                <div className="flex-1 min-w-0">
+                  <Select
+                    inputId="trip-leader-select"
+                    value={form.trip_leader_id}
+                    onChange={id => setForm(f => ({ ...f, trip_leader_id: id }))}
+                    options={[
+                      { value: '', label: 'Not linked - no trip leader shown' },
+                      ...tripLeaders.map(l => ({ value: l.id, label: l.designation ? `${l.name} - ${l.designation}` : l.name })),
+                    ]}
+                    placeholder="Select a trip leader..."
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onManageLeader({ create: true })}
+                  className={`${addBtn} h-11! sm:h-9! focus-visible:ring-2 focus-visible:ring-primary`}
+                  aria-label="Add a new trip leader"
+                >
+                  <Plus size={13} aria-hidden="true" /> Add
+                </button>
+              </div>
             </div>
             {(() => {
               const leader = tripLeaders.find(l => l.id === form.trip_leader_id);
@@ -1065,11 +1041,11 @@ export default function AdminTripFormModal({
                       <button
                         type="button"
                         onClick={() => onManageLeader({ leaderId: leader.id })}
-                        className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-2.5 py-1.5 hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                        className={`${addBtn} mt-2 focus-visible:ring-2 focus-visible:ring-primary`}
                       >
                         <PencilSimple size={13} aria-hidden="true" /> Edit this leader
                       </button>
-                      <p className="text-2xs text-dark-muted mt-1">Your unsaved trip changes are kept - you'll be brought back here.</p>
+                      <p className="text-2xs text-dark-muted mt-1">Unsaved changes are kept.</p>
                     </div>
                   </div>
                 </div>
@@ -1085,38 +1061,36 @@ export default function AdminTripFormModal({
                 bucket={STORAGE_BUCKET}
                 pathPrefix="trip-end-banners"
                 fileNamePrefix={editingTrip ? editingTrip.slug : (slugify(form.title) || undefined)}
-                hint="Wide landscape, min 1600×900px. Shown behind the closing banner text."
+                hint="Wide, min 1600×900px."
                 allowUrl
               />
             </div>
             <div className="md:col-span-2">
               <label htmlFor="trip-end-banner-heading" className="block text-sm font-medium text-dark mb-1">Heading (left side)</label>
               <input
-                id="trip-end-banner-heading"
+                id="trip-end-banner-heading" aria-describedby="trip-end-banner-heading-hint"
                 value={form.end_banner.heading}
                 onChange={e => setForm(f => ({ ...f, end_banner: { ...f.end_banner, heading: e.target.value } }))}
                 className={inputClass}
                 placeholder="e.g. Ready to Experience the Magic?"
-                aria-describedby="trip-end-banner-heading-hint"
               />
-              <p id="trip-end-banner-heading-hint" className="text-xs text-dark-muted mt-1">Main heading, shown on the left of the banner.</p>
+              <p id="trip-end-banner-heading-hint" className="text-xs text-dark-muted mt-1">Main banner heading.</p>
             </div>
             <div className="md:col-span-2">
               <label htmlFor="trip-end-banner-description" className="block text-sm font-medium text-dark mb-1">Description</label>
               <textarea
-                id="trip-end-banner-description"
+                id="trip-end-banner-description" aria-describedby="trip-end-banner-description-hint"
                 value={form.end_banner.description}
                 onChange={e => setForm(f => ({ ...f, end_banner: { ...f.end_banner, description: e.target.value } }))}
                 rows={3}
                 className={`${inputClass} resize-none`}
                 placeholder="A short compelling call-to-action paragraph..."
-                aria-describedby="trip-end-banner-description-hint"
               />
-              <p id="trip-end-banner-description-hint" className="text-xs text-dark-muted mt-1">One or two lines below the heading.</p>
+              <p id="trip-end-banner-description-hint" className="text-xs text-dark-muted mt-1">Shown below the heading.</p>
             </div>
             <div className="md:col-span-2 grid grid-cols-2 gap-x-3 sm:gap-x-4 items-start">
             <div>
-              <label htmlFor="trip-end-banner-cta-label" className="block text-sm font-medium text-dark mb-1"><ShortLabel full="CTA Button Label (optional)" short="Button Label" /></label>
+              <label htmlFor="trip-end-banner-cta-label" className="block text-sm font-medium text-dark mb-1"><ShortLabel full="CTA Button Label" short="Button Label" /></label>
               <input
                 id="trip-end-banner-cta-label"
                 value={form.end_banner.cta_label}
@@ -1125,10 +1099,10 @@ export default function AdminTripFormModal({
                 placeholder="Book Your Seat"
                 aria-describedby="trip-end-banner-cta-label-hint"
               />
-              <p id="trip-end-banner-cta-label-hint" className="text-xs text-dark-muted mt-1">Leave blank to hide the button.</p>
+              <p id="trip-end-banner-cta-label-hint" className="text-xs text-dark-muted mt-1">Blank = no button.</p>
             </div>
             <div>
-              <label htmlFor="trip-end-banner-cta-url" className="block text-sm font-medium text-dark mb-1"><ShortLabel full="CTA URL (optional)" short="Button Link" /></label>
+              <label htmlFor="trip-end-banner-cta-url" className="block text-sm font-medium text-dark mb-1"><ShortLabel full="CTA URL" short="Button Link" /></label>
               <input
                 id="trip-end-banner-cta-url"
                 value={form.end_banner.cta_url}
@@ -1137,7 +1111,7 @@ export default function AdminTripFormModal({
                 placeholder="#booking"
                 aria-describedby="trip-end-banner-cta-url-hint"
               />
-              <p id="trip-end-banner-cta-url-hint" className="text-xs text-dark-muted mt-1">Leave blank to open the booking form.</p>
+              <p id="trip-end-banner-cta-url-hint" className="text-xs text-dark-muted mt-1">Blank = booking form.</p>
             </div>
             </div>
           </TabPanel>

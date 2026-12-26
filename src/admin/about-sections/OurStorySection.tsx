@@ -1,7 +1,7 @@
 import { TextAa, TextAlignLeft, Sparkle } from '@phosphor-icons/react';
 import ImageUploadField from '../../components/ui/ImageUploadField';
 import type { AboutContent } from '../../types/types-index';
-import { inputClass, iconLabelClass, helperTextClass, previewLabelClass, previewBoxClass } from './shared';
+import { inputClass, iconLabelClass, previewLabelClass, previewBoxClass } from './shared';
 import { STORAGE_BUCKET } from '../../constants/storage';
 
 export default function OurStorySection({
@@ -17,7 +17,6 @@ export default function OurStorySection({
     <div ref={sectionRef} data-section={2} className="scroll-mt-4 space-y-4">
       <div className="pb-3 border-b border-background-warm">
         <h2 className="font-display text-lg font-bold text-dark">2 · Our Story</h2>
-        <p className="text-xs text-dark-muted mt-1">The photo-and-copy panel introducing Ulaa, shown just below the hero.</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
@@ -25,7 +24,6 @@ export default function OurStorySection({
             <Sparkle size={14} className="text-primary" aria-hidden="true" />
             Eyebrow Text
           </label>
-          <p className={helperTextClass}>Small script tagline shown above the heading.</p>
           <input
             id="about-story-sub-heading"
             value={content.sub_heading}
@@ -39,13 +37,12 @@ export default function OurStorySection({
             <TextAa size={14} className="text-primary" aria-hidden="true" />
             Main Heading
           </label>
-          <p className={helperTextClass}>The big bold heading itself.</p>
           <textarea
             id="about-story-heading"
             value={content.heading}
             onChange={e => setStory('heading', e.target.value)}
-            rows={2}
-            className={`${inputClass} resize-none`}
+            rows={1}
+            className={`${inputClass} resize-none [field-sizing:content]`}
           />
         </div>
         <div>
@@ -53,7 +50,6 @@ export default function OurStorySection({
             <TextAlignLeft size={14} className="text-primary" aria-hidden="true" />
             Description
           </label>
-          <p className={helperTextClass}>Paragraph shown below the heading.</p>
           <textarea
             id="about-story-description"
             value={content.description}
@@ -79,7 +75,7 @@ export default function OurStorySection({
         onChange={url => setStory('image', url)}
         bucket={STORAGE_BUCKET}
         pathPrefix="about/story"
-        hint="Landscape, min 1000×880px. Shown in a cropped rounded-md panel."
+        hint="Wide, min 1000×880px."
         allowUrl
       />
     </div>

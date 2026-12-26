@@ -15,9 +15,7 @@ export default function StatsSection({
     <div ref={sectionRef} data-section={6} className="scroll-mt-4 space-y-4">
       <div className="pb-3 border-b border-background-warm">
         <h2 className="font-display text-lg font-bold text-dark">6 · Statistics</h2>
-        <p className="text-xs text-dark-muted mt-1">
-          Numbers are calculated live from completed trips. Only the labels are editable, and they are shared with the Completed Trips page.
-        </p>
+        <p className="text-xs text-dark-muted mt-1">Only labels can change.</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>

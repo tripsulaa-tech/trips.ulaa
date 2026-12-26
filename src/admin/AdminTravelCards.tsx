@@ -10,6 +10,7 @@
 //  - Badge: the round ULAA badge. One common design, so like the back card
 //    there is no list: download a single PNG or A3 print sheets.
 // The card artwork is drawn in utils/travelCard.ts.
+import TwoActions from '../components/ui/TwoActions';
 import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import { pillBtn } from '../components/ui/pillTabs';
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react';
@@ -559,7 +560,7 @@ export default function AdminTravelCards() {
                       const active = previewPerson?.key === p.key;
                       const edited = !!nameOverrides[p.key];
                       return (
-                        <li key={p.key} className={`flex items-center gap-3 px-4 py-2.5 ${active ? 'bg-primary/5' : ''}`}>
+                        <li key={p.key} className={`flex items-center gap-3 px-4 py-2.5 ${active ? 'bg-primary/5' : ''}`}><TwoActions>
                           <input
                             type="checkbox"
                             checked={ticked}
@@ -614,7 +615,7 @@ export default function AdminTravelCards() {
                             {busyKey === p.key ? <CircleNotch size={14} weight="bold" className="animate-spin" aria-hidden="true" /> : <Download size={14} aria-hidden="true" />}
                             Download
                           </button>
-                        </li>
+                        </TwoActions></li>
                       );
                     })}
                   </ul>

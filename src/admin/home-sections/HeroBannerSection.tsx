@@ -42,7 +42,6 @@ export default function HeroBannerSection({ content, setContent, sectionRef }: {
     <div ref={sectionRef} data-section={1} className="scroll-mt-4 space-y-8">
       <section className="space-y-4" aria-labelledby="hero-motion-title">
         <h2 id="hero-motion-title" className="font-display text-lg font-bold text-dark pb-3 border-b border-background-warm">Video hero</h2>
-        <p className="text-sm text-dark-muted">Up to four films play one after another, each with a still-image fallback. Changes go live when you save this page.</p>
         <div>
           <label htmlFor="hero-video-count" className="block text-sm font-medium text-dark mb-1">Number of videos</label>
           <Select inputId="hero-video-count" value={content.video_count}
@@ -53,22 +52,20 @@ export default function HeroBannerSection({ content, setContent, sectionRef }: {
               { value: 3, label: '3 videos - play one after another' },
               { value: 4, label: '4 videos - play one after another' },
             ]} />
-          {content.video_count > 1 && <p className="text-xs text-dark-muted mt-1">Each video plays to the end, then the next one fades in. “Loop video” repeats the whole set. Visitors get dots to jump between videos.</p>}
         </div>
-        <div className="flex flex-wrap gap-x-8 gap-y-4">
+        <div className="grid grid-cols-3 gap-2 sm:flex sm:gap-x-8">
           {([
-            ['video_enabled', 'Show video background'],
-            ['autoplay', 'Play automatically'],
-            ['loop', 'Loop video'],
+            ['video_enabled', 'Show video'],
+            ['autoplay', 'Autoplay'],
+            ['loop', 'Loop'],
           ] as const).map(([key, label]) => (
-            <label key={key} className="flex items-center gap-2 text-sm font-medium text-dark">
+            <label key={key} className="flex items-center gap-2 min-h-[44px] sm:min-h-[36px] whitespace-nowrap text-sm font-medium text-dark">
               <input type="checkbox" checked={content[key]} disabled={key !== 'video_enabled' && !content.video_enabled}
                 onChange={event => update(key, event.target.checked)} className="w-4 h-4 accent-primary" />
               {label}
             </label>
           ))}
         </div>
-        <p className="text-xs text-dark-muted">Turning video off shows the still image. Reduced-motion and data-saving preferences prevent autoplay; visitors can choose Play.</p>
       </section>
 
       <section className="space-y-4" aria-labelledby="hero-media-title">
@@ -83,22 +80,16 @@ export default function HeroBannerSection({ content, setContent, sectionRef }: {
             ]} />
         </div>
         {content.media_source === 'assets' ? (
-          <div className="rounded-lg bg-background-warm/60 p-4 text-sm text-dark space-y-2">
-            <p>The homepage uses the desktop and mobile videos included with your website.</p>
-            <p>To change video 1, replace the two MP4s and matching JPG stills in <code className="break-all">src/assets/home-hero/</code>, keeping their filenames, then rebuild and deploy.</p>
-            {content.video_count > 1 && (
-              <p>For video 2{content.video_count > 3 ? ', 3 and 4' : content.video_count > 2 ? ' and 3' : ''}, add <code className="break-all">hero-2-desktop.mp4</code>, <code className="break-all">hero-2-mobile.mp4</code>, <code className="break-all">hero-2-desktop.jpg</code>, <code className="break-all">hero-2-mobile.jpg</code>{content.video_count > 2 ? ` (and the same four files named hero-3-…${content.video_count > 3 ? ' and hero-4-…' : ''})` : ''} to that folder, then rebuild and deploy. A video without its desktop MP4 is skipped.</p>
-            )}
-          </div>
+          <p className="text-xs text-dark-muted" title="Replace the MP4 and JPG files in src/assets/home-hero/, keeping the same names (hero-2-desktop.mp4 and so on for more videos), then rebuild and deploy. A video without its desktop MP4 is skipped.">Replace files, then deploy.</p>
         ) : (
           <div className="space-y-4">
-            <p className="text-sm text-dark-muted">Paste direct HTTPS file URLs or paths from your website. Use MP4 (H.264) for broad device support. YouTube and Vimeo page links are not video files.</p>
+            <p className="text-xs text-dark-muted">Direct MP4 links only.</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {([
-                ['video_url', 'Desktop video URL', 'Required when video is on. Landscape 16:9.'],
-                ['mobile_video_url', 'Mobile video URL', 'Optional portrait 9:16. Blank uses the desktop video.'],
-                ['poster_url', 'Desktop still-image URL', 'Required. Use a frame matching the video, in JPG or WebP.'],
-                ['mobile_poster_url', 'Mobile still-image URL', 'Optional portrait crop. Blank uses the desktop still.'],
+                ['video_url', 'Desktop video URL *', 'Landscape 16:9.'],
+                ['mobile_video_url', 'Mobile video URL', 'Blank: desktop video.'],
+                ['poster_url', 'Desktop still-image URL *', 'JPG or WebP.'],
+                ['mobile_poster_url', 'Mobile still-image URL', 'Blank: desktop still.'],
               ] as const).map(([key, label, hint]) => (
                 <div key={key}>
                   <label htmlFor={`hero-${key}`} className="block text-sm font-medium text-dark mb-1">{label}</label>
@@ -113,10 +104,10 @@ export default function HeroBannerSection({ content, setContent, sectionRef }: {
                 <h3 className="font-display text-base font-bold text-dark">Video {index + 2}</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {([
-                    ['video_url', 'Desktop video URL', 'Required. Landscape 16:9. Blank skips this video.'],
-                    ['mobile_video_url', 'Mobile video URL', 'Optional portrait 9:16. Blank uses the desktop video.'],
-                    ['poster_url', 'Desktop still-image URL', 'Required. Use a frame matching the video.'],
-                    ['mobile_poster_url', 'Mobile still-image URL', 'Optional portrait crop. Blank uses the desktop still.'],
+                    ['video_url', 'Desktop video URL *', 'Blank skips this video.'],
+                    ['mobile_video_url', 'Mobile video URL', 'Blank: desktop video.'],
+                    ['poster_url', 'Desktop still-image URL *', 'JPG or WebP.'],
+                    ['mobile_poster_url', 'Mobile still-image URL', 'Blank: desktop still.'],
                   ] as const).map(([key, label, hint]) => (
                     <div key={key}>
                       <label htmlFor={`hero-extra${index}-${key}`} className="block text-sm font-medium text-dark mb-1">{label}</label>
@@ -128,7 +119,7 @@ export default function HeroBannerSection({ content, setContent, sectionRef }: {
                 </div>
               </div>
             ))}
-            <p className="text-xs text-dark-muted">Use a short, silent 10–15 second clip. Aim for under 5 MB on desktop and under 2 MB on mobile. Preview both before saving.</p>
+            <p className="text-xs text-dark-muted">Silent, 10–15 s, under 5 MB.</p>
           </div>
         )}
       </section>
@@ -147,23 +138,22 @@ export default function HeroBannerSection({ content, setContent, sectionRef }: {
           gallery_label: DEFAULT_HOME_HERO.gallery_label,
           footer_text: DEFAULT_HOME_HERO.footer_text,
         }))}>Restore original hero text and buttons</button>
-        {field('eyebrow', 'Small introduction (optional)', 70)}
+        {field('eyebrow', 'Small introduction', 70)}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {field('heading_line1', 'Headline - first line', 80)}
-          {field('heading_highlight', 'Orange italic word (optional)', 40)}
+          {field('heading_highlight', 'Orange italic word', 40)}
           {field('heading_line2', 'Second line - after the orange word', 80)}
         </div>
         <div>
-          <label htmlFor="hero-subheading" className="block text-sm font-medium text-dark mb-1">Supporting text (optional)</label>
+          <label htmlFor="hero-subheading" className="block text-sm font-medium text-dark mb-1">Supporting text</label>
           <textarea id="hero-subheading" value={content.subheading} rows={2} maxLength={220} onChange={event => update('subheading', event.target.value)} className={inputClass} />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {field('cta_label', 'Explore button label', 32)}
           {field('gallery_label', 'Gallery button label', 32)}
-          {field('footer_text', 'Bottom caption (optional)', 80)}
+          {field('footer_text', 'Bottom caption', 80)}
         </div>
         <label className="flex items-center gap-2 text-sm font-medium text-dark"><input type="checkbox" checked={content.gallery_enabled} onChange={event => update('gallery_enabled', event.target.checked)} className="w-4 h-4 accent-primary" />Show View Gallery button</label>
-        <p className="text-xs text-dark-muted">Explore opens Upcoming Trips; View Gallery opens Completed Trips. Short headlines give the scenery more space, especially on mobile.</p>
       </section>
 
       <section className="space-y-3" aria-labelledby="hero-preview-title">
@@ -218,7 +208,6 @@ export default function HeroBannerSection({ content, setContent, sectionRef }: {
           )}
         </div>
         {previewError && <p role="alert" className="text-sm text-danger-fg">This media could not load. Check that its URL opens a public video or image file.</p>}
-        <p className="text-xs text-dark-muted">Press Play to check the footage. This scaled preview shows your unsaved text; the homepage adapts spacing to the visitor’s screen.</p>
       </section>
     </div>
   );

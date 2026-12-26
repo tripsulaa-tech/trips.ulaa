@@ -62,7 +62,7 @@ export default function PushNotificationToggle() {
         onClick={() => alert('Allow notifications in the browser’s site settings, then reload Ulaa. In-app alerts still appear in your inbox.')}
         title="Notifications are blocked in your browser settings" 
         aria-label="Notifications are blocked in your browser settings"
-        className="p-2 rounded-full text-dark-muted min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+        className="inline-flex items-center justify-center p-2 rounded-full text-dark-muted min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
       >
         <BellOff size={18} aria-hidden="true" />
       </button>

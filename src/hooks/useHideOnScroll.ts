@@ -12,23 +12,34 @@ export function useHideOnScroll(resetKey: string): boolean {
   }
 
   useEffect(() => {
-    let last = window.scrollY;
+    // Most pages scroll the window. Fixed-height editors scroll their own box, marked data-scroll-root.
+    const lasts = new WeakMap<object, number>();
     let frame = 0;
+    let box: HTMLElement | null = null;
     const update = () => {
       frame = 0;
-      const y = Math.max(0, window.scrollY);
-      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const key: object = box ?? window;
+      const y = Math.max(0, box ? box.scrollTop : window.scrollY);
+      const max = box ? box.scrollHeight - box.clientHeight : document.documentElement.scrollHeight - window.innerHeight;
+      const last = lasts.get(key) ?? 0;
       // A restored scroll position is a jump, not the user scrolling.
-      if (document.documentElement.dataset.restoring) { last = y; return; }
+      if (document.documentElement.dataset.restoring) { lasts.set(key, y); return; }
       const delta = y - last;
       if (y <= 8 || y >= max - 8) setHidden(false); // top, or bottom of the page (also covers rubber-banding)
-      else if (delta > 6) setHidden(true);
+      // A box grows when the bar goes, so near its end hiding would bounce the scroll back and flicker.
+      else if (delta > 6 && (!box || max - y > 120)) setHidden(true);
       else if (delta < -6) setHidden(false);
-      if (Math.abs(delta) > 6 || y <= 8) last = y;
+      if (Math.abs(delta) > 6 || y <= 8) lasts.set(key, y);
     };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => { window.removeEventListener('scroll', onScroll); if (frame) cancelAnimationFrame(frame); };
+    const onScroll = (e: Event) => {
+      const target = e.target;
+      if (target === document) box = null;
+      else if (target instanceof HTMLElement && target.hasAttribute('data-scroll-root')) box = target;
+      else return; // lists, sheets and sideways rows do not move the bar
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    document.addEventListener('scroll', onScroll, { passive: true, capture: true });
+    return () => { document.removeEventListener('scroll', onScroll, { capture: true }); if (frame) cancelAnimationFrame(frame); };
   }, []);
 
   // Lets the floating buttons (WhatsApp, back to top) drop down into the freed space.

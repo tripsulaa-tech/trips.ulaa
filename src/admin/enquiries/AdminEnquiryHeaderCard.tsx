@@ -2,6 +2,7 @@
 // out of AdminEnquiryDetail.tsx. Recomputes its own badges from `enquiry`
 // via the shared pure helpers rather than taking them as props, so the
 // parent doesn't have to thread jb/food/etc. through.
+import TwoActions from '../../components/ui/TwoActions';
 import {
   Users, User, CalendarDot as CalendarClock, XCircle, UserMinus, SignIn as LogIn, Copy, Baby,
   FileText, ShareNetwork as Share2, EnvelopeSimple, Eye, Pencil,
@@ -87,7 +88,7 @@ export default function AdminEnquiryHeaderCard({
               sized to sit alongside the full name+badges block, not just
               the name line — so it reads as "here's who this card is
               about" rather than a decoration on the first line only. */}
-          <span className="shrink-0 w-16 h-16 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center text-xl font-display font-bold">
+          <span className="shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center text-xl font-display font-bold">
             {getInitials(enquiry.full_name)}
           </span>
           <div className="min-w-0">
@@ -99,13 +100,16 @@ export default function AdminEnquiryHeaderCard({
                   onClick={onOpenTraveller}
                   title="Traveller & Trip details"
                   aria-label="Open Traveller & Trip details"
-                  className="shrink-0 w-7 h-7 rounded-full bg-primary/10 inline-flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                  className="group shrink-0 inline-flex items-center justify-center w-11 h-11 -m-2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  <Pencil size={13} aria-hidden="true" />
+                  {/* Small visible circle; the button around it keeps a 44px tap area. */}
+                  <span className="w-7 h-7 rounded-full bg-primary/10 inline-flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+                    <Pencil size={13} aria-hidden="true" />
+                  </span>
                 </button>
               )}
             </div>
-            <div className="flex items-center flex-wrap gap-1.5 mt-1.5">
+            <div className="flex items-center flex-wrap gap-1.5 mt-1.5 max-sm:gap-1 max-sm:[&>*]:!px-1.5">
             {/* Hidden once cancelled: the stage it had reached (e.g.
                 "Balance Pending") implies money is still owed and sat
                 next to a Cancelled badge, contradicting it. The Booking
@@ -163,9 +167,9 @@ export default function AdminEnquiryHeaderCard({
                 onClick={onOpenFollowUp}
                 disabled={busyFollowUp}
                 title="Click to change the follow-up date"
-                className={`inline-flex items-center gap-1 text-xs max-sm:text-2xs font-button font-semibold px-2 py-1 max-sm:py-0.5 rounded-md whitespace-nowrap hover:opacity-80 transition-opacity disabled:opacity-50 ${followUpStatus(enquiry)!.color} min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1`}
+                className={`relative inline-flex items-center gap-0.5 text-2xs font-button font-semibold px-2 py-0.5 rounded-md whitespace-nowrap hover:opacity-80 transition-opacity disabled:opacity-50 ${followUpStatus(enquiry)!.color} outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 after:absolute after:inset-x-0 after:-inset-y-3`}
               >
-                <CalendarClock size={12} className="shrink-0" aria-hidden="true" /> {followUpStatus(enquiry)!.label}
+                <CalendarClock size={10} className="shrink-0" aria-hidden="true" /> {followUpStatus(enquiry)!.label}
               </button>
             )}
             {enquiry.group_size && enquiry.group_size > 1 ? (
@@ -215,7 +219,7 @@ export default function AdminEnquiryHeaderCard({
           </div>
         </div>
         <div className="flex w-full sm:w-auto flex-col items-end gap-2 shrink-0">
-          <div className="flex flex-nowrap items-center justify-end gap-1.5 min-w-0 w-full sm:w-auto">
+          <div className="flex flex-nowrap items-center justify-end gap-1.5 min-w-0 w-full sm:w-auto max-sm:[&>button:only-child]:ml-[68px]"><TwoActions>
           {nma && (
             <Button variant="primary" size="sm" onClick={onAdvance} disabled={busyAction} className="!px-3 !gap-1.5 text-xs whitespace-nowrap flex-1 basis-0 sm:flex-none sm:basis-auto max-sm:!min-h-9 max-sm:!py-1.5">
               <nma.icon size={14} aria-hidden="true" /> {nma.label}
@@ -240,7 +244,7 @@ export default function AdminEnquiryHeaderCard({
               {moreActions}
             </>
           )}
-          </div>
+          </TwoActions></div>
         </div>
       </div>
 
@@ -250,16 +254,16 @@ export default function AdminEnquiryHeaderCard({
           too far from the header for how often it's referenced. */}
       {enquiry.booking_id && (
         <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-background-warm">
-          <div className="min-w-0">
-            <p className="text-dark-muted text-xs">Booking ID</p>
-            <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2 min-w-0 w-full">
+            <p className="text-dark-muted text-xs shrink-0">Booking ID</p>
+            <div className="flex items-center gap-1.5 min-w-0">
               <p className="text-dark text-sm font-mono truncate">{enquiry.booking_id}</p>
               <button
                 type="button"
                 onClick={onCopyBookingId}
                 aria-label="Copy Booking ID"
                 title="Copy Booking ID"
-                className="shrink-0 p-1 rounded-full text-dark-muted hover:text-primary hover:bg-background-warm transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                className="inline-flex items-center justify-center shrink-0 p-1 rounded-full text-dark-muted hover:text-primary hover:bg-background-warm transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
               >
                 <Copy size={13} aria-hidden="true" />
               </button>
@@ -267,21 +271,9 @@ export default function AdminEnquiryHeaderCard({
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2 min-w-0">
             {canSetFollowUp(enquiry) && !followUpStatus(enquiry) && (
-              <Button variant="primary" size="sm" onClick={onOpenFollowUp} disabled={busyAction || busyFollowUp} className="!px-3 !gap-1.5 text-xs whitespace-nowrap">
+              <Button variant="primary" size="sm" onClick={onOpenFollowUp} disabled={busyAction || busyFollowUp} className="!px-3 !gap-1.5 text-xs whitespace-nowrap max-sm:!min-h-9 max-sm:!py-1.5">
                 <CalendarClock size={14} aria-hidden="true" /> Set Follow-up
               </Button>
-            )}
-            {onDownloadInvoice && (
-              <button
-                type="button"
-                onClick={onDownloadInvoice}
-                disabled={invoiceBusyAction === 'download'}
-                title="Download Invoice"
-                aria-label="Download Invoice"
-                className="w-9 h-9 min-h-[36px] flex items-center justify-center rounded-full border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary disabled:opacity-50 transition-colors shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
-              >
-                <FileText size={15} aria-hidden="true" />
-              </button>
             )}
             {onShareInvoice && (
               <button
@@ -290,20 +282,9 @@ export default function AdminEnquiryHeaderCard({
                 disabled={invoiceBusyAction === 'share'}
                 title="Share Invoice"
                 aria-label="Share Invoice"
-                className="w-9 h-9 min-h-[36px] flex items-center justify-center rounded-full border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary disabled:opacity-50 transition-colors shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                className="w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center rounded-md border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary disabled:opacity-50 transition-colors shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
               >
-                <Share2 size={15} aria-hidden="true" />
-              </button>
-            )}
-            {onPreviewEmail && (
-              <button
-                type="button"
-                onClick={onPreviewEmail}
-                title="Preview Booking Confirmation Email"
-                aria-label="Preview Booking Confirmation Email"
-                className="w-9 h-9 min-h-[36px] flex items-center justify-center rounded-full border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary disabled:opacity-50 transition-colors shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
-              >
-                <Eye size={15} aria-hidden="true" />
+                <Share2 size={18} aria-hidden="true" />
               </button>
             )}
             {onEmailBooking && (
@@ -315,9 +296,9 @@ export default function AdminEnquiryHeaderCard({
                   ? `Email Booking Confirmation - emailed ${emailStat.count} time${emailStat.count === 1 ? '' : 's'}, last sent ${formatDate(emailStat.lastSentAt, { day: 'numeric', month: 'short', year: 'numeric' })}`
                   : 'Email Booking Confirmation - not emailed yet'}
                 aria-label={emailStat ? `Email Booking Confirmation, emailed ${emailStat.count} time${emailStat.count === 1 ? '' : 's'}` : 'Email Booking Confirmation, not emailed yet'}
-                className="relative w-9 h-9 min-h-[36px] flex items-center justify-center rounded-full border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary disabled:opacity-50 transition-colors shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                className="relative w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center rounded-md border-2 border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary disabled:opacity-50 transition-colors shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
               >
-                <EnvelopeSimple size={15} aria-hidden="true" />
+                <EnvelopeSimple size={18} aria-hidden="true" />
                 {/* Count of booking emails sent so far; grey 0 until the first one goes out. */}
                 <span
                   aria-hidden="true"
@@ -327,7 +308,15 @@ export default function AdminEnquiryHeaderCard({
                 </span>
               </button>
             )}
-            {moreActions}
+            <ActionsMenu
+              size="lg"
+              disabled={busyAction || busyStatus}
+              items={[
+                { label: 'Download Invoice', icon: FileText, onClick: () => onDownloadInvoice?.(), hidden: !onDownloadInvoice, disabled: invoiceBusyAction === 'download' },
+                { label: 'Preview Email', icon: Eye, onClick: () => onPreviewEmail?.(), hidden: !onPreviewEmail || rowActions.some(a => a.label === 'Preview Email') },
+                ...rowActions,
+              ]}
+            />
           </div>
         </div>
       )}

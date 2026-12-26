@@ -1,10 +1,11 @@
+import SearchInput from '../components/ui/SearchInput';
 import ListSkeleton from '../components/ui/ListSkeleton';
 import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import { pillBtn, pillGroupInset } from '../components/ui/pillTabs';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  CheckCircle, ClockCounterClockwise, MagnifyingGlass, PencilSimple, Plus, Prohibit, Trash,
+  CheckCircle, ClockCounterClockwise, PencilSimple, Plus, Prohibit, Trash,
 } from '@phosphor-icons/react';
 import AdminLayout from './AdminLayout';
 import SalespersonActivityModal from './SalespersonActivityModal';
@@ -204,11 +205,15 @@ export default function AdminSalespeople() {
       ) : (
         <div className="bg-white rounded-lg shadow-card overflow-hidden">
           <div className="flex flex-wrap items-center gap-2 p-3 border-b border-background-warm">
-            <div className="relative flex-1 min-w-[14rem]">
-              <MagnifyingGlass size={16} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted pointer-events-none" />
-              <input type="search" value={query} aria-label="Search salespeople" placeholder="Search name, email or phone"
-                onChange={e => { setQuery(e.target.value); setLimit(PAGE); }} className={`${inputClass} pl-9`} />
-            </div>
+            <SearchInput
+              value={query}
+              onChange={e => { setQuery(e.target.value); setLimit(PAGE); }}
+              onClear={() => { setQuery(''); setLimit(PAGE); }}
+              placeholder="Search name, email or phone"
+              aria-label="Search salespeople"
+              flat
+              className="flex-1 min-w-[14rem]"
+            />
             <div className={pillGroupInset + ' overflow-x-auto scrollbar-hide'}>
               {FILTERS.map(f => (
                 <button key={f} type="button" aria-pressed={filter === f}

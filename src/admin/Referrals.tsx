@@ -1,3 +1,4 @@
+import TwoActions from '../components/ui/TwoActions';
 import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import { useCallback, useDeferredValue, useEffect, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -14,7 +15,7 @@ import { formatDate, formatTime } from '../utils/utils-index';
 import { useConfirm } from '../components/ui/useConfirm';
 import { CLAIM_AFTER_PAYMENT_HINT, CLAIM_SOURCES, REFERRAL_UPDATE_EVENT, claimEnquiry, claimInputOk } from './enquiries/ownership';
 import { useToast } from '../components/ui/useToast';
-import { CaretDown, CheckCircle, ClipboardText, Clock, Handshake, HourglassMedium, Wallet } from '@phosphor-icons/react';
+import { ArrowLeft, CaretDown, CheckCircle, ClipboardText, Clock, Handshake, HourglassMedium, Wallet } from '@phosphor-icons/react';
 import { KpiCards, KpiCarousel } from '../components/ui/KpiCards';
 import ReferralCustomers, { RolePicker, UI_KEY as CUSTOMERS_UI_KEY } from './ReferralCustomers';
 import { usePersistedState } from './usePersistedState';
@@ -25,7 +26,9 @@ import { useAdminPageSize } from '../hooks/useAdminPageSize';
 import {
   action,
   card,
+  compactFields,
   field,
+  fillPicker,
   chipBase,
   money,
   outlineBtn,
@@ -108,7 +111,7 @@ function Links({ hub }: { hub: Hub }) {
             </AppSelect>
             {/* One line, so a long link never turns into a wall of broken text. */}
             <p className="truncate rounded-md bg-background-warm/60 px-3 py-2 text-xs text-dark-muted" title={link}>{link}</p>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_auto]"><TwoActions>
               <Button
                 variant="primary"
                 size="sm"
@@ -135,7 +138,7 @@ function Links({ hub }: { hub: Hub }) {
               <Button variant="outline" size="sm" className="whitespace-nowrap" onClick={download}>
                 Download QR
               </Button>
-            </div>
+            </TwoActions></div>
             <p role="status" className="text-xs text-dark-muted empty:hidden">{message}</p>
           </>
         ) : (
@@ -150,14 +153,14 @@ function InlineAssign({ r, hub, refresh }: { r: Credit; hub: Hub; refresh: () =>
   const team = hub.team.filter((t) => t.enabled);
   const tag = 'text-2xs font-button font-bold text-dark-muted uppercase tracking-wide';
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-      <div className="flex items-center gap-2">
+    <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-5">
+      <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
         <span className={tag}>Credit to</span>
-        <RolePicker r={r} kind="credit" hub={hub} team={team} refresh={refresh} />
+        <div className={fillPicker}><RolePicker r={r} kind="credit" hub={hub} team={team} refresh={refresh} /></div>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
         <span className={tag}>Handled by</span>
-        <RolePicker r={r} kind="handler" hub={hub} team={team} refresh={refresh} />
+        <div className={fillPicker}><RolePicker r={r} kind="handler" hub={hub} team={team} refresh={refresh} /></div>
       </div>
     </div>
   );
@@ -216,7 +219,7 @@ function AskCredit({ r, refresh }: { r: Credit; refresh: () => void }) {
           className={field + ' w-full'}
           maxLength={200}
           aria-label="Note"
-          placeholder={source === 'Other' ? 'Describe how (required)' : 'Note (optional)'}
+          placeholder={source === 'Other' ? 'Describe how (required)' : 'Note'}
           value={note}
           onChange={(e) => setNote(e.target.value)}
         />
@@ -256,9 +259,9 @@ function RecordRow({
   const askNow = canAsk && r.fully_paid;
   const waitingForPayment = canAsk && !r.fully_paid;
   const label = r.state === 'Uncredited' ? 'No credit yet' : r.state;
-  const pill = 'inline-flex items-center gap-1 rounded-md bg-background-warm px-2.5 py-1 text-xs text-dark-muted';
+  const pill = 'inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-md bg-background-warm px-2 text-xs text-dark-muted';
   const pills = (
-  <div className="flex flex-wrap gap-1.5">
+  <div className={flat ? 'contents' : 'flex flex-wrap gap-1.5'}>
     {manage ? null : (
       <>
         <span className={pill} title="Who earns referral commission">Credit: <strong className="text-dark">{r.seller ? name(r.seller) : 'None'}</strong></span>
@@ -296,7 +299,7 @@ function RecordRow({
             </p>
           )}
           {hub.admin && !!r.events?.length && (
-            <Disclosure title={<>History ({r.events?.length})</>}>
+            <Disclosure className="text-xs [&>button]:!min-h-9 [&>button]:!py-1 [&>button]:!text-xs" title={<>History ({r.events?.length})</>}>
               {r.events.map((v, i) => (
                 <p className="mt-2 break-words" key={i}>
                   {new Date(v.happened).toLocaleString('en-IN')} ·{' '}
@@ -312,11 +315,11 @@ function RecordRow({
     </>
   );
   if (flat) {
-    // Compact one-row layout for long lists: name and trip, details chips, then status and actions.
+    // Compact list row: name and toggle, one line of equal-height chips, then the two pickers.
     return (
-      <article className={'px-4 sm:px-5 py-2.5 text-sm text-dark border-t border-background-warm hover:bg-background/50 transition-colors space-y-2' + (askNow ? ' border-l-4 border-l-primary' : '')}>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <div className="min-w-0 flex-1 basis-56">
+      <article className={'px-3 sm:px-5 py-2.5 text-sm text-dark border-t border-background-warm first:border-t-0 space-y-2' + (askNow ? ' border-l-4 border-l-primary' : '')}>
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
             <Link className="font-display font-bold text-primary hover:underline" to={'/admin/enquiries/' + r.id}>
               {r.full_name}
               {r.group_size ? <span className="font-normal text-dark-muted text-xs"> · Seat {r.group_seq} of {r.group_size}</span> : null}
@@ -325,20 +328,26 @@ function RecordRow({
               {r.trip_title} · <span className="font-mono">{r.booking_id || 'Enquiry'}</span>
             </p>
           </div>
+          {hasDetails && (
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-label={open ? 'Hide details' : 'Show details'}
+              title={open ? 'Hide details' : 'Show details'}
+              onClick={() => setOpen(!open)}
+              className="shrink-0 inline-flex h-9 w-9 items-center justify-center rounded-md bg-background-warm text-dark outline-none hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <CaretDown size={14} className={open ? 'rotate-180' : ''} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className={stateChip(r.state) + ' h-6'}>{label}</span>
+          {shows(r) && <strong className="tabular-nums">{money(r.amount)}</strong>}
           {pills}
-          <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
-            <span className={stateChip(r.state)}>{label}</span>
-            {shows(r) && <strong className="tabular-nums">{money(r.amount)}</strong>}
-            {askNow && <AskCredit r={r} refresh={refresh} />}
-            {hasDetails && (
-              <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={action + ' gap-1'}>
-                {open ? 'Hide' : 'Details'}
-                <CaretDown size={14} className={open ? 'rotate-180' : ''} aria-hidden="true" />
-              </button>
-            )}
-          </div>
         </div>
         {manage && <InlineAssign r={r} hub={hub} refresh={refresh} />}
+        {askNow && <AskCredit r={r} refresh={refresh} />}
         {notes}
         {expanded}
       </article>
@@ -1095,7 +1104,7 @@ export default function Referrals() {
   ] as const;
   // Same header strip as the Daily Desk: a quiet date line on the left, controls on the right.
   const utilBtn =
-    'inline-flex items-center justify-center gap-1.5 h-10 xl:h-9 px-3 rounded-md border-2 border-background-warm bg-white text-dark hover:border-primary/40 hover:text-primary font-button font-semibold text-xs whitespace-nowrap transition-colors';
+    'inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-md border-2 border-background-warm bg-white text-dark hover:border-primary/40 hover:text-primary font-button font-semibold text-xs whitespace-nowrap transition-colors';
   // Page controls (How it works, Refresh, admin extras). `leading` is the tab bar, so everything sits on one row.
   const toolbar = (leading?: ReactNode) => (
     <DeskStrip
@@ -1105,8 +1114,9 @@ export default function Referrals() {
     >
       {hub?.admin && (
         <>
+          <div className={'min-w-0 flex-1 sm:w-52 sm:flex-none ' + compactFields}>
           <AppSelect
-            className={field + ' w-44 sm:w-52'}
+            className={field + ' w-full'}
             aria-label="Filter salesperson"
             value={seller}
             onChange={(e) => {
@@ -1122,6 +1132,7 @@ export default function Referrals() {
               </option>
             ))}
           </AppSelect>
+          </div>
           <Link to="/admin/trip-finance" className={utilBtn}>
             Trip Finance
           </Link>
@@ -1187,8 +1198,8 @@ export default function Referrals() {
                   </p>
                 )}
                 {customer && (
-                  <button className={action} onClick={() => setParams({})}>
-                    Show all customers
+                  <button type="button" className={action + ' !min-h-9 !py-1 !text-xs'} onClick={() => setParams({})}>
+                    <ArrowLeft size={14} aria-hidden="true" /> Show all customers
                   </button>
                 )}
                 {(() => {

@@ -1,3 +1,5 @@
+import SearchInput from '../components/ui/SearchInput';
+import TwoActions from '../components/ui/TwoActions';
 import ListSkeleton from '../components/ui/ListSkeleton';
 import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import { pillBtn, pillGroup } from '../components/ui/pillTabs';
@@ -11,8 +13,8 @@ import {
   EyeSlash as EyeOff,
   CaretLeft,
   CaretRight,
-  MagnifyingGlass,
-  X,
+  
+  
 } from '@phosphor-icons/react';
 import AdminLayout from './AdminLayout';
 import Button from '../components/ui/Button';
@@ -271,7 +273,7 @@ export default function AdminAlbums() {
     const message = parts.length
       ? `Deleting "${album.title}" also permanently removes ${parts.join(', ')} linked to it. This cannot be undone.`
       : `This will permanently delete "${album.title}". This cannot be undone.`;
-    if (!(await confirm({ title: 'Delete this album?', message, confirmLabel: 'Delete everything' }))) return;
+    if (!(await confirm({ title: 'Delete this album?', message, confirmLabel: 'Delete' }))) return;
     await deleteCompletedTripCascade(album);
     load();
   };
@@ -327,7 +329,7 @@ export default function AdminAlbums() {
   const pickerAlbums = editing && position < 0 ? [editing, ...visibleAlbums] : visibleAlbums;
 
   const switchAlbum = async (album: CompletedTrip) => {
-    if (changed && !(await confirm({ title: 'Discard unsaved changes?', message: `Your changes to "${form.title || 'this album'}" haven't been saved.`, confirmLabel: 'Discard changes' }))) return;
+    if (changed && !(await confirm({ title: 'Discard unsaved changes?', message: `Your changes to "${form.title || 'this album'}" haven't been saved.`, confirmLabel: 'Discard' }))) return;
     dropUnsavedUploads();
     openEdit(album);
     bodyRef.current?.scrollTo({ top: 0 });
@@ -346,7 +348,7 @@ export default function AdminAlbums() {
 
   return (
     <AdminLayout title="Completed Trips" scrollRestorationReady={!loading}>
-      <div className="space-y-6">
+      <div className="space-y-3 sm:space-y-6">
         {heldDraft && (
           <DraftConflictNotice
             subject={`the album "${heldDraft.form.title || 'New album'}"`}
@@ -354,7 +356,7 @@ export default function AdminAlbums() {
             onDiscard={() => { discardDraft(ALBUM_DRAFT_KEY); setHeldDraft(null); }}
           />
         )}
-        <div className="flex justify-between items-center">
+        <div className={`${albums.length > 1 && !isFiltered ? 'hidden sm:flex' : 'flex'} justify-between items-center`}>
           <p className="text-dark-muted">{isFiltered ? `${visibleAlbums.length} of ${albums.length} albums` : `${albums.length} albums`}</p>
           <div className="hidden sm:block">
             <Button variant="primary" size="sm" onClick={openCreate}><Plus size={16} aria-hidden="true" /> Add Album</Button>
@@ -364,23 +366,15 @@ export default function AdminAlbums() {
 
         {albums.length > 1 && (
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="relative flex-1">
-              <MagnifyingGlass size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted pointer-events-none" aria-hidden="true" />
-              <input
-                type="search"
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-                placeholder="Search albums by name, destination or batch"
-                aria-label="Search albums"
-                className="w-full bg-white rounded-lg shadow-card pl-9 pr-9 py-2.5 text-sm text-dark placeholder:text-dark-muted focus:outline-none focus:ring-2 focus:ring-primary"
-              />
-              {query && (
-                <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-dark-muted hover:text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[36px] min-w-[36px]">
-                  <X size={14} aria-hidden="true" />
-                </button>
-              )}
-            </div>
-            <div className={pillGroup} role="group" aria-label="Filter by status">
+            <SearchInput
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              onClear={() => setQuery('')}
+              placeholder="Search albums"
+              aria-label="Search albums"
+              className="flex-1"
+            />
+            <div className={`${pillGroup} max-sm:flex`} role="group" aria-label="Filter by status">
               {([
                 ['all', `All ${albums.length}`],
                 ['published', `${publishedCount} Published`],
@@ -391,7 +385,7 @@ export default function AdminAlbums() {
                   type="button"
                   aria-pressed={statusFilter === value}
                   onClick={() => setStatusFilter(value)}
-                  className={pillBtn(statusFilter === value)}
+                  className={`${pillBtn(statusFilter === value)} max-sm:flex-1`}
                 >
                   {label}
                 </button>
@@ -458,18 +452,13 @@ export default function AdminAlbums() {
                     <span className="text-xs text-dark-muted whitespace-nowrap">{album.gallery_images?.length || 0} photos</span>
                   </div>
 
-                  <div className="flex items-center justify-end gap-1 pt-1 border-t border-background-warm">
-                    <button
-                      onClick={() => togglePublish(album)}
-                      aria-pressed={album.is_published}
-                      aria-label={album.is_published ? `Unpublish ${album.title}` : `Publish ${album.title}`}
-                      className="p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"
-                    >
+                  <div className="flex items-center justify-end gap-1 pt-1 border-t border-background-warm"><TwoActions>
+                    <button onClick={() => togglePublish(album)} aria-pressed={album.is_published} aria-label={album.is_published ? `Unpublish ${album.title}` : `Publish ${album.title}`} className="p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]">
                       {album.is_published ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                     </button>
                     <button onClick={() => openEdit(album)} aria-label={`Edit ${album.title}`} className="p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"><Edit2 size={16} aria-hidden="true" /></button>
-                    <button onClick={() => handleDelete(album)} aria-label={`Delete ${album.title}`} className="p-2 rounded-full hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"><Trash2 size={16} aria-hidden="true" /></button>
-                  </div>
+                    <button onClick={() => handleDelete(album)} aria-label={`Delete ${album.title}`} className="p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"><Trash2 size={16} aria-hidden="true" /></button>
+                  </TwoActions></div>
                 </motion.div>
               ))}
             </div>
@@ -521,7 +510,7 @@ export default function AdminAlbums() {
                           </span>
                         </td>
                         <td className="pl-4 pr-3 py-4">
-                          <div className="flex items-center justify-end gap-1.5">
+                          <div className="flex items-center justify-end gap-1.5"><TwoActions>
                             <button
                               onClick={() => togglePublish(album)}
                               aria-pressed={album.is_published}
@@ -532,7 +521,7 @@ export default function AdminAlbums() {
                             </button>
                             <button onClick={() => openEdit(album)} aria-label={`Edit ${album.title}`} className="p-1.5 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"><Edit2 size={15} aria-hidden="true" /></button>
                             <button onClick={() => handleDelete(album)} aria-label={`Delete ${album.title}`} className="p-1.5 rounded-full hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"><Trash2 size={15} aria-hidden="true" /></button>
-                          </div>
+                          </TwoActions></div>
                         </td>
                       </motion.tr>
                     ))}
@@ -657,7 +646,7 @@ export default function AdminAlbums() {
               placeholder="Paste the link here"
             />
             <p className="text-xs text-dark-muted mt-1.5">
-              Optional. On Google Maps: confirm the pin → <span className="font-medium text-dark">Share</span> → <span className="font-medium text-dark">Copy link</span> → paste here. Without it, the album page searches the destination by text.
+              Maps → Share → Copy link.
               {form.map_url.trim() && (
                 <>
                   {' '}
@@ -670,9 +659,8 @@ export default function AdminAlbums() {
           </div>
           <div className="md:col-span-2 lg:col-span-1 grid grid-cols-2 gap-4 content-start">
             <div>
-              <label htmlFor="album-batch" className="block text-sm font-medium text-dark mb-1">Batch (optional)</label>
+              <label htmlFor="album-batch" className="block text-sm font-medium text-dark mb-1">Batch</label>
               <input id="album-batch" value={form.batch} onChange={e => setForm(f => ({ ...f, batch: e.target.value }))} className={`${inputClass} ${duplicateAlbum ? '!border-danger-border' : ''}`} placeholder="e.g. 1 (shows as 'Batch 1')" />
-              <p className="text-xs text-dark-muted mt-1">Use when the same trip ran in more than one batch.</p>
               {duplicateAlbum && (
                 <p role="alert" className="text-xs text-danger-fg mt-1">
                   An album with this title already exists{form.batch.trim() ? ' for this batch' : ''}. Use a different batch, or change the title.
@@ -681,8 +669,7 @@ export default function AdminAlbums() {
             </div>
             <div>
               <label htmlFor="album-participants" className="block text-sm font-medium text-dark mb-1">Participants</label>
-              <input id="album-participants" type="number" value={form.participants} onChange={e => setForm(f => ({ ...f, participants: +e.target.value }))} className={inputClass} aria-describedby="album-participants-hint" />
-              <p id="album-participants-hint" className="text-xs text-dark-muted mt-1">Number of travelers on this trip.</p>
+              <input id="album-participants" type="number" value={form.participants} onChange={e => setForm(f => ({ ...f, participants: +e.target.value }))} className={inputClass} />
             </div>
           </div>
           <div>
@@ -695,7 +682,7 @@ export default function AdminAlbums() {
               pathPrefix="album-covers"
               fileNamePrefix={editing ? editing.slug : (slugify(form.title) || undefined)}
               maxSizeBytes={COVER_IMAGE_TARGET_SIZE_BYTES}
-              hint="Wide landscape, min 1600×1200px. Shown as the album hero banner."
+              hint="Wide, min 1600×1200px."
             />
           </div>
           <div className="md:col-span-2">
@@ -712,7 +699,7 @@ export default function AdminAlbums() {
               // being typed, falling back to "new" only if the title is
               // still empty.
               pathPrefix={`albums/${editing ? editing.slug : (slugify(form.title) || 'new')}`}
-              hint="Any orientation, min 800px on the shortest side. Shown uncropped in a grid."
+              hint="Min 800px short side."
             />
           </div>
           <div className="md:col-span-2 lg:col-span-3">
@@ -729,7 +716,6 @@ export default function AdminAlbums() {
           <div className="md:col-span-2 lg:col-span-3 flex items-center gap-3">
             <input type="checkbox" id="pub" checked={form.is_published} onChange={e => setForm(f => ({ ...f, is_published: e.target.checked }))} className="w-4 h-4 accent-primary" />
             <label htmlFor="pub" className="text-sm font-medium text-dark">Publish immediately</label>
-            <span className="text-xs text-dark-muted">Leave unchecked to save as a draft.</span>
           </div>
         </div>
       </Modal>

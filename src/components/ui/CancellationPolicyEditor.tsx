@@ -1,9 +1,10 @@
 import {
   Plus,
-  X,
+  Trash as Trash2,
   CaretUp as ChevronUp,
   CaretDown as ChevronDown,
 } from '@phosphor-icons/react';
+import { addBtn, cardIconAction } from './cardControls';
 import type { CancellationPolicy, CancellationTier } from '../../types/types-index';
 import { EDITOR_INPUT_CLASS as inputClass } from '../../constants/formStyles';
 import { tierLabel } from '../../constants/cancellationPolicy';
@@ -21,7 +22,7 @@ export default function CancellationPolicyEditor({ value, onChange }: Cancellati
   };
 
   const addTier = () => {
-    onChange({ ...value, tiers: [...value.tiers, { min_days: null, max_days: null, description: '' }] });
+    onChange({ ...value, tiers: [{ min_days: null, max_days: null, description: '' }, ...value.tiers] });
   };
 
   const removeTier = (index: number) => {
@@ -42,7 +43,7 @@ export default function CancellationPolicyEditor({ value, onChange }: Cancellati
     <div>
       <label className="block text-sm font-medium text-dark mb-1">Cancellation Policy</label>
       <p className="text-xs text-dark-muted mb-3">
-        Shown in the trip's "Cancellation" tab. Usually only the day thresholds change per trip; the wording is shared across all trips.
+        Shown on the trip page.
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-background-warm rounded-lg p-3 mb-3">
@@ -86,14 +87,14 @@ export default function CancellationPolicyEditor({ value, onChange }: Cancellati
         <button
           type="button"
           onClick={addTier}
-          className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex items-center gap-1 text-xs font-button font-semibold text-primary hover:text-primary-dark transition-colors"
+          className={`${addBtn} focus-visible:ring-2 focus-visible:ring-primary`}
         >
           <Plus size={14} aria-hidden="true" /> Add Tier
         </button>
       </div>
 
       {value.tiers.length === 0 ? (
-        <p className="text-body text-dark-muted bg-background-warm rounded-lg px-4 py-3">No refund tiers yet. Click "Add Tier" to build the cancellation schedule.</p>
+        <p className="text-body text-dark-muted bg-background-warm rounded-lg px-4 py-3">No refund tiers yet.</p>
       ) : (
         <div className="space-y-3">
           {value.tiers.map((tier, index) => (
@@ -101,14 +102,14 @@ export default function CancellationPolicyEditor({ value, onChange }: Cancellati
               <div className="flex items-center justify-between">
                 <span className="text-xs font-button font-bold text-primary">{tierLabel(tier, 'Set the day range below')}</span>
                 <div className="flex items-center gap-1">
-                  <button type="button" onClick={() => moveTier(index, -1)} disabled={index === 0} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1 rounded-md hover:bg-white disabled:opacity-30 text-dark-muted transition-colors" title="Move up" aria-label={`Move tier "${tierLabel(tier, 'Set the day range below')}" up`}>
-                    <ChevronUp size={14} aria-hidden="true" />
+                  <button type="button" onClick={() => moveTier(index, -1)} disabled={index === 0} className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`} title="Move up" aria-label={`Move tier "${tierLabel(tier, 'Set the day range below')}" up`}>
+                    <ChevronUp size={16} aria-hidden="true" />
                   </button>
-                  <button type="button" onClick={() => moveTier(index, 1)} disabled={index === value.tiers.length - 1} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1 rounded-md hover:bg-white disabled:opacity-30 text-dark-muted transition-colors" title="Move down" aria-label={`Move tier "${tierLabel(tier, 'Set the day range below')}" down`}>
-                    <ChevronDown size={14} aria-hidden="true" />
+                  <button type="button" onClick={() => moveTier(index, 1)} disabled={index === value.tiers.length - 1} className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`} title="Move down" aria-label={`Move tier "${tierLabel(tier, 'Set the day range below')}" down`}>
+                    <ChevronDown size={16} aria-hidden="true" />
                   </button>
-                  <button type="button" onClick={() => removeTier(index)} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1 rounded-md hover:bg-danger-bg text-dark-muted hover:text-danger-fg transition-colors" title="Remove tier" aria-label={`Remove tier "${tierLabel(tier, 'Set the day range below')}"`}>
-                    <X size={14} aria-hidden="true" />
+                  <button type="button" onClick={() => removeTier(index)} className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`} title="Remove tier" aria-label={`Remove tier "${tierLabel(tier, 'Set the day range below')}"`}>
+                    <Trash2 size={16} aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -152,7 +153,7 @@ export default function CancellationPolicyEditor({ value, onChange }: Cancellati
         </div>
       )}
       <p className="text-xs text-dark-muted mt-2">
-        Leave "From" blank for the tier nearest departure ("Within X days") and "To" blank for the furthest ("More than X days"). Order tiers furthest to nearest.
+        Blank From / To = no limit.
       </p>
     </div>
   );

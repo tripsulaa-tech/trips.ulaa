@@ -1,3 +1,4 @@
+import SearchInput from './SearchInput';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -10,10 +11,8 @@ import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
 import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 import {
-  MagnifyingGlass as Search,
-  MapPin,
+    MapPin,
   Spinner,
-  X,
 } from '@phosphor-icons/react';
 import Modal from './Modal';
 import Button from './Button';
@@ -244,29 +243,19 @@ export default function MeetingPointMapPicker({ isOpen, onClose, onSelect, initi
       }
     >
       <div className="space-y-3">
-        <div className="relative">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted pointer-events-none" aria-hidden="true" />
-          <input
-            value={query}
-            onChange={e => handleQueryChange(e.target.value)}
-            placeholder="Search for a place, address, or landmark…"
-            className="w-full pl-9 pr-9 py-2 rounded-md border-2 border-background-warm bg-background font-body text-dark text-sm focus:border-primary outline-none transition-colors"
-            aria-label="Search for a meeting point"
-          />
-          {query && !searching && (
-            <button
-              type="button"
-              onClick={() => handleQueryChange('')}
-              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-dark-muted hover:text-dark hover:bg-background-warm transition-colors"
-              aria-label="Clear search"
-            >
-              <X size={14} />
-            </button>
-          )}
+        <SearchInput
+          value={query}
+          onChange={e => handleQueryChange(e.target.value)}
+          onClear={() => handleQueryChange('')}
+          placeholder="Search for a place, address, or landmark…"
+          aria-label="Search for a meeting point"
+          flat
+          hideClear={searching}
+        >
           {searching && (
             <Spinner size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-dark-muted animate-spin" aria-hidden="true" />
           )}
-
+          
           {results.length > 0 && (
             <ul className="absolute z-[1000] left-0 right-0 mt-1 bg-white border-2 border-background-warm rounded-lg shadow-warm-lg max-h-56 overflow-y-auto app-scroll">
               {results.map(result => (
@@ -284,15 +273,15 @@ export default function MeetingPointMapPicker({ isOpen, onClose, onSelect, initi
             </ul>
           )}
           {hasSearched && !searching && results.length === 0 && query.trim() && (
-            <p className="text-xs text-dark-muted mt-1.5">No matches found - try a different search, or click straight on the map below.</p>
+            <p className="text-xs text-dark-muted mt-1.5">No matches. Tap the map.</p>
           )}
-        </div>
+        </SearchInput>
 
         <div
           ref={mapContainerRef}
           className="w-full h-[340px] rounded-md border-2 border-background-warm overflow-hidden"
         />
-        <p className="text-xs text-dark-muted">Click anywhere on the map to drop a pin, or drag the pin once it's placed. Search results above jump straight there.</p>
+        <p className="text-xs text-dark-muted">Tap the map to drop a pin.</p>
 
         <div className="rounded-md bg-background border-2 border-background-warm p-3 min-h-[64px] flex items-center gap-3">
           {resolvingPin ? (

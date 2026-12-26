@@ -1,9 +1,10 @@
+import SearchInput from '../components/ui/SearchInput';
 import ListSkeleton from '../components/ui/ListSkeleton';
 import { pillBtn } from '../components/ui/pillTabs';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
-import { Plus, Trash as Trash2, PencilSimple as Edit2, MagnifyingGlass as Search, ArrowCounterClockwise, ClipboardText, Info, CaretDown, X, Sparkle, Boat, FilmSlate, UsersThree, Question } from '@phosphor-icons/react';
+import { Plus, Trash as Trash2, PencilSimple as Edit2, ArrowCounterClockwise, ClipboardText, Info, CaretDown, Sparkle, Boat, FilmSlate, UsersThree, Question } from '@phosphor-icons/react';
 import AdminLayout from './AdminLayout';
 import TruthOrDareHost from './games/TruthOrDareHost';
 import YaaruAvanHost from './games/YaaruAvanHost';
@@ -234,22 +235,15 @@ function ListToolbar({ count, noun, plural, filtering = false, matching = 0, sea
     <div className="space-y-1.5">
       <div className="flex flex-wrap items-center gap-2">
         {search ? (
-          <div className="relative flex-1 min-w-[12rem] max-sm:basis-full">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted pointer-events-none" aria-hidden="true" />
-            <input
-              type="search"
-              value={search.value}
-              onChange={e => search.onChange(e.target.value)}
-              placeholder={search.placeholder}
-              aria-label={search.label}
-              className={`${inputClass} pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden`}
-            />
-            {search.value && (
-              <button type="button" onClick={() => search.onChange('')} aria-label="Clear search" className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full text-dark-muted hover:text-dark flex items-center justify-center min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[36px]">
-                <X size={14} aria-hidden="true" />
-              </button>
-            )}
-          </div>
+          <SearchInput
+            flat
+            className="flex-1 min-w-[12rem] max-sm:basis-full"
+            value={search.value}
+            onChange={e => search.onChange(e.target.value)}
+            onClear={() => search.onChange('')}
+            placeholder={search.placeholder}
+            aria-label={search.label}
+          />
         ) : (
           <span className="mr-auto text-sm font-semibold text-dark tabular-nums whitespace-nowrap">{count} {count === 1 ? noun : plural}</span>
         )}
@@ -411,7 +405,7 @@ function StringListEditor({ items, onChange, max, addLabel, placeholder, minReco
         onClose={() => setBulkOpen(false)}
         title="Paste several"
         size="md"
-        footer={<div className="flex justify-end gap-2 max-sm:[&>button]:flex-1"><Button variant="ghost" size="sm" onClick={() => setBulkOpen(false)}>Cancel</Button><Button size="sm" onClick={addBulk} disabled={!bulkText.trim()}>Add them</Button></div>}
+        footer={<div className="flex justify-end gap-2 max-sm:[&>button]:flex-1"><Button variant="outline" size="sm" onClick={() => setBulkOpen(false)}>Cancel</Button><Button size="sm" onClick={addBulk} disabled={!bulkText.trim()}>Add them</Button></div>}
       >
         <Hint always>One per line. Blank lines are skipped.</Hint>
         <textarea rows={10} value={bulkText} onChange={e => setBulkText(e.target.value)} className={`${inputClass} mt-3`} aria-label="Items, one per line" />
@@ -617,7 +611,7 @@ function CharadesEditor({ onDirty }: { onDirty: OnDirty }) {
         onClose={() => setForm(null)}
         title={editIdx === null ? 'Add a film' : 'Edit film'}
         size="md"
-        footer={<div className="flex justify-end gap-2 max-sm:[&>button]:flex-1"><Button variant="ghost" size="sm" onClick={() => setForm(null)}>Cancel</Button><Button size="sm" onClick={submitForm}>{editIdx === null ? 'Add film' : 'Done'}</Button></div>}
+        footer={<div className="flex justify-end gap-2 max-sm:[&>button]:flex-1"><Button variant="outline" size="sm" onClick={() => setForm(null)}>Cancel</Button><Button size="sm" onClick={submitForm}>{editIdx === null ? 'Add film' : 'Done'}</Button></div>}
       >
         <div className="space-y-3">
           {field('Title', 'title', { placeholder: 'e.g. Baashha' })}
@@ -634,7 +628,7 @@ function CharadesEditor({ onDirty }: { onDirty: OnDirty }) {
         onClose={() => setBulkOpen(false)}
         title="Paste several films"
         size="lg"
-        footer={<div className="flex flex-wrap items-center justify-end gap-2 max-sm:[&>button]:flex-1"><span className="mr-auto max-sm:basis-full text-xs text-dark-muted">{parsed.out.length} ready{parsed.skipped ? `, ${parsed.skipped} skipped (needs a title and year)` : ''}</span><Button variant="ghost" size="sm" onClick={() => setBulkOpen(false)}>Cancel</Button><Button size="sm" onClick={addBulk} disabled={!parsed.out.length}>Add {parsed.out.length || ''}</Button></div>}
+        footer={<div className="flex flex-wrap items-center justify-end gap-2 max-sm:[&>button]:flex-1"><span className="mr-auto max-sm:basis-full text-xs text-dark-muted">{parsed.out.length} ready{parsed.skipped ? `, ${parsed.skipped} skipped (needs a title and year)` : ''}</span><Button variant="outline" size="sm" onClick={() => setBulkOpen(false)}>Cancel</Button><Button size="sm" onClick={addBulk} disabled={!parsed.out.length}>Add {parsed.out.length || ''}</Button></div>}
       >
         <Hint always>One film per line, in this order, separated by <code>|</code> (or tabs, so you can paste straight from a spreadsheet):</Hint>
         <p className="mt-2 text-xs font-mono bg-background-warm/60 rounded-md px-3 py-2 break-words">Title | Year | Heroes | Heroines | Director | Comedians</p>
@@ -788,7 +782,7 @@ function CharadesExtrasEditor({ part, draft, setDraft }: {
         onClose={() => setForm(null)}
         title={editIdx === null ? `Add a ${noun}` : `Edit ${noun}`}
         size="md"
-        footer={<div className="flex justify-end gap-2 max-sm:[&>button]:flex-1"><Button variant="ghost" size="sm" onClick={() => setForm(null)}>Cancel</Button><Button size="sm" onClick={submitForm}>{editIdx === null ? `Add ${noun}` : 'Done'}</Button></div>}
+        footer={<div className="flex justify-end gap-2 max-sm:[&>button]:flex-1"><Button variant="outline" size="sm" onClick={() => setForm(null)}>Cancel</Button><Button size="sm" onClick={submitForm}>{editIdx === null ? `Add ${noun}` : 'Done'}</Button></div>}
       >
         <div className="space-y-3">
           {isDlg ? field('Dialogue', 'main', { placeholder: 'e.g. En vazhi thani vazhi', hint: 'The short famous line, in English letters.' }) : field('Song', 'main', { placeholder: 'e.g. Kaavaalaa', hint: 'The song title only, not the lyrics.' })}
@@ -805,10 +799,10 @@ function CharadesExtrasEditor({ part, draft, setDraft }: {
         onClose={() => setBulkOpen(false)}
         title={`Paste several ${plural}`}
         size="lg"
-        footer={<div className="flex flex-wrap items-center justify-end gap-2 max-sm:[&>button]:flex-1"><span className="mr-auto max-sm:basis-full text-xs text-dark-muted">{parsed.out.length} ready{parsed.skipped ? `, ${parsed.skipped} skipped (needs text and a year)` : ''}</span><Button variant="ghost" size="sm" onClick={() => setBulkOpen(false)}>Cancel</Button><Button size="sm" onClick={addBulk} disabled={parsed.out.length === 0}>Add {parsed.out.length || ''}</Button></div>}
+        footer={<div className="flex flex-wrap items-center justify-end gap-2 max-sm:[&>button]:flex-1"><span className="mr-auto max-sm:basis-full text-xs text-dark-muted">{parsed.out.length} ready{parsed.skipped ? `, ${parsed.skipped} skipped (needs text and a year)` : ''}</span><Button variant="outline" size="sm" onClick={() => setBulkOpen(false)}>Cancel</Button><Button size="sm" onClick={addBulk} disabled={parsed.out.length === 0}>Add {parsed.out.length || ''}</Button></div>}
       >
         <Hint always>One {noun} per line, in this order, separated by <code>|</code> (or tabs, so you can paste straight from a spreadsheet):</Hint>
-        <p className="mt-2 text-xs font-mono bg-background-warm/60 rounded-md px-3 py-2 break-words">{isDlg ? 'Dialogue | Film | Year | Actors' : 'Song | Film | Year | Heroes | Music director | Clue (optional)'}</p>
+        <p className="mt-2 text-xs font-mono bg-background-warm/60 rounded-md px-3 py-2 break-words">{isDlg ? 'Dialogue | Film | Year | Actors' : 'Song | Film | Year | Heroes | Music director | Clue'}</p>
         <textarea rows={10} value={bulkText} onChange={e => setBulkText(e.target.value)} aria-label={`${plural}, one per line`} placeholder={isDlg ? 'En vazhi thani vazhi|Padayappa|1999|Rajinikanth' : 'Kaavaalaa|Jailer|2023|Rajinikanth|Anirudh Ravichander'} className={`${inputClass} mt-3 font-mono`} />
       </Modal>
     </Card>

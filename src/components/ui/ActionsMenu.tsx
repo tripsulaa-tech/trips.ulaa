@@ -94,6 +94,18 @@ export default function ActionsMenu({ items, disabled, label = 'Actions', varian
 
   useCloseOnOutsideClick(open && !asSheet, [buttonRef, menuRef], () => setOpen(false));
 
+  // Square, and exactly as tall as the button beside it (rows use 36, 44 or 48px buttons).
+  const [side, setSide] = useState<number>();
+  useLayoutEffect(() => {
+    const prev = buttonRef.current?.previousElementSibling;
+    if (!(prev instanceof HTMLButtonElement || prev instanceof HTMLAnchorElement)) return;
+    const measure = () => setSide(prev.offsetHeight >= 32 ? prev.offsetHeight : undefined);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(prev);
+    return () => observer.disconnect();
+  }, [visibleItems.length]);
+
   // Nothing to show: no button at all, instead of a menu that says it is empty.
   if (visibleItems.length === 0) return null;
 
@@ -108,6 +120,7 @@ export default function ActionsMenu({ items, disabled, label = 'Actions', varian
         aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
+        style={side ? { width: side, height: side, minWidth: side, minHeight: side } : undefined}
         // Sized/bordered to stay clearly visible next to the "sm" Buttons
         // it sits alongside, without being wide enough to force those
         // buttons onto their own line on narrow screens — previously this
@@ -127,7 +140,7 @@ export default function ActionsMenu({ items, disabled, label = 'Actions', varian
           ref={menuRef}
           role="menu"
           style={{ position: 'fixed', top: coords.top, left: coords.left, width: MENU_WIDTH }}
-          className="z-50 bg-white rounded-lg shadow-warm-lg border border-background-warm py-1"
+          className="z-(--z-popover) bg-white rounded-lg shadow-warm-lg border border-background-warm py-1"
         >
           {/* A role can have nothing left to do on a row (e.g. a sales login on a
               booked enquiry: payments, invoices and cancellation are admin-only),
@@ -172,7 +185,7 @@ export default function ActionsMenu({ items, disabled, label = 'Actions', varian
                     title={item.title}
                     onClick={() => { setOpen(false); item.onClick(); }}
                     disabled={item.disabled}
-                    className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 w-full flex items-center gap-3 px-3 min-h-[48px] rounded-lg text-sm font-button font-semibold text-left transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                    className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 w-full flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-sm font-button font-semibold text-left transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                       item.danger ? 'text-danger-fg hover:bg-danger-bg' : 'text-dark hover:bg-background-warm/60'
                     }`}
                   >

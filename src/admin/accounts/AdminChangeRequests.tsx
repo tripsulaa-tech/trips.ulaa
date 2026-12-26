@@ -1,3 +1,4 @@
+import TwoActions from '../../components/ui/TwoActions';
 import ListSkeleton from '../../components/ui/ListSkeleton';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -57,7 +58,7 @@ export default function AdminChangeRequests() {
       const ok = await confirm({
         title: 'Change the booking email?',
         message: "The customer sees their trips by the email they sign in with. If the new email isn't the one they sign in with, this booking will disappear from their account.",
-        confirmLabel: 'Apply change', cancelLabel: 'Cancel', variant: 'default',
+        confirmLabel: 'Confirm', cancelLabel: 'Cancel', variant: 'default',
       });
       if (!ok) return;
     }
@@ -122,17 +123,17 @@ export default function AdminChangeRequests() {
                       <p className="mt-2 rounded-md bg-background-warm px-3 py-2 text-xs text-dark-muted">This customer has no booking yet, so there is nothing to apply. Save the details on your side, then tap Mark done and they will be told.</p>
                     )}
 
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <div className="mt-3 flex flex-wrap items-center gap-2"><TwoActions>
                       {r.enquiry_id && <Link to={`/admin/enquiries/${r.enquiry_id}`} className="text-sm font-semibold text-primary underline">Open booking</Link>}
                       <div className="flex-1" />
                       {r.status === 'open' && (
                         <>
+                          {canApply && <Button variant="primary" size="sm" disabled={busy === g.key} onClick={() => { void act(g, 'done', true); }}>{g.rows.length > 1 ? 'Apply all' : 'Apply to booking'}</Button>}
                           <Button variant="ghost" size="sm" disabled={busy === g.key} onClick={() => { void act(g, 'rejected', false); }}>Reject</Button>
                           <Button variant="outline" size="sm" disabled={busy === g.key} onClick={() => { void act(g, 'done', false); }}>Mark done</Button>
-                          {canApply && <Button variant="primary" size="sm" disabled={busy === g.key} onClick={() => { void act(g, 'done', true); }}>{g.rows.length > 1 ? 'Apply all' : 'Apply to booking'}</Button>}
                         </>
                       )}
-                    </div>
+                    </TwoActions></div>
                   </li>
                 );
               })}

@@ -1,3 +1,4 @@
+import SearchInput from '../../components/ui/SearchInput';
 // Collaboration & Income Tracker: brand deals, ad usage rights, payment
 // collection and monthly income, shown as the "Collabs" tab of the Just Jini
 // app (next to Invoices and Rates). Replaces the 4-tab Google Sheets blueprint:
@@ -130,10 +131,10 @@ function SuggestInput({ id, value, onChange, items, placeholder }: {
 function RowActions({ onEdit, onDelete, busy, name }: { onEdit: () => void; onDelete: () => void; busy?: boolean; name: string }) {
   return (
     <div className="flex items-center gap-1 justify-end">
-      <button type="button" onClick={onEdit} title="Edit" aria-label={`Edit ${name}`} className="p-1.5 rounded-full text-dark-muted hover:text-primary hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]">
+      <button type="button" onClick={onEdit} title="Edit" aria-label={`Edit ${name}`} className="inline-flex items-center justify-center p-1.5 rounded-full text-dark-muted hover:text-primary hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]">
         <EditIcon size={15} aria-hidden="true" />
       </button>
-      <button type="button" onClick={onDelete} disabled={busy} title="Delete" aria-label={`Delete ${name}`} className="p-1.5 rounded-full text-dark-muted hover:text-danger-fg hover:bg-danger-bg transition-colors disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]">
+      <button type="button" onClick={onDelete} disabled={busy} title="Delete" aria-label={`Delete ${name}`} className="inline-flex items-center justify-center p-1.5 rounded-full text-dark-muted hover:text-danger-fg hover:bg-danger-bg transition-colors disabled:opacity-50 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]">
         <Trash2 size={15} aria-hidden="true" />
       </button>
     </div>
@@ -711,13 +712,13 @@ export default function CollabTracker() {
               ) : tab === 'collabs' ? (
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <input
-                      type="search"
+                    <SearchInput
                       value={search}
                       onChange={e => setSearch(e.target.value)}
-                      aria-label="Search collaborations"
+                      onClear={() => setSearch('')}
                       placeholder="Search brand, campaign or barter item"
-                      className={`${inputClass} w-full sm:w-60`}
+                      aria-label="Search collaborations"
+                      className="w-full sm:w-60"
                     />
                     <div className="w-[calc(50%-0.25rem)] sm:w-36 shrink-0">
                       <Select
@@ -917,7 +918,7 @@ export default function CollabTracker() {
         compactHeader
         footer={
           <div className="flex justify-end gap-2 max-sm:[&>button]:flex-1">
-            <Button variant="ghost" size="sm" onClick={closeForm}>Cancel</Button>
+            <Button variant="outline" size="sm" onClick={closeForm}>Cancel</Button>
             <Button variant="primary" size="sm" onClick={() => { void handleSaveCollab(); }} loading={saving}>Save</Button>
           </div>
         }
@@ -1085,7 +1086,7 @@ export default function CollabTracker() {
         compactHeader
         footer={
           <div className="flex justify-end gap-2 max-sm:[&>button]:flex-1">
-            <Button variant="ghost" size="sm" onClick={() => setBrandOpen(false)}>Cancel</Button>
+            <Button variant="outline" size="sm" onClick={() => setBrandOpen(false)}>Cancel</Button>
             <Button variant="primary" size="sm" onClick={() => { void handleSaveBrand(); }} loading={brandSaving}>Save</Button>
           </div>
         }

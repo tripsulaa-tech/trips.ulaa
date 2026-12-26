@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import {
   Plus,
-  X,
+  Trash as Trash2,
   CaretUp as ChevronUp,
   CaretDown as ChevronDown,
 } from '@phosphor-icons/react';
+import { addBtn, cardIconAction } from './cardControls';
 import { parseTerms, type TermsBlock } from '../../utils/parseTerms';
 import { EDITOR_INPUT_CLASS as inputClass } from '../../constants/formStyles';
 
@@ -74,7 +75,7 @@ export default function TermsEditor({ value, onChange }: TermsEditorProps) {
   };
 
   const addSection = () => {
-    emit([...sections, { title: '', body: '' }]);
+    emit([{ title: '', body: '' }, ...sections]);
   };
 
   const removeSection = (index: number) => {
@@ -96,17 +97,17 @@ export default function TermsEditor({ value, onChange }: TermsEditorProps) {
         <button
           type="button"
           onClick={addSection}
-          className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex items-center gap-1 text-xs font-button font-semibold text-primary hover:text-primary-dark transition-colors"
+          className={`${addBtn} focus-visible:ring-2 focus-visible:ring-primary`}
         >
           <Plus size={14} /> Add Section
         </button>
       </div>
       <p className="text-xs text-dark-muted mb-3">
-        Shown on the booking form. Travelers must accept before submitting an enquiry. Sections auto-number; start a line with "- " for a bullet.
+        Start a line with "- " for a bullet.
       </p>
 
       {sections.length === 0 ? (
-        <p className="text-body text-dark-muted bg-background-warm rounded-lg px-4 py-3">No terms yet. Click "Add Section" to build the policy.</p>
+        <p className="text-body text-dark-muted bg-background-warm rounded-lg px-4 py-3">No terms yet.</p>
       ) : (
         <div className="space-y-3">
           {sections.map((section, index) => (
@@ -114,14 +115,14 @@ export default function TermsEditor({ value, onChange }: TermsEditorProps) {
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-button font-bold text-primary shrink-0">Section {index + 1}</span>
                 <div className="flex items-center gap-1">
-                  <button type="button" onClick={() => moveSection(index, -1)} disabled={index === 0} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] p-1 rounded-md hover:bg-white disabled:opacity-30 text-dark-muted transition-colors" title="Move up">
-                    <ChevronUp size={14} />
+                  <button type="button" onClick={() => moveSection(index, -1)} disabled={index === 0} className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`} title="Move up">
+                    <ChevronUp size={16} />
                   </button>
-                  <button type="button" onClick={() => moveSection(index, 1)} disabled={index === sections.length - 1} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] p-1 rounded-md hover:bg-white disabled:opacity-30 text-dark-muted transition-colors" title="Move down">
-                    <ChevronDown size={14} />
+                  <button type="button" onClick={() => moveSection(index, 1)} disabled={index === sections.length - 1} className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`} title="Move down">
+                    <ChevronDown size={16} />
                   </button>
-                  <button type="button" onClick={() => removeSection(index)} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] p-1 rounded-md hover:bg-danger-bg text-dark-muted hover:text-danger-fg transition-colors" title="Remove section">
-                    <X size={14} />
+                  <button type="button" onClick={() => removeSection(index)} className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`} title="Remove section">
+                    <Trash2 size={16} />
                   </button>
                 </div>
               </div>

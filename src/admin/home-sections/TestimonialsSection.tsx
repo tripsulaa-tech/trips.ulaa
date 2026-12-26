@@ -240,7 +240,6 @@ export default function TestimonialsSection({
     <div ref={sectionRef} data-section={3} className="scroll-mt-4 space-y-6">
       <div>
         <h2 className="font-display text-lg font-bold text-dark pb-3 border-b border-background-warm">Testimonials</h2>
-        <p className="text-xs text-dark-muted mt-2">The "Real Stories" section shown on the homepage.</p>
       </div>
 
       <div className="bg-white rounded-lg shadow-card p-6 space-y-4">
@@ -248,31 +247,26 @@ export default function TestimonialsSection({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label htmlFor="test-sub-heading" className="block text-sm font-medium text-dark mb-1">Eyebrow Text</label>
-            <p className="text-2xs text-dark-muted leading-snug mb-1.5">Small script tagline shown above the heading.</p>
-            <textarea
+            <input
               id="test-sub-heading"
               value={sectionText.sub_heading}
               onChange={e => setSectionField('sub_heading', e.target.value)}
-              rows={1}
-              className={`${inputClass} h-16 resize-none`}
+              className={`${inputClass}`}
               placeholder="Real Stories"
             />
           </div>
           <div>
             <label htmlFor="test-heading" className="block text-sm font-medium text-dark mb-1">Main Heading</label>
-            <p className="text-2xs text-dark-muted leading-snug mb-1.5">The big bold heading itself.</p>
-            <textarea
+            <input
               id="test-heading"
               value={sectionText.heading}
               onChange={e => setSectionField('heading', e.target.value)}
-              rows={1}
-              className={`${inputClass} h-16 resize-none`}
+              className={`${inputClass}`}
               placeholder="What our travelers say."
             />
           </div>
           <div className="sm:col-span-2">
             <label htmlFor="test-subheading" className="block text-sm font-medium text-dark mb-1">Supporting Text</label>
-            <p className="text-2xs text-dark-muted leading-snug mb-1.5">Paragraph shown below the heading.</p>
             <textarea
               id="test-subheading"
               value={sectionText.subheading}
@@ -339,7 +333,7 @@ export default function TestimonialsSection({
                       onClick={() => move(index, -1)}
                       disabled={index === 0}
                       aria-label={`Move ${t.name}'s testimonial up`}
-                      className="p-2 rounded-full text-dark-muted hover:bg-background disabled:opacity-30 disabled:pointer-events-none min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                      className="inline-flex items-center justify-center p-2 rounded-full text-dark-muted hover:bg-background disabled:opacity-30 disabled:pointer-events-none min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                     >
                       <ChevronUp size={15} aria-hidden="true" />
                     </button>
@@ -347,17 +341,17 @@ export default function TestimonialsSection({
                       onClick={() => move(index, 1)}
                       disabled={index === items.length - 1}
                       aria-label={`Move ${t.name}'s testimonial down`}
-                      className="p-2 rounded-full text-dark-muted hover:bg-background disabled:opacity-30 disabled:pointer-events-none min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                      className="inline-flex items-center justify-center p-2 rounded-full text-dark-muted hover:bg-background disabled:opacity-30 disabled:pointer-events-none min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                     >
                       <ChevronDown size={15} aria-hidden="true" />
                     </button>
                   </div>
                   <div className="flex items-center gap-1">
-                    <button onClick={() => togglePublish(t)} aria-label={t.is_published ? `Unpublish ${t.name}'s testimonial` : `Publish ${t.name}'s testimonial`} className="p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]">
+                    <button onClick={() => togglePublish(t)} aria-label={t.is_published ? `Unpublish ${t.name}'s testimonial` : `Publish ${t.name}'s testimonial`} className="inline-flex items-center justify-center p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]">
                       {t.is_published ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                     </button>
-                    <button onClick={() => openEdit(t)} aria-label={`Edit ${t.name}'s testimonial`} className="p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><Edit2 size={16} aria-hidden="true" /></button>
-                    <button onClick={() => handleDelete(t)} aria-label={`Delete ${t.name}'s testimonial`} className="p-2 rounded-full hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><Trash2 size={16} aria-hidden="true" /></button>
+                    <button onClick={() => openEdit(t)} aria-label={`Edit ${t.name}'s testimonial`} className="inline-flex items-center justify-center p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><Edit2 size={16} aria-hidden="true" /></button>
+                    <button onClick={() => handleDelete(t)} aria-label={`Delete ${t.name}'s testimonial`} className="inline-flex items-center justify-center p-2 rounded-full hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><Trash2 size={16} aria-hidden="true" /></button>
                   </div>
                 </div>
               </motion.div>
@@ -405,11 +399,11 @@ export default function TestimonialsSection({
                       </td>
                       <td className="px-4 py-4">
                         <div className="flex items-center justify-end gap-2">
-                          <button onClick={() => togglePublish(t)} aria-label={t.is_published ? `Unpublish ${t.name}'s testimonial` : `Publish ${t.name}'s testimonial`} className="p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]">
+                          <button onClick={() => togglePublish(t)} aria-label={t.is_published ? `Unpublish ${t.name}'s testimonial` : `Publish ${t.name}'s testimonial`} className="inline-flex items-center justify-center p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]">
                             {t.is_published ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                           </button>
-                          <button onClick={() => openEdit(t)} aria-label={`Edit ${t.name}'s testimonial`} className="p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><Edit2 size={16} aria-hidden="true" /></button>
-                          <button onClick={() => handleDelete(t)} aria-label={`Delete ${t.name}'s testimonial`} className="p-2 rounded-full hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><Trash2 size={16} aria-hidden="true" /></button>
+                          <button onClick={() => openEdit(t)} aria-label={`Edit ${t.name}'s testimonial`} className="inline-flex items-center justify-center p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><Edit2 size={16} aria-hidden="true" /></button>
+                          <button onClick={() => handleDelete(t)} aria-label={`Delete ${t.name}'s testimonial`} className="inline-flex items-center justify-center p-2 rounded-full hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><Trash2 size={16} aria-hidden="true" /></button>
                         </div>
                       </td>
                     </motion.tr>
@@ -523,7 +517,7 @@ export default function TestimonialsSection({
               bucket={STORAGE_BUCKET}
               pathPrefix="testimonial-photos"
               fileNamePrefix={slugify(form.name) || undefined}
-              hint="Square, min 200×200px, face centered. Shown as a small circular avatar."
+              hint="Square, min 200px."
             />
           </div>
           <div className="md:col-span-2">

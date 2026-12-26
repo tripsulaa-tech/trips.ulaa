@@ -5,7 +5,6 @@ import { CONTENT_LIMITS } from '../../constants/limits';
 import {
   inputClass,
   iconLabelClass,
-  helperTextClass,
   previewLabelClass,
   previewBoxClass,
   itemCardClass,
@@ -15,6 +14,7 @@ import {
 import { STORAGE_BUCKET } from '../../constants/storage';
 import { useReorder, moveItem } from '../../components/ui/reorderUtils';
 import { ReorderGrip, ReorderArrows } from '../../components/ui/Reorder';
+import { addBtn, cardIconAction } from '../../components/ui/cardControls';
 
 // Soft limits matching the card's real-world footprint on the public page
 // (aspect-[4/3] tile, heading text-sm sm:text-base, description text-xs) —
@@ -43,7 +43,6 @@ export default function WhyDifferentSection({
     <div ref={sectionRef} data-section={4} className="scroll-mt-4 space-y-4">
       <div className="pb-3 border-b border-background-warm">
         <h2 className="font-display text-lg font-bold text-dark">4 · Why Ulaa is Different</h2>
-        <p className="text-xs text-dark-muted mt-1">The heading block and up to 6 photo cards shown in the "Why Ulaa is Different" section.</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
@@ -51,13 +50,11 @@ export default function WhyDifferentSection({
             <Sparkle size={14} className="text-primary" aria-hidden="true" />
             Eyebrow Text
           </label>
-          <p className={helperTextClass}>Small script tagline shown above the heading.</p>
-          <textarea
+          <input
             id="about-why-diff-sub-heading"
             value={content.sub_heading}
             onChange={e => setWHY('sub_heading', e.target.value)}
-            rows={1}
-            className={`${inputClass} h-16 resize-none`}
+            className={`${inputClass}`}
             placeholder="Beyond the Ordinary"
           />
         </div>
@@ -66,13 +63,12 @@ export default function WhyDifferentSection({
             <TextAa size={14} className="text-primary" aria-hidden="true" />
             Main Heading
           </label>
-          <p className={helperTextClass}>The big bold heading itself.</p>
           <textarea
             id="about-why-diff-heading"
             value={content.heading}
             onChange={e => setWHY('heading', e.target.value)}
-            rows={2}
-            className={`${inputClass} h-16 resize-none`}
+            rows={1}
+            className={`${inputClass} resize-none [field-sizing:content]`}
           />
         </div>
         <div className="sm:col-span-2">
@@ -80,13 +76,12 @@ export default function WhyDifferentSection({
             <TextAlignLeft size={14} className="text-primary" aria-hidden="true" />
             Supporting Text
           </label>
-          <p className={helperTextClass}>Paragraph shown below the heading.</p>
           <textarea
             id="about-why-diff-subheading"
             value={content.subheading}
             onChange={e => setWHY('subheading', e.target.value)}
             rows={2}
-            className={`${inputClass} h-16 resize-none`}
+            className={`${inputClass} resize-none`}
           />
         </div>
       </div>
@@ -110,7 +105,7 @@ export default function WhyDifferentSection({
             <button
               type="button"
               onClick={addWhyCard}
-              className="flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-2.5 py-1.5 hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+              className={`${addBtn} focus-visible:ring-2 focus-visible:ring-primary`}
             >
               <Plus size={13} aria-hidden="true" /> Add Card
             </button>
@@ -134,9 +129,9 @@ export default function WhyDifferentSection({
                     type="button"
                     onClick={() => removeWhyCard(i)}
                     aria-label={`Remove ${card.heading || `Card ${i + 1}`}`}
-                    className="p-1.5 rounded-full text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors flex-shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                    className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`}
                   >
-                    <Trash2 size={14} aria-hidden="true" />
+                    <Trash2 size={16} aria-hidden="true" />
                   </button>
                 </div>
 
@@ -152,10 +147,6 @@ export default function WhyDifferentSection({
                       aspectRatio="4/3"
                       allowUrl
                     />
-                    <p className="flex items-center gap-1 text-2xs text-dark-muted leading-snug">
-                      <ImageIcon size={11} className="flex-shrink-0" aria-hidden="true" />
-                      4:3, or paste an image URL (e.g. from Unsplash)
-                    </p>
                   </div>
 
                   <div className="space-y-3 min-w-0">
@@ -170,11 +161,11 @@ export default function WhyDifferentSection({
                         id={`about-why-card-heading-${i}`}
                         value={card.heading}
                         onChange={e => updateWhyCard(i, 'heading', e.target.value)}
-                        rows={2}
-                        className={`${inputClass} resize-none`}
+                        rows={1}
+                        className={`${inputClass} resize-none [field-sizing:content]`}
                       />
                       {headingOverLimit && (
-                        <p className="text-2xs text-primary mt-1">May wrap to two lines on the card.</p>
+                        <p className="text-2xs text-primary mt-1">May wrap.</p>
                       )}
                     </div>
                     <div>
@@ -192,7 +183,7 @@ export default function WhyDifferentSection({
                         className={`${inputClass} resize-none`}
                       />
                       {descriptionOverLimit && (
-                        <p className="text-2xs text-primary mt-1">Long copy may get clipped on smaller screens.</p>
+                        <p className="text-2xs text-primary mt-1">May get cut off.</p>
                       )}
                     </div>
                   </div>

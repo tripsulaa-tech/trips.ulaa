@@ -4,7 +4,6 @@ import { SalesDeskGuide } from './DeskGuides';
 import { DeskStrip } from './DeskChrome';
 import { Chip } from './enquiries/AdminEnquiryFilterPanel';
 import Button from '../components/ui/Button';
-import IconButton from '../components/ui/IconButton';
 import Select from '../components/ui/Select';
 import { useAdminPageSize } from '../hooks/useAdminPageSize';
 import { KpiCards, KpiCarousel } from '../components/ui/KpiCards';
@@ -36,11 +35,13 @@ function getWhatsAppLink(phone: string, message: string) {
 }
 
 const ICONS = { today: Sun, new: UserPlus, follow: PhoneCall, reminders: Bell, waitlist: ListChecks, payment: CurrencyInr };
-// Main row action: the app Button, trimmed to the 40px height of the IconButtons beside it.
+// Main row action: the app Button, trimmed to the height of the icons beside it.
 const actionBtn = 'flex-1 xl:flex-none !min-h-[44px] sm:!min-h-[36px] !py-1.5 !px-3 !text-xs whitespace-nowrap';
+// Call and WhatsApp beside the main button: the icon only, no border.
+const contactIcon = 'inline-flex items-center justify-center h-11 w-11 sm:h-9 sm:w-9 shrink-0 rounded-md text-primary hover:bg-background-warm active:bg-background-warm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary';
 const openLink = (url: string) => window.open(url, '_blank', 'noopener,noreferrer');
 const chip = 'inline-flex items-center rounded-md px-1.5 py-0.5 text-2xs font-button font-semibold whitespace-nowrap ';
-const row = 'px-4 sm:px-5 py-3 text-sm border-t border-background-warm hover:bg-background/50 transition-colors grid gap-x-4 gap-y-2 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1.6fr)_14rem] xl:items-center';
+const row = 'px-4 sm:px-5 py-3 text-sm border-t border-background-warm hover:bg-background/50 transition-colors grid gap-x-4 gap-y-2 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1.6fr)_16rem] xl:items-center';
 const dateFormat = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 const shortDate = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short' });
 
@@ -221,7 +222,7 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
           onSearchChange={value => { setQuery(value); setPage(1); }} searchPlaceholder="Name, phone, trip or booking ID" pageSizeKey="sales-desk" />
         <p className="hidden sm:block px-4 sm:px-5 -mt-2 pb-3 text-xs text-dark-muted">{tabs[tab][1]}</p>
         {!loading && (quickViews.length > 0 || tripOptions.length > 0) && (
-          <div className="flex flex-nowrap items-center gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible px-4 sm:px-5 pb-3 app-scroll" role="group" aria-label="Quick views">
+          <div className="flex flex-nowrap items-center gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible px-4 sm:px-5 pb-3 app-scroll max-sm:[&>button]:h-11" role="group" aria-label="Quick views">
             {quickViews.map(([key, text]) => ({ key, text, n: byTrip.filter(tests[key]).length }))
               // A view with nothing in it is only worth a chip while it is the one selected.
               .filter(({ key, n }) => n > 0 || quick === key)
@@ -229,7 +230,7 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
                 <Chip key={key} selected={quick === key} count={n} onClick={() => { setQuick(quick === key ? '' : key); setPage(1); }}>{text}</Chip>
               ))}
             {tripOptions.length > 0 && (
-              <div className="w-60 shrink-0" aria-label="Upcoming trip">
+              <div className="min-w-40 flex-1 sm:w-60 sm:flex-none" aria-label="Upcoming trip">
                 <Select<string> size="sm" value={tripId} title="Upcoming trip" placeholder="All trips"
                   onChange={id => { setTripId(id); setPage(1); }}
                   options={[{ value: '', label: 'All trips' }, ...tripOptions.map(([id, title]) => ({ value: id, label: title + ' (' + inQueue(id) + ')' }))]} />
@@ -257,8 +258,8 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
               <div className="flex items-center gap-1.5 xl:justify-end">
                 <Button variant="outline" size="sm" className={actionBtn} onClick={() => navigate('/admin/waitlist?trip=' + entry.trip_id + '&entry=' + entry.id)}>Review offer</Button>
                 {entry.phone && <>
-                  <IconButton aria-label={'Call ' + entry.full_name} title="Call" onClick={() => { window.location.href = 'tel:' + entry.phone; }}><Phone size={16} /></IconButton>
-                  <IconButton aria-label={'WhatsApp ' + entry.full_name} title="WhatsApp" className="!bg-primary/10 !border-primary/10 !text-primary" onClick={() => openLink(getWhatsAppLink(entry.phone, 'Hi ' + entry.full_name + ', are you still interested in ' + (entry.trip_title || 'your waitlisted trip') + ' with Ulaa?'))}><WhatsAppIcon size={16} /></IconButton>
+                  <button type="button" className={`${contactIcon} focus-visible:ring-2 focus-visible:ring-primary`} aria-label={'Call ' + entry.full_name} title="Call" onClick={() => { window.location.href = 'tel:' + entry.phone; }}><Phone size={20} aria-hidden="true" /></button>
+                  <button type="button" className={`${contactIcon} focus-visible:ring-2 focus-visible:ring-primary`} aria-label={'WhatsApp ' + entry.full_name} title="WhatsApp" onClick={() => openLink(getWhatsAppLink(entry.phone, 'Hi ' + entry.full_name + ', are you still interested in ' + (entry.trip_title || 'your waitlisted trip') + ' with Ulaa?'))}><WhatsAppIcon size={20} aria-hidden="true" /></button>
                 </>}
               </div>
             </li>
@@ -317,10 +318,10 @@ export default function SalesDesk({ enquiries, trips, waitlist, loading, reload 
                 <div className="flex items-center gap-1.5 xl:justify-end">
                   <Button variant={log ? 'primary' : 'outline'} size="sm" className={actionBtn} onClick={main.run}>{main.label}</Button>
                   {e.phone && <>
-                    <IconButton aria-label={'Call ' + e.full_name} title="Call" onClick={() => { window.location.href = 'tel:' + e.phone; }}><Phone size={16} /></IconButton>
-                    <IconButton aria-label={'WhatsApp ' + e.full_name} title="WhatsApp" className="!bg-primary/10 !border-primary/10 !text-primary" onClick={() => openLink(getWhatsAppLink(e.phone, message))}><WhatsAppIcon size={16} /></IconButton>
+                    <button type="button" className={`${contactIcon} focus-visible:ring-2 focus-visible:ring-primary`} aria-label={'Call ' + e.full_name} title="Call" onClick={() => { window.location.href = 'tel:' + e.phone; }}><Phone size={20} aria-hidden="true" /></button>
+                    <button type="button" className={`${contactIcon} focus-visible:ring-2 focus-visible:ring-primary`} aria-label={'WhatsApp ' + e.full_name} title="WhatsApp" onClick={() => openLink(getWhatsAppLink(e.phone, message))}><WhatsAppIcon size={20} aria-hidden="true" /></button>
                   </>}
-                  <ActionsMenu variant="plain" size="lg" label={'More actions for ' + e.full_name} disabled={!!updating} items={[
+                  <ActionsMenu size="lg" label={'More actions for ' + e.full_name} disabled={!!updating} items={[
                     { label: 'View details', icon: Eye, onClick: () => open(e) },
                     ...(e.phone ? saved.templates.map(t => ({ label: 'WhatsApp: ' + t.title, icon: WhatsappLogo, onClick: () => openLink(getWhatsAppLink(e.phone, fillTemplate(t.body, trip, e.full_name, e.trip_title || 'your trip'))) })) : []),
                     ...templates.map(t => ({ label: 'WhatsApp: ' + t.label, icon: WhatsappLogo, onClick: () => openLink(getWhatsAppLink(e.phone, t.text)) })),

@@ -1,7 +1,8 @@
 import {
   Plus,
-  X,
+  Trash as Trash2,
 } from '@phosphor-icons/react';
+import { addBtn, cardIconAction } from './cardControls';
 import type { FAQ } from '../../types/types-index';
 import { EDITOR_INPUT_CLASS as inputClass } from '../../constants/formStyles';
 import { useReorder, moveItem } from './reorderUtils';
@@ -13,7 +14,7 @@ interface FAQEditorProps {
 }
 
 export default function FAQEditor({ value, onChange }: FAQEditorProps) {
-  const addFAQ = () => onChange([...value, { question: '', answer: '' }]);
+  const addFAQ = () => onChange([{ question: '', answer: '' }, ...value]);
 
   const updateFAQ = (index: number, patch: Partial<FAQ>) => {
     onChange(value.map((f, i) => (i === index ? { ...f, ...patch } : f)));
@@ -31,12 +32,12 @@ export default function FAQEditor({ value, onChange }: FAQEditorProps) {
         <button
           type="button"
           onClick={addFAQ}
-          className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex items-center gap-1 text-xs font-button font-semibold text-primary hover:text-primary-dark transition-colors"
+          className={`${addBtn} focus-visible:ring-2 focus-visible:ring-primary`}
         >
           <Plus size={14} /> Add FAQ
         </button>
       </div>
-      <p className="text-xs text-dark-muted mb-3">Common questions shown on the trip page.</p>
+      <p className="text-xs text-dark-muted mb-3">Shown on the trip page.</p>
 
       {value.length === 0 ? (
         <p className="text-body text-dark-muted bg-background-warm rounded-lg px-4 py-3">No FAQs yet.</p>
@@ -51,8 +52,8 @@ export default function FAQEditor({ value, onChange }: FAQEditorProps) {
                 </span>
                 <div className="flex items-center gap-0.5">
                   <ReorderArrows vertical drag={drag} index={index} count={value.length} />
-                  <button type="button" onClick={() => removeFAQ(index)} className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] p-1 rounded-md hover:bg-danger-bg text-dark-muted hover:text-danger-fg transition-colors" title="Remove">
-                    <X size={14} />
+                  <button type="button" onClick={() => removeFAQ(index)} className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`} title="Remove">
+                    <Trash2 size={16} />
                   </button>
                 </div>
               </div>

@@ -14,7 +14,6 @@ export default function ButtonNamingSection({
     <div ref={sectionRef} data-section={8} className="scroll-mt-4 space-y-5">
       <div>
         <h2 className="font-display text-lg font-bold text-dark pb-3 border-b border-background-warm">Button Naming</h2>
-        <p className="text-xs text-dark-muted mt-2">Rename the booking CTA button shown on trip detail pages and on the generated trip PDF.</p>
       </div>
 
       <div>
@@ -28,9 +27,7 @@ export default function ButtonNamingSection({
           className={inputClass}
           placeholder="e.g. Pack Your Bags"
         />
-        <p className="text-xs text-dark-muted mt-1">
-          Booking button text on the trip page and PDF while seats are open.
-        </p>
+        <p className="text-xs text-dark-muted mt-1">While seats are open.</p>
       </div>
 
       <div>
@@ -44,9 +41,7 @@ export default function ButtonNamingSection({
           className={inputClass}
           placeholder="e.g. Join Waitlist"
         />
-        <p className="text-xs text-dark-muted mt-1">
-          Shown instead once the trip has no seats left.
-        </p>
+        <p className="text-xs text-dark-muted mt-1">When the trip is full.</p>
       </div>
     </div>
   );

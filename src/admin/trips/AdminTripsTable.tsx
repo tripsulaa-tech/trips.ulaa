@@ -1,3 +1,4 @@
+import SearchInput from '../../components/ui/SearchInput';
 import ListSkeleton from '../../components/ui/ListSkeleton';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
@@ -18,14 +19,15 @@ import {
   SignIn as LogIn,
   CaretUp as ChevronUp,
   CaretDown as ChevronDown,
-  MagnifyingGlass,
-  X,
+  
+  
 } from '@phosphor-icons/react';
 import Button from '../../components/ui/Button';
 import AddFab from '../../components/ui/AddFab';
 import { getSessionRole } from '../../context/permissions';
 import { useToast } from '../../components/ui/useToast';
 import { shareTripReferral } from './shareReferral';
+import { outlineBtn, primary } from '../salesCredit';
 import ActionsMenu from '../../components/ui/ActionsMenu';
 import type { ActionMenuItem } from '../../components/ui/ActionsMenu';
 import type { UpcomingTrip } from '../../types/types-index';
@@ -90,7 +92,7 @@ export default function AdminTripsTable({
   const clearFilters = () => { setQuery(''); setStatusFilter(null); };
   const toggleStatus = (status: UpcomingTrip['status']) => setStatusFilter(prev => (prev === status ? null : status));
   const pillClass = (status: UpcomingTrip['status'], tone: string) =>
-    `inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 text-xs font-button font-semibold pl-1.5 pr-2.5 py-1 rounded-md transition-shadow ${tone} ${
+    `inline-flex flex-auto sm:flex-none items-center justify-center gap-1.5 h-9 whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 text-xs font-button font-semibold px-1.5 sm:px-2.5 py-1 rounded-md transition-shadow ${tone} ${
       statusFilter === status ? 'ring-2 ring-primary' : 'hover:ring-1 hover:ring-primary/40'
     }`;
 
@@ -157,6 +159,12 @@ export default function AdminTripsTable({
     },
   ];
 
+  // Phone card: publish (eye) and Edit are icons on the card, so the menu drops publish and ends with Delete.
+  const cardMenuItems = (trip: UpcomingTrip): ActionMenuItem[] => [
+    ...rowMenuItems(trip).filter(item => item.label !== 'Publish' && item.label !== 'Unpublish'),
+    { label: 'Delete trip', icon: Trash2, danger: true, onClick: () => onDelete(trip) },
+  ];
+
   return (
     <div className="space-y-6">
       <div className="space-y-3">
@@ -175,9 +183,9 @@ export default function AdminTripsTable({
             glance, and wraps cleanly on narrow screens instead of one
             long sentence breaking mid-phrase); Import/Export get visible
             text labels instead of relying on a hover-only title. */}
-        <div className="bg-white rounded-lg shadow-card px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-2 flex-wrap">
-            <ClipboardList size={18} className="text-primary shrink-0" aria-hidden="true" />
+        <div className="bg-white rounded-lg shadow-card p-3 flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto sm:gap-2">
+            <ClipboardList size={18} className="hidden sm:block text-primary shrink-0" aria-hidden="true" />
             <button type="button" aria-pressed={statusFilter === 'published'} onClick={() => toggleStatus('published')} title="Show only Published trips" className={pillClass('published', 'bg-success-bg text-success-fg')}>
               <span className="w-1.5 h-1.5 rounded-full bg-success-fg shrink-0" aria-hidden="true" />
               {publishedCount} Published
@@ -191,7 +199,7 @@ export default function AdminTripsTable({
               {draftCount} Draft
             </button>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0">
             <input
               ref={importInputRef}
               type="file"
@@ -202,36 +210,29 @@ export default function AdminTripsTable({
             <button
               onClick={() => importInputRef.current?.click()}
               title="Import Template"
-              className="inline-flex items-center gap-1.5 text-xs font-button font-semibold pl-2 pr-3 py-1.5 rounded-md border-2 border-primary text-primary hover:bg-primary hover:text-white transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+              type="button"
+              className={outlineBtn + ' !min-h-9 !py-1 !text-xs'}
             >
-              <Upload size={18} weight="duotone" aria-hidden="true" /> Import
+              <Upload size={16} weight="duotone" aria-hidden="true" /> Import
             </button>
             <button
               onClick={onExportTemplate}
               title="Export Template"
-              className="inline-flex items-center gap-1.5 text-xs font-button font-semibold pl-2 pr-3 py-1.5 rounded-md border-2 border-primary text-primary hover:bg-primary hover:text-white transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+              type="button"
+              className={primary + ' !min-h-9 !py-1 !text-xs gap-1.5'}
             >
-              <Download size={18} weight="duotone" aria-hidden="true" /> Export
+              <Download size={16} weight="duotone" aria-hidden="true" /> Export
             </button>
           </div>
         </div>
         {trips.length > 1 && (
-          <div className="relative">
-            <MagnifyingGlass size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted pointer-events-none" aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={e => setQuery(e.target.value)}
-              placeholder="Search trips by name or destination"
-              aria-label="Search trips"
-              className="w-full bg-white rounded-lg shadow-card pl-9 pr-9 py-2.5 text-sm text-dark placeholder:text-dark-muted focus:outline-none focus:ring-2 focus:ring-primary"
-            />
-            {query && (
-              <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-dark-muted hover:text-primary min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[36px]">
-                <X size={14} aria-hidden="true" />
-              </button>
-            )}
-          </div>
+          <SearchInput
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            onClear={() => setQuery('')}
+            placeholder="Search trips by name or destination"
+            aria-label="Search trips"
+          />
         )}
         {trips.length > 1 && !isFiltered && (
           <p className="text-xs text-dark-muted flex items-center gap-1.5 px-1">
@@ -271,14 +272,10 @@ export default function AdminTripsTable({
                   key={trip.id}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="bg-white rounded-lg shadow-card p-4 space-y-3"
+                  className="bg-white rounded-lg shadow-card p-3 space-y-2"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="flex flex-col shrink-0">
-                        <button onClick={() => onMoveTrip(index, -1)} disabled={isFiltered || index === 0} aria-label={`Move ${trip.title} up`} className="p-0.5 rounded-md hover:bg-background disabled:opacity-30 text-dark-muted min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"><ChevronUp size={14} aria-hidden="true" /></button>
-                        <button onClick={() => onMoveTrip(index, 1)} disabled={isFiltered || index === trips.length - 1} aria-label={`Move ${trip.title} down`} className="p-0.5 rounded-md hover:bg-background disabled:opacity-30 text-dark-muted min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"><ChevronDown size={14} aria-hidden="true" /></button>
-                      </div>
                       {trip.cover_image ? (
                         <img src={trip.cover_image} alt={trip.title} className="w-12 h-12 rounded-md object-cover flex-shrink-0" loading="lazy" decoding="async" />
                       ) : (
@@ -287,7 +284,7 @@ export default function AdminTripsTable({
                       <div className="min-w-0">
                         <button
                           onClick={() => onView(trip)}
-                          className="text-sm font-medium text-dark text-left leading-snug w-full line-clamp-2 break-words hover:text-primary hover:underline underline-offset-2 block min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                          className="text-sm font-medium text-dark text-left leading-snug w-full line-clamp-2 break-words hover:text-primary hover:underline underline-offset-2 block outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                           aria-label={`View details for ${trip.title}`}
                         >
                           {trip.title}
@@ -295,32 +292,40 @@ export default function AdminTripsTable({
                         <p className="text-xs text-dark-muted truncate">{trip.destination}</p>
                       </div>
                     </div>
-                    <span className={`shrink-0 text-2xs font-button font-semibold px-2 py-1 rounded-md whitespace-nowrap ${
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className={`inline-flex h-6 items-center text-xs font-button font-semibold px-2 rounded-md whitespace-nowrap ${
                       trip.status === 'published' ? 'bg-success-bg text-success-fg'
                       : trip.status === 'coming_soon' ? 'bg-warning-bg text-warning-fg'
                       : 'bg-background-warm text-dark-muted'
                     }`}>
                       {trip.status === 'published' ? 'Published' : trip.status === 'coming_soon' ? 'Coming Soon' : 'Draft'}
                     </span>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-xs text-dark-muted whitespace-nowrap">
+                    <span className="inline-flex h-6 items-center rounded-md bg-background-warm px-2 text-xs text-dark-muted whitespace-nowrap">
                       {formatDate(trip.start_date, { day: 'numeric', month: 'short', year: 'numeric' })}
                     </span>
-                    <span className="text-xs text-dark-muted whitespace-nowrap">
+                    <span className="inline-flex h-6 items-center rounded-md bg-background-warm px-2 text-xs text-dark-muted whitespace-nowrap">
                       {trip.seats_booked}/{trip.total_seats} seats ({seatsLeft} left)
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-end gap-0.5 pt-1 border-t border-background-warm">
-                    <button onClick={() => onEdit(trip)} aria-label={`Edit ${trip.title}`} className="flex-shrink-0 p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]">
-                      <Edit2 size={16} aria-hidden="true" />
-                    </button>
-                    <button onClick={() => onDelete(trip)} aria-label={`Delete ${trip.title}`} className="flex-shrink-0 p-2 rounded-full hover:bg-primary/5 text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]">
-                      <Trash2 size={16} aria-hidden="true" />
-                    </button>
-                    <ActionsMenu variant="plain" label={`More actions for ${trip.title}`} items={rowMenuItems(trip)} />
+                  <div className="flex items-center justify-between gap-2 pt-1 border-t border-background-warm">
+                    <div className="flex items-center gap-1">
+                      {trips.length > 1 && (
+                        <>
+                          <button type="button" onClick={() => onMoveTrip(index, -1)} disabled={isFiltered || index === 0} aria-label={`Move ${trip.title} up`} className="p-2 rounded-full text-dark-muted hover:bg-background disabled:opacity-30 disabled:pointer-events-none outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"><ChevronUp size={15} aria-hidden="true" /></button>
+                          <button type="button" onClick={() => onMoveTrip(index, 1)} disabled={isFiltered || index === trips.length - 1} aria-label={`Move ${trip.title} down`} className="p-2 rounded-full text-dark-muted hover:bg-background disabled:opacity-30 disabled:pointer-events-none outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"><ChevronDown size={15} aria-hidden="true" /></button>
+                        </>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <button type="button" onClick={() => onTogglePublish(trip)} aria-label={trip.status === 'draft' ? `Publish ${trip.title}` : `Unpublish ${trip.title}`} className="p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]">
+                        {trip.status === 'draft' ? <Eye size={16} aria-hidden="true" /> : <EyeOff size={16} aria-hidden="true" />}
+                      </button>
+                      <button type="button" onClick={() => onEdit(trip)} aria-label={`Edit ${trip.title}`} className="p-2 rounded-full hover:bg-background text-dark-muted hover:text-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px]"><Edit2 size={16} aria-hidden="true" /></button>
+                      <ActionsMenu size="lg" sheetTitle={trip.title} label={`More actions for ${trip.title}`} items={cardMenuItems(trip)} />
+                    </div>
                   </div>
                 </motion.div>
               );
@@ -380,10 +385,10 @@ export default function AdminTripsTable({
                     </td>
                     <td className="pl-2 pr-2 sm:pl-4 sm:pr-3 py-4 whitespace-nowrap">
                       <div className="flex items-center justify-end gap-0.5 sm:gap-1.5">
-                        <button onClick={() => onEdit(trip)} aria-label={`Edit ${trip.title}`} className="flex-shrink-0 p-2 sm:p-1.5 rounded-full hover:bg-background active:bg-background text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]" title="Edit">
+                        <button onClick={() => onEdit(trip)} aria-label={`Edit ${trip.title}`} className="inline-flex items-center justify-center flex-shrink-0 p-2 sm:p-1.5 rounded-full hover:bg-background active:bg-background text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]" title="Edit">
                           <Edit2 size={15} aria-hidden="true" />
                         </button>
-                        <button onClick={() => onDelete(trip)} aria-label={`Delete ${trip.title}`} className="flex-shrink-0 p-2 sm:p-1.5 rounded-full hover:bg-primary/5 active:bg-primary/5 text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]" title="Delete">
+                        <button onClick={() => onDelete(trip)} aria-label={`Delete ${trip.title}`} className="inline-flex items-center justify-center flex-shrink-0 p-2 sm:p-1.5 rounded-full hover:bg-primary/5 active:bg-primary/5 text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]" title="Delete">
                           <Trash2 size={15} aria-hidden="true" />
                         </button>
                         <ActionsMenu variant="plain" label={`More actions for ${trip.title}`} items={rowMenuItems(trip)} />

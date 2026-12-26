@@ -151,10 +151,13 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md', f
             {/* Header */}
             {title && (
               <div className={`flex items-center border-b border-background-warm flex-shrink-0 ${
-                compactHeader ? 'flex-wrap gap-2 sm:gap-4 p-4 sm:p-6' : 'gap-4 p-6'
+                compactHeader ? 'flex-wrap gap-2 sm:gap-4 p-4 sm:p-6' : 'gap-3 sm:gap-4 p-4 sm:p-6'
               }`}>
-                <h3 id={titleId} className={`font-display font-bold text-dark flex-shrink-0 ${compactHeader ? 'text-lg sm:text-2xl max-sm:flex-1' : 'text-2xl'}`}>{title}</h3>
-                <div className={`flex-1 min-w-0 flex justify-end ${compactHeader ? 'order-last basis-full sm:basis-auto sm:order-none' : ''}`}>{headerContent}</div>
+                {/* A long title wraps (two lines at most) rather than pushing the close button off screen. */}
+                <h3 id={titleId} className={`font-display font-bold text-dark break-words ${headerContent ? 'flex-shrink-0 max-w-full' : 'flex-1 min-w-0 line-clamp-2'} ${compactHeader ? 'text-lg sm:text-2xl max-sm:flex-1 max-sm:min-w-0' : 'text-lg sm:text-2xl max-sm:min-w-0 max-sm:flex-shrink'}`}>{title}</h3>
+                {headerContent && (
+                  <div className={`flex-1 min-w-0 flex justify-end ${compactHeader ? 'order-last basis-full sm:basis-auto sm:order-none' : ''}`}>{headerContent}</div>
+                )}
                 <button
                   onClick={onClose}
                   className={`${ICON_BUTTON_CLOSE} text-dark-muted hover:text-dark bg-background`}

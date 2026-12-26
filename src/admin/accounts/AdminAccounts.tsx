@@ -1,5 +1,6 @@
+import SearchInput from '../../components/ui/SearchInput';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CheckCircle, MagnifyingGlass, PaperPlaneTilt, Trash, UserCircle, UserPlus, UsersThree, WarningCircle } from '@phosphor-icons/react';
+import { CheckCircle, PaperPlaneTilt, Trash, UserCircle, UserPlus, UsersThree, WarningCircle } from '@phosphor-icons/react';
 import AdminLayout from '../AdminLayout';
 import { markAccountsSeen } from '../useNavBadges';
 import SendTripsModal from './SendTripsModal';
@@ -127,11 +128,14 @@ export default function AdminAccounts() {
         {failed ? <LoadErrorState what="customer accounts" onRetry={() => { setFailed(false); load(); }} /> : (
           <>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <label className="relative block flex-1">
-                <span className="sr-only">Search accounts</span>
-                <MagnifyingGlass size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted" aria-hidden="true" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email or trip" className="w-full rounded-lg border-2 border-background-warm bg-white py-2.5 pl-10 pr-3 text-sm text-dark outline-none focus:border-primary" />
-              </label>
+              <SearchInput
+                value={q}
+                onChange={e => setQ(e.target.value)}
+                onClear={() => setQ('')}
+                placeholder="Search name, email or trip"
+                aria-label="Search accounts"
+                className="flex-1"
+              />
               <div className="flex flex-wrap gap-2" role="group" aria-label="Filter accounts">
                 {FILTERS.map((f) => (
                   <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)} className={`rounded-md border-2 px-3 py-1.5 text-xs font-button font-semibold transition-colors ${filter === f.id ? 'border-primary bg-primary text-white' : 'border-background-warm text-dark-muted hover:border-primary/30'} outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-h-[44px] sm:min-h-[36px]`}>{f.label}</button>

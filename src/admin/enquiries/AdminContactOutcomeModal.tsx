@@ -164,7 +164,7 @@ export default function ContactOutcomeModal({
               {claimSource && (
                 <>
                   <input className={inputClass} maxLength={200} value={claimNote} onChange={ev => setClaimNote(ev.target.value)}
-                    placeholder={claimSource === 'Other' ? 'Describe how (required)' : 'Add a note (optional)'} aria-label="Claim note" />
+                    placeholder={claimSource === 'Other' ? 'Describe how (required)' : 'Add a note'} aria-label="Claim note" />
                   <p className="text-2xs text-dark-muted">Sent to the admin for approval when you save.</p>
                 </>
               )}

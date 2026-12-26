@@ -5,7 +5,6 @@
 export { FORM_INPUT_CLASS as inputClass } from '../../constants/formStyles';
 export const labelClass = 'block text-sm font-medium text-dark mb-1';
 export const iconLabelClass = 'flex items-center gap-1.5 text-sm font-medium text-dark mb-1';
-export const helperTextClass = 'text-2xs text-dark-muted leading-snug mb-1.5';
 
 // Repeatable-item card shell — mirrors the "pro" card treatment applied to
 // the Home Page editor's Why Ulaa cards (see home-sections/WhyUlaaSection.tsx):

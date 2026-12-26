@@ -1,3 +1,4 @@
+import SearchInput from '../components/ui/SearchInput';
 import { memo, useDeferredValue, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SlidersHorizontal, X } from '@phosphor-icons/react';
@@ -20,7 +21,7 @@ import AssignPicker from './enquiries/AssignPicker';
 import { usePersistedState } from './usePersistedState';
 import { takeEnquiry, type TeamMember } from './enquiries/ownership';
 import { Chip } from './enquiries/AdminEnquiryFilterPanel';
-import { chipBase, field, money, shows, stateChip, type Credit, type Hub } from './salesCredit';
+import { chipBase, compactFields, field, fillPicker, money, shows, stateChip, type Credit, type Hub } from './salesCredit';
 
 // The Customers tab of Referral Payouts. It is built from the same pieces as the Enquiries page
 // (filter boxes, table header with search / rows / Export CSV, sortable columns, page numbers,
@@ -239,7 +240,7 @@ function MobileCard({
 }) {
   const tag = 'mb-1 text-2xs font-button font-bold text-dark-muted uppercase tracking-wide';
   return (
-    <article className="bg-white rounded-lg shadow-card p-4 space-y-3 text-sm">
+    <article className="bg-white rounded-lg shadow-card p-3 space-y-2 text-sm">
       <div className="flex items-start justify-between gap-3">
         <Link to={'/admin/enquiries/' + r.id} className="min-w-0 block">
           <span className="block truncate font-display font-bold text-primary">{r.full_name}</span>
@@ -249,12 +250,12 @@ function MobileCard({
         </Link>
         <PaymentChip r={r} />
       </div>
-      <div className="grid grid-cols-2 gap-3">
-        <div>
+      <div className="grid grid-cols-2 gap-2">
+        <div className={fillPicker}>
           <p className={tag}>Credit to</p>
           <RolePicker r={r} kind="credit" hub={hub} team={team} refresh={refresh} />
         </div>
-        <div>
+        <div className={fillPicker}>
           <p className={tag}>Handled by</p>
           <RolePicker r={r} kind="handler" hub={hub} team={team} refresh={refresh} />
         </div>
@@ -812,15 +813,15 @@ export default function ReferralCustomers({
       </div>
 
       {/* Phone: search, simple filters and cards */}
-      <div className="sm:hidden space-y-3">
+      <div className={'sm:hidden space-y-2 ' + compactFields}>
         <div className="bg-white rounded-lg shadow-card p-3 space-y-2">
-          <input
-            type="search"
-            className={field + ' w-full'}
-            aria-label="Search customers"
-            placeholder="Search name, trip, booking ID..."
+          <SearchInput
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={e => setQuery(e.target.value)}
+            onClear={() => setQuery('')}
+            placeholder="Search name, trip, booking ID..."
+            aria-label="Search customers"
+            flat
           />
           <div className="grid grid-cols-2 gap-2">
             <AppSelect className={field + ' w-full'} aria-label="Trip" value={trip} onChange={(e) => setTrip(e.target.value)}>

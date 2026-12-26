@@ -130,7 +130,7 @@ export default function CancelModal({
           <AdminCancelRefundSummary enquiry={cancelTarget} thirdPartyCharges={cancelCharges} isNoShow={cancelIsNoShow} />
 
           <div>
-            <label htmlFor="cancel-notes" className="block text-sm font-medium text-dark mb-1">Notes (optional)</label>
+            <label htmlFor="cancel-notes" className="block text-sm font-medium text-dark mb-1">Notes</label>
             <textarea
               id="cancel-notes"
               value={cancelNotes}

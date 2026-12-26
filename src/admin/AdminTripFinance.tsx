@@ -1,8 +1,9 @@
+import SearchInput from '../components/ui/SearchInput';
 import ListSkeleton from '../components/ui/ListSkeleton';
 import { pillBtn, pillGroup } from '../components/ui/pillTabs';
 import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CaretDown, MagnifyingGlass, PencilSimple, X } from '@phosphor-icons/react';
+import { CaretDown, PencilSimple, } from '@phosphor-icons/react';
 import AdminLayout from './AdminLayout';
 import DraftConflictNotice from './DraftConflictNotice';
 import TripFinancePanel from './trips/TripFinancePanel';
@@ -30,7 +31,6 @@ import { scrollToTextMatch } from '../utils/scroll';
 import {
   useDraftKeeper, modalDraftBase, resolveModalDraft, clearDraft, discardDraft, type ModalDraftValue,
 } from '../hooks/useSessionDraft';
-import { FORM_INPUT_CLASS as inputClass } from '../constants/formStyles';
 import type {
   CompletedTrip,
   Enquiry,
@@ -448,40 +448,28 @@ export default function AdminTripFinance() {
         </p>
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-          <div className={pillGroup} role="group" aria-label="Filter by trip status">
+          <div className={pillGroup + ' w-full sm:w-auto'} role="group" aria-label="Filter by trip status">
             {filters.map(f => (
               <button
                 key={f.id}
                 type="button"
                 onClick={() => setFilter(f.id)}
                 aria-pressed={filter === f.id}
-                className={pillBtn(filter === f.id)}
+                className={pillBtn(filter === f.id) + ' !min-h-9 flex-1 gap-1.5 sm:flex-none'}
               >
                 {f.label} <span className="opacity-70">{counts[f.id]}</span>
               </button>
             ))}
           </div>
-          <div className="relative sm:ml-auto sm:w-72">
-            <MagnifyingGlass size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted" aria-hidden="true" />
-            <label htmlFor="trip-finance-search" className="sr-only">Search trips</label>
-            <input
-              id="trip-finance-search"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Search trips"
-              className={`${inputClass} pl-9 pr-9`}
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => { setSearch(''); document.getElementById('trip-finance-search')?.focus(); }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-dark-muted hover:text-dark hover:bg-background-warm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[36px] min-w-[36px]"
-                aria-label="Clear search"
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
+          <SearchInput
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            onClear={() => setSearch('')}
+            placeholder="Search trips"
+            aria-label="Search trips"
+            id="trip-finance-search"
+            className="sm:ml-auto sm:w-72"
+          />
         </div>
 
         {loading ? (
@@ -542,8 +530,8 @@ export default function AdminTripFinance() {
                             </p>
                           )}
                         </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <button type="button" onClick={() => openEdit(r)} className={outlineBtn}>
+                        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+                          <button type="button" onClick={() => openEdit(r)} className={outlineBtn + ' !min-h-9 !py-1 !text-xs' + (r.finance && s ? '' : ' col-span-2')}>
                             <PencilSimple size={14} aria-hidden="true" /> {r.finance ? 'Edit finances' : 'Add finances'}
                           </button>
                           {r.finance && s && (
@@ -595,29 +583,16 @@ export default function AdminTripFinance() {
         compactHeader
         bodyRef={modalBodyRef}
         headerContent={
-          <div className="relative w-full sm:max-w-xs">
-            <label htmlFor="finance-field-search" className="sr-only">Search fields</label>
-            <MagnifyingGlass size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted pointer-events-none" aria-hidden="true" />
-            <input
-              id="finance-field-search"
-              type="text"
-              value={modalSearch}
-              onChange={e => setModalSearch(e.target.value)}
-              placeholder="Search fields..."
-              className="w-full pl-9 pr-9 py-2 rounded-md border-2 border-background-warm bg-background font-body text-dark text-sm focus:border-primary outline-none transition-colors"
-            />
-
-            {modalSearch && (
-              <button
-                type="button"
-                onClick={() => { setModalSearch(''); document.getElementById('finance-field-search')?.focus(); }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-dark-muted hover:text-dark hover:bg-background-warm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 inline-flex items-center justify-center min-h-[36px] min-w-[36px]"
-                aria-label="Clear search"
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
+          <SearchInput
+            value={modalSearch}
+            onChange={e => setModalSearch(e.target.value)}
+            onClear={() => setModalSearch('')}
+            placeholder="Search fields..."
+            aria-label="Search fields"
+            id="finance-field-search"
+            flat
+            className="w-full sm:max-w-xs"
+          />
         }
         footer={
           <div className="space-y-2">

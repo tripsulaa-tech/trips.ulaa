@@ -6,7 +6,6 @@ import {
   inputClass,
   labelClass,
   iconLabelClass,
-  helperTextClass,
   previewLabelClass,
   previewBoxClass,
   itemCardClass,
@@ -15,6 +14,7 @@ import {
 } from './shared';
 import { useReorder, moveItem } from '../../components/ui/reorderUtils';
 import { ReorderGrip, ReorderArrows } from '../../components/ui/Reorder';
+import { addBtn, cardIconAction } from '../../components/ui/cardControls';
 
 // Soft limits matching the step's footprint on the public page (heading
 // text-base, description text-sm capped to a ~200px column).
@@ -42,7 +42,6 @@ export default function JourneySection({
     <div ref={sectionRef} data-section={8} className="scroll-mt-4 space-y-4">
       <div className="pb-3 border-b border-background-warm">
         <h2 className="font-display text-lg font-bold text-dark">8 · Your Ulaa Journey</h2>
-        <p className="text-xs text-dark-muted mt-1">The heading block and up to 10 step cards shown in the closing "Your Ulaa Journey" timeline.</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
@@ -50,13 +49,11 @@ export default function JourneySection({
             <Sparkle size={14} className="text-primary" aria-hidden="true" />
             Eyebrow Text
           </label>
-          <p className={helperTextClass}>Small script tagline shown above the heading.</p>
-          <textarea
+          <input
             id="about-journey8-sub-heading"
             value={content.sub_heading}
             onChange={e => setJourney('sub_heading', e.target.value)}
-            rows={1}
-            className={`${inputClass} h-16 resize-none`}
+            className={`${inputClass}`}
             placeholder="One Step Closer"
           />
         </div>
@@ -65,13 +62,12 @@ export default function JourneySection({
             <TextAa size={14} className="text-primary" aria-hidden="true" />
             Main Heading
           </label>
-          <p className={helperTextClass}>The big bold heading itself.</p>
           <textarea
             id="about-journey8-heading"
             value={content.heading}
             onChange={e => setJourney('heading', e.target.value)}
-            rows={2}
-            className={`${inputClass} h-16 resize-none`}
+            rows={1}
+            className={`${inputClass} resize-none [field-sizing:content]`}
           />
         </div>
         <div className="sm:col-span-2">
@@ -79,13 +75,12 @@ export default function JourneySection({
             <TextAlignLeft size={14} className="text-primary" aria-hidden="true" />
             Supporting Text
           </label>
-          <p className={helperTextClass}>Paragraph shown below the heading.</p>
           <textarea
             id="about-journey8-subheading"
             value={content.subheading}
             onChange={e => setJourney('subheading', e.target.value)}
             rows={2}
-            className={`${inputClass} h-16 resize-none`}
+            className={`${inputClass} resize-none`}
           />
         </div>
       </div>
@@ -109,7 +104,7 @@ export default function JourneySection({
             <button
               type="button"
               onClick={addStep}
-              className="flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-2.5 py-1.5 hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+              className={`${addBtn} focus-visible:ring-2 focus-visible:ring-primary`}
             >
               <Plus size={13} aria-hidden="true" /> Add Step
             </button>
@@ -133,18 +128,15 @@ export default function JourneySection({
                     type="button"
                     onClick={() => removeStep(i)}
                     aria-label={`Remove ${step.heading || `Step ${i + 1}`}`}
-                    className="p-1.5 rounded-full text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors flex-shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                    className={`${cardIconAction} focus-visible:ring-2 focus-visible:ring-primary`}
                   >
-                    <Trash2 size={14} aria-hidden="true" />
+                    <Trash2 size={16} aria-hidden="true" />
                   </button>
                 </div>
 
                 <div className="p-4 space-y-3">
                   <div>
                     <label className={labelClass}>Icon</label>
-                    <p className="text-xs text-dark-muted -mt-0.5 mb-1.5">
-                      Pick an icon for this step, or leave it unset to use the default rotation.
-                    </p>
                     <div className="w-40">
                       <TripHighlightIconPicker
                         value={step.icon ?? ''}
@@ -164,11 +156,11 @@ export default function JourneySection({
                       id={`about-step-heading-${i}`}
                       value={step.heading}
                       onChange={e => updateStep(i, 'heading', e.target.value)}
-                      rows={2}
-                      className={`${inputClass} resize-none`}
+                      rows={1}
+                      className={`${inputClass} resize-none [field-sizing:content]`}
                     />
                     {headingOverLimit && (
-                      <p className="text-2xs text-primary mt-1">May wrap to two lines in the timeline.</p>
+                      <p className="text-2xs text-primary mt-1">May wrap.</p>
                     )}
                   </div>
                   <div>
@@ -186,7 +178,7 @@ export default function JourneySection({
                       className={`${inputClass} resize-none`}
                     />
                     {descriptionOverLimit && (
-                      <p className="text-2xs text-primary mt-1">Long copy may get clipped on the narrow step column.</p>
+                      <p className="text-2xs text-primary mt-1">May get cut off.</p>
                     )}
                   </div>
                 </div>

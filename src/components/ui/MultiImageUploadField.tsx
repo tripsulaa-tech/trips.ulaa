@@ -9,6 +9,7 @@ import {
   CaretRight,
   DotsSixVertical,
 } from '@phosphor-icons/react';
+import { addBtn } from './cardControls';
 import { uploadImage, uploadImageFromUrl, deleteImageByUrl } from '../../services/api';
 import { isManagedUrl } from '../../utils/storageUrls';
 import { useToast } from './useToast';
@@ -137,7 +138,7 @@ export default function MultiImageUploadField({ label, value, onChange, bucket, 
             type="button"
             onClick={() => fileRef.current?.click()}
             disabled={uploading}
-            className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-2.5 py-1.5 hover:bg-primary/5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className={`${addBtn} focus-visible:ring-2 focus-visible:ring-primary`}
           >
             {uploading ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : <ImagePlus size={13} aria-hidden="true" />}
             {uploading ? 'Uploading...' : 'Add Photos'}
@@ -146,7 +147,7 @@ export default function MultiImageUploadField({ label, value, onChange, bucket, 
             <button
               type="button"
               onClick={() => setShowUrlInput(true)}
-              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-2.5 py-1.5 hover:bg-primary/5 transition-colors"
+              className={`${addBtn} focus-visible:ring-2 focus-visible:ring-primary`}
             >
               <Link2 size={13} aria-hidden="true" /> Add by URL
             </button>
@@ -238,7 +239,7 @@ export default function MultiImageUploadField({ label, value, onChange, bucket, 
                 type="button"
                 onClick={() => removeAt(index)}
                 disabled={removingUrl === url}
-                className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] absolute top-1.5 right-1.5 p-1.5 rounded-md bg-dark/70 text-white hover:bg-danger-fg transition-colors opacity-0 group-hover:opacity-100 focus-visible:opacity-100 disabled:opacity-100 disabled:cursor-wait"
+                className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 absolute top-1.5 right-1.5 h-7 w-7 inline-flex items-center justify-center after:absolute after:-inset-2 after:content-[''] rounded-md bg-dark/70 text-white hover:bg-danger-fg transition-colors sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 disabled:opacity-100 disabled:cursor-wait"
                 title="Remove image"
                 aria-label={`Remove ${label ? `${label} ` : ''}photo ${index + 1}`}
               >
@@ -251,7 +252,7 @@ export default function MultiImageUploadField({ label, value, onChange, bucket, 
                     type="button"
                     onClick={() => moveImage(index, index - 1)}
                     disabled={index === 0}
-                    className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1 rounded-md bg-dark/70 text-white hover:bg-primary transition-colors disabled:opacity-30 disabled:hover:bg-dark/70 disabled:cursor-not-allowed"
+                    className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 relative h-7 w-7 inline-flex items-center justify-center after:absolute after:-inset-2 after:content-[''] rounded-md bg-dark/70 text-white hover:bg-primary transition-colors disabled:opacity-30 disabled:hover:bg-dark/70 disabled:cursor-not-allowed"
                     title="Move earlier"
                     aria-label={`Move photo ${index + 1} earlier`}
                   >
@@ -262,7 +263,7 @@ export default function MultiImageUploadField({ label, value, onChange, bucket, 
                     type="button"
                     onClick={() => moveImage(index, index + 1)}
                     disabled={index === value.length - 1}
-                    className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] p-1 rounded-md bg-dark/70 text-white hover:bg-primary transition-colors disabled:opacity-30 disabled:hover:bg-dark/70 disabled:cursor-not-allowed"
+                    className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 relative h-7 w-7 inline-flex items-center justify-center after:absolute after:-inset-2 after:content-[''] rounded-md bg-dark/70 text-white hover:bg-primary transition-colors disabled:opacity-30 disabled:hover:bg-dark/70 disabled:cursor-not-allowed"
                     title="Move later"
                     aria-label={`Move photo ${index + 1} later`}
                   >
@@ -277,8 +278,7 @@ export default function MultiImageUploadField({ label, value, onChange, bucket, 
 
       <p className="text-xs text-dark-muted mt-2 flex items-center gap-1">
         <Upload size={12} aria-hidden="true" />
-        {value.length} photo{value.length === 1 ? '' : 's'} · select multiple files at once
-        {value.length > 1 && ' · drag to reorder (or use the arrows)'}
+        {value.length} photo{value.length === 1 ? '' : 's'}
       </p>
     </div>
   );

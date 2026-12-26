@@ -222,11 +222,11 @@ export default function CardSheetPanel({ items, copies, fileName, emptyMessage, 
                 <p className="text-sm font-medium text-dark">Sheet preview</p>
                 <div className="flex items-center gap-1 text-xs text-dark-muted">
                   {sheets > 1 && (
-                    <button type="button" onClick={() => setPreviewSheet(Math.max(0, sheetIndex - 1))} disabled={sheetIndex === 0} aria-label="Previous sheet" className="p-1.5 rounded-full hover:bg-background-warm disabled:opacity-40 disabled:cursor-not-allowed min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><CaretLeft size={14} weight="bold" aria-hidden="true" /></button>
+                    <button type="button" onClick={() => setPreviewSheet(Math.max(0, sheetIndex - 1))} disabled={sheetIndex === 0} aria-label="Previous sheet" className="inline-flex items-center justify-center p-1.5 rounded-full hover:bg-background-warm disabled:opacity-40 disabled:cursor-not-allowed min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><CaretLeft size={14} weight="bold" aria-hidden="true" /></button>
                   )}
                   <span>Sheet {sheetIndex + 1} of {Math.max(1, sheets)} · {onSheet} {noun(onSheet)}</span>
                   {sheets > 1 && (
-                    <button type="button" onClick={() => setPreviewSheet(Math.min(sheets - 1, sheetIndex + 1))} disabled={sheetIndex >= sheets - 1} aria-label="Next sheet" className="p-1.5 rounded-full hover:bg-background-warm disabled:opacity-40 disabled:cursor-not-allowed min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><CaretRight size={14} weight="bold" aria-hidden="true" /></button>
+                    <button type="button" onClick={() => setPreviewSheet(Math.min(sheets - 1, sheetIndex + 1))} disabled={sheetIndex >= sheets - 1} aria-label="Next sheet" className="inline-flex items-center justify-center p-1.5 rounded-full hover:bg-background-warm disabled:opacity-40 disabled:cursor-not-allowed min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"><CaretRight size={14} weight="bold" aria-hidden="true" /></button>
                   )}
                 </div>
               </div>

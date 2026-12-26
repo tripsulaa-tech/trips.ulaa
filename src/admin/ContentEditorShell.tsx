@@ -1,7 +1,8 @@
+import SearchInput from '../components/ui/SearchInput';
 import ListSkeleton from '../components/ui/ListSkeleton';
 import { pillBtn, pillGroupInset } from '../components/ui/pillTabs';
 import type { ReactNode, RefObject } from 'react';
-import { MagnifyingGlass as Search, X, CaretLeft, CaretRight } from '@phosphor-icons/react';
+import { CaretLeft, CaretRight } from '@phosphor-icons/react';
 import AdminLayout from './AdminLayout';
 import AdminEditorFooter from './AdminEditorFooter';
 import Select from '../components/ui/Select';
@@ -90,31 +91,18 @@ export default function ContentEditorShell({
           than a max-h calc guess) so it always fills exactly the remaining
           viewport space with zero slack for the page itself to scroll. */}
       <div className="w-full flex-1 min-h-0 bg-white sm:rounded-md sm:shadow-warm-lg sm:border sm:border-background-warm overflow-hidden flex flex-col">
-        <div ref={scrollBodyRef} className="app-scroll overflow-y-auto flex-1 min-h-0">
-          <div data-sticky-toolbar className="sticky top-0 z-10 bg-white p-4 pb-3 sm:p-6 sm:pb-4 border-b border-background-warm space-y-3 sm:space-y-4">
-            <div className="relative w-full sm:max-w-xs">
-              <label htmlFor={searchId} className="sr-only">Search fields</label>
-              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted pointer-events-none" aria-hidden="true" />
-              <input
-                id={searchId}
-                type="text"
-                value={pageSearch}
-                onChange={e => setPageSearch(e.target.value)}
-                placeholder={searchPlaceholder}
-                className="w-full pl-9 pr-9 py-2 rounded-md border-2 border-background-warm bg-background font-body text-dark text-sm focus:border-primary outline-none transition-colors"
-              />
-
-              {pageSearch && (
-                <button
-                  type="button"
-                  onClick={() => { setPageSearch(''); document.getElementById(searchId)?.focus(); }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-dark-muted hover:text-dark hover:bg-background-warm transition-colors min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[36px]"
-                  aria-label="Clear search"
-                >
-                  <X size={14} />
-                </button>
-              )}
-            </div>
+        <div ref={scrollBodyRef} data-scroll-root className="app-scroll overflow-y-auto flex-1 min-h-0">
+          <div data-sticky-toolbar className="sticky -top-[60px] sm:top-0 z-10 bg-white p-4 pb-3 sm:p-6 sm:pb-4 border-b border-background-warm space-y-3 sm:space-y-4">
+            <SearchInput
+              value={pageSearch}
+              onChange={e => setPageSearch(e.target.value)}
+              onClear={() => setPageSearch('')}
+              placeholder={searchPlaceholder}
+              aria-label="Search fields"
+              id={searchId}
+              flat
+              className="w-full sm:max-w-xs"
+            />
             {/* Tab bar — jumps to a section rather than hiding the others
                 (everything stays in one continuous scroll below), same
                 behavior as the Add Trip modal's own tab bar. Mobile gets a
@@ -132,9 +120,16 @@ export default function ContentEditorShell({
                 >
                   <CaretLeft size={16} weight="bold" />
                 </button>
-                <span className="flex-1 min-w-0 text-center text-sm font-bold text-dark truncate">
-                  {sectionTitles[activeSection]?.replace(/^\d+ · /, '')}
-                </span>
+                <div className="flex-1 min-w-0">
+                  <Select
+                    size="sm"
+                    title="Jump to section"
+                    value={activeSection}
+                    onChange={i => handleTabSelect(Number(i))}
+                    options={sectionTitles.map((title, i) => ({ value: i, label: title.replace(/^\d+ · /, '') }))}
+                    className="!bg-background-warm !border-transparent font-semibold"
+                  />
+                </div>
                 <button
                   type="button"
                   onClick={() => handleTabSelect(Math.min(sectionTitles.length - 1, activeSection + 1))}
@@ -154,12 +149,6 @@ export default function ContentEditorShell({
                 </div>
                 <span className="shrink-0 text-2xs font-semibold text-dark-muted tabular-nums">{activeSection + 1}/{sectionTitles.length}</span>
               </div>
-              <Select
-                size="sm"
-                value={activeSection}
-                onChange={i => handleTabSelect(Number(i))}
-                options={sectionTitles.map((title, i) => ({ value: i, label: title.replace(/^\d+ · /, '') }))}
-              />
             </div>
             <div className="hidden sm:block relative">
               <div ref={tabBarRef} role="tablist" aria-label={tabBarAriaLabel} className={pillGroupInset + ' overflow-x-auto scrollbar-hide'}>

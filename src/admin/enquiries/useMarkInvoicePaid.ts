@@ -36,7 +36,7 @@ export function useMarkInvoicePaid(onSuccess: (updatedPayment: Payment) => void 
     // several travellers): the admin decides whether to carry on.
     if (form.utr_number) {
       const utrWarning = await getUtrWarning(form.utr_number, { excludePaymentId: payment.id, currentEnquiryId: payment.enquiry_id });
-      if (utrWarning && !(await askConfirm({ title: 'UTR already used', message: utrWarning, confirmLabel: 'Save anyway', variant: 'default' }))) return;
+      if (utrWarning && !(await askConfirm({ title: 'UTR already used', message: utrWarning, confirmLabel: 'Confirm', variant: 'default' }))) return;
     }
     try {
       setSaving(true);

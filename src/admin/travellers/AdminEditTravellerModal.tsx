@@ -150,14 +150,11 @@ export default function AdminEditTravellerModal({
               onBlur={() => setTouched(true)}
               aria-describedby={touched && secondPhoneError ? 'tc-edit-phone2-error' : 'tc-edit-phone2-hint'}
               className={inputClass}
-              placeholder="Optional"
             />
             {touched && secondPhoneError && <p id="tc-edit-phone2-error" role="alert" className="text-danger-fg text-xs mt-1">{secondPhoneError}</p>}
           </div>
         </div>
-        <p id="tc-edit-phone2-hint" className="text-2xs text-dark-muted -mt-2">
-          This number is saved as the booking's Emergency contact.
-        </p>
+        <p id="tc-edit-phone2-hint" className="text-2xs text-dark-muted -mt-2">Emergency contact.</p>
         <div className="relative">
           <label htmlFor="tc-edit-email" className="block text-sm font-medium text-dark mb-1">Email</label>
           <input
@@ -168,7 +165,6 @@ export default function AdminEditTravellerModal({
             onBlur={() => { setTouched(true); emailSuggestField.close(); }}
             aria-describedby={touched && emailError ? 'tc-edit-email-error' : undefined}
             className={inputClass}
-            placeholder="Optional"
           />
           {touched && emailError && <p id="tc-edit-email-error" role="alert" className="text-danger-fg text-xs mt-1">{emailError}</p>}
           {emailSuggestField.open && <SuggestionDropdown items={emailSuggestField.suggestions} onSelect={emailSuggestField.select} />}
@@ -183,7 +179,6 @@ export default function AdminEditTravellerModal({
             onBlur={() => { setTouched(true); citySuggestField.close(); }}
             aria-describedby={touched && cityError ? 'tc-edit-city-error' : undefined}
             className={inputClass}
-            placeholder="Optional"
           />
           {touched && cityError && <p id="tc-edit-city-error" role="alert" className="text-danger-fg text-xs mt-1">{cityError}</p>}
           {citySuggestField.open && <SuggestionDropdown items={citySuggestField.suggestions} onSelect={citySuggestField.select} />}
@@ -215,7 +210,7 @@ export default function AdminEditTravellerModal({
             })}
           </div>
           {target && target.tripCount > 1 && (
-            <p className="text-2xs text-dark-muted mt-1">Applies to all of this traveller's trips.</p>
+            <p className="text-2xs text-dark-muted mt-1">Applies to all trips.</p>
           )}
         </div>
         <div className="flex gap-3 pt-2">

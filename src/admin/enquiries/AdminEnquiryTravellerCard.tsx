@@ -173,7 +173,6 @@ export default function AdminEnquiryTravellerCard({
               aria-invalid={editTouched.has('email') && !!editErrors.email}
               aria-describedby={editTouched.has('email') && editErrors.email ? 'eq-detail-edit-email-error' : undefined}
               className={input + invalid('email')}
-              placeholder="Optional"
             />
             {err('email', 'eq-detail-edit-email-error')}
             {emailSuggestField.open && <SuggestionDropdown items={emailSuggestField.suggestions} onSelect={emailSuggestField.select} />}
@@ -190,7 +189,6 @@ export default function AdminEnquiryTravellerCard({
               aria-invalid={editTouched.has('city') && !!editErrors.city}
               aria-describedby={editTouched.has('city') && editErrors.city ? 'eq-detail-edit-city-error' : undefined}
               className={input + invalid('city')}
-              placeholder="Optional"
             />
             {err('city', 'eq-detail-edit-city-error')}
             {citySuggestField.open && <SuggestionDropdown items={citySuggestField.suggestions} onSelect={citySuggestField.select} />}
@@ -208,7 +206,6 @@ export default function AdminEnquiryTravellerCard({
               aria-invalid={editTouched.has('age') && !!editErrors.age}
               aria-describedby={editTouched.has('age') && editErrors.age ? 'eq-detail-edit-age-error' : undefined}
               className={input + invalid('age')}
-              placeholder="Optional"
             />
             {err('age', 'eq-detail-edit-age-error')}
           </div>
@@ -446,7 +443,6 @@ export default function AdminEnquiryTravellerCard({
                   onBlur={() => { setEditTouched(prev => new Set(prev).add('email')); emailSuggestField.close(); }}
                   aria-describedby={editTouched.has('email') && editErrors.email ? 'eq-detail-edit-email-error' : undefined}
                   className={`${inlineInputClass} mt-0.5`}
-                  placeholder="Optional"
                 />
                 {editTouched.has('email') && editErrors.email && <p id="eq-detail-edit-email-error" role="alert" className="text-danger-fg text-xs mt-1">{editErrors.email}</p>}
                 {emailSuggestField.open && <SuggestionDropdown items={emailSuggestField.suggestions} onSelect={emailSuggestField.select} />}
@@ -509,7 +505,6 @@ export default function AdminEnquiryTravellerCard({
                     onBlur={() => setEditTouched(prev => new Set(prev).add('age'))}
                     aria-describedby={editTouched.has('age') && editErrors.age ? 'eq-detail-edit-age-error' : undefined}
                     className={`${inlineInputClass} mt-0.5`}
-                    placeholder="Optional"
                   />
                   {editTouched.has('age') && editErrors.age && <p id="eq-detail-edit-age-error" role="alert" className="text-danger-fg text-xs mt-1">{editErrors.age}</p>}
                 </>
@@ -537,7 +532,6 @@ export default function AdminEnquiryTravellerCard({
                     onBlur={() => { setEditTouched(prev => new Set(prev).add('city')); citySuggestField.close(); }}
                     aria-describedby={editTouched.has('city') && editErrors.city ? 'eq-detail-edit-city-error' : undefined}
                     className={`${inlineInputClass} mt-0.5`}
-                    placeholder="Optional"
                   />
                   {editTouched.has('city') && editErrors.city && <p id="eq-detail-edit-city-error" role="alert" className="text-danger-fg text-xs mt-1">{editErrors.city}</p>}
                   {citySuggestField.open && <SuggestionDropdown items={citySuggestField.suggestions} onSelect={citySuggestField.select} />}

@@ -102,7 +102,6 @@ export default function AdminAddWaitlistModal({
             value={form.emergency_contact}
             onChange={e => setForm(f => ({ ...f, emergency_contact: e.target.value }))}
             className={inputClass}
-            placeholder="Optional"
           />
         </div>
         <div>
@@ -135,13 +134,9 @@ export default function AdminAddWaitlistModal({
             min={1}
             value={form.group_size}
             onChange={e => setForm(f => ({ ...f, group_size: e.target.value === '' ? '' : +e.target.value }))}
-            aria-describedby="wl-add-group-size-hint"
             className={inputClass}
             placeholder="Leave blank for solo"
           />
-          <p id="wl-add-group-size-hint" className="text-2xs text-dark-muted mt-1">
-            Seats needed together, not the number of people asking on their behalf.
-          </p>
         </div>
         <div className="md:col-span-2">
           <label htmlFor="wl-add-notes" className="block text-sm font-medium text-dark mb-1">Notes</label>

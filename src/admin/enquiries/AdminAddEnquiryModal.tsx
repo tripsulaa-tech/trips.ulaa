@@ -285,7 +285,6 @@ export default function AddEnquiryModal({
                       onBlur={() => { touchPerson(i, 'email'); personEmailSuggestField.close(); }}
                       aria-describedby={touchedPeople.has(`${i}:email`) && groupErrors[i].email ? `ge-p-email-${i}-error` : undefined}
                       className={inputClass}
-                      placeholder="Optional"
                     />
                     {touchedPeople.has(`${i}:email`) && groupErrors[i].email && <p id={`ge-p-email-${i}-error`} role="alert" className={errorClass}>{groupErrors[i].email}</p>}
                     {personEmailSuggestField.openIndex === i && <SuggestionDropdown items={personEmailSuggestField.suggestions} onSelect={email => personEmailSuggestField.select(i, email)} />}
@@ -301,7 +300,6 @@ export default function AddEnquiryModal({
                       onBlur={() => touchPerson(i, 'age')}
                       aria-describedby={touchedPeople.has(`${i}:age`) && groupErrors[i].age ? `ge-p-age-${i}-error` : undefined}
                       className={inputClass}
-                      placeholder="Optional"
                     />
                     {touchedPeople.has(`${i}:age`) && groupErrors[i].age && <p id={`ge-p-age-${i}-error`} role="alert" className={errorClass}>{groupErrors[i].age}</p>}
                   </div>
@@ -314,7 +312,6 @@ export default function AddEnquiryModal({
                       onBlur={() => { touchPerson(i, 'city'); personCitySuggestField.close(); }}
                       aria-describedby={touchedPeople.has(`${i}:city`) && groupErrors[i].city ? `ge-p-city-${i}-error` : undefined}
                       className={inputClass}
-                      placeholder="Optional"
                     />
                     {touchedPeople.has(`${i}:city`) && groupErrors[i].city && <p id={`ge-p-city-${i}-error`} role="alert" className={errorClass}>{groupErrors[i].city}</p>}
                     {personCitySuggestField.openIndex === i && <SuggestionDropdown items={personCitySuggestField.suggestions} onSelect={city => personCitySuggestField.select(i, city)} />}
@@ -339,7 +336,7 @@ export default function AddEnquiryModal({
                       onBlur={() => touchPerson(i, 'amount_paid')}
                       aria-describedby={touchedPeople.has(`${i}:amount_paid`) && groupErrors[i].amount_paid ? `ge-p-amount-${i}-error` : undefined}
                       className={inputClass}
-                      placeholder="e.g. 5000 (advance)"
+                      placeholder="e.g. 5000"
                     />
                     {touchedPeople.has(`${i}:amount_paid`) && groupErrors[i].amount_paid && <p id={`ge-p-amount-${i}-error`} role="alert" className={errorClass}>{groupErrors[i].amount_paid}</p>}
                   </div>
@@ -391,7 +388,6 @@ export default function AddEnquiryModal({
               onBlur={() => { touch('email'); emailSuggestField.close(); }}
               aria-describedby={soloErrorsVisible.email ? 'ge-email-error' : undefined}
               className={inputClass}
-              placeholder="Optional"
             />
             {soloErrorsVisible.email && <p id="ge-email-error" role="alert" className={errorClass}>{soloErrorsVisible.email}</p>}
             {emailSuggestField.open && <SuggestionDropdown items={emailSuggestField.suggestions} onSelect={emailSuggestField.select} />}
@@ -456,7 +452,6 @@ export default function AddEnquiryModal({
               onBlur={() => touch('age')}
               aria-describedby={soloErrorsVisible.age ? 'ge-age-error' : undefined}
               className={inputClass}
-              placeholder="Optional"
             />
             {soloErrorsVisible.age && <p id="ge-age-error" role="alert" className={errorClass}>{soloErrorsVisible.age}</p>}
           </div>
@@ -469,7 +464,6 @@ export default function AddEnquiryModal({
               onBlur={() => { touch('city'); citySuggestField.close(); }}
               aria-describedby={soloErrorsVisible.city ? 'ge-city-error' : undefined}
               className={inputClass}
-              placeholder="Optional"
             />
             {soloErrorsVisible.city && <p id="ge-city-error" role="alert" className={errorClass}>{soloErrorsVisible.city}</p>}
             {citySuggestField.open && <SuggestionDropdown items={citySuggestField.suggestions} onSelect={citySuggestField.select} />}
@@ -539,11 +533,10 @@ export default function AddEnquiryModal({
               value={form.amount_paid}
               onChange={e => setForm(f => ({ ...f, amount_paid: parseNonNegative(e.target.value) }))}
               onBlur={() => touch('amount_paid')}
-              aria-describedby={soloErrorsVisible.amount_paid ? 'ge-amount-paid-error' : 'ge-amount-paid-hint'}
+              aria-describedby={soloErrorsVisible.amount_paid ? 'ge-amount-paid-error' : undefined}
               className={inputClass}
-              placeholder="e.g. 5000 (advance) - leave blank if unpaid"
+              placeholder="e.g. 5000"
             />
-            <p id="ge-amount-paid-hint" className="text-2xs text-dark-muted mt-1">Any amount books the seat. Paying the full amount closes the enquiry.</p>
             {soloErrorsVisible.amount_paid && <p id="ge-amount-paid-error" role="alert" className={errorClass}>{soloErrorsVisible.amount_paid}</p>}
           </div>
           )}

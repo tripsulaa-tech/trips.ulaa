@@ -45,7 +45,7 @@ export function ConfirmDialogProvider({ children }: { children: ReactNode }) {
           >
             <div className={`flex gap-3 mt-6 justify-end ${options.hideCancel ? '' : 'max-sm:[&>button]:flex-1'}`}>
               {!options.hideCancel && (
-                <Button variant="ghost" size="sm" onClick={() => settle(false)} autoFocus>
+                <Button variant="outline" size="sm" onClick={() => settle(false)} autoFocus>
                   {options.cancelLabel ?? 'Cancel'}
                 </Button>
               )}

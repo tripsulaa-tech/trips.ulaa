@@ -89,7 +89,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
           () => toast.error('Could not copy.'),
         );
       }}
-      className="p-1.5 -m-1 rounded-full text-dark-muted/75 hover:text-primary hover:bg-background transition-colors shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+      className="inline-flex items-center justify-center p-1.5 -m-1 rounded-full text-dark-muted/75 hover:text-primary hover:bg-background transition-colors shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
     >
       <Copy size={14} aria-hidden="true" />
     </button>
@@ -266,7 +266,7 @@ export default function AdminTravellerProfilePanel({
                 onClick={onPrev}
                 disabled={!onPrev}
                 aria-label="Previous traveller"
-                className="p-2.5 rounded-full text-dark-muted hover:bg-background hover:text-dark transition-colors disabled:opacity-30 disabled:pointer-events-none min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                className="inline-flex items-center justify-center p-2.5 rounded-full text-dark-muted hover:bg-background hover:text-dark transition-colors disabled:opacity-30 disabled:pointer-events-none min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
               >
                 <CaretLeft size={18} aria-hidden="true" />
               </button>
@@ -275,7 +275,7 @@ export default function AdminTravellerProfilePanel({
                 onClick={onNext}
                 disabled={!onNext}
                 aria-label="Next traveller"
-                className="p-2.5 rounded-full text-dark-muted hover:bg-background hover:text-dark transition-colors disabled:opacity-30 disabled:pointer-events-none min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                className="inline-flex items-center justify-center p-2.5 rounded-full text-dark-muted hover:bg-background hover:text-dark transition-colors disabled:opacity-30 disabled:pointer-events-none min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
               >
                 <CaretRight size={18} aria-hidden="true" />
               </button>
@@ -287,7 +287,7 @@ export default function AdminTravellerProfilePanel({
               type="button"
               onClick={onClose}
               aria-label="Close profile"
-              className="p-2.5 rounded-full text-dark-muted hover:bg-background hover:text-dark transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+              className="inline-flex items-center justify-center p-2.5 rounded-full text-dark-muted hover:bg-background hover:text-dark transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
             >
               <X size={18} aria-hidden="true" />
             </button>

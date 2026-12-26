@@ -1,7 +1,7 @@
 import { TextAa, TextAlignLeft } from '@phosphor-icons/react';
 import ImageUploadField from '../../components/ui/ImageUploadField';
 import type { AboutContent } from '../../types/types-index';
-import { inputClass, labelClass, iconLabelClass, helperTextClass, previewLabelClass } from './shared';
+import { inputClass, labelClass, iconLabelClass, previewLabelClass } from './shared';
 import { STORAGE_BUCKET } from '../../constants/storage';
 
 export default function HeroSection({
@@ -17,7 +17,6 @@ export default function HeroSection({
     <div ref={sectionRef} data-section={1} className="scroll-mt-4 space-y-4">
       <div className="pb-3 border-b border-background-warm">
         <h2 className="font-display text-lg font-bold text-dark">1 · Hero Banner</h2>
-        <p className="text-xs text-dark-muted mt-1">The full-bleed banner and headline shown at the very top of the About page.</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <ImageUploadField
@@ -26,7 +25,7 @@ export default function HeroSection({
           onChange={url => setHero('image', url)}
           bucket={STORAGE_BUCKET}
           pathPrefix="about/hero"
-          hint="Wide landscape, min 1920×1080px. Shown full-width on tablet and desktop."
+          hint="Wide, min 1920×1080px."
           allowUrl
         />
         <ImageUploadField
@@ -35,7 +34,7 @@ export default function HeroSection({
           onChange={url => setHero('mobile_image', url)}
           bucket={STORAGE_BUCKET}
           pathPrefix="about/hero-mobile"
-          hint="Portrait, min 1080×1350px. Shown on phones; falls back to the desktop banner if empty."
+          hint="Tall, min 1080×1350px."
           allowUrl
         />
       </div>
@@ -45,13 +44,12 @@ export default function HeroSection({
             <TextAa size={14} className="text-primary" aria-hidden="true" />
             Main Heading
           </label>
-          <p className={helperTextClass}>The big bold heading itself.</p>
           <textarea
             id="about-hero-heading"
             value={content.heading}
             onChange={e => setHero('heading', e.target.value)}
-            rows={2}
-            className={`${inputClass} resize-none`}
+            rows={1}
+            className={`${inputClass} resize-none [field-sizing:content]`}
           />
         </div>
         <div>
@@ -59,7 +57,6 @@ export default function HeroSection({
             <TextAlignLeft size={14} className="text-primary" aria-hidden="true" />
             Supporting Text
           </label>
-          <p className={helperTextClass}>Paragraph shown below the heading.</p>
           <textarea
             id="about-hero-subheading"
             value={content.subheading}
@@ -69,9 +66,9 @@ export default function HeroSection({
           />
         </div>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <div>
-          <label htmlFor="about-hero-cta-label" className={labelClass}>CTA Button Label (optional)</label>
+          <label htmlFor="about-hero-cta-label" className={labelClass}>CTA Button Label</label>
           <input
             id="about-hero-cta-label"
             value={content.cta_label}
@@ -81,7 +78,7 @@ export default function HeroSection({
           />
         </div>
         <div>
-          <label htmlFor="about-hero-cta-url" className={labelClass}>CTA URL (optional)</label>
+          <label htmlFor="about-hero-cta-url" className={labelClass}>CTA URL</label>
           <input
             id="about-hero-cta-url"
             value={content.cta_url}

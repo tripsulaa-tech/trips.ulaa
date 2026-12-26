@@ -1,3 +1,4 @@
+import SearchInput from '../../components/ui/SearchInput';
 // Merge Contacts modal. A contact isn't its own database row — it's every
 // enquiry that matched the same person (see travellerContacts.ts) — so a
 // merge doesn't delete anything: it rewrites name/phone/email/city on every
@@ -5,7 +6,7 @@
 // kept, and they then collapse into a single contact on their own. All
 // trips, payments and invoices stay exactly where they are.
 import { useMemo, useState } from 'react';
-import { MagnifyingGlass, Warning, ArrowsMerge, X } from '@phosphor-icons/react';
+import { Warning, ArrowsMerge, } from '@phosphor-icons/react';
 import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
 import { formatPhone } from '../../utils/formatPhone';
@@ -125,28 +126,15 @@ export default function AdminMergeTravellerModal({
             <label htmlFor="merge-search" className="text-xs font-button font-semibold text-dark-muted uppercase tracking-wide block mb-2">
               With which contact?
             </label>
-            <div className="relative">
-              <MagnifyingGlass size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted" aria-hidden="true" />
-              <input
-                id="merge-search"
-                type="text"
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-                placeholder="Search name, phone, email, trip..."
-                className="w-full pl-9 pr-9 py-2 rounded-md border-2 border-background-warm bg-white text-sm focus:border-primary outline-none"
-              />
-
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => { setQuery(''); document.getElementById('merge-search')?.focus(); }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-dark-muted hover:text-dark hover:bg-background-warm transition-colors min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[36px]"
-                  aria-label="Clear search"
-                >
-                  <X size={14} />
-                </button>
-              )}
-            </div>
+            <SearchInput
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              onClear={() => setQuery('')}
+              placeholder="Search name, phone, email, trip..."
+              aria-label="Search travellers"
+              id="merge-search"
+              flat
+            />
             <p className="text-2xs text-dark-muted mt-1.5">
               {query.trim() ? 'Matching contacts' : 'Possible matches (same phone, email, name or last 4 digits) - or search above'}
             </p>

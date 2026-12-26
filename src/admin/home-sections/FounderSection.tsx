@@ -8,6 +8,7 @@ import type { FounderContent, AboutFounderSocialLink } from '../../types/types-i
 import { FORM_INPUT_CLASS as inputClass } from '../../constants/formStyles';
 import { labelClass } from '../about-sections/shared';
 import { STORAGE_BUCKET } from '../../constants/storage';
+import { addBtn } from '../../components/ui/cardControls';
 
 export default function FounderSection({
   content,
@@ -35,9 +36,6 @@ export default function FounderSection({
   return (
     <div ref={sectionRef} data-section={5} className="scroll-mt-4 space-y-4">
       <h2 className="font-display text-lg font-bold text-dark pb-3 border-b border-background-warm">Meet the Founder</h2>
-      <p className="text-xs text-dark-muted -mt-2">
-        One source for the About, Home and Upcoming Trips pages. Edit once to update all.
-      </p>
       <ImageUploadField
         label="Founder Photo"
         value={content.photo}
@@ -45,7 +43,7 @@ export default function FounderSection({
         bucket={STORAGE_BUCKET}
         pathPrefix="founder"
         maxSizeBytes={COVER_IMAGE_TARGET_SIZE_BYTES}
-        hint="Square, min 600×600px, face centered."
+        hint="Square, min 600px."
         allowUrl
       />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -85,14 +83,11 @@ export default function FounderSection({
           <button
             type="button"
             onClick={addSocial}
-            className="flex items-center gap-1 text-xs font-medium text-primary border border-primary rounded-md px-2.5 py-1.5 hover:bg-primary/5 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+            className={addBtn}
           >
             <Plus size={13} aria-hidden="true" /> Add Link
           </button>
         </div>
-        <p className="text-xs text-dark-muted -mt-1">
-          Use a full URL, or just a username (e.g. "justjini_") for Instagram, LinkedIn, Facebook, X, YouTube, TikTok and Pinterest. WhatsApp: number with country code (e.g. "919876543210"). Mail: email address.
-        </p>
         {content.social_links.map((link: AboutFounderSocialLink, i: number) => (
           <div key={i} className="rounded-lg border border-background-warm p-3 space-y-2">
             {/* Stacked on phones (each field gets full width to type a long
@@ -107,7 +102,7 @@ export default function FounderSection({
                 type="button"
                 onClick={() => removeSocial(i)}
                 aria-label={`Remove ${link.platform || `social link ${i + 1}`}`}
-                className="p-1.5 rounded-full text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors flex-shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                className="inline-flex items-center justify-center p-1.5 rounded-full text-primary hover:text-primary-dark hover:bg-primary/5 transition-colors flex-shrink-0 min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
               >
                 <Trash2 size={14} aria-hidden="true" />
               </button>

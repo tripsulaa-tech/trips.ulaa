@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { supabase } from '../services/supabase';
 import { useConfirm } from '../components/ui/useConfirm';
-import { action, money, primary } from './salesCredit';
+import { money, outlineBtn, primary } from './salesCredit';
 
 export default function PublishFinance({
   trip,
@@ -48,13 +48,13 @@ export default function PublishFinance({
   }
   return (
     <>
-      <button className={action} disabled={busy || !seats} onClick={() => publish(false)}>
+      <button type="button" className={outlineBtn + ' !min-h-9 !py-1 !text-xs'} disabled={busy || !seats} onClick={() => publish(false)}>
         Publish estimate
       </button>
-      <button className={primary} disabled={busy || !seats} onClick={() => publish(true)}>
+      <button type="button" className={primary + ' col-span-2 !min-h-9 !py-1 !text-xs'} disabled={busy || !seats} onClick={() => publish(true)}>
         Finalise
       </button>
-      <p role="status" className="basis-full text-xs text-dark-muted empty:hidden">{message}</p>
+      <p role="status" className="col-span-2 basis-full text-xs text-dark-muted empty:hidden">{message}</p>
     </>
   );
 }

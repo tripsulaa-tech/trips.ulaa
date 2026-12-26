@@ -1,8 +1,9 @@
+import SearchInput from './SearchInput';
 import { useMemo, useRef, useState } from 'react';
 import {
-  MagnifyingGlass as Search,
+  
   Plus,
-  X,
+  
   CaretDown as ChevronDown,
 } from '@phosphor-icons/react';
 import {
@@ -18,6 +19,8 @@ interface TripHighlightIconPickerProps {
   /** Heading or description text used to auto-suggest matching icons (e.g. "Beaches" → palm tree, "24/7 on-ground support" → headset). */
   hintText: string;
   id?: string;
+  /** Show only the chosen icon, for tight rows where the text beside it needs the width. */
+  compact?: boolean;
 }
 
 /**
@@ -27,7 +30,7 @@ interface TripHighlightIconPickerProps {
  * Adventure" surfaces paw-print/compass/binoculars), plus a search box to
  * browse the full app icon library.
  */
-export default function TripHighlightIconPicker({ value, onChange, hintText, id }: TripHighlightIconPickerProps) {
+export default function TripHighlightIconPicker({ value, onChange, hintText, id, compact = false }: TripHighlightIconPickerProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
@@ -52,7 +55,8 @@ export default function TripHighlightIconPicker({ value, onChange, hintText, id 
         onClick={() => setOpen(o => !o)}
         aria-haspopup="true"
         aria-expanded={open}
-        className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] w-full flex items-center justify-between gap-2 border border-background-warm rounded-md px-2.5 py-1.5 text-sm bg-white hover:border-primary/40 transition-colors"
+        aria-label={compact ? `Choose icon (${currentMeta ? currentMeta.label : value ? 'Custom' : 'none'})` : undefined}
+        className={`outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] flex items-center gap-2 rounded-md text-sm bg-white hover:border-primary/40 transition-colors ${compact ? 'w-11 h-11 justify-center border-2 border-primary/30' : 'sm:min-h-[36px] w-full justify-between border border-background-warm px-2.5 py-1.5'}`}
       >
         <span className="flex items-center gap-2 min-w-0">
           <span className="w-6 h-6 rounded-full bg-background-warm flex items-center justify-center flex-shrink-0" aria-hidden="true">
@@ -60,35 +64,23 @@ export default function TripHighlightIconPicker({ value, onChange, hintText, id 
               ? <currentMeta.Icon size={13} className="text-primary" />
               : (value ? <span className="text-sm">{value}</span> : <Plus size={13} className="text-primary" />)}
           </span>
-          <span className="truncate text-dark-muted">{currentMeta ? currentMeta.label : (value ? 'Custom' : 'Choose icon')}</span>
+          {!compact && <span className="truncate text-dark-muted">{currentMeta ? currentMeta.label : (value ? 'Custom' : 'Choose icon')}</span>}
         </span>
-        <ChevronDown size={14} className="text-dark-muted flex-shrink-0" aria-hidden="true" />
+        {!compact && <ChevronDown size={14} className="text-dark-muted flex-shrink-0" aria-hidden="true" />}
       </button>
 
       {open && (
         <div className="absolute z-20 mt-1 w-72 max-w-[90vw] bg-white border border-background-warm rounded-lg shadow-warm-lg p-3">
-          <div className="relative mb-2">
-            <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-dark-muted" aria-hidden="true" />
-            <input
-              autoFocus
-              value={query}
-              onChange={e => setQuery(e.target.value)}
-              placeholder="Search icons…"
-              aria-label="Search icons"
-              className="w-full pl-8 pr-7 py-1.5 text-sm border border-background-warm rounded-md focus:outline-none focus:border-primary/50"
-            />
-
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] absolute right-1.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-dark-muted hover:text-dark hover:bg-background-warm transition-colors"
-                aria-label="Clear search"
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
+          <SearchInput
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            onClear={() => setQuery('')}
+            placeholder="Search icons…"
+            aria-label="Search icons"
+            flat
+            autoFocus
+            className="mb-2"
+          />
 
           {!query && (
             <div className="mb-2">

@@ -61,7 +61,7 @@ export default function TripPricingEditor({ value: v, onChange }: Props) {
       </div>
 
       <div className="rounded-lg border border-background-warm p-3 space-y-3">
-        <p className="text-sm font-medium text-dark">Special Offer <span className="text-xs font-normal text-dark-muted">(optional)</span></p>
+        <p className="text-sm font-medium text-dark">Special Offer</p>
         <div className={grid}>
           <div>
             <label htmlFor="tf-offer-name" className={label}>Offer Name</label>

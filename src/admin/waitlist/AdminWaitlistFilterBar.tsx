@@ -1,9 +1,8 @@
+import SearchInput from '../../components/ui/SearchInput';
 import {
   CaretDown as ChevronDown,
   SlidersHorizontal,
   ArrowsClockwise as RefreshCw,
-  MagnifyingGlass as Search,
-  X,
 } from '@phosphor-icons/react';
 import FilterDropdown from '../enquiries/AdminFilterDropdown';
 import type { WaitlistEntry } from '../../types/types-index';
@@ -46,27 +45,15 @@ export default function AdminWaitlistFilterBar({
       {/* Mobile-only search bar — reachable with a thumb without hunting
           through the (collapsed-by-default) filter panel below. Bound to
           the same searchQuery state the desktop TableHeaderBar search uses. */}
-      <div className="relative sm:hidden">
-        <label htmlFor="waitlist-mobile-search" className="sr-only">Search name, trip, or contact</label>
-        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-dark-muted pointer-events-none" aria-hidden="true" />
-        <input
-          id="waitlist-mobile-search"
-          type="text"
-          value={searchQuery}
-          onChange={ev => setSearchQuery(ev.target.value)}
-          placeholder="Search name, trip, contact..."
-          className="w-full pl-10 pr-10 py-3 rounded-lg border-2 border-background-warm bg-white font-body text-dark text-sm focus:border-primary outline-none transition-colors shadow-card"
-        />
-        {searchQuery && (
-          <button
-            onClick={() => setSearchQuery('')}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-dark-muted hover:text-dark p-1 min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[36px]"
-            aria-label="Clear search"
-          >
-            <X size={16} aria-hidden="true" />
-          </button>
-        )}
-      </div>
+      <SearchInput
+        value={searchQuery}
+        onChange={e => setSearchQuery(e.target.value)}
+        onClear={() => setSearchQuery('')}
+        placeholder="Search name, trip, contact..."
+        aria-label="Search name, trip, or contact"
+        id="waitlist-mobile-search"
+        className="sm:hidden"
+      />
 
       {/* Filters — one single row: Search | Filters | Clear All, same
           layout as the Enquiries page's filter bar. */}

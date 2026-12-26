@@ -1,3 +1,4 @@
+import TwoActions from '../../components/ui/TwoActions';
 import { useEffect, useMemo, useState } from 'react';
 import { Copy, Eye, EyeSlash, PaperPlaneTilt } from '@phosphor-icons/react';
 import Modal from '../../components/ui/Modal';
@@ -86,11 +87,11 @@ function SendTripsDialog({ account, onClose }: { account: CustomerAccount; onClo
       title="Send upcoming trips"
       size="lg"
       footer={
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><TwoActions footer>
           <Button variant="outline" size="md" onClick={onClose} disabled={sending}>Cancel</Button>
-          <Button variant="outline" size="md" onClick={copyText} disabled={chosen.length === 0 || sending}><Copy size={16} aria-hidden="true" /> Copy as text</Button>
           <Button variant="primary" size="md" onClick={send} loading={sending} disabled={chosen.length === 0}><PaperPlaneTilt size={16} aria-hidden="true" /> Send email</Button>
-        </div>
+          <Button variant="outline" size="md" onClick={copyText} disabled={chosen.length === 0 || sending}><Copy size={16} aria-hidden="true" /> Copy as text</Button>
+        </TwoActions></div>
       }
     >
       <div className="space-y-4">
@@ -125,7 +126,7 @@ function SendTripsDialog({ account, onClose }: { account: CustomerAccount; onClo
         )}
 
         <div>
-          <label htmlFor="trips-note" className="mb-1 block text-sm font-medium text-dark">Personal note <span className="font-normal text-dark-muted">(optional)</span></label>
+          <label htmlFor="trips-note" className="mb-1 block text-sm font-medium text-dark">Personal note</label>
           <textarea id="trips-note" rows={3} value={note} onChange={e => setNote(e.target.value)} maxLength={600} placeholder="e.g. Thanks for signing up! These are the trips with seats open. Reply here or message us if you'd like help choosing." className={textareaClass} />
         </div>
 

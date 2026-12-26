@@ -1,8 +1,9 @@
+import SearchInput from './SearchInput';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import {
-  MagnifyingGlass as Search,
-  X,
+  
+  
   CaretUp as ChevronUp,
   CaretDown as ChevronDown,
   CaretLeft,
@@ -89,27 +90,16 @@ export function TableHeaderBar({
         </p>
       </div>
       <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
-        <div className="relative flex-1 sm:w-72">
-          <label htmlFor={`table-search-${title.replace(/\s+/g, '-').toLowerCase()}`} className="sr-only">{searchPlaceholder}</label>
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted pointer-events-none" aria-hidden="true" />
-          <input
-            id={`table-search-${title.replace(/\s+/g, '-').toLowerCase()}`}
-            type="text"
-            value={searchValue}
-            onChange={ev => onSearchChange(ev.target.value)}
-            placeholder={searchPlaceholder}
-            className="w-full pl-9 pr-8 py-1.5 rounded-md border-2 border-background-warm bg-background font-body text-dark text-sm focus:border-primary outline-none transition-colors"
-          />
-          {searchValue && (
-            <button
-              onClick={() => onSearchChange('')}
-              className="outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] absolute right-2.5 top-1/2 -translate-y-1/2 text-dark-muted hover:text-dark"
-              aria-label="Clear search"
-            >
-              <X size={14} aria-hidden="true" />
-            </button>
-          )}
-        </div>
+        <SearchInput
+          flat
+          className="flex-1 sm:w-72"
+          id={`table-search-${title.replace(/\s+/g, '-').toLowerCase()}`}
+          value={searchValue}
+          onChange={ev => onSearchChange(ev.target.value)}
+          onClear={() => onSearchChange('')}
+          placeholder={searchPlaceholder}
+          aria-label={searchPlaceholder}
+        />
         {actions}
         {pageSizeKey && <PageSizeSelect storeKey={pageSizeKey} />}
         {onExport && (

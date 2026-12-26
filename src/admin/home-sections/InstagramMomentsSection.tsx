@@ -87,7 +87,6 @@ export default function InstagramMomentsSection({
     <div ref={sectionRef} data-section={4} className="scroll-mt-4 space-y-6">
       <div>
         <h2 className="font-display text-lg font-bold text-dark pb-3 border-b border-background-warm">Instagram Moments</h2>
-        <p className="text-xs text-dark-muted mt-2">Photos shown in the "Instagram Moments" section on the homepage.</p>
       </div>
 
       <div className="bg-white rounded-lg shadow-card p-6 border-2 border-dashed border-background-warm hover:border-primary transition-colors">
@@ -143,7 +142,7 @@ export default function InstagramMomentsSection({
                     onClick={() => move(index, -1)}
                     disabled={index === 0}
                     aria-label={`Move photo ${index + 1} earlier`}
-                    className="p-1.5 rounded-full text-white/90 hover:bg-white/20 transition-colors disabled:opacity-30 disabled:pointer-events-none min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                    className="inline-flex items-center justify-center p-1.5 rounded-full text-white/90 hover:bg-white/20 transition-colors disabled:opacity-30 disabled:pointer-events-none min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                     title="Move earlier"
                   >
                     <ChevronLeft size={14} aria-hidden="true" />
@@ -152,7 +151,7 @@ export default function InstagramMomentsSection({
                     onClick={() => toggleFeatured(img)}
                     aria-pressed={img.is_featured}
                     aria-label={img.is_featured ? `Unfeature photo ${index + 1}` : `Feature photo ${index + 1}`}
-                    className={`p-1.5 rounded-full transition-colors ${img.is_featured ? 'text-secondary' : 'text-white/90 hover:bg-white/20'} min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]`}
+                    className={`inline-flex items-center justify-center p-1.5 rounded-full transition-colors ${img.is_featured ? 'text-secondary' : 'text-white/90 hover:bg-white/20'} min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]`}
                     title="Toggle featured"
                   >
                     <Star size={14} weight={img.is_featured ? 'fill' : 'regular'} aria-hidden="true" />
@@ -160,7 +159,7 @@ export default function InstagramMomentsSection({
                   <button
                     onClick={() => handleDelete(img)}
                     aria-label={`Delete photo ${index + 1}`}
-                    className="p-1.5 rounded-full text-white/90 hover:bg-primary/80 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                    className="inline-flex items-center justify-center p-1.5 rounded-full text-white/90 hover:bg-primary/80 transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                     title="Delete"
                   >
                     <Trash2 size={14} aria-hidden="true" />
@@ -169,7 +168,7 @@ export default function InstagramMomentsSection({
                     onClick={() => move(index, 1)}
                     disabled={index === images.length - 1}
                     aria-label={`Move photo ${index + 1} later`}
-                    className="p-1.5 rounded-full text-white/90 hover:bg-white/20 transition-colors disabled:opacity-30 disabled:pointer-events-none min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                    className="inline-flex items-center justify-center p-1.5 rounded-full text-white/90 hover:bg-white/20 transition-colors disabled:opacity-30 disabled:pointer-events-none min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                     title="Move later"
                   >
                     <ChevronRight size={14} aria-hidden="true" />

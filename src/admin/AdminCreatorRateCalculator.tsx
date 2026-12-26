@@ -963,19 +963,19 @@ export default function AdminCreatorRateCalculator({ embedded = false }: { embed
                               onClick={() => { setPreviewVariantId(variant.id); setPreviewOpen(true); }}
                               title="Preview"
                               aria-label={`Preview "${variant.name}"`}
-                              className="p-1 rounded-full hover:bg-white text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
+                              className="inline-flex items-center justify-center p-1 rounded-full hover:bg-white text-dark-muted hover:text-primary transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]"
                             >
                               <Eye size={14} aria-hidden="true" />
                             </button>
                             {templateEditing && (
                               <>
-                                <button type="button" onClick={() => moveVariant(index, -1)} disabled={index === 0} className="p-1 rounded-full hover:bg-white disabled:opacity-30 text-dark-muted transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]" title="Move up" aria-label={`Move "${variant.name}" up`}>
+                                <button type="button" onClick={() => moveVariant(index, -1)} disabled={index === 0} className="inline-flex items-center justify-center p-1 rounded-full hover:bg-white disabled:opacity-30 text-dark-muted transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]" title="Move up" aria-label={`Move "${variant.name}" up`}>
                                   <ChevronUp size={14} aria-hidden="true" />
                                 </button>
-                                <button type="button" onClick={() => moveVariant(index, 1)} disabled={index === templateVariants.length - 1} className="p-1 rounded-full hover:bg-white disabled:opacity-30 text-dark-muted transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]" title="Move down" aria-label={`Move "${variant.name}" down`}>
+                                <button type="button" onClick={() => moveVariant(index, 1)} disabled={index === templateVariants.length - 1} className="inline-flex items-center justify-center p-1 rounded-full hover:bg-white disabled:opacity-30 text-dark-muted transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]" title="Move down" aria-label={`Move "${variant.name}" down`}>
                                   <ChevronDown size={14} aria-hidden="true" />
                                 </button>
-                                <button type="button" onClick={() => removeVariant(variant.id)} disabled={templateVariants.length <= 1} className="p-1 rounded-full hover:bg-danger-bg disabled:opacity-30 disabled:hover:bg-transparent text-dark-muted hover:text-danger-fg transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]" title="Remove variant" aria-label={`Remove "${variant.name}"`}>
+                                <button type="button" onClick={() => removeVariant(variant.id)} disabled={templateVariants.length <= 1} className="inline-flex items-center justify-center p-1 rounded-full hover:bg-danger-bg disabled:opacity-30 disabled:hover:bg-transparent text-dark-muted hover:text-danger-fg transition-colors min-h-[44px] sm:min-h-[36px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 min-w-[44px] sm:min-w-[36px]" title="Remove variant" aria-label={`Remove "${variant.name}"`}>
                                   <X size={14} aria-hidden="true" />
                                 </button>
                               </>

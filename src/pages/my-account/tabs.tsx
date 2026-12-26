@@ -439,7 +439,7 @@ function ProfileTab(p: ViewProps) {
             </div>
             <p className="text-xs text-dark-muted">Changing: {changesFor(upcoming).map((x) => FIELD_LABEL[x.field]).join(', ')}</p>
             <div className="grid grid-cols-2 gap-2">
-              <Button variant="ghost" size="md" fullWidth onClick={() => setChoosing(false)}>Cancel</Button>
+              <Button variant="outline" size="md" fullWidth onClick={() => setChoosing(false)}>Cancel</Button>
               <Button variant="primary" size="md" fullWidth disabled={picked.size === 0 || sending} onClick={() => { void send(upcoming.filter((b) => picked.has(b.id))); }}>{sending ? 'Sending…' : 'Send to team'}</Button>
             </div>
           </div>

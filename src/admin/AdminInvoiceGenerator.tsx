@@ -24,6 +24,7 @@
 // on phones, where browsers can't show a PDF in an <iframe>), rebuilt
 // (debounced) on every change. What the admin sees while typing is exactly what they
 // get when they download.
+import TwoActions from '../components/ui/TwoActions';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -601,7 +602,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
                     <NextNumber size={16} aria-hidden="true" className={numberLoading ? 'animate-spin' : undefined} />
                   </button>
                 </div>
-                <p className="hidden sm:block text-2xs text-dark-muted mt-0.5">Auto-generated in series (e.g. JJ001, JJ002). Not editable.</p>
+                <p className="hidden sm:block text-2xs text-dark-muted mt-0.5">Auto-numbered.</p>
               </div>
               <div className="min-w-0">
                 <label htmlFor="inv-date" className="block text-sm font-medium text-dark mb-0.5">Invoice Date</label>
@@ -639,7 +640,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
                   rows={3}
                   placeholder={'e.g. 739/3, Avinashi Road, Race Course Road\nWARD083, Coimbatore Racecourse,\nC2- Race Course, Coimbatore South,\nCoimbatore- 641018, Tamil Nadu'}
                 />
-                <p className="text-2xs text-dark-muted mt-0.5">Each new line here becomes its own line on the invoice.</p>
+                <p className="text-2xs text-dark-muted mt-0.5">One item per line.</p>
               </div>
             </div>
           </motion.div>
@@ -756,24 +757,24 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
                 className={inputClass}
                 placeholder="e.g. Account holder name"
               />
-              <p className="text-2xs text-dark-muted mt-0.5">Printed under the signature line. Defaults to the bank account name if blank.</p>
+              <p className="text-2xs text-dark-muted mt-0.5">Blank: account name.</p>
             </div>
           </motion.div>
 
           {/* Actions — repeated here (in addition to the sticky preview
               panel's own buttons) so they're reachable without scrolling
               back up on narrower screens where the two columns stack. */}
-          <div className="grid grid-cols-3 gap-2 xl:hidden">
+          <div className="grid grid-cols-[1fr_1fr_auto] gap-2 xl:hidden"><TwoActions>
             <Button variant="primary" size="sm" fullWidth onClick={handleDownload} loading={downloading}>
               <Download size={16} aria-hidden="true" /> Download<span className="hidden sm:inline"> PDF</span>
-            </Button>
-            <Button variant="outline" size="sm" fullWidth onClick={handlePrint} loading={printing}>
-              <Printer size={16} aria-hidden="true" /> Print
             </Button>
             <Button variant="outline" size="sm" fullWidth onClick={handleSave} loading={saving} disabled={numberLoading || !data.invoiceNumber}>
               <Save size={16} aria-hidden="true" /> Save
             </Button>
-          </div>
+            <Button variant="outline" size="sm" fullWidth onClick={handlePrint} loading={printing}>
+              <Printer size={16} aria-hidden="true" /> Print
+            </Button>
+          </TwoActions></div>
 
           {/* Saved invoices — persisted via services/api/invoiceGenerator.ts
               (invoice_generator_invoices table) so a past invoice can be
@@ -821,7 +822,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
                               {formatDate(record.invoice_date, { day: 'numeric', month: 'short', year: 'numeric' })} · {formatPrice(record.total)}
                             </p>
                           </div>
-                          <div className="flex items-center gap-1 shrink-0">
+                          <div className="flex items-center gap-1 shrink-0"><TwoActions>
                             <button
                               type="button"
                               onClick={() => handleDownloadSaved(record)}
@@ -850,7 +851,7 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
                             >
                               <Trash2 size={13} aria-hidden="true" />
                             </button>
-                          </div>
+                          </TwoActions></div>
                         </div>
                       ))
                     )}
@@ -869,17 +870,17 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
               <p className="text-2xs text-dark-muted">Updates as you type</p>
             </div>
             {previewBox}
-            <div className="hidden xl:grid grid-cols-2 gap-2 mt-3">
+            <div className="hidden xl:grid grid-cols-2 gap-2 mt-3"><TwoActions>
               <Button variant="primary" size="sm" fullWidth className="col-span-2" onClick={handleDownload} loading={downloading}>
                 <Download size={16} aria-hidden="true" /> Download PDF
-              </Button>
-              <Button variant="outline" size="sm" fullWidth onClick={handlePrint} loading={printing}>
-                <Printer size={16} aria-hidden="true" /> Print
               </Button>
               <Button variant="outline" size="sm" fullWidth onClick={handleSave} loading={saving} disabled={numberLoading || !data.invoiceNumber}>
                 <Save size={16} aria-hidden="true" /> Save
               </Button>
-            </div>
+              <Button variant="outline" size="sm" fullWidth onClick={handlePrint} loading={printing}>
+                <Printer size={16} aria-hidden="true" /> Print
+              </Button>
+            </TwoActions></div>
           </motion.div>
         </div>
       </div>
@@ -923,17 +924,17 @@ export default function AdminInvoiceGenerator({ embedded = false }: { embedded?:
                 </button>
               </div>
               <div className="overflow-y-auto px-4 pb-2 min-h-0">{previewBox}</div>
-              <div className="grid grid-cols-3 gap-2 px-4 pt-2 pb-4 shrink-0 border-t border-background-warm">
+              <div className="grid grid-cols-[1fr_1fr_auto] gap-2 px-4 pt-2 pb-4 shrink-0 border-t border-background-warm"><TwoActions>
                 <Button variant="primary" size="sm" fullWidth onClick={handleDownload} loading={downloading}>
                   <Download size={16} aria-hidden="true" /> Download
-                </Button>
-                <Button variant="outline" size="sm" fullWidth onClick={handlePrint} loading={printing}>
-                  <Printer size={16} aria-hidden="true" /> Print
                 </Button>
                 <Button variant="outline" size="sm" fullWidth onClick={handleSave} loading={saving} disabled={numberLoading || !data.invoiceNumber}>
                   <Save size={16} aria-hidden="true" /> Save
                 </Button>
-              </div>
+                <Button variant="outline" size="sm" fullWidth onClick={handlePrint} loading={printing}>
+                  <Printer size={16} aria-hidden="true" /> Print
+                </Button>
+              </TwoActions></div>
             </motion.div>
           </div>
         )}

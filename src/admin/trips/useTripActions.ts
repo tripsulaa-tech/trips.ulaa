@@ -44,7 +44,7 @@ export function useTripActions(trips: UpcomingTrip[], load: () => void) {
     const ok = await confirm({
       title: 'Delete this trip?',
       message,
-      confirmLabel: 'Delete everything',
+      confirmLabel: 'Delete',
     });
     if (!ok) return;
     await saveThenReload(() => deleteUpcomingTripCascade(trip), `Couldn't delete "${trip.title}". Please try again.`);
